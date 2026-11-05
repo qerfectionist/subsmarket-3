@@ -60,9 +60,15 @@ export function CatalogResultsPane({
         <div className="sm-market-family-list" aria-label="Загружаем предложения" role="status">
           {[0, 1, 2].map(n => (
             <div key={n} className="sm-listing-skeleton" aria-hidden>
-              <span />
-              <div />
-              <span />
+              <div className="sm-listing-skeleton-head">
+                <span />
+                <div />
+                <span />
+              </div>
+              <div className="sm-listing-skeleton-footer">
+                <span />
+                <span />
+              </div>
             </div>
           ))}
         </div>

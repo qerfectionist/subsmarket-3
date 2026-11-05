@@ -209,7 +209,7 @@ export function ActionsScreen({
                   populateAllStatusesShowcase();
                 }}
               >
-                <span style={{ fontSize: "15px", lineHeight: 1 }}>🌈</span>
+                <SystemSymbol name="sparkles" size={18} />
               </button>
             )}
             <button
@@ -226,6 +226,9 @@ export function ActionsScreen({
               }}
             >
               <SystemSymbol name="archive" size={24} />
+              {(archive.inboxArchiveItems.length + archive.outboxArchiveItems.length) > 0 ? (
+                <span className="context-action-dot" aria-hidden="true" />
+              ) : null}
             </button>
           </div>
         }

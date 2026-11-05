@@ -3,102 +3,107 @@ import addBold from "@iconify-icons/solar/add-bold";
 import minusBold from "@iconify-icons/solar/minus-bold";
 import altArrowLeftLinear from "@iconify-icons/solar/alt-arrow-left-linear";
 import altArrowRightLinear from "@iconify-icons/solar/alt-arrow-right-linear";
-import altArrowUpDuotone from "@iconify-icons/solar/alt-arrow-up-bold-duotone";
-import arrowLeftDuotone from "@iconify-icons/solar/arrow-left-bold-duotone";
-import bellRingDuotone from "@iconify-icons/solar/bell-ring-bold-duotone";
-import bookDuotone from "@iconify-icons/solar/book-bold-duotone";
-import calendarDuotone from "@iconify-icons/solar/calendar-bold-duotone";
-import checkCircleDuotone from "@iconify-icons/solar/check-circle-bold-duotone";
-import checklistDuotone from "@iconify-icons/solar/checklist-bold-duotone";
-import chatRoundLineDuotone from "@iconify-icons/solar/chat-round-line-bold-duotone";
-import clipboardListDuotone from "@iconify-icons/solar/clipboard-list-bold-duotone";
-import cloudDuotone from "@iconify-icons/solar/cloud-bold-duotone";
+import altArrowUpLinear from "@iconify-icons/solar/alt-arrow-up-linear";
+import arrowLeftLinear from "@iconify-icons/solar/arrow-left-linear";
+import bellRingBold from "@iconify-icons/solar/bell-ring-bold";
+import bookBold from "@iconify-icons/solar/book-bold";
+import calendarBold from "@iconify-icons/solar/calendar-bold";
+import checkCircleBold from "@iconify-icons/solar/check-circle-bold";
+import checklistBold from "@iconify-icons/solar/checklist-bold";
+import chatRoundLineBold from "@iconify-icons/solar/chat-round-line-bold";
+import clipboardListBold from "@iconify-icons/solar/clipboard-list-bold";
+import copyLinear from "@iconify-icons/solar/copy-linear";
+import cloudBold from "@iconify-icons/solar/cloud-bold";
 import closeBold from "@iconify-icons/solar/close-bold";
-import closeCircleDuotone from "@iconify-icons/solar/close-circle-bold-duotone";
-import crownDuotone from "@iconify-icons/solar/crown-bold-duotone";
-import dangerCircleDuotone from "@iconify-icons/solar/danger-circle-bold-duotone";
-import filterDuotone from "@iconify-icons/solar/filter-bold-duotone";
-import globalDuotone from "@iconify-icons/solar/global-bold-duotone";
-import iPhoneDuotone from "@iconify-icons/solar/i-phone-bold-duotone";
-import infoCircleDuotone from "@iconify-icons/solar/info-circle-bold-duotone";
-import keyDuotone from "@iconify-icons/solar/key-bold-duotone";
-import magnifierDuotone from "@iconify-icons/solar/magnifier-bold-duotone";
-import musicNoteDuotone from "@iconify-icons/solar/music-note-bold-duotone";
-import pauseCircleDuotone from "@iconify-icons/solar/pause-circle-bold-duotone";
-import penDuotone from "@iconify-icons/solar/pen-bold-duotone";
-import plainDuotone from "@iconify-icons/solar/plain-bold-duotone";
-import playCircleDuotone from "@iconify-icons/solar/play-circle-bold-duotone";
-import radioDuotone from "@iconify-icons/solar/radio-bold-duotone";
-import refreshDuotone from "@iconify-icons/solar/refresh-bold-duotone";
-import roundSortVerticalDuotone from "@iconify-icons/solar/round-sort-vertical-bold-duotone";
-import shieldCheckDuotone from "@iconify-icons/solar/shield-check-bold-duotone";
-import sortDuotone from "@iconify-icons/solar/sort-bold-duotone";
-import tuning2Duotone from "@iconify-icons/solar/tuning-2-bold-duotone";
-import userCircleDuotone from "@iconify-icons/solar/user-circle-bold-duotone";
-import userPlusDuotone from "@iconify-icons/solar/user-plus-bold-duotone";
-import usersGroupTwoRoundedDuotone from "@iconify-icons/solar/users-group-two-rounded-bold-duotone";
-import widget2Duotone from "@iconify-icons/solar/widget-2-bold-duotone";
-import clockCircleDuotone from "@iconify-icons/solar/clock-circle-bold-duotone";
-import crownMinimalisticDuotone from "@iconify-icons/solar/crown-minimalistic-bold-duotone";
-import shieldUserDuotone from "@iconify-icons/solar/shield-user-bold-duotone";
-import verifiedCheckDuotone from "@iconify-icons/solar/verified-check-bold-duotone";
-import archiveDuotone from "@iconify-icons/solar/archive-bold-duotone";
+import closeCircleBold from "@iconify-icons/solar/close-circle-bold";
+import crownBold from "@iconify-icons/solar/crown-bold";
+import dangerCircleBold from "@iconify-icons/solar/danger-circle-bold";
+import filterBold from "@iconify-icons/solar/filter-bold";
+import globalBold from "@iconify-icons/solar/global-bold";
+import iPhoneBold from "@iconify-icons/solar/i-phone-bold";
+import infoCircleBold from "@iconify-icons/solar/info-circle-bold";
+import keyBold from "@iconify-icons/solar/key-bold";
+import magnifierBold from "@iconify-icons/solar/magnifier-bold";
+import musicNoteBold from "@iconify-icons/solar/music-note-bold";
+import pauseCircleBold from "@iconify-icons/solar/pause-circle-bold";
+import penBold from "@iconify-icons/solar/pen-bold";
+import plainBold from "@iconify-icons/solar/plain-bold";
+import playCircleBold from "@iconify-icons/solar/play-circle-bold";
+import radioBold from "@iconify-icons/solar/radio-bold";
+import refreshBold from "@iconify-icons/solar/refresh-bold";
+import roundSortVerticalBold from "@iconify-icons/solar/round-sort-vertical-bold";
+import shieldCheckBold from "@iconify-icons/solar/shield-check-bold";
+import sortBold from "@iconify-icons/solar/sort-bold";
+import tuning2Bold from "@iconify-icons/solar/tuning-2-bold";
+import userCircleBold from "@iconify-icons/solar/user-circle-bold";
+import userPlusBold from "@iconify-icons/solar/user-plus-bold";
+import usersGroupTwoRoundedBold from "@iconify-icons/solar/users-group-two-rounded-bold";
+import widget2Bold from "@iconify-icons/solar/widget-2-bold";
+import clockCircleBold from "@iconify-icons/solar/clock-circle-bold";
+import crownMinimalisticBold from "@iconify-icons/solar/crown-minimalistic-bold";
+import shieldUserBold from "@iconify-icons/solar/shield-user-bold";
+import verifiedCheckBold from "@iconify-icons/solar/verified-check-bold";
+import archiveBold from "@iconify-icons/solar/archive-bold";
 import menuDotsBold from "@iconify-icons/solar/menu-dots-bold";
-import trashBinDuotone from "@iconify-icons/solar/trash-bin-minimalistic-bold-duotone";
+import trashBinBold from "@iconify-icons/solar/trash-bin-minimalistic-bold";
+import starsBold from "@iconify-icons/solar/stars-bold";
 
 const SYSTEM_SYMBOLS = {
-  archive: archiveDuotone,
-  archivebox: archiveDuotone,
-  "antenna.radiowaves.left.and.right": radioDuotone,
-  "arrow.clockwise": refreshDuotone,
-  "arrow.left": arrowLeftDuotone,
-  bell: bellRingDuotone,
-  "bell.badge": bellRingDuotone,
-  book: bookDuotone,
-  calendar: calendarDuotone,
-  checkmark: checkCircleDuotone,
-  "checkmark.circle": checkCircleDuotone,
-  "checkmark.shield": shieldCheckDuotone,
-  checklist: checklistDuotone,
-  "clipboard.list": clipboardListDuotone,
+  archive: archiveBold,
+  archivebox: archiveBold,
+  "antenna.radiowaves.left.and.right": radioBold,
+  "arrow.clockwise": refreshBold,
+  "arrow.left": arrowLeftLinear,
+  bell: bellRingBold,
+  "bell.badge": bellRingBold,
+  book: bookBold,
+  calendar: calendarBold,
+  checkmark: checkCircleBold,
+  "checkmark.circle": checkCircleBold,
+  "checkmark.shield": shieldCheckBold,
+  checklist: checklistBold,
+  "clipboard.list": clipboardListBold,
+  copy: copyLinear,
+  "doc.on.doc": copyLinear,
   ellipsis: menuDotsBold,
-  trash: trashBinDuotone,
+  trash: trashBinBold,
   "chevron.backward": altArrowLeftLinear,
   "chevron.forward": altArrowRightLinear,
-  "chevron.up": altArrowUpDuotone,
-  clock: clockCircleDuotone,
-  cloud: cloudDuotone,
-  crown: crownDuotone,
-  "crown.minimalistic": crownMinimalisticDuotone,
-  "shield.user": shieldUserDuotone,
-  "verified.check": verifiedCheckDuotone,
-  "exclamationmark.circle": dangerCircleDuotone,
-  globe: globalDuotone,
-  "info.circle": infoCircleDuotone,
-  iphone: iPhoneDuotone,
-  key: keyDuotone,
-  "line.3.horizontal.decrease.circle": filterDuotone,
-  "line.3.horizontal.decrease": filterDuotone,
-  magnifyingglass: magnifierDuotone,
-  message: chatRoundLineDuotone,
-  "music.note": musicNoteDuotone,
-  paperplane: plainDuotone,
-  "pause.circle": pauseCircleDuotone,
-  "person.2": usersGroupTwoRoundedDuotone,
-  "person.2.badge.plus": userPlusDuotone,
-  "person.crop.circle": userCircleDuotone,
-  "person.crop.circle.fill": userCircleDuotone,
-  pencil: penDuotone,
-  "play.rectangle": playCircleDuotone,
+  "chevron.up": altArrowUpLinear,
+  clock: clockCircleBold,
+  cloud: cloudBold,
+  crown: crownBold,
+  "crown.minimalistic": crownMinimalisticBold,
+  "shield.user": shieldUserBold,
+  "verified.check": verifiedCheckBold,
+  "exclamationmark.circle": dangerCircleBold,
+  globe: globalBold,
+  "info.circle": infoCircleBold,
+  iphone: iPhoneBold,
+  key: keyBold,
+  "line.3.horizontal.decrease.circle": filterBold,
+  "line.3.horizontal.decrease": filterBold,
+  magnifyingglass: magnifierBold,
+  message: chatRoundLineBold,
+  "music.note": musicNoteBold,
+  paperplane: plainBold,
+  "pause.circle": pauseCircleBold,
+  "person.2": usersGroupTwoRoundedBold,
+  "person.2.badge.plus": userPlusBold,
+  "person.crop.circle": userCircleBold,
+  "person.crop.circle.fill": userCircleBold,
+  pencil: penBold,
+  "play.rectangle": playCircleBold,
   plus: addBold,
   minus: minusBold,
-  "square.grid.2x2": widget2Duotone,
-  "square.grid.2x2.fill": widget2Duotone,
-  "round-sort-vertical": roundSortVerticalDuotone,
-  sort: sortDuotone,
-  tuning: tuning2Duotone,
+  sparkles: starsBold,
+  "square.grid.2x2": widget2Bold,
+  "square.grid.2x2.fill": widget2Bold,
+  "round-sort-vertical": roundSortVerticalBold,
+  sort: sortBold,
+  tuning: tuning2Bold,
   xmark: closeBold,
-  "xmark.circle": closeCircleDuotone
+  "xmark.circle": closeCircleBold
 } as const;
 
 export type SystemSymbolName = keyof typeof SYSTEM_SYMBOLS;
