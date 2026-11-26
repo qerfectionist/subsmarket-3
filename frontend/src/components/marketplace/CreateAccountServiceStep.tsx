@@ -113,7 +113,7 @@ export function CreateAccountServiceStep({
 
   const isSearchInput = (target: EventTarget) =>
     target instanceof HTMLInputElement &&
-    target.closest('[data-testid="account-service-search"]') !== null;
+    target.closest(".sm-market-search") !== null;
 
   const markScrolling = (event: UIEvent<HTMLDivElement>) => {
     const element = event.currentTarget;

@@ -45,7 +45,7 @@ export function CreateFamilyServiceStep({
   const typingTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(typingTimer.current), []);
   const isSearchInput = (target: EventTarget) =>
-    target instanceof HTMLInputElement && target.closest('[data-testid="create-service-search"]') !== null;
+    target instanceof HTMLInputElement && target.closest(".sm-market-search") !== null;
   const [page, setPage] = useState(0);
   const listRef = useRef<HTMLDivElement | null>(null);
   const tabsRef = useRef<CategoryTabsHandle | null>(null);

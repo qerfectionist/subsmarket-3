@@ -37,6 +37,7 @@ EXPECTED_SECURITY_HEADERS = {
     "referrer-policy": "strict-origin-when-cross-origin",
     "permissions-policy": "camera=(), microphone=(), geolocation=()",
     "strict-transport-security": "max-age=31536000; includeSubDomains",
+    "x-robots-tag": "noindex, nofollow, noarchive",
 }
 
 
@@ -529,3 +530,39 @@ def test_access_issues_limit_exceeded() -> None:
             report_access_issue(session, member_user, member.id)
         assert exc.value.status_code == 409
         assert exc.value.detail == "MAX_ACCESS_ISSUES_REACHED"
+
+
+def test_production_hides_openapi_and_protects_catalog_endpoints(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import subsmarket.core.observability as observability
+    from subsmarket.core.config import settings
+
+    reset_rate_limiter()
+    monkeypatch.setattr(observability, "_configured", False)
+    monkeypatch.setattr(settings, "sentry_dsn", None)
+    monkeypatch.setattr(settings, "app_env", "production")
+    monkeypatch.setattr(settings, "dev_auth_enabled", False)
+    monkeypatch.setattr(settings, "cors_allowed_origins", "https://subsmarket.xyz")
+    monkeypatch.setattr(settings, "telegram_webhook_secret", "prod-webhook-secret")
+    monkeypatch.setattr(
+        settings, "payment_requisite_secret", "prod-payment-secret-not-default"
+    )
+    monkeypatch.setattr(settings, "internal_job_token", "prod-internal-job-token")
+    monkeypatch.setattr(settings, "marketplace_gb_enabled", True)
+    monkeypatch.setattr(settings, "marketplace_accounts_enabled", True)
+
+    prod_app = create_app()
+    with TestClient(prod_app) as client:
+        for doc_path in ("/openapi.json", "/docs", "/redoc"):
+            doc_resp = client.get(doc_path)
+            assert doc_resp.status_code == 404, doc_path
+
+        for catalog_path in (
+            "/api/catalog/family-services",
+            "/api/marketplace/operators",
+            "/api/marketplace/accounts/services",
+        ):
+            cat_resp = client.get(catalog_path)
+            assert cat_resp.status_code == 401, catalog_path
+            assert cat_resp.json()["detail"] == "TELEGRAM_INIT_DATA_REQUIRED"

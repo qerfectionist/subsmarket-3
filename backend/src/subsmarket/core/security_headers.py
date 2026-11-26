@@ -9,6 +9,7 @@ SECURITY_HEADERS: tuple[tuple[bytes, bytes], ...] = (
     (b"referrer-policy", b"strict-origin-when-cross-origin"),
     (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
     (b"strict-transport-security", b"max-age=31536000; includeSubDomains"),
+    (b"x-robots-tag", b"noindex, nofollow, noarchive"),
 )
 
 BODY_METHODS = frozenset({"POST", "PUT", "PATCH"})

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from subsmarket.core.config import settings
 from subsmarket.core.database import get_db
 from subsmarket.identity.dependencies import get_current_user
+from subsmarket.identity.telegram import parse_telegram_user
 from subsmarket.marketplace.account_schemas import (
     AccountListingCreate,
     AccountListingOut,
@@ -54,7 +55,10 @@ router = APIRouter(
 
 
 @router.get("/services", response_model=list[AccountServiceOut])
-def get_account_services(db: Session = Depends(get_db)) -> list[AccountServiceOut]:
+def get_account_services(
+    db: Session = Depends(get_db),
+    _telegram_user=Depends(parse_telegram_user),
+) -> list[AccountServiceOut]:
     return list_active_account_services(db)
 
 

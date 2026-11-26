@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from subsmarket.core.config import settings
 from subsmarket.core.database import get_db
 from subsmarket.identity.dependencies import get_current_user
+from subsmarket.identity.telegram import parse_telegram_user
 from subsmarket.marketplace.schemas import (
     MarketplaceActionSummaryOut,
     MarketplaceListingCreate,
@@ -61,6 +62,7 @@ router = APIRouter(
 @router.get("/operators", response_model=list[MarketplaceOperatorOut])
 def get_marketplace_operators(
     db: Session = Depends(get_db),
+    _telegram_user=Depends(parse_telegram_user),
 ) -> list[MarketplaceOperatorOut]:
     return list_active_operators(db)
 

@@ -250,4 +250,28 @@ DEFAULT_RATE_LIMIT_RULES: tuple[RateLimitRule, ...] = (
         30,
         60,
     ),
+    RateLimitRule(
+        "catalog_family_services",
+        "GET",
+        re.compile(r"/api/catalog/family-services"),
+        60,
+        60,
+        key_by_telegram_user=True,
+    ),
+    RateLimitRule(
+        "marketplace_operators",
+        "GET",
+        re.compile(r"/api/marketplace/operators"),
+        60,
+        60,
+        key_by_telegram_user=True,
+    ),
+    RateLimitRule(
+        "account_services",
+        "GET",
+        re.compile(r"/api/marketplace/accounts/services"),
+        60,
+        60,
+        key_by_telegram_user=True,
+    ),
 )

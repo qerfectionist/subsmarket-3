@@ -1,10 +1,42 @@
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import ts from "typescript";
 import { defineConfig, type PluginOption } from "vite";
 import { visualizer } from "rollup-plugin-visualizer";
 
+/** Remove `data-testid` JSX attributes in production builds to keep DOM clean from scraper hooks. */
+function stripDataTestIdPlugin(): PluginOption {
+  return {
+    name: "subsmarket-strip-data-testid",
+    apply: "build",
+    enforce: "pre",
+    transform(code, id) {
+      const cleanId = id.split("?")[0];
+      if (!cleanId.endsWith(".tsx") || cleanId.includes("node_modules") || !code.includes("data-testid")) {
+        return null;
+      }
+      const sourceFile = ts.createSourceFile(cleanId, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+      const ranges: Array<[number, number]> = [];
+      const visit = (node: ts.Node) => {
+        if (ts.isJsxAttribute(node) && ts.isIdentifier(node.name) && node.name.text === "data-testid") {
+          ranges.push([node.getFullStart(), node.getEnd()]);
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(sourceFile);
+      if (ranges.length === 0) return null;
+      ranges.sort((a, b) => b[0] - a[0]);
+      let out = code;
+      for (const [start, end] of ranges) {
+        out = out.slice(0, start) + out.slice(end);
+      }
+      return { code: out, map: null };
+    }
+  };
+}
+
 export default defineConfig(({ mode }) => {
-  const plugins: PluginOption[] = [react(), tailwindcss()];
+  const plugins: PluginOption[] = [stripDataTestIdPlugin(), react(), tailwindcss()];
 
   if (mode === "analyze" || process.env.ANALYZE === "true") {
     plugins.push(
@@ -41,8 +73,15 @@ export default defineConfig(({ mode }) => {
       }
     },
     build: {
-      rollupOptions: {
+      sourcemap: false,
+      rolldownOptions: {
         output: {
+          minify: {
+            compress: {
+              dropConsole: true,
+              dropDebugger: true
+            }
+          },
           manualChunks(id) {
             if (!id.includes("node_modules")) return;
             if (id.includes("@tanstack/react-query")) return "query";

@@ -80,7 +80,7 @@ export function CreateTariffServiceStep({
   }, [query]);
 
   const isSearchInput = (target: EventTarget) =>
-    target instanceof HTMLInputElement && target.closest('[data-testid="create-service-search"]') !== null;
+    target instanceof HTMLInputElement && target.closest(".sm-market-search") !== null;
 
   const markScrolling = (event: UIEvent<HTMLDivElement>) => {
     const element = event.currentTarget;

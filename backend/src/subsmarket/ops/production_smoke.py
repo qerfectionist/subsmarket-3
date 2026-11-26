@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 from typing import Any
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 REQUIRED_PATHS = {
@@ -20,6 +21,35 @@ REQUIRED_PATHS = {
     "/api/telegram/webhook",
 }
 FORBIDDEN_PATHS = {"/api/dev/reset-demo-data"}
+HIDDEN_PRODUCTION_PATHS = (
+    "/openapi.json",
+    "/docs",
+    "/redoc",
+    "/api/dev/reset-demo-data",
+)
+
+
+def fetch_status(base_url: str, path: str) -> int:
+    request = Request(
+        f"{base_url.rstrip('/')}{path}",
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "SubsMarket production smoke",
+        },
+    )
+    try:
+        with urlopen(request, timeout=15) as response:
+            return response.status
+    except HTTPError as exc:
+        return exc.code
+
+
+def validate_hidden_paths(statuses: dict[str, int]) -> list[str]:
+    return [
+        f"path should be hidden (404) but returned {status}: {path}"
+        for path, status in sorted(statuses.items())
+        if status != 404
+    ]
 
 
 def fetch_json(base_url: str, path: str) -> dict[str, Any]:
@@ -68,9 +98,11 @@ def main() -> None:
 
     health = fetch_json(base_url, "/health")
     ready = fetch_json(base_url, "/ready")
-    openapi = fetch_json(base_url, "/openapi.json")
-    problems = validate_openapi_paths(set(openapi.get("paths", {})))
-    problems.extend(validate_readiness(health, ready))
+    hidden_statuses = {
+        path: fetch_status(base_url, path) for path in HIDDEN_PRODUCTION_PATHS
+    }
+    problems = validate_readiness(health, ready)
+    problems.extend(validate_hidden_paths(hidden_statuses))
 
     payload = {
         "ok": not problems,

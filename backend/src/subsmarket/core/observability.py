@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 import os
 from typing import Any
 
@@ -22,13 +23,25 @@ def configure_sentry() -> bool:
     from sentry_sdk.integrations.fastapi import FastApiIntegration
     from sentry_sdk.integrations.sqlalchemy import SqlalchemyIntegration
 
+    fastapi_params = inspect.signature(FastApiIntegration.__init__).parameters.values()
+    supports_tx_style = any(
+        param.name == "transaction_style"
+        or param.kind is inspect.Parameter.VAR_KEYWORD
+        for param in fastapi_params
+    )
+    fastapi_integration = (
+        FastApiIntegration(transaction_style="endpoint")
+        if supports_tx_style
+        else FastApiIntegration()
+    )
+
     init_kwargs: dict[str, Any] = {
         "dsn": settings.sentry_dsn,
         "environment": settings.app_env,
         "send_default_pii": settings.sentry_send_default_pii,
         "traces_sample_rate": settings.sentry_traces_sample_rate,
         "integrations": [
-            FastApiIntegration(transaction_style="endpoint"),
+            fastapi_integration,
             SqlalchemyIntegration(),
         ],
     }

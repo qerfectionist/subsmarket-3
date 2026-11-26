@@ -12,7 +12,6 @@ from urllib.request import Request, urlopen
 DEFAULT_PATHS = (
     "/health",
     "/ready",
-    "/api/catalog/family-services?status=active",
 )
 
 

@@ -9,6 +9,7 @@ from subsmarket.catalog.schemas import CatalogImportResult, FamilyServiceOut
 from subsmarket.catalog.service import import_family_services, list_family_services
 from subsmarket.core.config import settings
 from subsmarket.core.database import get_db
+from subsmarket.identity.telegram import parse_telegram_user
 
 router = APIRouter(prefix="/api/catalog", tags=["catalog"])
 
@@ -33,6 +34,7 @@ def get_family_services(
     category: str | None = Query(default=None),
     family_type: str | None = Query(default=None),
     db: Session = Depends(get_db),
+    _telegram_user=Depends(parse_telegram_user),
 ) -> list[FamilyServiceOut]:
     return list_family_services(
         db,
