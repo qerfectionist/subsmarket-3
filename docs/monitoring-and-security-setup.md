@@ -209,6 +209,7 @@ values are:
 SENTRY_DSN=<project DSN>
 SENTRY_TRACES_SAMPLE_RATE=0
 SENTRY_SEND_DEFAULT_PII=false
+SENTRY_RELEASE=<optional-release-name-or-commit>
 ```
 
 No Sentry auth token is required for the backend integration. Verify event
@@ -273,5 +274,4 @@ than frontend UI polish:
   payments, reminders, or notification dispatch;
 - Render logs should not show connection-pool exhaustion or repeated database
   timeouts;
-- GitHub background jobs should keep sending the heartbeat after successful
-  due-job and notification runs.
+- Cloudflare Worker scheduler (`ops/cloudflare-jobs-scheduler`) and Healthchecks.io should keep reporting successful due-job and notification runs every 5 minutes (with `.github/workflows/subsmarket-jobs.yml` as fallback).

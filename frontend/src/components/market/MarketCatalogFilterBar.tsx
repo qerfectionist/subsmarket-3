@@ -109,7 +109,7 @@ export function MarketCatalogFilterBar({
           <button
             type="button"
             data-testid="market-price-sort-button"
-            className={`sm-market-filter-chip${priceSort !== "fast" ? " is-active" : ""}`}
+            className={`sm-market-filter-chip${priceSort !== "all" ? " is-active" : ""}`}
             aria-haspopup="menu"
             aria-expanded={openFilterMenu === "price"}
             aria-controls="market-price-sort-menu"
@@ -121,34 +121,32 @@ export function MarketCatalogFilterBar({
             <span data-testid="market-price-sort-label">{activePriceSort.label}</span>
           </button>
         ) : null}
-        {openFilterMenu === "catalog" ? (
-          <FilterMenu
-            id="market-category-filter-menu"
-            label={familyType === "tariff" ? "Оператор" : "Категория сервиса"}
-            options={catalogFilterMenuOptions}
-            selectedValue={effectiveCatalogFilter}
-            testIdPrefix="market-category-option"
-            onSelect={value => {
-              onSelectCatalogFilter(value as CatalogFilter);
-              setOpenFilterMenu(null);
-              scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
-            }}
-          />
-        ) : null}
-        {openFilterMenu === "price" ? (
-          <FilterMenu
-            id="market-price-sort-menu"
-            label="Порядок объявлений"
-            options={priceSortOptions}
-            selectedValue={priceSort}
-            testIdPrefix="market-price-option"
-            onSelect={value => {
-              onSelectPriceSort(value as PriceSort);
-              setOpenFilterMenu(null);
-              scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
-            }}
-          />
-        ) : null}
+        <FilterMenu
+          id="market-category-filter-menu"
+          label={familyType === "tariff" ? "Оператор" : "Категория сервиса"}
+          open={openFilterMenu === "catalog"}
+          options={catalogFilterMenuOptions}
+          selectedValue={effectiveCatalogFilter}
+          testIdPrefix="market-category-option"
+          onSelect={value => {
+            onSelectCatalogFilter(value as CatalogFilter);
+            setOpenFilterMenu(null);
+            scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+          }}
+        />
+        <FilterMenu
+          id="market-price-sort-menu"
+          label="Порядок объявлений"
+          open={openFilterMenu === "price"}
+          options={priceSortOptions}
+          selectedValue={priceSort}
+          testIdPrefix="market-price-option"
+          onSelect={value => {
+            onSelectPriceSort(value as PriceSort);
+            setOpenFilterMenu(null);
+            scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+          }}
+        />
       </div>
     </div>
   );

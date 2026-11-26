@@ -779,3 +779,241 @@ def test_price_insight_uses_other_sellers_active_listings(
     ).json()
     assert reduced["sample_size"] == 4
     assert reduced["median_price_per_gb_kzt"] is None
+
+
+def test_listing_view_counter_deduplicates_buyers_and_ignores_owner(
+    client: TestClient,
+    tele2: MarketplaceOperator,
+) -> None:
+    seller = auth_headers(710091, "views_gb_seller")
+    buyer_one = auth_headers(710092, "views_gb_buyer1")
+    buyer_two = auth_headers(710093, "views_gb_buyer2")
+    listing = create_listing(client, seller, key="views-gb-create")
+    listing_id = listing["id"]
+
+    # Owner viewing own listing never increments views_count.
+    for _ in range(2):
+        owner_view = client.get(
+            f"/api/marketplace/listings/{listing_id}", headers=seller
+        )
+        assert owner_view.status_code == 200
+        assert owner_view.json()["views_count"] == 0
+
+    # Repeated GETs from the same buyer count as 1 unique view and stay hidden to buyer.
+    for _ in range(3):
+        first_buyer_view = client.get(
+            f"/api/marketplace/listings/{listing_id}", headers=buyer_one
+        )
+        assert first_buyer_view.status_code == 200
+        assert first_buyer_view.json()["views_count"] == 0
+
+    second_buyer_view = client.get(
+        f"/api/marketplace/listings/{listing_id}", headers=buyer_two
+    )
+    assert second_buyer_view.status_code == 200
+
+    owner_after = client.get(
+        f"/api/marketplace/listings/{listing_id}", headers=seller
+    )
+    assert owner_after.status_code == 200
+    assert owner_after.json()["views_count"] == 2
+
+
+def test_gb_max_gb_can_only_decrease_and_auto_depletes_on_sold(
+    client: TestClient,
+    db: Session,
+    tele2: MarketplaceOperator,
+) -> None:
+    seller = auth_headers(710095, "deplete_seller")
+    buyer_one = auth_headers(710096, "deplete_buyer1")
+    buyer_two = auth_headers(710097, "deplete_buyer2")
+    buyer_three = auth_headers(710098, "deplete_buyer3")
+
+    created = client.post(
+        "/api/marketplace/listings",
+        headers={**seller, "Idempotency-Key": "deplete-create"},
+        json={
+            "operator_slug": "tele2",
+            "sale_mode": "per_gb",
+            "price_per_gb_kzt": 100,
+            "max_gb": 10,
+        },
+    )
+    assert created.status_code == 201, created.text
+    listing_id = created.json()["id"]
+
+    inc = client.patch(
+        f"/api/marketplace/listings/{listing_id}",
+        headers=seller,
+        json={"max_gb": 15},
+    )
+    assert inc.status_code == 409
+    assert inc.json()["detail"] == "MARKETPLACE_MAX_GB_INCREASE_FORBIDDEN"
+
+    unlimited = client.patch(
+        f"/api/marketplace/listings/{listing_id}",
+        headers=seller,
+        json={"max_gb": None},
+    )
+    assert unlimited.status_code == 409
+    assert unlimited.json()["detail"] == "MARKETPLACE_MAX_GB_INCREASE_FORBIDDEN"
+
+    dec = client.patch(
+        f"/api/marketplace/listings/{listing_id}",
+        headers=seller,
+        json={"max_gb": 8},
+    )
+    assert dec.status_code == 200
+    assert dec.json()["max_gb"] == 8
+
+    req1 = client.post(
+        f"/api/marketplace/listings/{listing_id}/requests",
+        headers=buyer_one,
+        json={"amount_gb": "5"},
+    ).json()
+    req2 = client.post(
+        f"/api/marketplace/listings/{listing_id}/requests",
+        headers=buyer_two,
+        json={"amount_gb": "6"},
+    ).json()
+
+    assert (
+        client.post(
+            f"/api/marketplace/requests/{req1['id']}/accept", headers=seller
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/api/marketplace/requests/{req1['id']}/close",
+            headers=seller,
+            json={"outcome": "sold"},
+        ).status_code
+        == 200
+    )
+
+    after_first = client.get(
+        f"/api/marketplace/listings/{listing_id}", headers=seller
+    ).json()
+    assert after_first["status"] == "active"
+    assert after_first["max_gb"] == 3
+    assert db.get(MarketplaceListingRequest, UUID(req2["id"])).status == "expired"
+
+    req3 = client.post(
+        f"/api/marketplace/listings/{listing_id}/requests",
+        headers=buyer_three,
+        json={"amount_gb": "3"},
+    ).json()
+    assert (
+        client.post(
+            f"/api/marketplace/requests/{req3['id']}/accept", headers=seller
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/api/marketplace/requests/{req3['id']}/close",
+            headers=seller,
+            json={"outcome": "sold"},
+        ).status_code
+        == 200
+    )
+
+    exhausted = client.get(
+        f"/api/marketplace/listings/{listing_id}", headers=seller
+    ).json()
+    assert exhausted["status"] == "archived"
+
+
+def test_gb_bundle_listing_exact_amount_locked_volume_and_auto_archive(
+    client: TestClient,
+    db: Session,
+    tele2: MarketplaceOperator,
+) -> None:
+    seller = auth_headers(710101, "bundle_seller")
+    buyer_one = auth_headers(710102, "bundle_buyer1")
+    buyer_two = auth_headers(710103, "bundle_buyer2")
+
+    created = client.post(
+        "/api/marketplace/listings",
+        headers={**seller, "Idempotency-Key": "bundle-create"},
+        json={
+            "operator_slug": "tele2",
+            "sale_mode": "bundle",
+            "bundle_price_kzt": 500,
+            "max_gb": 10,
+        },
+    )
+    assert created.status_code == 201, created.text
+    listing = created.json()
+    listing_id = listing["id"]
+    assert listing["sale_mode"] == "bundle"
+    assert listing["bundle_price_kzt"] == 500
+    assert listing["price_per_gb_kzt"] == 50
+    assert listing["max_gb"] == 10
+
+    mode_change = client.patch(
+        f"/api/marketplace/listings/{listing_id}",
+        headers=seller,
+        json={"sale_mode": "per_gb"},
+    )
+    assert mode_change.status_code == 409
+    assert mode_change.json()["detail"] == "MARKETPLACE_LISTING_SALE_MODE_IMMUTABLE"
+
+    vol_change = client.patch(
+        f"/api/marketplace/listings/{listing_id}",
+        headers=seller,
+        json={"max_gb": 5},
+    )
+    assert vol_change.status_code == 409
+    assert vol_change.json()["detail"] == "MARKETPLACE_BUNDLE_AMOUNT_IMMUTABLE"
+
+    price_change = client.patch(
+        f"/api/marketplace/listings/{listing_id}",
+        headers=seller,
+        json={"bundle_price_kzt": 600},
+    )
+    assert price_change.status_code == 200
+    assert price_change.json()["bundle_price_kzt"] == 600
+    assert price_change.json()["price_per_gb_kzt"] == 60
+
+    partial = client.post(
+        f"/api/marketplace/listings/{listing_id}/requests",
+        headers=buyer_one,
+        json={"amount_gb": "5"},
+    )
+    assert partial.status_code == 422
+    assert partial.json()["detail"] == "MARKETPLACE_BUNDLE_EXACT_AMOUNT_REQUIRED"
+
+    req1 = client.post(
+        f"/api/marketplace/listings/{listing_id}/requests",
+        headers=buyer_one,
+        json={"amount_gb": "10"},
+    )
+    assert req1.status_code == 201
+    assert req1.json()["total_price_kzt"] == 600
+    req2 = client.post(
+        f"/api/marketplace/listings/{listing_id}/requests",
+        headers=buyer_two,
+        json={"amount_gb": "10"},
+    ).json()
+
+    assert (
+        client.post(
+            f"/api/marketplace/requests/{req1.json()['id']}/accept", headers=seller
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/api/marketplace/requests/{req1.json()['id']}/close",
+            headers=seller,
+            json={"outcome": "sold"},
+        ).status_code
+        == 200
+    )
+    after = client.get(
+        f"/api/marketplace/listings/{listing_id}", headers=seller
+    ).json()
+    assert after["status"] == "archived"
+    assert db.get(MarketplaceListingRequest, UUID(req2["id"])).status == "expired"

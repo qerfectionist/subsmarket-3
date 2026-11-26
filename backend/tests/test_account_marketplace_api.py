@@ -291,7 +291,7 @@ def test_services_list_official_plans_only(
         "code": "plus",
         "name": "Plus",
         "full_name": "ChatGPT Plus",
-        "periods": [1],
+        "periods": [1, 3, 12],
     }
     assert services["chatgpt"]["deliveries"] == ["own_account", "ready_account"]
     assert "чат" in services["chatgpt"]["keywords"]
@@ -353,20 +353,30 @@ def test_listing_rejects_free_text_and_unofficial_plans(
     assert gift.json()["title"] == "Telegram Premium в подарок · 3 месяца"
 
 
-def test_update_changes_plan_and_title(
+def test_update_allows_price_only_and_locks_plan_terms(
     client: TestClient, chatgpt: MarketplaceAccountService
 ) -> None:
     seller = auth_headers(51004, "plans_editor")
     listing = create_listing(client, seller)
-    response = client.patch(
+    blocked = client.patch(
         f"{LISTINGS}/{listing['id']}",
-        headers={**seller, "Idempotency-Key": "plans-update"},
+        headers={**seller, "Idempotency-Key": "plans-update-blocked"},
         json={"plan_code": "pro-200", "delivery": "ready_account", "price_kzt": 99000},
     )
-    assert response.status_code == 200, response.text
-    body = response.json()
-    assert body["title"] == "ChatGPT Pro 200 · 1 месяц, готовый аккаунт"
-    assert body["price_kzt"] == 99000
+    assert blocked.status_code == 409, blocked.text
+    assert blocked.json()["detail"] == "ACCOUNT_LISTING_TERMS_IMMUTABLE"
+
+    price_only = client.patch(
+        f"{LISTINGS}/{listing['id']}",
+        headers={**seller, "Idempotency-Key": "plans-update-price"},
+        json={"price_kzt": 4490},
+    )
+    assert price_only.status_code == 200, price_only.text
+    body = price_only.json()
+    assert body["title"] == "ChatGPT Plus · 1 месяц, на аккаунт покупателя"
+    assert body["plan_code"] == "plus"
+    assert body["delivery"] == "own_account"
+    assert body["price_kzt"] == 4490
 
 
 def test_legacy_listing_needs_full_plan_to_change_it(
@@ -411,3 +421,28 @@ def test_legacy_listing_needs_full_plan_to_change_it(
     assert full.status_code == 200, full.text
     assert full.json()["title"] == "ChatGPT Go · 1 месяц, на аккаунт покупателя"
     assert full.json()["description"] is None
+
+
+def test_account_listing_view_counter_deduplicates_buyers_and_ignores_owner(
+    client: TestClient, chatgpt: MarketplaceAccountService
+) -> None:
+    seller = auth_headers(51006, "views_acc_seller")
+    buyer_one = auth_headers(51007, "views_acc_buyer1")
+    buyer_two = auth_headers(51008, "views_acc_buyer2")
+    listing = create_listing(client, seller)
+    listing_id = listing["id"]
+
+    owner_view = client.get(f"{LISTINGS}/{listing_id}", headers=seller)
+    assert owner_view.status_code == 200
+    assert owner_view.json()["views_count"] == 0
+
+    for _ in range(3):
+        first = client.get(f"{LISTINGS}/{listing_id}", headers=buyer_one)
+        assert first.status_code == 200
+        assert first.json()["views_count"] == 0
+
+    assert client.get(f"{LISTINGS}/{listing_id}", headers=buyer_two).status_code == 200
+
+    owner_after = client.get(f"{LISTINGS}/{listing_id}", headers=seller)
+    assert owner_after.status_code == 200
+    assert owner_after.json()["views_count"] == 2

@@ -10,6 +10,6 @@
 
 3. **Git Worktree Operations**:
    - For isolated feature branches:
-     - `wt-new <branch>` -> creates and checks out branch in adjacent folder.
-     - `wt-list` -> lists active worktrees.
-     - `wt-remove <path>` -> safely cleans up worktree after merge.
+     - `git worktree add <path> <branch>` -> creates and checks out branch in adjacent folder.
+     - `git worktree list` -> lists active worktrees.
+     - `git worktree remove <path>` -> safely cleans up worktree after merge.

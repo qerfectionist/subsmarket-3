@@ -1,0 +1,280 @@
+/* Profile management sheets, settings rows (no borders), and author chip trigger. */
+
+.sm-profile-group-card {
+  background: var(--app-surface);
+  border: 0;
+  border-radius: 20px;
+  corner-shape: round;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sm-profile-group-card.is-sheet {
+  background: transparent;
+  gap: 8px;
+}
+
+.sm-profile-list-row,
+button.sm-profile-list-row {
+  width: 100%;
+  border: 0;
+  border-radius: 16px;
+  background: var(--app-surface-inset);
+  color: var(--app-text);
+  font-family: inherit;
+  text-align: left;
+  min-height: 62px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+button.sm-profile-list-row:active:not(:disabled) {
+  transform: scale(0.985);
+  background: var(--app-secondary-bg);
+}
+
+.sm-profile-row-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--app-secondary-bg);
+  color: var(--app-text);
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  overflow: hidden;
+}
+
+.sm-profile-row-icon.is-bank img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sm-profile-row-icon.is-sync {
+  color: var(--app-info, #64d2ff);
+}
+
+.sm-profile-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sm-profile-row-main strong {
+  display: block;
+  font-size: var(--app-size-card);
+  font-weight: var(--app-weight-semibold);
+  line-height: var(--app-leading-card);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sm-profile-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sm-profile-chev {
+  color: var(--app-muted);
+  display: grid;
+  place-items: center;
+}
+
+/* Sheets */
+.sm-profile-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: max(20px, var(--app-safe-area-bottom, env(safe-area-inset-bottom, 20px)));
+}
+
+.sm-profile-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sm-profile-sheet-head h2 {
+  margin: 0;
+  font-size: var(--app-size-section);
+  font-weight: var(--app-weight-semibold);
+}
+
+button.sm-profile-sheet-close {
+  width: 30px;
+  min-height: 30px !important;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--app-secondary-bg);
+  color: var(--app-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.sm-profile-bio-form,
+.sm-profile-payout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sm-profile-bio-form textarea {
+  width: 100%;
+  resize: none;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 0;
+  background: var(--app-surface-inset);
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: var(--app-size-input);
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+.sm-profile-bio-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+}
+
+.sm-profile-input-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sm-profile-input-field > span {
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+}
+
+.sm-profile-input-field > input,
+.sm-profile-phone-box {
+  height: 46px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--app-surface-inset);
+  color: var(--app-text);
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: var(--app-size-input);
+  box-sizing: border-box;
+}
+
+.sm-profile-phone-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sm-profile-phone-prefix {
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.sm-profile-phone-box input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: var(--app-size-input);
+  outline: none;
+}
+
+.sm-profile-field-error {
+  margin: 0;
+  font-size: var(--app-size-label);
+  color: var(--app-danger, #ff453a);
+}
+
+.sm-profile-sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+button.sm-profile-sheet-save {
+  width: 100%;
+  min-height: 46px !important;
+  height: 46px;
+}
+
+button.sm-profile-text-btn,
+button.sm-profile-danger-text-btn {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+  cursor: pointer;
+  padding: 6px;
+}
+
+button.sm-profile-text-btn {
+  color: var(--app-muted);
+}
+
+button.sm-profile-danger-text-btn {
+  color: var(--app-danger, #ff453a);
+}
+
+/* Clickable author chip inside detail screens */
+button.sm-profile-author-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 2px 4px 2px 6px;
+  margin: -4px -4px -4px 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--app-text);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+button.sm-profile-author-trigger:active {
+  background: var(--app-surface-inset);
+}
+
+.sm-profile-author-chev {
+  color: var(--app-muted);
+}
+
+/* Loading skeletons */
+.sm-profile-skeleton-block {
+  height: 92px;
+  border-radius: 20px;
+  background: var(--app-surface);
+}
+
+.sm-profile-skeleton-row {
+  height: 180px;
+  border-radius: 20px;
+  background: var(--app-surface);
+}

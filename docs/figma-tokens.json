@@ -10,7 +10,7 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-bg",
       "values": {
-        "Dark": "#0f0f10",
+        "Dark": "#08080a",
         "Light": "#f2f2f7"
       }
     },
@@ -37,7 +37,7 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-surface-inset",
       "values": {
-        "Dark": "#151516",
+        "Dark": "#131315",
         "Light": "#f2f2f7"
       }
     },
@@ -379,8 +379,8 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-action-banner-border",
       "values": {
-        "Dark": "rgb(255 255 255 / 10%)",
-        "Light": "rgb(28 28 30 / 10%)"
+        "Dark": "rgb(255 255 255 / 12%)",
+        "Light": "rgb(28 28 30 / 12%)"
       }
     },
     {
@@ -388,8 +388,8 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-action-banner-shadow",
       "values": {
-        "Dark": "0 10px 28px rgb(0 0 0 / 24%), inset 0 1px 0 rgb(255 255 255 / 10%)",
-        "Light": "0 10px 28px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / 70%)"
+        "Dark": "0 10px 28px rgb(0 0 0 / 24%)",
+        "Light": "0 10px 28px rgb(0 0 0 / 12%)"
       }
     },
     {
@@ -402,12 +402,12 @@
       }
     },
     {
-      "name": "color/control/border",
-      "resolvedType": "COLOR",
+      "name": "misc/control/border",
+      "resolvedType": "STRING",
       "description": "CSS variable --app-control-border",
       "values": {
-        "Dark": "rgb(255 255 255 / 9%)",
-        "Light": "rgb(28 28 30 / 10%)"
+        "Dark": "transparent",
+        "Light": "transparent"
       }
     },
     {
@@ -415,7 +415,7 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-control-shadow",
       "values": {
-        "Dark": "0 6px 18px rgb(0 0 0 / 16%), inset 0 1px 0 rgb(255 255 255 / 7%)",
+        "Dark": "0 6px 18px rgb(0 0 0 / 16%), inset 0 1px 0 rgb(255 255 255 / 10%)",
         "Light": "0 6px 18px rgb(0 0 0 / 8%), inset 0 1px 0 rgb(255 255 255 / 75%)"
       }
     },
@@ -451,8 +451,8 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-nav-active-shadow",
       "values": {
-        "Dark": "inset 0 1px 0 rgb(255 255 255 / 10%), 0 2px 8px rgb(0 0 0 / 12%)",
-        "Light": "inset 0 1px 0 rgb(255 255 255 / 85%), 0 2px 8px rgb(0 0 0 / 8%)"
+        "Dark": "0 1px 3px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
+        "Light": "0 1px 3px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9)"
       }
     },
     {
@@ -469,7 +469,7 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-nav-fade-color",
       "values": {
-        "Dark": "#000000",
+        "Dark": "var(--app-bg, #08080a)",
         "Light": "var(--app-bg)"
       }
     },
@@ -913,7 +913,7 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-bg",
       "values": {
-        "Dark": "#0f0f10",
+        "Dark": "#08080a",
         "Light": "#f2f2f7"
       }
     },
@@ -940,7 +940,7 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-surface-inset",
       "values": {
-        "Dark": "#151516",
+        "Dark": "#131315",
         "Light": "#f2f2f7"
       }
     },
@@ -1282,8 +1282,8 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-action-banner-border",
       "values": {
-        "Dark": "rgb(255 255 255 / 10%)",
-        "Light": "rgb(28 28 30 / 10%)"
+        "Dark": "rgb(255 255 255 / 12%)",
+        "Light": "rgb(28 28 30 / 12%)"
       }
     },
     {
@@ -1291,8 +1291,8 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-action-banner-shadow",
       "values": {
-        "Dark": "0 10px 28px rgb(0 0 0 / 24%), inset 0 1px 0 rgb(255 255 255 / 10%)",
-        "Light": "0 10px 28px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / 70%)"
+        "Dark": "0 10px 28px rgb(0 0 0 / 24%)",
+        "Light": "0 10px 28px rgb(0 0 0 / 12%)"
       }
     },
     {
@@ -1305,12 +1305,12 @@
       }
     },
     {
-      "name": "color/control/border",
-      "resolvedType": "COLOR",
+      "name": "misc/control/border",
+      "resolvedType": "STRING",
       "description": "CSS variable --app-control-border",
       "values": {
-        "Dark": "rgb(255 255 255 / 9%)",
-        "Light": "rgb(28 28 30 / 10%)"
+        "Dark": "transparent",
+        "Light": "transparent"
       }
     },
     {
@@ -1318,7 +1318,7 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-control-shadow",
       "values": {
-        "Dark": "0 6px 18px rgb(0 0 0 / 16%), inset 0 1px 0 rgb(255 255 255 / 7%)",
+        "Dark": "0 6px 18px rgb(0 0 0 / 16%), inset 0 1px 0 rgb(255 255 255 / 10%)",
         "Light": "0 6px 18px rgb(0 0 0 / 8%), inset 0 1px 0 rgb(255 255 255 / 75%)"
       }
     },
@@ -1354,8 +1354,8 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-nav-active-shadow",
       "values": {
-        "Dark": "inset 0 1px 0 rgb(255 255 255 / 10%), 0 2px 8px rgb(0 0 0 / 12%)",
-        "Light": "inset 0 1px 0 rgb(255 255 255 / 85%), 0 2px 8px rgb(0 0 0 / 8%)"
+        "Dark": "0 1px 3px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
+        "Light": "0 1px 3px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9)"
       }
     },
     {
@@ -1372,7 +1372,7 @@
       "resolvedType": "COLOR",
       "description": "CSS variable --app-nav-fade-color",
       "values": {
-        "Dark": "#000000",
+        "Dark": "var(--app-bg, #08080a)",
         "Light": "var(--app-bg)"
       }
     },

@@ -7,8 +7,8 @@ export function ServiceLogo({
   serviceName,
   familyType,
   size = 44,
-  loading = "lazy",
-  decoding = "async"
+  loading = "eager",
+  decoding = "sync"
 }: {
   serviceSlug?: string | null;
   serviceName?: string | null;
@@ -36,6 +36,7 @@ export function ServiceLogo({
       data-monochrome-source={isMonochrome ? "dark" : undefined}
       style={{
         backgroundColor: "transparent",
+        flexShrink: 0,
         height: size,
         width: size
       }}
@@ -43,11 +44,15 @@ export function ServiceLogo({
     >
       {logoSrc && failedSrc !== logoSrc ? (
         <img
+          key={logoSrc}
           className="service-logo-image"
           src={logoSrc}
           alt=""
+          width={size}
+          height={size}
           loading={loading}
           decoding={decoding}
+          draggable={false}
           onError={() => setFailedSrc(logoSrc)}
         />
       ) : brand.monogram === "📱" ? (

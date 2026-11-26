@@ -3,6 +3,7 @@ import { Button as AppButton } from "../components/ui";
 import { CreateShell } from "../components/CreateCategoryPicker";
 import { CreateFamilyServiceStep } from "../components/families/CreateFamilyServiceStep";
 import { CreateFamilyTermsStep } from "../components/families/CreateFamilyTermsStep";
+import { CreateTariffServiceStep } from "../components/families/CreateTariffServiceStep";
 import type { PreviewOwner } from "../components/families/CreateFamilyPreview";
 import { CreateFamilyPayoutStep } from "../components/families/CreateFamilyPayoutStep";
 import { PAYOUT_START, payoutDone, type PayoutProgress } from "../components/families/createPayoutParts";
@@ -34,8 +35,10 @@ export function CreateFamilyScreen({
   onPickService,
   initialStep = "service",
   initialPayoutProgress = PAYOUT_START,
+  compactInfoHints = false,
   onWizardChange,
   owner,
+  isTrustedOrganizer = false,
   onBack,
   onChangeForm,
   onSubmit
@@ -50,10 +53,13 @@ export function CreateFamilyScreen({
   initialStep?: CreateStep;
   /** How far «Выплата» was walked, when a saved draft is resumed. */
   initialPayoutProgress?: PayoutProgress;
+  /** Collapse repeat payout info hints to `!` icon after initial creations. */
+  compactInfoHints?: boolean;
   /** Reports the furthest step reached and «Выплата» progress, so the draft keeps them too. */
   onWizardChange?: (state: { step: CreateStep; progress: PayoutProgress }) => void;
   /** The organiser as the Market card on step 2 shows them. */
   owner: PreviewOwner;
+  isTrustedOrganizer?: boolean;
   onBack: () => void;
   onChangeForm: Dispatch<SetStateAction<FamilyCreate>>;
   onSubmit: (event: FormEvent) => void;
@@ -80,11 +86,17 @@ export function CreateFamilyScreen({
     (payoutProgress.stage >= 1 ? 1 : 0) + (payoutProgress.stage >= 2 ? 1 : 0) + (payoutProgress.chat ? 1 : 0);
   const stepIndex = CREATE_STEPS.findIndex((item) => item.id === step);
   const isLast = step === "payout";
-  const blocked = stepHasErrors(step, errors) || (isLast && (busy !== null || !payoutDone(payoutProgress)));
+  const tariffStepNeedsPlan =
+    familyType === "tariff" && step === "service" && Boolean(errors.plan_name);
+  const blocked =
+    stepHasErrors(step, errors) ||
+    tariffStepNeedsPlan ||
+    (isLast && (busy !== null || !payoutDone(payoutProgress)));
   const hint = fixHint(stepErrorFields(step, errors), isLast ? "создать семью" : "продолжить");
 
   function goTo(next: CreateStep) {
     setStep(next);
+    document.querySelector(".app-shell")?.scrollTo({ top: 0, left: 0, behavior: "auto" });
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }
 
@@ -147,14 +159,23 @@ export function CreateFamilyScreen({
           onSubmit={handleFormSubmit}
         >
           {step === "service" ? (
-            <CreateFamilyServiceStep
-              services={services.filter((item) =>
-                familyType === "tariff" ? item.family_type === "tariff" : item.family_type !== "tariff"
-              )}
-              selectedId={createForm.service_id}
-              onPick={onPickService}
-              onClear={() => onChangeForm((current) => ({ ...current, service_id: "" }))}
-            />
+            familyType === "tariff" ? (
+              <CreateTariffServiceStep
+                services={services.filter((item) => item.family_type === "tariff")}
+                selectedId={createForm.service_id}
+                form={createForm}
+                onPickOperator={onPickService}
+                onClearOperator={() => onChangeForm((current) => ({ ...current, service_id: "" }))}
+                onChangeForm={onChangeForm}
+              />
+            ) : (
+              <CreateFamilyServiceStep
+                services={services.filter((item) => item.family_type !== "tariff")}
+                selectedId={createForm.service_id}
+                onPick={onPickService}
+                onClear={() => onChangeForm((current) => ({ ...current, service_id: "" }))}
+              />
+            )
           ) : null}
           {step === "terms" && service ? (
             <CreateFamilyTermsStep
@@ -163,6 +184,7 @@ export function CreateFamilyScreen({
               service={service}
               showAllErrors={attempted.has("terms")}
               owner={owner}
+              isTrustedOrganizer={isTrustedOrganizer}
               onChangeForm={onChangeForm}
             />
           ) : null}
@@ -174,8 +196,8 @@ export function CreateFamilyScreen({
               owner={owner}
               showAllErrors={attempted.has("payout")}
               progress={payoutProgress}
+              compactInfoHints={compactInfoHints}
               onProgress={setPayoutProgress}
-              onEditTerms={() => goTo("terms")}
               onChangeForm={onChangeForm}
             />
           ) : null}

@@ -1,84 +1,238 @@
-/* Sell GB: operator tiles, maximum and price, operator rules, preview. */
-.gb-operator-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+/* Sell GB (CreateFamily-aligned craft) + shared .gb-preview/.gb-pay-first used by AccountsListingForm. */
+.sm-market-screen.create-form-screen {
+  gap: 0;
 }
 
-.gb-form .gb-operator-tile {
-  position: relative;
+.create-screen .gb-form:not(.account-form) {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 56px;
-  padding: 8px;
-  border: 2px solid transparent;
-  border-radius: var(--app-radius-md);
-  background: var(--app-secondary-bg);
-  color: var(--app-text);
-  font: inherit;
-  font-size: var(--app-size-caption);
-  box-shadow: none;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: calc(
+    var(--app-viewport-stable-height, 100dvh) - 88px - var(--app-inset-top, 0px) -
+      (var(--app-nav-height) + 40px + var(--app-inset-bottom, 0px))
+  );
+  padding: 0;
+  overscroll-behavior: none;
 }
 
-.gb-form .gb-operator-tile[aria-checked="true"] {
-  border-color: var(--app-text);
-  font-weight: var(--app-weight-semibold);
+[data-keyboard-open] .create-screen .gb-form:not(.account-form) {
+  min-height: 0;
 }
 
-.gb-form .gb-operator-tile:disabled {
-  opacity: .4;
+.create-screen .gb-form:not(.account-form) > .listing-form-footer {
+  margin-top: auto;
+  padding: 12px 0;
 }
 
-.gb-operator-check {
-  position: absolute;
-  top: -6px;
-  right: -6px;
+[data-keyboard-open] .create-screen .gb-form:not(.account-form) > .listing-form-footer {
+  position: static;
+}
+
+[data-keyboard-open] .create-screen .gb-form:not(.account-form) > .listing-form-footer::before {
+  display: none;
+}
+
+/* Operator segmented control: reuses .create-segment without wireframe box borders. */
+.gb-operator-segment .create-segment-option {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--app-text);
-  color: var(--app-accent-text);
-}
-
-.gb-form-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-items: start;
-}
-
-.gb-operator-rules {
-  display: grid;
   gap: 6px;
-  padding: 12px 14px;
-  border-radius: var(--app-radius-md);
-  background: var(--app-surface-inset);
-  font-size: var(--app-size-caption);
-  line-height: var(--app-leading-caption);
 }
 
-.gb-operator-rules p {
+.gb-operator-segment .create-segment-option .service-logo {
+  flex: none;
+  opacity: 0.62;
+  transition: opacity 0.2s ease;
+}
+
+.gb-operator-segment .create-segment-option .service-logo-image {
+  width: 78%;
+  height: 78%;
+}
+
+.gb-operator-segment .create-segment-option[aria-checked="true"] .service-logo {
+  opacity: 1;
+}
+
+.gb-operator-segment .create-segment-option:disabled:not([aria-checked="true"]) {
+  opacity: 0.35;
+}
+
+/* Hero Price (AmountField-aligned): centered large numeric input + ₸ + calm market insight. */
+.gb-amount-block {
+  display: grid;
+  gap: 4px;
+}
+
+:is(.app-shell, .market-shell) .gb-form .gb-amount-block > label.create-amount {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding-block: 4px 0;
+  text-align: center;
+}
+
+.gb-amount-sizer {
+  position: relative;
+  display: inline-block;
+}
+
+.gb-amount-mirror {
+  display: block;
+  visibility: hidden;
+  padding-inline: 2px;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  white-space: pre;
+  pointer-events: none;
+}
+
+:is(.app-shell, .market-shell) .gb-form .gb-amount-sizer input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  outline: none;
+  text-align: center;
+}
+
+.gb-amount-block .create-amount-value input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.gb-amount-block .create-amount-value input[type="number"]::-webkit-inner-spin-button,
+.gb-amount-block .create-amount-value input[type="number"]::-webkit-outer-spin-button {
   margin: 0;
+  -webkit-appearance: none;
 }
 
-.gb-operator-rules-title {
+:is(.app-shell, .market-shell) .gb-form .gb-price-insight,
+:is(.app-shell, .market-shell) .gb-form .gb-price-insight.neutral {
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--app-muted);
   font-size: var(--app-size-label);
-  font-weight: var(--app-weight-semibold);
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  line-height: var(--app-leading-label);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
-.gb-operator-rules a {
+:is(.app-shell, .market-shell) .gb-form .gb-price-insight.ok {
+  color: var(--app-success, #30d158);
+}
+
+:is(.app-shell, .market-shell) .gb-form .gb-price-insight.high {
+  color: var(--app-warning, #ffd60a);
+}
+
+/* Override .create-screen .gb-form label specificity so row title keeps 16px body size. */
+:is(.app-shell, .market-shell) .gb-form .create-terms-row-copy > label {
+  display: block;
+  margin: 0;
+  color: var(--app-text);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+  line-height: inherit;
+  cursor: pointer;
+}
+
+/* Operator rules: expandable row in the same iOS settings group, never a wall of text. */
+.create-terms-group .create-terms-row.gb-rules-row {
+  display: grid;
+  gap: 0;
+  min-height: 0;
+  padding: 0;
+  scroll-margin-bottom: calc(var(--app-nav-height, 64px) + 124px + var(--app-inset-bottom, 0px));
+}
+
+:is(.app-shell, .market-shell) button.gb-rules-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 11px 14px 11px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--app-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+:is(.app-shell, .market-shell) button.gb-rules-trigger:active {
+  background: color-mix(in srgb, var(--app-text) 5%, transparent);
+}
+
+.gb-rules-chevron {
+  flex: none;
+  color: var(--app-muted);
+  opacity: 0.72;
+  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.gb-rules-trigger[aria-expanded="true"] .gb-rules-chevron {
+  transform: rotate(90deg);
+}
+
+.gb-rules-panel .gb-operator-rules {
+  display: grid;
+  gap: 8px;
+  padding: 2px 16px 14px;
   color: var(--app-muted);
   font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
 }
 
+:is(.app-shell, .market-shell) .gb-operator-rules p {
+  margin: 0;
+  color: var(--app-muted);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-regular);
+  line-height: var(--app-leading-label);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.app-shell, .market-shell) .gb-operator-rules a {
+  justify-self: start;
+  margin-top: 2px;
+  color: var(--app-link, var(--app-info));
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+  line-height: var(--app-leading-label);
+  text-decoration: none;
+}
+
+:is(.app-shell, .market-shell) .gb-form p.gb-pay-note {
+  margin: -6px 0 4px;
+  padding-inline: 4px;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  text-align: center;
+}
+
+.gb-detail-max {
+  color: var(--app-muted);
+  font-size: var(--app-size-caption);
+}
+
+/* Shared listing preview & safety note (still used by AccountsListingForm). */
 .gb-preview {
   display: flex;
   align-items: center;
@@ -101,11 +255,6 @@
   font-size: var(--app-size-label);
 }
 
-.gb-preview-caption {
-  letter-spacing: .04em;
-  text-transform: uppercase;
-}
-
 .gb-preview-price {
   display: grid;
   flex: 0 0 auto;
@@ -115,9 +264,9 @@
 
 .gb-preview-price strong {
   font-size: var(--app-size-section);
+  font-variant-numeric: tabular-nums;
 }
 
-.gb-operator-deadline,
 .gb-pay-first {
   margin: 0;
   padding: 10px 14px;
@@ -132,26 +281,9 @@
   color: var(--app-text);
 }
 
-.gb-detail-max {
-  color: var(--app-muted);
-  font-size: var(--app-size-caption);
-}
-
-.gb-form .create-stepper > button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--app-surface-inset);
-  color: var(--app-text);
-  box-shadow: none;
-}
-
-.gb-form .create-stepper > button:disabled {
-  color: var(--app-muted);
-  opacity: .5;
+@media (prefers-reduced-motion: reduce) {
+  .gb-operator-segment .create-segment-option .service-logo,
+  .gb-rules-chevron {
+    transition: none;
+  }
 }

@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -7,6 +8,8 @@ import {
 } from "react";
 import { Button as AppButton } from "../components/ui";
 import {
+  CalendarFlowChip,
+  CalendarNearestChip,
   FamilyRoleChip,
   MyAccountListingsSection,
   MyFamilyFilterChip,
@@ -18,6 +21,7 @@ import {
   myFamilyFilterOptions,
   myFamilyRoleFilterOptions,
   myProductScopeOrder,
+  type CalendarFlowFilter,
   type MyFamilyFilter,
   type MyFamilyRoleFilter,
   type MyProductScope
@@ -25,14 +29,17 @@ import {
 import { ScrollToTopButton } from "../components/ScrollToTopButton";
 import { SystemSymbol } from "../components/SystemSymbol";
 import { EmptyState, Panel, ProductScopeSwitch } from "../components/layout";
-import { FamilyListSkeleton } from "../components/skeleton";
+import { FamilyListSkeleton, SubscriptionCardSkeleton } from "../components/skeleton";
 import { useMyAccountListings, useMyMarketplaceListings } from "../hooks/useApi";
 import { useFeedSnap } from "../hooks/useFeedSnap";
+import { useEventIndicator } from "../hooks/useEventIndicator";
 import type {
+  AccountListing,
   FamilyMember,
   FamilyMemberRemovalReason,
   FamilyPayment,
   FamilyRequest,
+  MarketplaceListing,
   MyFamily,
   OwnerFamilyDetails,
   PaymentRequisite
@@ -96,11 +103,18 @@ export type MyFamiliesScreenProps = {
   ) => Promise<unknown>;
   onChangeProductScope: (scope: MyProductScope) => void;
   onOpenAccountListing: (listingId: string) => void;
+  onEditAccountListing?: (listing: AccountListing) => void;
+  onRepeatAccountListing?: (listing: AccountListing) => void;
   onCreateAccountListing: () => void;
   onOpenGigabytesListing: (listingId: string) => void;
+  onEditGigabytesListing?: (listing: MarketplaceListing) => void;
+  onRepeatGigabytesListing?: (listing: MarketplaceListing) => void;
   onCreateGigabytesListing: () => void;
   onCreateFamily?: () => void;
   onOpenMarket?: () => void;
+  focusedAccountListingId?: string | null;
+  focusedGigabytesListingId?: string | null;
+  focusedListingNonce?: number;
 };
 
 export function MyFamiliesScreen({
@@ -140,17 +154,28 @@ export function MyFamiliesScreen({
   onRecordPrepayment,
   onChangeProductScope,
   onOpenAccountListing,
+  onEditAccountListing,
+  onRepeatAccountListing,
   onCreateAccountListing,
   onOpenGigabytesListing,
+  onEditGigabytesListing,
+  onRepeatGigabytesListing,
   onCreateGigabytesListing,
   onCreateFamily,
-  onOpenMarket
+  onOpenMarket,
+  focusedAccountListingId = null,
+  focusedGigabytesListingId = null,
+  focusedListingNonce = 0
 }: MyFamiliesScreenProps) {
   const [familyRoleFilter, setFamilyRoleFilter] = useState<MyFamilyRoleFilter>("all");
   const [familyFilter, setFamilyFilter] = useState<MyFamilyFilter>("all");
+  const [calendarFlow, setCalendarFlow] = useState<CalendarFlowFilter>("all");
+  const [calendarJumpNonce, setCalendarJumpNonce] = useState(0);
+  const [calendarSummary, setCalendarSummary] = useState({ eventCount: 0, isAwayFromNearest: false });
   const [searchTerm, setSearchTerm] = useState("");
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isArchiveOpen, setIsArchiveOpen] = useState(false);
   const scopeSwitchRef = useRef<HTMLDivElement | null>(null);
 
   function handleScopePositionChange(position: number, isDragging: boolean) {
@@ -171,6 +196,7 @@ export function MyFamiliesScreen({
       prevScopeRef.current = myProductScope;
       if (myProductScope !== "families") setIsCalendarOpen(false);
       setIsHistoryOpen(false);
+      setIsArchiveOpen(false);
       setSearchTerm("");
     }
   }, [myProductScope]);
@@ -194,6 +220,28 @@ export function MyFamiliesScreen({
     (item) =>
       (familyRoleFilter === "all" || item.membership.role === familyRoleFilter) &&
       (familyFilter === "all" || item.family.family_type === familyFilter)
+  );
+
+  const calendarFamilies = useMemo(() => {
+    if (calendarFlow === "expense") {
+      return families.filter((item) => item.membership.role === "member");
+    }
+    if (calendarFlow === "income") {
+      return families.filter((item) => item.membership.role === "owner");
+    }
+    return families;
+  }, [calendarFlow, families]);
+
+  const handleCalendarSummaryChange = useCallback(
+    (summary: { eventCount: number; isAwayFromNearest: boolean }) => {
+      setCalendarSummary((prev) =>
+        prev.eventCount === summary.eventCount &&
+        prev.isAwayFromNearest === summary.isAwayFromNearest
+          ? prev
+          : summary
+      );
+    },
+    []
   );
 
   const myAccountListingsQuery = useMyAccountListings(true);
@@ -221,6 +269,46 @@ export function MyFamiliesScreen({
     });
   }, [myGigabytesListings, searchTerm]);
 
+  const familyPaymentDates = filteredFamilies
+    .filter(
+      (item) =>
+        ["active", "full", "closing"].includes(item.family.status) &&
+        Boolean(item.family.next_payment_date)
+    )
+    .map((item) => `${item.family.id}:${item.family.next_payment_date}`)
+    .sort()
+    .join(";");
+  const calendarSig = familyPaymentDates.length > 0 ? familyPaymentDates : null;
+  const accountsSig =
+    myAccountListings.length > 0
+      ? (myAccountListings[0].id || String(myAccountListings.length))
+      : null;
+  const gigabytesSig =
+    myGigabytesListings.length > 0
+      ? (myGigabytesListings[0].id || String(myGigabytesListings.length))
+      : null;
+  const archivedAccounts = myAccountListings.filter((item) => item.status === "archived");
+  const archivedGigabytes = myGigabytesListings.filter((item) => item.status === "archived");
+  const accountsArchiveSig =
+    archivedAccounts.length > 0
+      ? archivedAccounts.map((item) => item.id).sort().join(";")
+      : null;
+  const gigabytesArchiveSig =
+    archivedGigabytes.length > 0
+      ? archivedGigabytes.map((item) => item.id).sort().join(";")
+      : null;
+
+  const { hasUnread: hasUnreadCalendar, markSeen: markCalendarSeen } =
+    useEventIndicator("subsmarket_calendar_seen", calendarSig);
+  const { hasUnread: hasUnreadAccounts, markSeen: markAccountsSeen } =
+    useEventIndicator("subsmarket_accounts_orders_seen", accountsSig);
+  const { hasUnread: hasUnreadGigabytes, markSeen: markGigabytesSeen } =
+    useEventIndicator("subsmarket_gigabytes_orders_seen", gigabytesSig);
+  const { hasUnread: hasUnreadAccountArchive, markSeen: markAccountArchiveSeen } =
+    useEventIndicator("subsmarket_accounts_archive_seen", accountsArchiveSig);
+  const { hasUnread: hasUnreadGigabytesArchive, markSeen: markGigabytesArchiveSeen } =
+    useEventIndicator("subsmarket_gigabytes_archive_seen", gigabytesArchiveSig);
+
   const showFilteredFamiliesEmptyState =
     families.length > 0 &&
     (familyRoleFilter !== "all" || familyFilter !== "all" || Boolean(searchTerm.trim())) &&
@@ -234,6 +322,15 @@ export function MyFamiliesScreen({
   });
 
   const renderFamilySection = () => {
+    if (isLoading && families.length === 0) {
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {[0, 1, 2].map((idx) => (
+            <SubscriptionCardSkeleton key={idx} />
+          ))}
+        </div>
+      );
+    }
     return (
       <div
         className="my-feed-scroll"
@@ -305,20 +402,19 @@ export function MyFamiliesScreen({
                 {isLoadingMoreFamilies ? "Загружаем семьи..." : "Показать ещё семьи"}
               </AppButton>
             ) : null}
-            {filteredFamilies.length > 0 && (
-              <ScrollToTopButton
-                containerRef={familiesFeedSnap.containerRef}
-                testId="my-families-scroll-to-top-btn"
-              />
-            )}
           </>
         )}
       </div>
     );
   };
 
+  const hasFocusedEntry = Boolean(focusedAccountListingId || focusedGigabytesListingId);
+
   return (
-    <div className="my-screen" data-testid="my-screen">
+    <div
+      className={`my-screen${hasFocusedEntry ? " my-screen--focused-entry" : ""}`}
+      data-testid="my-screen"
+    >
       {loadError && onRetry && (
         <div className="panel error-panel" data-testid="my-load-error">
           <p>Не удалось обновить список семей</p>
@@ -336,9 +432,36 @@ export function MyFamiliesScreen({
           <MyScreenContextAction
             scope={myProductScope}
             isCalendarOpen={isCalendarOpen}
-            onToggleCalendar={() => setIsCalendarOpen((open) => !open)}
+            onToggleCalendar={() => {
+              markCalendarSeen();
+              setIsCalendarOpen((open) => !open);
+            }}
             isHistoryOpen={isHistoryOpen}
-            onToggleHistory={() => setIsHistoryOpen((open) => !open)}
+            onToggleHistory={() => {
+              setIsArchiveOpen(false);
+              if (myProductScope === "accounts") markAccountsSeen();
+              else markGigabytesSeen();
+              setIsHistoryOpen((open) => !open);
+            }}
+            isArchiveOpen={isArchiveOpen}
+            onToggleArchive={() => {
+              setIsHistoryOpen(false);
+              if (myProductScope === "accounts") markAccountArchiveSeen();
+              else markGigabytesArchiveSeen();
+              setIsArchiveOpen((open) => !open);
+            }}
+            hasEvents={
+              myProductScope === "families"
+                ? hasUnreadCalendar
+                : myProductScope === "accounts"
+                  ? hasUnreadAccounts
+                  : hasUnreadGigabytes
+            }
+            hasUnreadArchive={
+              myProductScope === "accounts"
+                ? hasUnreadAccountArchive
+                : hasUnreadGigabytesArchive
+            }
           />
         }
       >
@@ -366,9 +489,16 @@ export function MyFamiliesScreen({
                   onResetSearch={() => setSearchTerm("")}
                   query={myAccountListingsQuery}
                   onOpenListing={onOpenAccountListing}
+                  onEditListing={onEditAccountListing}
+                  onRepeatListing={onRepeatAccountListing}
                   onCreateListing={onCreateAccountListing}
                   onOpenMarket={onOpenMarket}
                   isHistoryOpen={isHistoryOpen}
+                  onCloseHistory={() => setIsHistoryOpen(false)}
+                  isArchiveOpen={isArchiveOpen}
+                  onCloseArchive={() => setIsArchiveOpen(false)}
+                  focusedListingId={focusedAccountListingId}
+                  focusedListingNonce={focusedListingNonce}
                 />
               );
             }
@@ -381,9 +511,16 @@ export function MyFamiliesScreen({
                   onResetSearch={() => setSearchTerm("")}
                   listingsQuery={myGigabytesListingsQuery}
                   onOpenListing={onOpenGigabytesListing}
+                  onEditListing={onEditGigabytesListing}
+                  onRepeatListing={onRepeatGigabytesListing}
                   onCreateListing={onCreateGigabytesListing}
                   onOpenMarket={onOpenMarket}
                   isHistoryOpen={isHistoryOpen}
+                  onCloseHistory={() => setIsHistoryOpen(false)}
+                  isArchiveOpen={isArchiveOpen}
+                  onCloseArchive={() => setIsArchiveOpen(false)}
+                  focusedListingId={focusedGigabytesListingId}
+                  focusedListingNonce={focusedListingNonce}
                 />
               );
             }
@@ -391,11 +528,32 @@ export function MyFamiliesScreen({
               <>
                 <div className="my-family-filter-row">
                   <div className="my-family-section-heading">
-                    <h2 className="my-family-section-title">Семьи</h2>
-                    <span className="my-family-section-count">{filteredFamilies.length}</span>
+                    <h2 className="my-family-section-title">
+                      {isCalendarOpen ? "Платежи" : "Семьи"}
+                    </h2>
+                    <span className="my-family-section-count">
+                      {isCalendarOpen ? calendarSummary.eventCount : filteredFamilies.length}
+                    </span>
                   </div>
-                  <MyFamilyFilterChip value={familyFilter} onChange={setFamilyFilter} />
-                  <FamilyRoleChip value={familyRoleFilter} onChange={setFamilyRoleFilter} />
+                  <div
+                    key={isCalendarOpen ? "calendar-chips" : "list-chips"}
+                    className="my-family-filter-chips-swap"
+                  >
+                    {isCalendarOpen ? (
+                      <>
+                        <CalendarFlowChip value={calendarFlow} onChange={setCalendarFlow} />
+                        <CalendarNearestChip
+                          isAwayFromNearest={calendarSummary.isAwayFromNearest}
+                          onJumpNearest={() => setCalendarJumpNonce((n) => n + 1)}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <MyFamilyFilterChip value={familyFilter} onChange={setFamilyFilter} />
+                        <FamilyRoleChip value={familyRoleFilter} onChange={setFamilyRoleFilter} />
+                      </>
+                    )}
+                  </div>
                 </div>
                 <div
                   id="my-family-calendar"
@@ -404,11 +562,30 @@ export function MyFamiliesScreen({
                   inert={!isCalendarOpen}
                 >
                   <div className="my-calendar-disclosure-content">
-                    <PaymentCalendar families={filteredFamilies} />
+                    <PaymentCalendar
+                      families={calendarFamilies}
+                      isOpen={isCalendarOpen}
+                      jumpToNearestNonce={calendarJumpNonce}
+                      onSummaryChange={handleCalendarSummaryChange}
+                    />
                   </div>
                 </div>
-                <div className="my-feed-wrap">
+                <div
+                  className="my-feed-wrap"
+                  onClickCapture={(event) => {
+                    if (!isCalendarOpen) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setIsCalendarOpen(false);
+                  }}
+                >
                   {renderFamilySection()}
+                  {filteredFamilies.length > 0 && (
+                    <ScrollToTopButton
+                      containerRef={familiesFeedSnap.containerRef}
+                      testId="my-families-scroll-to-top-btn"
+                    />
+                  )}
                 </div>
               </>
             );

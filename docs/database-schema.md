@@ -10,7 +10,7 @@
 ```sql
 user_status = active | restricted
 
-family_status = active | full | closing | closed
+family_status = pending_review | active | full | closing | closed | rejected
 family_period = monthly | yearly
 
 family_member_role = owner | member
@@ -40,6 +40,9 @@ users (
   first_name text not null,
   last_name text,
   photo_url text,
+  public_name text unique,
+  bio text check (bio is null or length(bio) <= 140),
+  is_trusted_organizer boolean not null default false,
   status user_status not null default 'active',
   created_at timestamptz not null,
   updated_at timestamptz not null
@@ -51,6 +54,25 @@ users (
 - `username` обязателен;
 - телефон пользователя не хранится;
 - Telegram-профиль обновляется при входе.
+
+## user_ratings
+
+```sql
+user_ratings (
+  id uuid primary key,
+  rater_user_id uuid not null references users(id) on delete cascade,
+  ratee_user_id uuid not null references users(id) on delete cascade,
+  deal_kind text not null check (deal_kind in ('family_member', 'marketplace_gb', 'marketplace_account')),
+  deal_id uuid not null,
+  score int not null check (score between 1 and 5),
+  created_at timestamptz not null,
+  updated_at timestamptz not null,
+  check (rater_user_id <> ratee_user_id),
+  unique (rater_user_id, deal_kind, deal_id)
+)
+```
+
+Индекс: `create index user_ratings_ratee_idx on user_ratings(ratee_user_id);`
 
 ## family_services
 
@@ -87,6 +109,7 @@ families (
   owner_user_id uuid not null references users(id),
   family_type text not null,
   plan_name text,
+  full_speed_gb int,
   status family_status not null,
   period family_period not null,
   max_members int not null,
@@ -99,11 +122,13 @@ families (
   next_payment_date date not null,
   description text,
   owner_rules text,
+  is_search_visible boolean not null default true,
   availability_confirmed_at timestamptz,
   availability_expires_at timestamptz,
   price_updated_at timestamptz,
   closing_started_at timestamptz,
   closes_at timestamptz,
+  payment_proof_verified_at timestamptz,
   created_at timestamptz not null,
   updated_at timestamptz not null
 )
@@ -159,9 +184,10 @@ create index families_search_availability_idx
 ```sql
 family_payment_requisites (
   id uuid primary key,
-  family_id uuid not null unique references families(id),
+  family_id uuid not null unique references families(id) on delete cascade,
   bank text not null,
   encrypted_phone text not null,
+  encrypted_recipient_name text,
   created_at timestamptz not null,
   updated_at timestamptz not null
 )
@@ -171,7 +197,7 @@ family_payment_requisites (
 
 - `bank in ('kaspi', 'halyk', 'freedom', 'jusan')`;
 - номер карты и IBAN не принимаются;
-- телефон хранится только как зашифрованный платежный реквизит владельца;
+- телефон и опциональное имя получателя хранятся в зашифрованном виде как платёжный реквизит владельца;
 - реквизит не используется для входа, поиска или связи.
 
 ## family_members
@@ -179,12 +205,15 @@ family_payment_requisites (
 ```sql
 family_members (
   id uuid primary key,
-  family_id uuid not null references families(id),
+  family_id uuid not null references families(id) on delete cascade,
   user_id uuid not null references users(id),
   role family_member_role not null,
   status family_member_status not null,
   joined_at timestamptz not null,
   access_provided_at timestamptz,
+  join_contact_kind text,
+  encrypted_join_contact text,
+  access_issue_reported_at timestamptz,
   access_confirmed_at timestamptz,
   removal_reason text,
   left_at timestamptz,
@@ -230,10 +259,12 @@ create index family_members_family_status_joined_idx
 ```sql
 family_requests (
   id uuid primary key,
-  family_id uuid not null references families(id),
+  family_id uuid not null references families(id) on delete cascade,
   user_id uuid not null references users(id),
   status family_request_status not null,
   cancel_reason family_request_cancel_reason,
+  join_contact_kind text,
+  encrypted_join_contact text,
   created_at timestamptz not null,
   expires_at timestamptz not null,
   decided_at timestamptz,
@@ -472,7 +503,7 @@ create index family_audit_action_created_idx
 family_invites (
   id uuid primary key,
   family_id uuid not null references families(id) on delete cascade,
-  code text not null unique,
+  code text not null unique check (length(code) = 6),
   status text not null check (status in ('active', 'revoked')),
   revoked_reason text,
   created_at timestamptz not null,
@@ -480,10 +511,69 @@ family_invites (
 )
 ```
 
-Only one active code is allowed per family through a partial unique index.
+Инвайт-код строго 6 цифр (`\d{6}`). Only one active code is allowed per family through a partial unique index.
 Revoked codes remain in history and are never assigned to another family.
 `families.is_search_visible` controls only general discovery; invite resolution
 still applies family status, capacity, request restrictions, and owner approval.
+
+## family_payment_proofs
+
+```sql
+family_payment_proofs (
+  id uuid primary key,
+  family_id uuid references families(id) on delete cascade,
+  uploader_user_id uuid not null references users(id),
+  content_type text not null,
+  file_size int not null,
+  sha256 text not null,
+  file_data bytea not null,
+  status text not null default 'uploaded',
+  reviewed_by_telegram_id bigint,
+  reviewed_at timestamptz,
+  rejection_reason text,
+  telegram_file_id text,
+  created_at timestamptz not null,
+  updated_at timestamptz not null
+)
+```
+
+Индексы:
+```sql
+create index family_payment_proofs_uploader_idx on family_payment_proofs(uploader_user_id, status);
+create index family_payment_proofs_status_idx on family_payment_proofs(status, created_at desc);
+```
+
+## family_chats
+
+```sql
+family_chats (
+  id uuid primary key,
+  family_id uuid not null unique references families(id) on delete cascade,
+  kind text not null check (kind in ('telegram', 'whatsapp')),
+  status text not null check (status in ('pending', 'connected')),
+  connect_token text not null unique,
+  telegram_chat_id bigint unique,
+  encrypted_invite_url text,
+  connected_at timestamptz,
+  created_at timestamptz not null,
+  updated_at timestamptz not null
+)
+```
+
+## public_name_pool
+
+```sql
+public_name_pool (
+  id integer primary key autoincrement,
+  name text not null unique,
+  modifier text not null,
+  mascot text not null,
+  assigned_user_id uuid unique references users(id) on delete set null,
+  assigned_at timestamptz
+)
+```
+
+Индекс: `create index public_name_pool_assignment_idx on public_name_pool(assigned_user_id, id);`
 
 ## idempotency_records
 
@@ -507,15 +597,11 @@ reused by Marketplace operations.
 
 ## Marketplace Engine: мобильные гигабайты
 
-Миграция `20260713_0023` добавляет модуль. Миграции `0024-0026` содержат
-раннюю модель учета остатка, `20260714_0027` окончательно переводит модуль
-в честную доску объявлений без неподтверждаемого склада, а `0028` гарантирует
-целое количество ГБ и на ранее созданных базах:
+Миграция `20260713_0023` добавляет модуль. Миграции `0024-0026` содержат раннюю модель учёта остатка, `20260714_0027` и `0028` закрепляют модель объявлений с целыми ГБ, а миграции `0037`, `0040` и `0043` добавляют дату доступности оператора, уникальные просмотры и пакетный формат:
 
-- `marketplace_operators` - активность оператора, официальная справка, источник и дата проверки;
-- `marketplace_listings` - продавец, оператор, цена за 1 ГБ, описание, статус,
-  срок, `published_at` для честного порядка публикации и отметка отправленного
-  предупреждения об окончании текущего периода;
+- `marketplace_operators` - активность оператора (`is_active`), `min_lot_gb`, `max_lot_gb`, `amount_step_gb`, `validity_days`, `fee_note`, `conditions`, `source_url`, `verified_at`, `available_until`;
+- `marketplace_listings` - продавец, оператор, `sale_mode` (`per_gb` | `bundle`), `price_per_gb_kzt`, `bundle_price_kzt`, `max_gb`, описание, статус, `views_count`, `published_at`, `expires_at`, `expiry_reminder_sent_at`;
+- `marketplace_listing_views` - уникальные просмотры `(listing_id, viewer_user_id)`;
 - `marketplace_listing_requests` - покупатель, статус, выбранный объем,
   снимок цены и итог `sold|not_sold`.
 
@@ -524,11 +610,11 @@ reused by Marketplace operations.
 
 Ключевые гарантии БД:
 
-- положительная цена за 1 ГБ и ограниченная длина описания;
+- положительная цена за 1 ГБ, ограничение для `bundle` (`bundle_price_kzt > 0` и `max_gb >= 1`), `views_count >= 0` и длина описания <= 300;
 - одно управляемое объявление продавца на одного оператора;
 - один активный запрос покупателя на одно объявление через частичный unique index;
 - индексы каталога, объявлений продавца, заявок покупателя и входящих заявок;
-- внешние ключи используют `RESTRICT`, чтобы не удалять историю каскадом;
+- внешние ключи заявок используют `RESTRICT`, таблиц просмотров — `CASCADE`;
 - RLS включен, роли Supabase `anon` и `authenticated` не имеют прямого доступа.
 
 Marketplace доступен только через backend API и не имеет внешних ключей на
@@ -536,14 +622,11 @@ Marketplace доступен только через backend API и не име�
 
 ## Marketplace Engine: аккаунты
 
-Миграция `20260720_0030` добавляет отдельные таблицы:
+Миграция `20260720_0030` добавляет отдельные таблицы, `20261028_0038` вводит структурированный каталог на 26 сервисов, а `20261111_0040` добавляет счётчик просмотров:
 
-- `marketplace_account_services` - справочник ChatGPT, Gemini, Grok, Canva;
-- `marketplace_account_listings` - продавец, сервис, название предложения,
-  цена, описание, статус и 30-дневный срок. Миграция `20261028_0038` добавляет
-  `plan_code`, `period_months` (1, 3, 6 или 12) и `delivery`
-  (`own_account|ready_account`) и новые сервисы каталога. Название строится из
-  тарифа; `description` остаётся только у старых объявлений;
+- `marketplace_account_services` - справочник 26 официальных сервисов из `account_catalog.py`;
+- `marketplace_account_listings` - продавец, сервис, серверное название, `price_kzt`, `plan_code`, `period_months` (`1, 3, 6, 12`), `delivery` (`own_account|ready_account`), `views_count`, статус и 30-дневный срок (`description` сохраняется только у старых строк);
+- `marketplace_account_listing_views` - уникальные просмотры `(listing_id, viewer_user_id)`;
 - `marketplace_account_requests` - покупатель, снимок объявления, состояние
   контакта и результат `sold|not_sold`.
 

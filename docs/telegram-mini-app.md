@@ -15,8 +15,9 @@ runtime behavior.
 
 - Load the official Telegram WebApp script in `frontend/index.html`.
 - On startup call `Telegram.WebApp.ready()` and `expand()`.
-- Use Telegram theme values for app background, surfaces, text, accent buttons,
-  bottom bar, and destructive actions.
+- Default to the Deep Obsidian dark theme (`#08080a` / `#131315`), applying
+  Telegram `themeParams` only when Telegram is in dark scheme and dark preview is
+  active (see `docs/design-system.md`).
 - Respect viewport and safe-area values for top padding and bottom navigation.
 - Use Telegram BackButton on internal screens:
   - hidden on `Маркет` (корневой экран);
@@ -27,8 +28,9 @@ runtime behavior.
   - success after completed action;
   - error after failed action.
 - Keep the in-app bottom navigation because SubsMarket has multiple permanent
-  product sections. Telegram MainButton can be added later for single final
-  actions, such as submitting a multi-step create form.
+  product sections. Use Telegram MainButton for single primary form/detail
+  actions inside Telegram WebView (`CreateFamilyScreen`, `FamilyCreatedScreen`,
+  `FamilyDetailsScreen`, `AccountsListingForm`).
 
 ## Backend rules
 
@@ -44,10 +46,16 @@ runtime behavior.
 - Do not store user phone numbers from Telegram.
 - Require username before allowing family actions.
 
-## Bot entrypoint
+## Bot entrypoint and moderation
 
-- The bot is a thin entrypoint, not a second product UI.
-- `/start` sends a short SubsMarket intro and a Mini App button.
+- The bot is not a full conversational product UI, though it handles targeted
+  stateful flows alongside Mini App deep links:
+  - private `/start` sends a short SubsMarket intro and a Mini App button;
+  - group `/start <connect_token>` and `migrate_to_chat_id` bind/migrate
+    `FamilyChat`;
+  - inline callbacks `mod_approve:<family_id>` / `mod_reject:<family_id>`
+    moderate yearly families for `TELEGRAM_ADMIN_IDS`;
+  - admin commands `/verify` and `/unverify` toggle `User.is_trusted_organizer`.
 - Telegram webhooks are received at `/api/telegram/webhook`.
 - Production webhook requests must include `X-Telegram-Bot-Api-Secret-Token`
   matching `TELEGRAM_WEBHOOK_SECRET`.

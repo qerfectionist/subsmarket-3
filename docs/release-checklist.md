@@ -15,8 +15,10 @@ Pass condition:
 - backend lint passes;
 - backend compile passes;
 - backend tests pass;
+- error labels sync passes (`check:error-labels`);
 - frontend build passes;
 - Playwright E2E passes;
+- scheduler check passes (`scheduler:check`);
 - diff check has no real whitespace errors.
 
 Windows LF/CRLF warnings are acceptable.
@@ -94,7 +96,7 @@ If time is short, at least test family creation and request creation.
 
 Verify:
 
-- UptimeRobot monitor for `https://api.subsmarket.xyz/health` is green;
+- Healthchecks.io heartbeat monitor and API uptime monitor for `https://api.subsmarket.xyz/health` are green;
 - GitHub uptime workflow exists: `.github/workflows/uptime-check.yml`;
 - GitHub background jobs workflow exists: `.github/workflows/subsmarket-jobs.yml`;
 - `/api/internal/jobs/health` returns `status=ok`;

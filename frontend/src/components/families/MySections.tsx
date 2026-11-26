@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { gsap } from "gsap";
 import { Button as AppButton, useToast } from "../ui";
 import { ScrollToTopButton } from "../ScrollToTopButton";
-import { AccountListingCard, GigabytesListingCard } from "../ListingCard";
+import { MyExpandableAccountCard, MyExpandableGigabytesCard } from "./MyExpandableListingCard";
+import { MyListingsArchiveSection } from "./MyListingsArchiveSection";
 import { FamilyTradeRequestCard } from "../TradeRequestCard";
 import { AsyncContent } from "../AsyncContent";
 import { SystemSymbol, type SystemSymbolName } from "../SystemSymbol";
@@ -12,14 +13,18 @@ import { FamilyListSkeleton } from "../skeleton";
 import { useFeedSnap } from "../../hooks/useFeedSnap";
 import {
   useAccountRequests,
+  useArchiveAccountListing,
+  useArchiveMarketplaceListing,
   useMarketplaceRequests,
   useRemindAccountRequest,
   useRemindMarketplaceRequest,
+  useRenewAccountListing,
+  useRenewMarketplaceListing,
   useMyAccountListings,
   useMyMarketplaceListings
 } from "../../hooks/useApi";
-import { formatDate } from "../../format";
-import { openTelegramUser, triggerTelegramNotification } from "../../telegram";
+import { formatDate, formatError } from "../../format";
+import { openTelegramUser, showTelegramConfirm, triggerTelegramNotification } from "../../telegram";
 import type {
   AccountListing,
   AccountRequest,
@@ -373,6 +378,69 @@ export function MyHistorySection({
   );
 }
 
+function useFocusedExpandableListing(
+  focusedListingId: string | null | undefined,
+  focusedListingNonce: number | undefined,
+  containerRef: { current: HTMLElement | null },
+  setStatusFilter: (next: MyAccountStatusFilter) => void,
+  setExpandedId: (id: string | null) => void
+) {
+  useEffect(() => {
+    if (!focusedListingId) return;
+    setStatusFilter("all");
+    setExpandedId(null);
+
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+
+    let didScroll = false;
+    const scrollToFocusedCard = () => {
+      const container = containerRef.current;
+      if (!container) return false;
+      const escapedId =
+        typeof CSS !== "undefined" && typeof CSS.escape === "function"
+          ? CSS.escape(focusedListingId)
+          : focusedListingId.replace(/"/g, '\\"');
+      const card = container.querySelector<HTMLElement>(`[data-listing-id="${escapedId}"]`);
+      if (!card) return false;
+      const containerRect = container.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      const targetTop = container.scrollTop + (cardRect.top - containerRect.top);
+      container.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: reducedMotion ? "auto" : "smooth"
+      });
+      return true;
+    };
+
+    const scrollTimer = window.setTimeout(() => {
+      didScroll = scrollToFocusedCard();
+    }, reducedMotion ? 0 : 40);
+
+    const expandTimer = window.setTimeout(() => {
+      if (!didScroll) scrollToFocusedCard();
+      setExpandedId(focusedListingId);
+    }, reducedMotion ? 0 : 190);
+
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(expandTimer);
+    };
+  }, [containerRef, focusedListingId, focusedListingNonce, setExpandedId, setStatusFilter]);
+}
+
+function historyBackdropProps(isHistoryOpen: boolean, onCloseHistory?: () => void) {
+  if (!isHistoryOpen || !onCloseHistory) return undefined;
+  return {
+    onClickCapture: (event: ReactMouseEvent<HTMLElement>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      onCloseHistory();
+    }
+  };
+}
+
 export function MyAccountListingsSection({
   listings,
   rawCount = 0,
@@ -380,9 +448,16 @@ export function MyAccountListingsSection({
   onResetSearch,
   query,
   onOpenListing,
+  onEditListing,
+  onRepeatListing,
   onCreateListing,
   onOpenMarket,
-  isHistoryOpen = false
+  isHistoryOpen = false,
+  onCloseHistory,
+  isArchiveOpen = false,
+  onCloseArchive,
+  focusedListingId = null,
+  focusedListingNonce = 0
 }: {
   listings: AccountListing[];
   rawCount?: number;
@@ -390,19 +465,79 @@ export function MyAccountListingsSection({
   onResetSearch?: () => void;
   query: MyAccountListingsQuery;
   onOpenListing: (listingId: string) => void;
+  onEditListing?: (listing: AccountListing) => void;
+  onRepeatListing?: (listing: AccountListing) => void;
   onCreateListing: () => void;
   onOpenMarket?: () => void;
   isHistoryOpen?: boolean;
+  onCloseHistory?: () => void;
+  isArchiveOpen?: boolean;
+  onCloseArchive?: () => void;
+  focusedListingId?: string | null;
+  focusedListingNonce?: number;
 }) {
   const [statusFilter, setStatusFilter] = useState<MyAccountStatusFilter>("all");
-  const filteredListings = listings.filter((item) => statusFilter === "all" || item.status === statusFilter);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const { toast } = useToast();
+  const renewListing = useRenewAccountListing();
+  const archiveListing = useArchiveAccountListing();
+  const activeListings = listings.filter((item) => item.status !== "archived");
+  const archivedListings = listings.filter((item) => item.status === "archived");
+  const filteredListings = activeListings.filter((item) => statusFilter === "all" || item.status === statusFilter);
   const activeIndex = myAccountStatusFilterOptions.findIndex((option) => option.value === statusFilter);
   const activeOption = myAccountStatusFilterOptions[activeIndex >= 0 ? activeIndex : 0];
+  const overlayOpen = isHistoryOpen || isArchiveOpen;
+  const backdropProps = historyBackdropProps(
+    overlayOpen,
+    isHistoryOpen ? onCloseHistory : onCloseArchive
+  );
 
   const feedSnap = useFeedSnap({
     enabled: true,
-    itemCount: filteredListings.length
+    itemCount: filteredListings.length,
+    tailCardTarget: "third",
+    cardSelector: ".my-expandable-card"
   });
+
+  useFocusedExpandableListing(
+    focusedListingId,
+    focusedListingNonce,
+    feedSnap.containerRef,
+    setStatusFilter,
+    setExpandedId
+  );
+
+  async function handleRenew(id: string) {
+    if (busyId) return;
+    try {
+      setBusyId(id);
+      await renewListing.mutateAsync(id);
+      toast.success({ title: "Срок продлён на 30 дней" });
+    } catch (err) {
+      toast.error({ title: formatError(err) });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleArchive(id: string) {
+    if (busyId) return;
+    const confirmed = await showTelegramConfirm(
+      "Убрать объявление окончательно? Неотвеченные заявки закроются."
+    );
+    if (!confirmed) return;
+    try {
+      setBusyId(id);
+      await archiveListing.mutateAsync(id);
+      setExpandedId((prev) => (prev === id ? null : prev));
+      toast.success({ title: "Объявление убрано" });
+    } catch (err) {
+      toast.error({ title: formatError(err) });
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   return (
     <AsyncContent query={query} label="Загружаем объявления...">
@@ -420,7 +555,28 @@ export function MyAccountListingsSection({
             />
           </div>
         </div>
-        <div data-testid="my-accounts-screen" className="my-accounts-header-scope">
+        <div
+          id="my-account-archive"
+          className={`my-history-disclosure${isArchiveOpen ? " is-open" : ""}`}
+          aria-hidden={!isArchiveOpen}
+          inert={!isArchiveOpen}
+        >
+          <div className="my-history-disclosure-content">
+            <MyListingsArchiveSection
+              scope="accounts"
+              isOpen={isArchiveOpen}
+              listings={archivedListings}
+              onOpenListing={onOpenListing}
+              onRepeatListing={onRepeatListing}
+              onCloseArchive={onCloseArchive}
+            />
+          </div>
+        </div>
+        <div
+          data-testid="my-accounts-screen"
+          className="my-accounts-header-scope"
+          {...backdropProps}
+        >
           <div className="my-family-filter-row my-generic-section-heading">
             <div className="my-family-section-heading">
               <h2 className="my-family-section-title">Аккаунты</h2>
@@ -444,17 +600,23 @@ export function MyAccountListingsSection({
             </div>
           </div>
         </div>
-        <div className="my-feed-wrap">
+        <div className="my-feed-wrap" {...backdropProps}>
           <div
             className="my-feed-scroll"
             ref={feedSnap.containerRef}
             {...feedSnap.scrollHandlers}
           >
-          {listings.length === 0 ? (
+          {activeListings.length === 0 ? (
             <EmptyState
               className="my-family-empty-state"
               icon={<SystemSymbol name={searchTerm.trim() ? "magnifyingglass" : "key"} size={32} />}
-              title={searchTerm.trim() ? "Ничего не найдено" : "Объявлений пока нет"}
+              title={
+                searchTerm.trim()
+                  ? "Ничего не найдено"
+                  : archivedListings.length > 0
+                    ? "Активных объявлений пока нет"
+                    : "Объявлений пока нет"
+              }
             >
               {searchTerm.trim() ? (
                 <>
@@ -487,12 +649,20 @@ export function MyAccountListingsSection({
           ) : (
             <div className="sm-market-family-list">
               {filteredListings.map((listing) => (
-                <AccountListingCard
+                <MyExpandableAccountCard
                   key={listing.id}
                   listing={listing}
-                  showStatus
-                  testId="my-account-listing-card"
-                  onClick={() => onOpenListing(listing.id)}
+                  expanded={expandedId === listing.id}
+                  busy={busyId === listing.id}
+                  onToggle={() =>
+                    setExpandedId((prev) => (prev === listing.id ? null : listing.id))
+                  }
+                  onEdit={(item) =>
+                    onEditListing ? onEditListing(item) : onOpenListing(item.id)
+                  }
+                  onRenew={(id) => void handleRenew(id)}
+                  onArchive={(id) => void handleArchive(id)}
+                  onRepeat={onRepeatListing}
                 />
               ))}
             </div>
@@ -508,13 +678,13 @@ export function MyAccountListingsSection({
               {query.isFetchingNextPage ? "Загружаем объявления..." : "Показать ещё объявления"}
             </AppButton>
           ) : null}
-          {filteredListings.length > 0 && (
-            <ScrollToTopButton
-              containerRef={feedSnap.containerRef}
-              testId="my-accounts-scroll-to-top-btn"
-            />
-          )}
         </div>
+        {filteredListings.length > 0 && (
+          <ScrollToTopButton
+            containerRef={feedSnap.containerRef}
+            testId="my-accounts-scroll-to-top-btn"
+          />
+        )}
       </div>
     </section>
     </AsyncContent>
@@ -528,9 +698,16 @@ export function MyGigabytesSection({
   onResetSearch,
   listingsQuery,
   onOpenListing,
+  onEditListing,
+  onRepeatListing,
   onCreateListing,
   onOpenMarket,
-  isHistoryOpen = false
+  isHistoryOpen = false,
+  onCloseHistory,
+  isArchiveOpen = false,
+  onCloseArchive,
+  focusedListingId = null,
+  focusedListingNonce = 0
 }: {
   listings: MarketplaceListing[];
   rawCount?: number;
@@ -538,12 +715,26 @@ export function MyGigabytesSection({
   onResetSearch?: () => void;
   listingsQuery: MyGigabytesListingsQuery;
   onOpenListing: (listingId: string) => void;
+  onEditListing?: (listing: MarketplaceListing) => void;
+  onRepeatListing?: (listing: MarketplaceListing) => void;
   onCreateListing: () => void;
   onOpenMarket?: () => void;
   isHistoryOpen?: boolean;
+  onCloseHistory?: () => void;
+  isArchiveOpen?: boolean;
+  onCloseArchive?: () => void;
+  focusedListingId?: string | null;
+  focusedListingNonce?: number;
 }) {
   const [statusFilter, setStatusFilter] = useState<MyAccountStatusFilter>("all");
-  const filteredListings = listings.filter(
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const { toast } = useToast();
+  const renewListing = useRenewMarketplaceListing();
+  const archiveListing = useArchiveMarketplaceListing();
+  const activeListings = listings.filter((item) => item.status !== "archived");
+  const archivedListings = listings.filter((item) => item.status === "archived");
+  const filteredListings = activeListings.filter(
     (item) => statusFilter === "all" || item.status === statusFilter
   );
   const activeStatusIndex = myAccountStatusFilterOptions.findIndex(
@@ -551,11 +742,57 @@ export function MyGigabytesSection({
   );
   const activeStatusOption =
     myAccountStatusFilterOptions[activeStatusIndex >= 0 ? activeStatusIndex : 0];
+  const overlayOpen = isHistoryOpen || isArchiveOpen;
+  const backdropProps = historyBackdropProps(
+    overlayOpen,
+    isHistoryOpen ? onCloseHistory : onCloseArchive
+  );
 
   const feedSnap = useFeedSnap({
     enabled: true,
-    itemCount: filteredListings.length
+    itemCount: filteredListings.length,
+    tailCardTarget: "third",
+    cardSelector: ".my-expandable-card"
   });
+
+  useFocusedExpandableListing(
+    focusedListingId,
+    focusedListingNonce,
+    feedSnap.containerRef,
+    setStatusFilter,
+    setExpandedId
+  );
+
+  async function handleRenew(id: string) {
+    if (busyId) return;
+    try {
+      setBusyId(id);
+      await renewListing.mutateAsync(id);
+      toast.success({ title: "Срок продлён на 7 дней" });
+    } catch (err) {
+      toast.error({ title: formatError(err) });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleArchive(id: string) {
+    if (busyId) return;
+    const confirmed = await showTelegramConfirm(
+      "Убрать объявление окончательно? Неотвеченные заявки закроются."
+    );
+    if (!confirmed) return;
+    try {
+      setBusyId(id);
+      await archiveListing.mutateAsync(id);
+      setExpandedId((prev) => (prev === id ? null : prev));
+      toast.success({ title: "Объявление убрано" });
+    } catch (err) {
+      toast.error({ title: formatError(err) });
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   return (
     <AsyncContent query={listingsQuery} label="Загружаем объявления...">
@@ -573,7 +810,27 @@ export function MyGigabytesSection({
             />
           </div>
         </div>
-        <div className="my-family-filter-row my-generic-section-heading">
+        <div
+          id="my-gigabytes-archive"
+          className={`my-history-disclosure${isArchiveOpen ? " is-open" : ""}`}
+          aria-hidden={!isArchiveOpen}
+          inert={!isArchiveOpen}
+        >
+          <div className="my-history-disclosure-content">
+            <MyListingsArchiveSection
+              scope="gigabytes"
+              isOpen={isArchiveOpen}
+              listings={archivedListings}
+              onOpenListing={onOpenListing}
+              onRepeatListing={onRepeatListing}
+              onCloseArchive={onCloseArchive}
+            />
+          </div>
+        </div>
+        <div
+          className="my-family-filter-row my-generic-section-heading"
+          {...backdropProps}
+        >
           <div className="my-family-section-heading">
             <h2 className="my-family-section-title">Гигабайты</h2>
             <span className="my-family-section-count">{filteredListings.length}</span>
@@ -599,17 +856,23 @@ export function MyGigabytesSection({
           </div>
         </div>
 
-        <div className="my-feed-wrap">
+        <div className="my-feed-wrap" {...backdropProps}>
           <div
             className="my-feed-scroll"
             ref={feedSnap.containerRef}
             {...feedSnap.scrollHandlers}
           >
-          {listings.length === 0 ? (
+          {activeListings.length === 0 ? (
             <EmptyState
               className="my-family-empty-state"
               icon={<SystemSymbol name={searchTerm.trim() ? "magnifyingglass" : "globe"} size={32} />}
-              title={searchTerm.trim() ? "Ничего не найдено" : "Объявлений пока нет"}
+              title={
+                searchTerm.trim()
+                  ? "Ничего не найдено"
+                  : archivedListings.length > 0
+                    ? "Активных объявлений пока нет"
+                    : "Объявлений пока нет"
+              }
             >
               {searchTerm.trim() ? (
                 <>
@@ -642,12 +905,20 @@ export function MyGigabytesSection({
           ) : (
             <div className="sm-market-family-list">
               {filteredListings.map((listing) => (
-                <GigabytesListingCard
+                <MyExpandableGigabytesCard
                   key={listing.id}
                   listing={listing}
-                  showStatus
-                  testId="my-gigabytes-listing-card"
-                  onClick={() => onOpenListing(listing.id)}
+                  expanded={expandedId === listing.id}
+                  busy={busyId === listing.id}
+                  onToggle={() =>
+                    setExpandedId((prev) => (prev === listing.id ? null : listing.id))
+                  }
+                  onEdit={(item) =>
+                    onEditListing ? onEditListing(item) : onOpenListing(item.id)
+                  }
+                  onRenew={(id) => void handleRenew(id)}
+                  onArchive={(id) => void handleArchive(id)}
+                  onRepeat={onRepeatListing}
                 />
               ))}
             </div>
@@ -664,13 +935,13 @@ export function MyGigabytesSection({
               {listingsQuery.isFetchingNextPage ? "Загружаем объявления..." : "Показать ещё объявления"}
             </AppButton>
           ) : null}
-          {filteredListings.length > 0 && (
-            <ScrollToTopButton
-              containerRef={feedSnap.containerRef}
-              testId="my-gigabytes-scroll-to-top-btn"
-            />
-          )}
         </div>
+        {filteredListings.length > 0 && (
+          <ScrollToTopButton
+            containerRef={feedSnap.containerRef}
+            testId="my-gigabytes-scroll-to-top-btn"
+          />
+        )}
       </div>
     </section>
     </AsyncContent>

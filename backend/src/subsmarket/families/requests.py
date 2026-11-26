@@ -40,6 +40,10 @@ def _get_joinable_family(
     family = db.scalar(select(Family).where(Family.id == family_id).with_for_update())
     if family is None:
         raise HTTPException(status_code=404, detail="FAMILY_NOT_FOUND")
+    if family.period == "yearly" and family.has_been_full:
+        raise HTTPException(
+            status_code=409, detail="YEARLY_FAMILY_RECRUITMENT_CLOSED"
+        )
     if family.status != "active" or family.active_members_count >= family.max_members:
         raise HTTPException(status_code=409, detail="FAMILY_NOT_JOINABLE")
     # A hidden family accepts requests only with its current invite code, so
@@ -135,6 +139,20 @@ def create_join_request(
             status_code=409,
             detail=f"У вас уже 3 активные заявки на {family.service.name}. "
             "Дождитесь ответа или отмените одну заявку.",
+        )
+
+    total_active_requests = (
+        db.scalar(
+            select(func.count(FamilyRequest.id))
+            .where(FamilyRequest.user_id == user_id)
+            .where(FamilyRequest.status == ACTIVE_REQUEST_STATUS)
+        )
+        or 0
+    )
+    if total_active_requests >= 10:
+        raise HTTPException(
+            status_code=409,
+            detail="TOTAL_ACTIVE_REQUESTS_LIMIT_REACHED",
         )
 
     now = utcnow()
@@ -318,6 +336,10 @@ def approve_join_request(db: Session, user: User, request_id: UUID) -> FamilyReq
         raise HTTPException(status_code=409, detail="FAMILY_REQUEST_NOT_PENDING")
     if request.expires_at and as_utc(request.expires_at) <= utcnow():
         raise HTTPException(status_code=409, detail="FAMILY_REQUEST_EXPIRED")
+    if family.period == "yearly" and family.has_been_full:
+        raise HTTPException(
+            status_code=409, detail="YEARLY_FAMILY_RECRUITMENT_CLOSED"
+        )
     if family.status != "active" or family.active_members_count >= family.max_members:
         raise HTTPException(status_code=409, detail="FAMILY_NOT_JOINABLE")
 

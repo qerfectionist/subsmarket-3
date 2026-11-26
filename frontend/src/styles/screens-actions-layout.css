@@ -5,7 +5,7 @@
   grid-template-columns: minmax(0, 1fr);
   position: relative;
   overflow: hidden;
-  gap: 10px;
+  gap: 16px;
 }
 .actions-screen .actions-screen-filters {
   grid-row: 1;
@@ -28,16 +28,16 @@
   padding: 10px 14px;
   border-radius: var(--app-radius-md, 14px);
   background: var(--app-danger-soft, rgba(239, 68, 68, 0.12));
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  border: none;
   box-sizing: border-box;
 }
 
 .my-screen .error-panel p {
   margin: 0;
   color: var(--app-danger, #ef4444);
-  font-size: var(--app-size-caption, 13px);
-  font-weight: 500;
-  line-height: 1.3;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+  line-height: var(--app-leading-caption);
 }
 
 
@@ -79,7 +79,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 4px;
   overflow: hidden;
   opacity: 1;
   transform: translateY(0) scale(1);
@@ -110,7 +110,7 @@
 .actions-archive-section {
   display: flex;
   flex-direction: column;
-  gap: var(--app-space-2, 8px);
+  gap: 4px;
   flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
@@ -180,12 +180,13 @@
   position: relative;
 }
 
-.actions-scope-swipe-pane::before,
-.my-feed-wrap::before,
-.my-calendar-disclosure::before,
-.sm-market-home-feed-wrap::before,
-.sm-market-catalog-swipe-viewport::before,
-.sm-market-catalog-stack::before {
+:is(
+  .actions-scope-swipe-pane,
+  .my-feed-wrap,
+  .my-calendar-disclosure,
+  .sm-market-home-feed-wrap,
+  .sm-market-catalog-swipe-viewport
+)::before {
   content: "";
   position: absolute;
   top: 0;
@@ -194,45 +195,27 @@
   height: 38px;
   background: linear-gradient(
     to bottom,
-    var(--app-bg, #0f0f10) 0%,
-    color-mix(in srgb, var(--app-bg, #0f0f10) 85%, transparent) 35%,
-    color-mix(in srgb, var(--app-bg, #0f0f10) 45%, transparent) 65%,
+    var(--app-bg, #08080a) 0%,
+    color-mix(in srgb, var(--app-bg, #08080a) 85%, transparent) 35%,
+    color-mix(in srgb, var(--app-bg, #08080a) 45%, transparent) 65%,
     transparent 100%
   );
   pointer-events: none;
   z-index: 6;
   opacity: 0;
-  transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1);
+  transition: opacity 550ms cubic-bezier(0.25, 1, 0.5, 1);
   will-change: opacity;
 }
 
-.actions-scope-swipe-pane::before {
-  opacity: 0;
-  transition: opacity 550ms cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.actions-scope-swipe-pane[data-scrolling="true"]::before,
-.actions-scope-swipe-pane:has([data-scrolling="true"])::before {
+:is(
+  .actions-scope-swipe-pane,
+  .my-feed-wrap,
+  .my-calendar-disclosure,
+  .sm-market-home-feed-wrap,
+  .sm-market-catalog-swipe-viewport
+):is([data-scrolling="true"], :has([data-scrolling="true"]))::before {
   opacity: 1;
   transition: opacity 200ms ease-out;
-}
-
-.actions-scope-swipe-pane[data-scrolled="true"]:not([data-scrolling="true"]):not(:has([data-scrolling="true"]))::before {
-  opacity: 0;
-  transition: opacity 550ms cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.my-feed-wrap[data-scrolled="true"]::before,
-.my-feed-wrap:has([data-scrolled="true"])::before,
-.my-calendar-disclosure[data-scrolled="true"]::before,
-.my-calendar-disclosure:has([data-scrolled="true"])::before,
-.sm-market-home-feed-wrap[data-scrolled="true"]::before,
-.sm-market-home-feed-wrap:has([data-scrolled="true"])::before,
-.sm-market-catalog-swipe-viewport[data-scrolled="true"]::before,
-.sm-market-catalog-swipe-viewport:has([data-scrolled="true"])::before,
-.sm-market-catalog-stack[data-scrolled="true"]::before,
-.sm-market-catalog-stack:has([data-scrolled="true"])::before {
-  opacity: 1;
 }
 
 /* ── Deal Resolution Actions (Canonical SubsMarket Inset Tray & Refined Hierarchy) ── */
@@ -251,8 +234,8 @@
   min-width: 0;
   min-height: 40px;
   padding: 8px 16px;
-  font-size: 13.5px;
-  font-weight: 500;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
   border: none !important;
   outline: none !important;
   border-radius: var(--app-radius-pill, 9999px) !important;
@@ -261,7 +244,7 @@
   justify-content: center;
   gap: 6px;
   white-space: nowrap;
-  box-shadow: none !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 11%), inset 0 -1px 0 rgb(0 0 0 / 28%), 0 2px 6px rgb(0 0 0 / 26%) !important;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -277,21 +260,33 @@
   white-space: nowrap;
 }
 
-/* Step 1: Write to buyer (full-width canonical control material pill) */
+/* Step 1: Write to buyer (Subtle dark tactile pill with muted highlight & depth) */
 .app-shell .my-trade-request-actions.is-deal-resolution button.is-stepwise-write,
-.my-trade-request-actions.is-deal-resolution button.is-stepwise-write {
+.my-trade-request-actions.is-deal-resolution button.is-stepwise-write,
+.btn-tactile.is-deal-resolution {
   width: 100%;
+  min-height: 42px !important;
+  padding: 10px 24px !important;
+  gap: 7px !important;
+  border-radius: 9999px !important;
   border: none !important;
-  background: var(--app-control-material, rgba(255, 255, 255, 0.08)) !important;
-  color: var(--app-text) !important;
-  font-weight: 500;
+  background: linear-gradient(180deg, #252528 0%, #1d1d1f 100%) !important;
+  color: #ececef !important;
+  font-size: var(--app-size-caption) !important;
+  font-weight: var(--app-weight-medium) !important;
+  letter-spacing: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), inset 0 -1px 0 rgb(0 0 0 / 28%), 0 2px 6px rgb(0 0 0 / 24%) !important;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease, box-shadow 120ms ease !important;
 }
 
 .app-shell .my-trade-request-actions.is-deal-resolution button.is-stepwise-write:active,
 .my-trade-request-actions.is-deal-resolution button.is-stepwise-write:active {
-  transform: scale(0.97);
-  opacity: 0.88 !important;
-  background: var(--app-secondary-bg) !important;
+  transform: scale(0.98) !important;
+  background: #1a1a1c !important;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 34%) !important;
 }
 
 /* Step 2: Resolution buttons — Neutral action choices (prevent false "already sold" status confusion) */
@@ -326,11 +321,23 @@
 }
 
 /* Light theme adaptations */
+[data-theme="light"] .app-shell .my-trade-request-actions.is-deal-resolution button,
+[data-theme="light"] .my-trade-request-actions.is-deal-resolution button {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 90%), inset 0 -1px 0 rgb(0 0 0 / 6%), 0 2px 5px rgb(0 0 0 / 8%) !important;
+}
+
 [data-theme="light"] .app-shell .my-trade-request-actions.is-deal-resolution button.is-stepwise-write,
 [data-theme="light"] .my-trade-request-actions.is-deal-resolution button.is-stepwise-write {
   border: none !important;
-  background: rgba(0, 0, 0, 0.05) !important;
-  color: var(--app-text) !important;
+  background: linear-gradient(180deg, #f0f0f3 0%, #e5e5e9 100%) !important;
+  color: #0f0f10 !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 75%), inset 0 -1px 0 rgb(0 0 0 / 7%), 0 1px 4px rgb(0 0 0 / 7%) !important;
+}
+
+[data-theme="light"] .app-shell .my-trade-request-actions.is-deal-resolution button.is-stepwise-write:active,
+[data-theme="light"] .my-trade-request-actions.is-deal-resolution button.is-stepwise-write:active {
+  background: #e5e7eb !important;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 12%) !important;
 }
 
 [data-theme="light"] .app-shell .my-trade-request-actions.is-deal-resolution button.trade-request-sold-btn,

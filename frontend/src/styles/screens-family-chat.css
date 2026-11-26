@@ -1,0 +1,270 @@
+/* Family chat connect & status panel: shared between «Семья создана» and «Мои» */
+
+:is(.app-shell, .market-shell) .family-chat-panel {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 15px;
+  border-radius: 16px;
+  background: var(--app-surface);
+  border: 1px solid color-mix(in srgb, var(--app-text) 7%, transparent);
+}
+
+:is(.app-shell, .market-shell) .created-receipt-card .family-chat-panel {
+  background: color-mix(in srgb, var(--app-text) 5%, var(--app-bg, #08080a));
+  border-color: color-mix(in srgb, var(--app-text) 6%, transparent);
+  animation: created-item-in 320ms cubic-bezier(0.22, 1, 0.36, 1) 330ms both;
+}
+
+:root.tma-light .created-receipt-card .family-chat-panel,
+[data-theme="light"] .created-receipt-card .family-chat-panel {
+  background: #f5f6f8;
+  border-color: rgba(15, 23, 42, 0.06);
+}
+
+.family-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.family-chat-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.family-chat-badge {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.family-chat-badge.is-telegram {
+  background: rgba(42, 171, 238, 0.14);
+  color: #2aabee;
+}
+
+.family-chat-badge.is-whatsapp {
+  background: rgba(37, 211, 102, 0.14);
+  color: #25d366;
+}
+
+.family-chat-badge.is-connected {
+  background: rgba(48, 209, 88, 0.16);
+  color: var(--app-success, #30d158);
+}
+
+.family-chat-heading {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+:is(.app-shell, .market-shell) .family-chat-panel h3 {
+  margin: 0;
+  font-size: var(--app-size-caption);
+  line-height: var(--app-leading-caption);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: 0;
+  color: var(--app-text);
+}
+
+:is(.app-shell, .market-shell) .family-chat-panel p.family-chat-sub {
+  margin: 0;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  font-weight: var(--app-weight-regular);
+  color: var(--app-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:is(.app-shell, .market-shell) p.family-chat-lead,
+:is(.app-shell, .market-shell) .family-chat-panel p.family-chat-lead {
+  margin: 0;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  font-weight: var(--app-weight-regular);
+  color: var(--app-muted);
+  text-wrap: pretty;
+}
+
+:is(.app-shell, .market-shell) .family-chat-panel p.family-chat-wait {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  font-weight: var(--app-weight-regular);
+  color: var(--app-muted);
+}
+
+.family-chat-pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #2aabee;
+  animation: family-chat-pulse 2s ease-in-out infinite;
+}
+
+/* Header pill chip to toggle between Telegram & WhatsApp */
+:is(.app-shell, .market-shell) .family-chat-panel button.family-chat-switch {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  min-height: 28px !important;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--app-text) 7%, transparent);
+  color: var(--app-text);
+  font: inherit;
+  font-size: var(--app-size-label);
+  line-height: 1;
+  font-weight: var(--app-weight-medium);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background 140ms ease, transform 100ms ease, opacity 140ms ease;
+}
+
+:is(.app-shell, .market-shell) .family-chat-panel button.family-chat-switch:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+:is(.app-shell, .market-shell) .family-chat-panel button.family-chat-switch:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.family-chat-switch-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.family-chat-switch-dot.is-whatsapp {
+  background: #25d366;
+}
+
+.family-chat-switch-dot.is-telegram {
+  background: #2aabee;
+}
+
+:is(.app-shell, .market-shell) .family-chat-panel .family-chat-cta.ui-button {
+  height: 44px;
+  min-height: 44px !important;
+  border-radius: 9999px;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+}
+
+:is(.app-shell, .market-shell) .created-receipt-card .family-chat-panel .family-chat-cta.ui-button {
+  height: 42px;
+  min-height: 42px !important;
+  font-size: var(--app-size-caption);
+}
+
+.family-chat-cta-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+/* WhatsApp numbered flow */
+.family-chat-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+
+.family-chat-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  color: var(--app-text);
+}
+
+.family-chat-step-num {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--app-text) 9%, transparent);
+  color: var(--app-muted);
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.family-chat-step-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.family-chat-step-content > span {
+  color: var(--app-muted);
+}
+
+:is(.app-shell, .market-shell) .family-chat-panel button.family-chat-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px !important;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--app-text) 9%, transparent);
+  color: var(--app-text);
+  font: inherit;
+  font-size: var(--app-size-label);
+  line-height: 1;
+  font-weight: var(--app-weight-medium);
+  box-shadow: none;
+  cursor: pointer;
+}
+
+:is(.app-shell, .market-shell) .family-chat-panel button.family-chat-step-btn.is-done {
+  background: rgba(48, 209, 88, 0.16);
+  color: var(--app-success, #30d158);
+}
+
+.family-chat-input-wrap {
+  display: grid;
+  gap: 4px;
+}
+
+@keyframes family-chat-pulse {
+  0%, 100% { opacity: 0.38; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .created-receipt-card .family-chat-panel,
+  .family-chat-pulse-dot {
+    animation: none;
+  }
+}

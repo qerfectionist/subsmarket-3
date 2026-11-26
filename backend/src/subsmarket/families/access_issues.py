@@ -10,12 +10,12 @@ from __future__ import annotations
 from uuid import UUID
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from subsmarket.core.database import utcnow
 from subsmarket.families.audit import record_family_audit_event
-from subsmarket.families.models import Family, FamilyMember
+from subsmarket.families.models import Family, FamilyAuditLog, FamilyMember
 from subsmarket.identity.models import User
 from subsmarket.notifications.service import enqueue_notification
 
@@ -37,6 +37,21 @@ def report_access_issue(db: Session, user: User, member_id: UUID) -> FamilyMembe
         raise HTTPException(status_code=409, detail="FAMILY_NOT_MUTABLE")
     if member.role == "owner" or member.status != "awaiting_confirmation":
         raise HTTPException(status_code=409, detail="MEMBER_NOT_AWAITING_CONFIRMATION")
+
+    previous_reports = (
+        db.scalar(
+            select(func.count(FamilyAuditLog.id))
+            .where(FamilyAuditLog.family_id == family.id)
+            .where(FamilyAuditLog.target_member_id == member.id)
+            .where(FamilyAuditLog.action == "family_access_issue_reported")
+        )
+        or 0
+    )
+    if previous_reports >= 3:
+        raise HTTPException(
+            status_code=409,
+            detail="MAX_ACCESS_ISSUES_REACHED",
+        )
 
     old_status = member.status
     member.status = "awaiting_access"

@@ -35,7 +35,7 @@
   border-radius: 999px;
   background: var(--app-secondary-bg);
   color: var(--app-info);
-  border: 1px solid var(--app-border);
+  border: none;
 }
 
 .showcase-subtitle {
@@ -70,7 +70,7 @@
   flex-shrink: 0;
   background: var(--app-secondary-bg);
   color: var(--app-muted);
-  border: 1px solid var(--app-border);
+  border: none;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -78,7 +78,7 @@
 .showcase-chip.is-active {
   background: var(--app-text);
   color: var(--app-bg);
-  border-color: var(--app-text);
+  border-color: transparent;
   font-weight: 600;
 }
 
@@ -90,7 +90,7 @@
   align-items: center;
   justify-content: center;
   background: var(--app-secondary-bg);
-  border: 1px solid var(--app-border);
+  border: none;
   color: var(--app-text);
   cursor: pointer;
   flex-shrink: 0;
@@ -126,7 +126,7 @@
 /* Master card frame */
 .sc-card {
   background: var(--app-surface);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: 20px;
   padding: 16px;
   display: flex;
@@ -356,7 +356,7 @@
   font-weight: 500;
   background: rgba(255, 255, 255, 0.08);
   color: var(--app-text);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
@@ -382,11 +382,11 @@
 /* Empty / dashed slot */
 .sc-slot-row.is-empty {
   background: transparent;
-  border: 1.5px dashed rgba(100, 210, 255, 0.35);
+  border: none;
   cursor: pointer;
 }
 .sc-slot-row.is-empty:hover {
-  border-color: var(--app-info);
+  border-color: transparent;
   background: rgba(100, 210, 255, 0.05);
 }
 
@@ -547,7 +547,7 @@
   padding: 10px 8px;
   border-radius: 12px;
   background: var(--app-secondary-bg);
-  border: 1px solid var(--app-border);
+  border: none;
   color: var(--app-text);
   cursor: pointer;
   transition: all 0.15s ease;

@@ -1,6 +1,6 @@
 # iOS 27 Glyph test assets
 
-These four raster assets are from the Icons8 iOS 27 Glyph set and are used for
+These raster assets are from the Icons8 iOS 27 Glyph set and are used for
 the category-icon visual test:
 
 - `cellular-network.png`

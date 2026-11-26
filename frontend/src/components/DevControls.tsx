@@ -81,6 +81,13 @@ export function DevUserSwitch({
     };
   }, []);
 
+  const isExplicitDevUser = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("dev_user") === "1";
+  const isExplicitOff = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("dev_user") === "0";
+
+  if (isExplicitOff || (!isWebDriver && !isExplicitDevUser)) {
+    return null;
+  }
+
   if (!isOpen) {
     return (
       <div className="dev-controls-fixed" data-testid="dev-user-switch-collapsed">

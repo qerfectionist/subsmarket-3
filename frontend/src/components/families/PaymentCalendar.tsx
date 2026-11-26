@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { Calendar, I18nProvider } from "@heroui/react";
 import { CalendarDate } from "@internationalized/date";
@@ -6,8 +6,11 @@ import { CalendarDate } from "@internationalized/date";
 import { ServiceLogo } from "../branding";
 import { SystemSymbol } from "../SystemSymbol";
 import { familyTitle } from "../../format";
+import { useCalendarSwipe } from "../../hooks/useCalendarSwipe";
+import { peekTransformTrack, useSwipePeekSchedule } from "../../hooks/useSwipePeekHint";
 import { triggerTelegramImpact } from "../../telegram";
 import type { MyFamily } from "../../types";
+import { CalendarMonthPreview } from "./CalendarMonthPreview";
 
 export type PaymentCalendarEvent = {
   dateKey: string;
@@ -82,27 +85,50 @@ export function getPaymentCalendarEvents(families: MyFamily[], visibleMonth: Dat
   });
 }
 
-export function PaymentCalendar({ families }: { families: MyFamily[] }) {
-  const gridRef = useRef<HTMLDivElement>(null);
+export function PaymentCalendar({
+  families,
+  isOpen = true,
+  jumpToNearestNonce = 0,
+  onSummaryChange
+}: {
+  families: MyFamily[];
+  isOpen?: boolean;
+  jumpToNearestNonce?: number;
+  onSummaryChange?: (summary: { eventCount: number; isAwayFromNearest: boolean }) => void;
+}) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const activePaneRef = useRef<HTMLDivElement>(null);
   const motionRef = useRef<Animation | null>(null);
-  const dragRef = useRef<{ id: number; x: number; y: number; dx: number; dragging: boolean } | null>(null);
-  const suppressClickRef = useRef(false);
+  const swipedCommitRef = useRef(false);
   const [visibleMonth, setVisibleMonth] = useState(() => getCalendarInitialMonth(families));
+  const [viewportHeight, setViewportHeight] = useState<number | null>(null);
   const previousMonthRef = useRef(visibleMonth.getTime());
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const previous = previousMonthRef.current;
     previousMonthRef.current = visibleMonth.getTime();
-    const grid = gridRef.current;
-    if (!grid || previous === visibleMonth.getTime()) return;
+    const track = trackRef.current;
+    if (!track || previous === visibleMonth.getTime()) return;
     motionRef.current?.cancel();
-    grid.style.transform = "";
+    motionRef.current = null;
+    // Always re-center the 3-pane track onto the newly rendered current month before paint.
+    track.style.transform = "";
+    if (swipedCommitRef.current) {
+      swipedCommitRef.current = false;
+      return;
+    }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+    const step = (viewportRef.current?.clientWidth ?? 320) + 12;
     const direction = visibleMonth.getTime() > previous ? 1 : -1;
-    motionRef.current = grid.animate([
-      { transform: `translateX(${reduced ? 0 : direction * 48}px)`, opacity: 0 },
-      { transform: "translateX(0)", opacity: 1 }
-    ], { duration: reduced ? 100 : 300, easing: "cubic-bezier(.22, 1, .36, 1)" });
+    motionRef.current = track.animate(
+      [
+        { transform: `translate3d(${-step + direction * step}px, 0, 0)` },
+        { transform: `translate3d(${-step}px, 0, 0)` }
+      ],
+      { duration: 260, easing: "cubic-bezier(.22, 1, .36, 1)" }
+    );
     return () => motionRef.current?.cancel();
   }, [visibleMonth]);
 
@@ -114,6 +140,27 @@ export function PaymentCalendar({ families }: { families: MyFamily[] }) {
   const [isSelectionOpen, setIsSelectionOpen] = useState(false);
   const [displayEvents, setDisplayEvents] = useState<PaymentCalendarEvent[]>([]);
   const selectionListRef = useRef<HTMLDivElement | null>(null);
+
+  const isDraggingRef = useRef<() => boolean>(() => false);
+  const { cancelPeek, markUsed } = useSwipePeekSchedule({
+    key: "payment-calendar",
+    enabled: isOpen && !isSelectionOpen,
+    elementRef: viewportRef,
+    delayMs: 2800,
+    onPeek: () => {
+      const track = trackRef.current;
+      if (!track || isDraggingRef.current()) return false;
+      const step = (viewportRef.current?.clientWidth ?? 320) + 12;
+      motionRef.current?.cancel();
+      const anim = peekTransformTrack(
+        track,
+        `translate3d(${-step}px, 0, 0)`,
+        `translate3d(${-step - 24}px, 0, 0)`
+      );
+      motionRef.current = anim;
+      return () => anim.cancel();
+    }
+  });
   const events = getPaymentCalendarEvents(families, visibleMonth);
   const eventsByDate = new Map<string, PaymentCalendarEvent[]>();
 
@@ -128,11 +175,47 @@ export function PaymentCalendar({ families }: { families: MyFamily[] }) {
     setIsSelectionOpen(false);
   }, [visibleMonth]);
 
+  useLayoutEffect(() => {
+    const pane = activePaneRef.current;
+    if (!pane) return;
+    const measure = () => {
+      const next = Math.ceil(pane.getBoundingClientRect().height);
+      if (next > 0) setViewportHeight(next);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(pane);
+    return () => observer.disconnect();
+  }, [visibleMonth, isSelectionOpen, isOpen]);
+
   const year = visibleMonth.getFullYear();
   const month = visibleMonth.getMonth();
   const total = events.reduce((sum, event) => sum + event.family.family.member_share_kzt, 0);
   const today = new Date();
   const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+  const nearestMonth = getCalendarInitialMonth(families);
+  const isAwayFromNearest =
+    calendarMonthKey(year, month) !==
+    calendarMonthKey(nearestMonth.getFullYear(), nearestMonth.getMonth());
+
+  const prevJumpNonceRef = useRef(jumpToNearestNonce);
+  useEffect(() => {
+    if (prevJumpNonceRef.current === jumpToNearestNonce) return;
+    prevJumpNonceRef.current = jumpToNearestNonce;
+    const target = getCalendarInitialMonth(families);
+    setFocusedValue(new CalendarDate(target.getFullYear(), target.getMonth() + 1, 1));
+    setVisibleMonth(target);
+    setIsSelectionOpen(false);
+    setSelectedDateKey(null);
+  }, [families, jumpToNearestNonce]);
+
+  useEffect(() => {
+    onSummaryChange?.({
+      eventCount: events.length,
+      isAwayFromNearest
+    });
+  }, [events.length, isAwayFromNearest, onSummaryChange]);
 
   useEffect(() => {
     if (!displayEvents.length || !isSelectionOpen) return;
@@ -182,11 +265,31 @@ export function PaymentCalendar({ families }: { families: MyFamily[] }) {
     setSelectedDateKey(null);
   }
 
+  const prevMonthDate = new Date(year, month - 1, 1);
+  const nextMonthDate = new Date(year, month + 1, 1);
+
+  const calendarSwipe = useCalendarSwipe({
+    viewportRef,
+    trackRef,
+    motionRef,
+    onCancelPeek: cancelPeek,
+    onSwipeMonth: (direction) => {
+      markUsed();
+      swipedCommitRef.current = true;
+      handleCalendarFocusChange(
+        new CalendarDate(year, month + 1, 1).add({ months: direction })
+      );
+    }
+  });
+  isDraggingRef.current = calendarSwipe.isDragging;
+
   return (
     <section
       className={`my-payment-calendar${isSelectionOpen ? " is-week-mode" : ""}`}
       data-testid="my-payment-calendar"
       aria-label="Календарь платежей"
+      onPointerDownCapture={calendarSwipe.onPointerDownCapture}
+      onClickCapture={calendarSwipe.onClickCapture}
     >
       <I18nProvider locale="ru-KZ">
         <Calendar
@@ -207,10 +310,7 @@ export function PaymentCalendar({ families }: { families: MyFamily[] }) {
                 onClick={handleToday}
               >
                 <span className="my-payment-calendar-month-name">{visibleMonth.toLocaleDateString("ru-KZ", { month: "long" })}</span>
-                <span className="my-payment-calendar-year">
-                  {year}
-                  <SystemSymbol name="arrow.clockwise" size={12} />
-                </span>
+                <span className="my-payment-calendar-year">{year}</span>
               </button>
             </div>
             <div className={`my-payment-calendar-total${events.length ? "" : " is-empty"}`}>
@@ -221,55 +321,15 @@ export function PaymentCalendar({ families }: { families: MyFamily[] }) {
             <Calendar.NavButton slot="next" aria-label="Следующий месяц" />
           </Calendar.Header>
           <div
+            ref={viewportRef}
             className="my-calendar-month-viewport"
-            onPointerDown={(event) => {
-              event.stopPropagation();
-              if (!event.isPrimary || event.button !== 0) return;
-              suppressClickRef.current = false;
-              dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dragging: false };
-            }}
-            onPointerMove={(event) => {
-              const drag = dragRef.current;
-              if (!drag || drag.id !== event.pointerId) return;
-              drag.dx = event.clientX - drag.x;
-              if (!drag.dragging) {
-                if (Math.max(Math.abs(drag.dx), Math.abs(event.clientY - drag.y)) < 8) return;
-                if (Math.abs(event.clientY - drag.y) > Math.abs(drag.dx)) {
-                  dragRef.current = null;
-                  return;
-                }
-                drag.dragging = true;
-                suppressClickRef.current = true;
-                event.currentTarget.setPointerCapture(event.pointerId);
-                motionRef.current?.cancel();
-              }
-              if (gridRef.current) gridRef.current.style.transform = `translateX(${drag.dx}px)`;
-            }}
-            onPointerUp={(event) => {
-              const drag = dragRef.current;
-              dragRef.current = null;
-              if (!drag?.dragging) return;
-              if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-              if (Math.abs(drag.dx) >= 48) {
-                handleCalendarFocusChange(new CalendarDate(year, month + 1, 1).add({ months: drag.dx < 0 ? 1 : -1 }));
-              } else if (gridRef.current) {
-                const from = gridRef.current.style.transform;
-                gridRef.current.style.transform = "";
-                motionRef.current = gridRef.current.animate([{ transform: from }, { transform: "translateX(0)" }], { duration: 200, easing: "ease-out" });
-              }
-            }}
-            onPointerCancel={() => {
-              dragRef.current = null;
-              if (gridRef.current) gridRef.current.style.transform = "";
-            }}
-            onClickCapture={(event) => {
-              if (!suppressClickRef.current) return;
-              event.preventDefault();
-              event.stopPropagation();
-              suppressClickRef.current = false;
-            }}
+            style={viewportHeight ? { height: `${viewportHeight}px` } : undefined}
           >
-            <div ref={gridRef}>
+            <div ref={trackRef} className="my-calendar-month-track">
+              <div className="my-calendar-month-pane" aria-hidden="true">
+                <CalendarMonthPreview monthDate={prevMonthDate} families={families} />
+              </div>
+              <div ref={activePaneRef} className="my-calendar-month-pane">
               <Calendar.Grid weekdayStyle="short">
                 <Calendar.GridHeader>
                   {(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}
@@ -326,6 +386,10 @@ export function PaymentCalendar({ families }: { families: MyFamily[] }) {
                   }}
                 </Calendar.GridBody>
               </Calendar.Grid>
+              </div>
+              <div className="my-calendar-month-pane" aria-hidden="true">
+                <CalendarMonthPreview monthDate={nextMonthDate} families={families} />
+              </div>
             </div>
           </div>
         </Calendar>

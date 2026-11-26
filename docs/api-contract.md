@@ -12,28 +12,56 @@ API строится вокруг команд Family Engine. Названия �
 - Платежные реквизиты возвращаются только после подтверждения доступа
   участником.
 
+## System
+
+- `GET /health` -> `{"status": "ok"}`.
+- `GET /ready` -> `{"status": "ok", "database": "ok", "rate_limit": "local|redis|fallback"}` (или `503` при недоступной БД).
+
 ## Error codes
 
+Канонический список актуальных кодов поддерживается на бэкенде и проверяется скриптом `npm run check:error-labels` против `frontend/src/labels/index.ts`. Ключевые доменные коды:
+
 ```text
-USERNAME_REQUIRED
+TELEGRAM_USERNAME_REQUIRED
+PROFILE_NOT_FOUND
 SERVICE_NOT_ACTIVE
 FAMILY_NOT_FOUND
+FAMILY_NOT_JOINABLE
 FAMILY_FULL
 FAMILY_CLOSING
 OWNER_ACTIVE_FAMILY_LIMIT_REACHED
-INVALID_CAPACITY
-INVALID_PERIOD
-REQUEST_ALREADY_PENDING
-REQUEST_REJECTED_PREVIOUSLY
+MAX_MEMBERS_EXCEEDS_SERVICE_LIMIT
+UNSUPPORTED_FAMILY_PERIOD
+TARIFF_PLAN_NAME_REQUIRED
+FULL_SPEED_ONLY_FOR_TARIFF
+TRUSTED_ORGANIZER_REQUIRED
+YEARLY_PAYMENT_PROOF_REQUIRED
+PAYMENT_PROOF_ONLY_FOR_YEARLY_FAMILY
+YEARLY_PAYMENT_DAY_LOCKED
+YEARLY_FAMILY_RECRUITMENT_CLOSED
+YEARLY_PREPAYMENT_LIMIT_REACHED
+INVALID_FAMILY_INVITE_CODE
+FAMILY_INVITE_NOT_FOUND
+FAMILY_INVITE_INACTIVE
+FAMILY_CHAT_NOT_CONNECTED
+FAMILY_REQUEST_ALREADY_PENDING
+FAMILY_REQUEST_FORBIDDEN
 SELF_CANCEL_LIMIT_REACHED
 SERVICE_ACTIVE_REQUEST_LIMIT_REACHED
-REQUEST_EXPIRED
-REQUEST_NOT_PENDING
+TOTAL_ACTIVE_REQUESTS_LIMIT_REACHED
+FAMILY_REQUEST_EXPIRED
+FAMILY_REQUEST_NOT_PENDING
 MEMBER_NOT_AWAITING_ACCESS
 MEMBER_NOT_AWAITING_CONFIRMATION
-PAYMENT_NOT_DUE
-PAYMENT_NOT_REPORTED
-PAYMENT_ALREADY_PAID
+MAX_ACCESS_ISSUES_REACHED
+PAYMENT_NOT_REPORTABLE
+FAMILY_PAYMENT_ALREADY_PAID
+MODERATION_FORBIDDEN
+MARKETPLACE_BUNDLE_PRICE_REQUIRED
+ACCOUNT_PLAN_UNAVAILABLE
+ACCOUNT_PERIOD_UNAVAILABLE
+ACCOUNT_DELIVERY_UNAVAILABLE
+ACCOUNT_PLAN_REQUIRED
 FORBIDDEN
 ```
 
@@ -57,6 +85,13 @@ FORBIDDEN
 
 Обновляет имя, username и фото из Telegram init data.
 
+### Профиль и рейтинг
+
+- `GET /api/me/profile` -> `PublicProfileOut` текущего пользователя.
+- `PATCH /api/me/profile` (`ProfileBioUpdate`: `bio` до 140 символов) -> обновлённый `UserOut`.
+- `GET /api/profiles/{public_name}` -> `PublicProfileOut` другого пользователя (`rating_avg`, `ratings_count`, `completed_deals_count`, активные предложения, доступные для оценки сделки).
+- `POST /api/profiles/{public_name}/ratings` (`ProfileRatingCreate`: `deal_kind`, `deal_id`, `score` 1..5) -> обновлённый `PublicProfileOut`.
+
 ## Telegram Bot
 
 ### POST /api/telegram/webhook
@@ -68,13 +103,12 @@ Headers:
 - `X-Telegram-Bot-Api-Secret-Token` должен совпадать с
   `TELEGRAM_WEBHOOK_SECRET` в production.
 
-Текущее поведение:
+Текущее поведение (`bot/service.py`):
 
 - private `/start` отправляет короткое описание SubsMarket и кнопку Mini App;
-- другие private text messages получают то же помогающее сообщение;
-- group updates игнорируются;
-- бот не меняет product state. Бизнес-логика остается в Mini App и Family
-  Engine.
+- admin-команды `/verify` и `/unverify` (для `TELEGRAM_ADMIN_IDS`) управляют `is_trusted_organizer`;
+- group `/start <connect_token>` и событие `migrate_to_chat_id` подключают/мигрируют групповой чат `FamilyChat`;
+- inline callback `mod_approve:<family_id>` / `mod_reject:<family_id>` модерируют годовые семьи.
 
 ## Catalog
 
@@ -88,7 +122,11 @@ Query:
 - `family_type=subscription|tariff`;
 - `status=active`.
 
-Возвращает проверенные сервисы для создания и поиска семей.
+Возвращает проверенные сервисы для создания и поиска семей (`31` запись в `data/family-services.json`).
+
+### POST /api/catalog/import-family-services
+
+Protected internal/dev endpoint (`X-Internal-Job-Token` в production) для импорта `data/family-services.json` в таблицу `family_services`.
 
 ## Families
 
@@ -169,12 +207,13 @@ notifications, removal timers, or family-closing windows.
 
 Создать семью подписки или семью тарифа.
 
-Body:
+Body (`FamilyCreate`):
 
 ```json
 {
   "service_id": "uuid",
   "plan_name": null,
+  "full_speed_gb": null,
   "period": "monthly",
   "max_members": 6,
   "total_price_kzt": 3800,
@@ -183,62 +222,47 @@ Body:
   "description": "Семья YouTube Premium",
   "owner_rules": "Оплата вовремя",
   "payment_bank": "kaspi",
-  "payment_phone": "+77001234567"
+  "payment_phone": "+77001234567",
+  "payment_recipient_name": "Иван И.",
+  "chat_kind": "telegram",
+  "is_search_visible": true,
+  "payment_proof_id": null
 }
 ```
 
-Для `family_type=tariff` поле `plan_name` обязательно и содержит конкретное
-название плана оператора, например `Семейный 5+`. Для подписки оно должно быть
-`null` или отсутствовать.
+Response (`FamilyCreateResult`, `201`): `{ "family": FamilyOut, "invite": FamilyInviteOut }`.
+
+Для `family_type=tariff` поле `plan_name` обязательно и опционально указывается `full_speed_gb`. Для подписки оба поля не задаются. `chat_kind` допускает `"telegram"`, `"whatsapp"` или `null` («Без чата»). Для `period=yearly` обязательны `is_trusted_organizer=true` и `payment_proof_id`.
 
 Backend:
 
-- проверяет сервис и период;
-- требует название плана для тарифа и запрещает его для подписки;
-- проверяет лимит двух активных семей владельца;
+- проверяет сервис, период и правила тарифа/годовой семьи;
+- проверяет лимит двух активных семей владельца (в dev обходится через `X-Dev-Pro-Mode: 1`);
 - рассчитывает `member_share_kzt` и `rounding_delta_kzt`;
-- создает `Family`;
-- создает владельца как `FamilyMember(owner, active)`;
-- шифрует платежный номер.
+- создает `Family` (`active` для `monthly`, `pending_review` для `yearly`) и `FamilyInvite`;
+- создает владельца как `FamilyMember(owner, active)` и опциональный `FamilyChat`;
+- шифрует платежный номер и имя получателя.
 
 ### GET /api/families/{family_id}
 
-Requires verified Telegram user auth. This endpoint is not public in
-production; unauthenticated requests must fail before returning a family card.
+Requires verified Telegram user auth (`?invite_code=` опционален для скрытых семей). Возвращает `FamilyOut` (`owner` содержит публичный `avatar_name` и `first_name`; `photo_url` в публичной выдаче отключён).
 
-Возвращает карточку семьи.
+До заявки не возвращает:
 
-До заявки:
-
-- сервис;
-- период;
-- общая цена;
-- доля;
-- вместимость;
-- счетчик `3 из 6`;
-- свободные места;
-- описание;
-- правила владельца;
-- дата оплаты;
-- дата создания;
-- имя и фото владельца;
-- без username владельца;
-- без участников;
-- без реквизитов.
-
-Публичный endpoint не возвращает username владельца.
+- `owner_username`;
+- список участников;
+- платёжные реквизиты.
 
 ### GET /api/families/{family_id}/view
 
-Персонализированная карточка семьи.
+Персонализированная карточка семьи `FamilyViewOut` (опциональный `?invite_code=`):
 
-- до заявки `owner_username = null`;
-- при `pending`/`approved` заявке или активном членстве возвращает username;
-- после `rejected`, `cancelled` или `expired` снова скрывает username.
+- при активном членстве или статусе заявки `approved` возвращает `owner_username`;
+- до заявки, при `pending`, а также после `rejected`, `cancelled` или `expired` скрывает `owner_username`.
 
 ### GET /api/families/invites/{code}
 
-Resolves an active 8-digit family invite and returns the personalized
+Resolves an active 6-digit family invite and returns the personalized
 `FamilyViewOut`. The family may be hidden from general search. A code never
 bypasses the normal join-request and owner-approval flow.
 
@@ -253,6 +277,24 @@ Errors:
 
 Lookup attempts are rate limited. The limiter covers valid and invalid code
 shapes so invalid-code enumeration cannot bypass the counter.
+
+### POST /api/families/payment-proofs
+
+Uploads base64 screenshot for a yearly family before creation.
+Allowed mime types: `image/png`, `image/jpeg`, `image/webp`. Max size: 5 MB.
+Only trusted organizers (`is_trusted_organizer=true`) can upload proofs.
+
+### GET /api/families/{family_id}/payment-proof
+
+Returns stored payment screenshot binary data.
+Accessible only to family owner or admin.
+
+### POST /api/families/{family_id}/moderation
+
+Moderates a yearly family (`decision: "approve" | "reject"`).
+Accessible only to admins (`TELEGRAM_ADMIN_IDS`) or via `X-Internal-Job-Token`.
+Approving sets family status to `active`, records `payment_proof_verified_at`, and notifies the owner.
+Rejecting sets family status to `rejected`.
 
 ### GET /api/families/{family_id}/audit-log
 
@@ -318,15 +360,18 @@ Backend:
 This does not close, hide, or delete stale families. Freshly confirmed families
 are simply ranked higher in discovery.
 
-### Family invite management
+### Family invite, chat, and requisite management
 
 - `GET /api/families/{family_id}/invite` returns the active code to the owner;
 - `POST /api/families/{family_id}/invite` creates or returns the active code;
 - `POST /api/families/{family_id}/invite/rotate` revokes the old code and
   creates a new one;
-- `POST /api/families/{family_id}/invite/disable` revokes the active code.
+- `POST /api/families/{family_id}/invite/disable` revokes the active code;
+- `POST /api/families/{family_id}/chat/kind` sets/changes pending chat kind (`telegram` | `whatsapp`);
+- `POST /api/families/{family_id}/chat/whatsapp` binds a `chat.whatsapp.com/...` invite URL;
+- `PATCH /api/families/{family_id}/payment-requisite` updates owner's `bank`, `phone`, `recipient_name`.
 
-Codes contain exactly 8 digits. Closing a family hides it from search and
+Codes contain exactly **6 digits**. Closing a family hides it from search and
 revokes its active code in the same transaction.
 
 ### POST /api/families/{family_id}/close
@@ -360,19 +405,19 @@ Backend:
 
 ### POST /api/families/{family_id}/requests
 
-Header `Idempotency-Key` is supported and used by the Mini App. A network retry
-with the same key returns the original request instead of creating a duplicate.
+Header `Idempotency-Key` is supported and used by the Mini App. Optional body `FamilyRequestCreate` (`join_contact`, `rules_confirmed`) and optional query param `?invite_code=`.
 
 Отправить заявку.
 
 Backend проверяет:
 
-- семья видима и принимает заявки;
+- семья видима (или передан валидный `invite_code`) и принимает заявки;
 - нет pending заявки в эту семью;
 - нет отказа в этой семье;
 - не исчерпан лимит двух самостоятельных отмен (`SELF_CANCEL_LIMIT_REACHED`);
-- не превышен лимит трех pending заявок на этот сервис;
-- заявка создается со сроком действия 5 часов (`expires_at = now + 5 hours`), после чего истекает.
+- не превышен лимит трех pending заявок на этот сервис и 10 pending заявок суммарно (`TOTAL_ACTIVE_REQUESTS_LIMIT_REACHED`);
+- при наличии `join_contact`/`join_confirm` у сервиса проверяет контакт и подтверждение правил;
+- заявка создается со сроком действия **2 часа** (`expires_at = now + 2 hours`), после чего истекает.
 
 Ошибка при четвертой активной заявке:
 
@@ -398,7 +443,7 @@ Query:
 - `service_name`;
 - `service_variant`;
 - `plan_name` для семьи тарифа.
-- `owner_username` только для `pending`/`approved` заявки.
+- `owner_username` только для `approved` заявки.
 
 Статусы UI:
 
@@ -527,6 +572,14 @@ Backend:
 - не меняет статус и не освобождает место;
 - создает уведомление и audit event.
 
+### POST /api/families/members/{member_id}/access-issue
+
+Участник в `awaiting_confirmation` сообщает о проблеме с доступом (`MAX_ACCESS_ISSUES_REACHED` при исчерпании лимита).
+
+### GET /api/families/members/{member_id}/payment-requisite
+
+Возвращает открытые `PaymentRequisiteOut` (`bank`, `phone`, `recipient_name`) для участника (после подтверждения доступа) или владельца.
+
 ### POST /api/families/members/{member_id}/access-confirmed
 
 Участник подтверждает доступ.
@@ -538,16 +591,16 @@ Backend:
 - открывает реквизиты в ответе;
 - запускает 30-минутный срок.
 
-Response:
+Response (`AccessConfirmationResult`):
 
 ```json
 {
-  "payment_id": "uuid",
-  "amount_kzt": 650,
-  "deadline_at": "2026-06-16T12:30:00Z",
-  "requisite": {
+  "member": { "...": "FamilyMemberOut" },
+  "payment": { "...": "FamilyPaymentOut" },
+  "payment_requisite": {
     "bank": "kaspi",
-    "phone": "+77001234567"
+    "phone": "+77001234567",
+    "recipient_name": "Иван И."
   }
 }
 ```
@@ -635,7 +688,7 @@ Body:
 }
 ```
 
-Для месячной семьи доступно до 12 периодов за действие, для годовой - до 3.
+Для месячной семьи доступно до `12` периодов за действие, для годовой — только `1` (`YEARLY_PREPAYMENT_LIMIT_REACHED`).
 Каждый период хранится отдельным `FamilyPayment(kind=prepaid, status=paid)`.
 
 ### POST /api/families/payments/{payment_id}/report-paid
@@ -723,6 +776,10 @@ Returns background health counters:
 sees stale notifications, recent notification failures, or backlog that exceeds
 one configured processing capacity.
 
+### POST /api/internal/jobs/dispatch-notifications
+
+Protected by `X-Internal-Job-Token`. Dispatches pending outbox rows to Telegram Bot API (`DispatchNotificationsResult`: selected/sent/retried/failed counts).
+
 ### GET /api/internal/jobs/health
 
 Protected by `X-Internal-Job-Token`.
@@ -746,20 +803,20 @@ inspection.
 и заявок ограничено часовым окном, напоминания имеют отдельный строгий лимит,
 а действия продавца защищены от коротких повторных всплесков.
 
-- `GET /api/marketplace/operators` - активные проверенные операторы;
+- `GET /api/marketplace/operators` - активные проверенные операторы (`tele2`, `beeline`, `activ`);
 - `GET /api/marketplace/price-insight?operator={slug}` - медиана и типичный
   диапазон цены по другим активным объявлениям; значения скрыты при выборке
   меньше пяти;
 - `GET /api/marketplace/listings` - ограниченный cursor-каталог с фильтром и сортировкой;
 - `GET /api/marketplace/listings/me` - объявления текущего продавца;
-- `GET /api/marketplace/listings/{id}` - карточка объявления;
-- `POST /api/marketplace/listings` - создать объявление с оператором и ценой;
-- `PATCH /api/marketplace/listings/{id}` - изменить цену или описание;
+- `GET /api/marketplace/listings/{id}` - карточка объявления (учитывает уникальный просмотр `views_count`);
+- `POST /api/marketplace/listings` - создать объявление (`operator_slug`, `sale_mode`: `per_gb` | `bundle`, `price_per_gb_kzt` или `bundle_price_kzt` + `max_gb`, `description`);
+- `PATCH /api/marketplace/listings/{id}` - изменить цену, лимит `max_gb` (в сторону уменьшения) или описание;
 - `POST /api/marketplace/listings/{id}/pause|resume|renew|archive` - управление публикацией;
 - `POST /api/marketplace/listings/{id}/requests` - заявка с выбранным `amount_gb`;
 - `GET /api/marketplace/requests/me?role=buyer|seller` - ограниченный cursor-список заявок;
 - `GET /api/marketplace/actions/me` - общие счетчики действий по ГБ и аккаунтам;
-- `POST /api/marketplace/requests/{id}/accept|reject|cancel|close|remind` - переходы заявки.
+- `POST /api/marketplace/requests/{id}/accept|reject|cancel|close|remind` - переходы заявки (`remind` через 1 час по умолчанию).
 
 Username второй стороны и Telegram-ссылка отсутствуют до `accepted`. API не
 принимает телефон, банковские реквизиты, чек или подтверждение передачи ГБ.
@@ -769,14 +826,15 @@ Username второй стороны и Telegram-ссылка отсутству
 ## Marketplace: аккаунты и доступы
 
 API доступен в production при `MARKETPLACE_ACCOUNTS_ENABLED=true`. Объявление
-действует 30 дней. Платформа не хранит реквизиты аккаунта и не подтверждает
-оплату или передачу доступа.
+действует 30 дней (не более `10` активных объявлений на продавца). Платформа не
+хранит реквизиты аккаунта и не подтверждает оплату или передачу доступа.
 
-- `GET /api/marketplace/accounts/services` - сервисы из каталога официальных тарифов
+- `GET /api/marketplace/accounts/services` - 26 сервисов из `account_catalog.py`
   с `plans[]` (`code`, `name`, `full_name`, `periods` в месяцах), `deliveries[]`
   и `keywords[]` для поиска;
 - `GET /api/marketplace/accounts/listings` - cursor-каталог с фильтром и сортировкой;
 - `GET /api/marketplace/accounts/listings/me` - объявления продавца;
+- `GET /api/marketplace/accounts/listings/{id}` - карточка объявления (с `views_count`);
 - `POST /api/marketplace/accounts/listings` - опубликовать объявление:
   `service_slug`, `plan_code`, `period_months`, `delivery`
   (`own_account|ready_account`), `price_kzt`. Свободного текста нет: название
@@ -792,6 +850,13 @@ API доступен в production при `MARKETPLACE_ACCOUNTS_ENABLED=true`. �
 - `GET /api/marketplace/accounts/requests/me?role=buyer|seller` - заявки пользователя;
 - `POST /api/marketplace/accounts/requests/{id}/accept|reject|cancel|remind` - действия по заявке;
 - `POST /api/marketplace/accounts/requests/{id}/close` - убрать принятый контакт из активных.
+
+## Local Dev API (`/api/dev`, только при `APP_ENV=development` и `DEV_AUTH_ENABLED=true`)
+
+Не публикуется в production и в OpenAPI production-сборки (`dev/api.py`):
+`POST /api/dev/reset-demo-data`, `POST /api/dev/seed-account-orders`, `POST /api/dev/clear-archive`,
+`POST /api/dev/clean-all`, `POST /api/dev/purge-all`, `POST /api/dev/reset-and-seed`,
+`DELETE /api/dev/families/{family_id}`, `POST /api/dev/families/delete-all`.
 
 Username второй стороны и Telegram-ссылка отсутствуют до `accepted`. API не
 принимает логин, пароль, банковские реквизиты или подтверждение передачи

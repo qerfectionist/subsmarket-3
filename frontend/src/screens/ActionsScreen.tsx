@@ -33,7 +33,7 @@ import { useActionsFeedData } from "../components/actions/useActionsFeedData";
 import { ActionsArchiveDrawer } from "../components/actions/ActionsArchiveDrawer";
 import { ActionsFeedPane } from "../components/actions/ActionsFeedPanes";
 import { SystemSymbol } from "../components/SystemSymbol";
-import { populateAllStatusesShowcase } from "../utils/devCardsStore";
+import { useEventIndicator } from "../hooks/useEventIndicator";
 import { Panel } from "../components/layout";
 import { FamilyListSkeleton } from "../components/skeleton";
 import { triggerTelegramSelection, triggerTelegramImpact } from "../telegram";
@@ -182,6 +182,17 @@ export function ActionsScreen({
     handleScopePositionChange(actionsTabOrder.indexOf(actionsTab), false);
   }, [actionsTab]);
 
+  const totalArchiveCount =
+    archive.inboxArchiveItems.length + archive.outboxArchiveItems.length;
+  const latestArchiveSig =
+    totalArchiveCount > 0
+      ? (archive.inboxArchiveItems[0]?.id ||
+          archive.outboxArchiveItems[0]?.id ||
+          String(totalArchiveCount))
+      : null;
+  const { hasUnread: hasUnreadArchive, markSeen: markArchiveSeen } =
+    useEventIndicator("subsmarket_archive_seen", latestArchiveSig);
+
   return (
     <div className="my-screen actions-screen" data-testid="actions-screen">
       {loadError && onRetry && (
@@ -197,21 +208,6 @@ export function ActionsScreen({
         title="Заявки"
         action={
           <div className="actions-header-actions">
-            {import.meta.env.DEV && (
-              <button
-                type="button"
-                className="my-screen-context-action"
-                aria-label="Загрузить все статусы карточек"
-                title="Загрузить все статусы карточек (Showcase)"
-                data-testid="dev-showcase-quick-btn"
-                onClick={() => {
-                  triggerTelegramImpact("medium");
-                  populateAllStatusesShowcase();
-                }}
-              >
-                <SystemSymbol name="sparkles" size={18} />
-              </button>
-            )}
             <button
               type="button"
               className={`my-screen-context-action${isArchiveOpen ? " is-active" : ""}${mutations.isArchivePulsing ? " is-receiving-item" : ""}`}
@@ -222,11 +218,12 @@ export function ActionsScreen({
               data-testid="actions-archive-trigger"
               onClick={() => {
                 triggerTelegramImpact("light");
+                markArchiveSeen();
                 setIsArchiveOpen((prev) => !prev);
               }}
             >
               <SystemSymbol name="archive" size={24} />
-              {(archive.inboxArchiveItems.length + archive.outboxArchiveItems.length) > 0 ? (
+              {hasUnreadArchive ? (
                 <span className="context-action-dot" aria-hidden="true" />
               ) : null}
             </button>

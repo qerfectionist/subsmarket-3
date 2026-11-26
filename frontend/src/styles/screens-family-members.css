@@ -1,0 +1,271 @@
+/**
+ * screens-family-members.css
+ * SubsMarket 3.0 — Family Members List Section (Apple Inset Grouped)
+ */
+
+.members-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.members-list-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 4px 4px 6px;
+}
+
+.members-list-title {
+  font-size: var(--app-size-section);
+  font-weight: var(--app-weight-semibold);
+  line-height: var(--app-leading-section);
+  letter-spacing: -.01em;
+  color: var(--app-text);
+  text-transform: none;
+}
+
+.members-list-counter {
+  font-size: var(--app-size-caption);
+  color: var(--app-muted);
+  font-weight: var(--app-weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.members-list-rows {
+  background: var(--app-surface);
+  border: none;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--app-shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+.member-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  min-height: 52px;
+  border-bottom: none;
+  gap: 12px;
+  transition: background-color 0.15s ease;
+}
+
+.member-item-row:last-child {
+  border-bottom: 0;
+}
+
+.member-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.member-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--app-secondary-bg);
+  border: none;
+  color: var(--app-text);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.member-avatar.is-invite-avatar {
+  background: var(--app-secondary-bg);
+  border: none;
+  color: var(--app-muted);
+}
+
+.member-avatar.is-empty-avatar {
+  background: var(--app-surface-inset);
+  border: none;
+  color: var(--app-muted);
+}
+
+.member-item-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.member-item-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.member-item-username {
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+  line-height: var(--app-leading-caption);
+}
+
+.member-item-username.is-muted {
+  color: var(--app-muted);
+  font-weight: var(--app-weight-medium);
+}
+
+.member-role-badge {
+  font-size: var(--app-size-micro);
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--app-secondary-bg);
+  color: var(--app-muted);
+  font-weight: var(--app-weight-medium);
+}
+
+.member-item-role-desc {
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+  line-height: var(--app-leading-label);
+  white-space: nowrap;
+}
+
+.member-item-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+  flex-shrink: 0;
+}
+
+.member-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-medium);
+  padding: 3px 8px;
+  border-radius: var(--app-radius-pill);
+}
+
+.member-status-chip.is-success {
+  background: rgba(48, 209, 88, 0.12);
+  color: var(--app-success);
+}
+
+.member-status-chip.is-warning {
+  background: rgba(255, 159, 10, 0.15);
+  color: var(--app-warning);
+}
+
+.member-status-chip .status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.member-chat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--app-radius-pill);
+  background: rgba(36, 161, 222, 0.18);
+  border: none;
+  color: #24a1de;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-medium);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.member-chat-btn:active {
+  transform: scale(0.96);
+}
+
+.member-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-height: 34px !important;
+  border-radius: 50%;
+  background: var(--app-secondary-bg);
+  border: none;
+  color: var(--app-text);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.member-action-btn.is-copied {
+  color: var(--app-success);
+}
+
+.member-action-btn:hover {
+  opacity: 0.9;
+}
+
+.member-action-btn:active {
+  transform: scale(0.92);
+}
+
+.member-action-btn svg {
+  display: block;
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0;
+}
+
+.member-slots-count {
+  font-size: var(--app-size-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--app-muted);
+  flex-shrink: 0;
+}
+
+.member-item-row.is-empty-slot {
+  background: transparent;
+  opacity: 0.75;
+}
+
+.member-item-row.is-invite-action {
+  background: transparent;
+  cursor: pointer;
+}
+
+.member-item-row.is-invite-action:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.member-item-row.is-invite-action:active {
+  transform: scale(0.99);
+}
+
+.member-invite-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.member-create-invite-row {
+  width: 100%;
+  border: 0;
+  text-align: left;
+}
+
+.invite-code-strong {
+  font-family: var(--app-font-family);
+  font-weight: var(--app-weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--app-text);
+  white-space: nowrap;
+}

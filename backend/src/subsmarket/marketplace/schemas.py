@@ -25,13 +25,32 @@ class MarketplaceOperatorOut(BaseModel):
     available_until: date | None = None
 
 
+MarketplaceSaleMode = Literal["per_gb", "bundle"]
+
+
 class MarketplaceListingCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     operator_slug: str = Field(min_length=2, max_length=40, pattern=r"^[a-z0-9-]+$")
-    price_per_gb_kzt: int = Field(ge=1, le=1_000_000)
+    sale_mode: MarketplaceSaleMode = "per_gb"
+    price_per_gb_kzt: int | None = Field(default=None, ge=1, le=1_000_000)
+    bundle_price_kzt: int | None = Field(default=None, ge=1, le=10_000_000)
     max_gb: int | None = Field(default=None, ge=1, le=1000)
     description: str | None = Field(default=None, max_length=300)
+
+    @model_validator(mode="after")
+    def validate_sale_mode(self):
+        if self.sale_mode == "bundle":
+            if self.bundle_price_kzt is None:
+                raise ValueError("bundle_price_kzt is required for bundle listings")
+            if self.max_gb is None:
+                raise ValueError("max_gb is required for bundle listings")
+        else:
+            if self.price_per_gb_kzt is None:
+                raise ValueError("price_per_gb_kzt is required for per_gb listings")
+            if self.bundle_price_kzt is not None:
+                raise ValueError("bundle_price_kzt is only allowed for bundle listings")
+        return self
 
 
 class MarketplaceListingUpdate(BaseModel):
@@ -43,7 +62,9 @@ class MarketplaceListingUpdate(BaseModel):
         max_length=40,
         pattern=r"^[a-z0-9-]+$",
     )
+    sale_mode: MarketplaceSaleMode | None = None
     price_per_gb_kzt: int | None = Field(default=None, ge=1, le=1_000_000)
+    bundle_price_kzt: int | None = Field(default=None, ge=1, le=10_000_000)
     max_gb: int | None = Field(default=None, ge=1, le=1000)
     description: str | None = Field(default=None, max_length=300)
 
@@ -65,11 +86,14 @@ class MarketplaceListingOut(BaseModel):
     listing_type: Literal["mobile_data"]
     operator: MarketplaceOperatorOut
     owner: MarketplaceListingOwner
+    sale_mode: MarketplaceSaleMode = "per_gb"
     price_per_gb_kzt: int
+    bundle_price_kzt: int | None = None
     max_gb: int | None = None
     description: str | None = None
     status: Literal["active", "paused", "expired", "archived"]
     is_owner: bool
+    views_count: int = Field(default=0, ge=0)
     can_renew: bool
     renew_available_at: datetime | None = None
     expires_at: datetime
@@ -92,16 +116,22 @@ class MarketplacePriceInsightOut(BaseModel):
 
 
 class MarketplaceRequestAction(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     reason: str | None = Field(default=None, max_length=200)
 
 
 class MarketplaceRequestCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     amount_gb: Decimal = Field(
         ge=1, le=1000, multiple_of=1, max_digits=8, decimal_places=2
     )
 
 
 class MarketplaceRequestClose(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     outcome: Literal["sold", "not_sold"]
     reason: str | None = Field(default=None, max_length=200)
 

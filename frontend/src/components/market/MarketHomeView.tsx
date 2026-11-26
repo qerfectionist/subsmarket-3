@@ -10,6 +10,7 @@ import { AccountListingCard, FamilyListingCard, GigabytesListingCard } from "../
 import { ScrollToTopButton } from "../ScrollToTopButton";
 import { Ios27CategoryMenu } from "../Ios27CategoryMenu";
 import { SystemSymbol } from "../SystemSymbol";
+import { snapFeedToNearestCard, updateMarketFeedPadding } from "../../utils/feedSnapHelpers";
 import type { FamilyType } from "../../types";
 import {
   type MarketBanner,
@@ -48,9 +49,11 @@ export type MarketHomeViewProps = {
   onRefresh?: () => void;
   onLoadMoreFamilies?: () => void;
   onOpenFamily: (id: string) => void;
+  onOpenFamilyInCatalog?: (id: string, type: FamilyType) => void;
   onOpenFamilyCatalog: (type: FamilyType) => void;
   onOpenGigabytes: (id?: string) => void;
   onOpenAccounts: (id?: string) => void;
+  onOpenProfile?: () => void;
   onOpenMine?: () => void;
   onOpenActions?: (targetTab?: "inbox" | "outbox") => void;
   resetToken?: number;
@@ -83,9 +86,11 @@ export function MarketHomeView({
   onRefresh,
   onLoadMoreFamilies,
   onOpenFamily,
+  onOpenFamilyInCatalog,
   onOpenFamilyCatalog,
   onOpenGigabytes,
   onOpenAccounts,
+  onOpenProfile,
   onOpenMine,
   onOpenActions,
   resetToken,
@@ -166,68 +171,15 @@ export function MarketHomeView({
   };
 
   const updateFeedPadding = useCallback(() => {
-    const container = scrollRef.current;
-    if (!container) return;
-    const cards = container.querySelectorAll<HTMLElement>(".sm-listing");
-    if (cards.length === 0) {
-      container.style.paddingBottom = "";
-      return;
-    }
-    const firstCard = cards[0];
-    const lastCard = cards[cards.length - 1];
-    const totalContentHeight = (lastCard.offsetTop + lastCard.offsetHeight) - firstCard.offsetTop;
-    if (totalContentHeight <= container.clientHeight - 76) {
-      container.style.paddingBottom = "76px";
-      return;
-    }
-    // Keep at least the last 2 cards visible when scrolled to the end of the feed
-    const referenceCard = cards.length >= 2 ? cards[cards.length - 2] : cards[0];
-    const tailHeight = (lastCard.offsetTop + lastCard.offsetHeight) - referenceCard.offsetTop;
-    const diff = container.clientHeight - tailHeight;
-    const targetPadding = Math.max(76, diff);
-    container.style.paddingBottom = `${Math.round(targetPadding)}px`;
+    updateMarketFeedPadding(scrollRef.current, { tailCount: 2, minClearance: 104 });
   }, [scrollRef]);
 
   const snapToNearestCard = useCallback(() => {
     const container = scrollRef.current;
     if (!container || isFeedDraggingRef.current) return;
     if (!isHeaderCollapsedRef.current) return;
-
-    updateFeedPadding();
-
-    const maxScrollTop = Math.max(0, container.scrollHeight - container.clientHeight);
-    if (maxScrollTop <= 1) return;
-
-    const currentScrollTop = container.scrollTop;
-    if (currentScrollTop > 0 && currentScrollTop < 35) {
-      container.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
-    const containerRect = container.getBoundingClientRect();
-    const cards = container.querySelectorAll<HTMLElement>(".sm-listing");
-    if (!cards.length) return;
-
-    let closestTargetScrollTop = currentScrollTop;
-    let minDistance = Infinity;
-
-    cards.forEach((card) => {
-      const cardRect = card.getBoundingClientRect();
-      const distance = cardRect.top - containerRect.top;
-      const targetScroll = currentScrollTop + distance;
-      if (targetScroll < -10 || targetScroll > maxScrollTop + 10) return;
-
-      if (Math.abs(distance) < Math.abs(minDistance)) {
-        minDistance = distance;
-        closestTargetScrollTop = targetScroll;
-      }
-    });
-
-    if (Math.abs(minDistance) >= 2 && Math.abs(minDistance) < 140) {
-      const target = Math.min(maxScrollTop, Math.max(0, Math.round(closestTargetScrollTop)));
-      container.scrollTo({ top: target, behavior: "smooth" });
-    }
-  }, [scrollRef, updateFeedPadding]);
+    snapFeedToNearestCard(container, { tailCount: 2, minClearance: 104 });
+  }, [scrollRef]);
 
   useEffect(() => {
     return () => {
@@ -339,7 +291,8 @@ export function MarketHomeView({
               type="button"
               className="sm-market-avatar-button"
               aria-label="Мой профиль"
-              onClick={() => onOpenMine?.()}
+              data-testid="market-profile-avatar-btn"
+              onClick={() => (onOpenProfile ?? onOpenMine)?.()}
             >
               {(firstName || userName || "SM").slice(0, 2).toUpperCase()}
             </button>
@@ -399,19 +352,11 @@ export function MarketHomeView({
                 </span>
                 <span className="sm-market-category-family-copy">
                   <small>Семьи</small>
-                  <strong>Тарифы и подписки</strong>
+                  <strong>Подписки и тарифы</strong>
                 </span>
                 <span className="sm-market-category-family-count">2 раздела</span>
               </div>
               <div className="sm-market-category-family-actions">
-                <MarketTile
-                  category="tariff"
-                  title="Семейные тарифы"
-                  ariaLabel="Семейные тарифы"
-                  icon={<SystemSymbol name="antenna.radiowaves.left.and.right" />}
-                  testId="family-type-tariff"
-                  onClick={() => onOpenFamilyCatalog("tariff")}
-                />
                 <MarketTile
                   category="subscription"
                   title="Семейные подписки"
@@ -419,6 +364,14 @@ export function MarketHomeView({
                   icon={<SystemSymbol name="person.2" />}
                   testId="family-type-subscription"
                   onClick={() => onOpenFamilyCatalog("subscription")}
+                />
+                <MarketTile
+                  category="tariff"
+                  title="Семейные тарифы"
+                  ariaLabel="Семейные тарифы"
+                  icon={<SystemSymbol name="antenna.radiowaves.left.and.right" />}
+                  testId="family-type-tariff"
+                  onClick={() => onOpenFamilyCatalog("tariff")}
                 />
               </div>
             </div>
@@ -485,7 +438,7 @@ export function MarketHomeView({
             if (top > 12 && !isHeaderCollapsed) {
               setIsHeaderCollapsed(true);
             }
-            if (!isFeedDraggingRef.current) {
+            if (!isFeedDraggingRef.current && container.dataset.autoScrolling !== "true") {
               if (snapTimeoutRef.current) {
                 window.clearTimeout(snapTimeoutRef.current);
               }
@@ -533,9 +486,10 @@ export function MarketHomeView({
                 {displayed.map(offer => {
                   if (offer.kind === "family") {
                     const f = offer.item;
+                    const isJoined = joined.has(f.id);
                     const status = pending.has(f.id)
                       ? "Заявка отправлена"
-                      : joined.has(f.id)
+                      : isJoined
                       ? "Вы в семье"
                       : f.free_slots <= 0
                       ? "Мест нет"
@@ -545,7 +499,15 @@ export function MarketHomeView({
                         key={f.id}
                         family={f}
                         status={status}
-                        onClick={() => onOpenFamily(f.id)}
+                        onClick={() => {
+                          if (isJoined) {
+                            onOpenFamily(f.id);
+                          } else if (onOpenFamilyInCatalog) {
+                            onOpenFamilyInCatalog(f.id, f.family_type);
+                          } else {
+                            onOpenFamily(f.id);
+                          }
+                        }}
                       />
                     );
                   }
@@ -580,18 +542,19 @@ export function MarketHomeView({
                 {isLoadingMoreFamilies ? "Загружаем…" : "Показать ещё"}
               </button>
             ) : null}
-            {displayed.length > 0 && (
-              <ScrollToTopButton
-                onClick={() => {
-                  scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-                  setIsHeaderCollapsed(false);
-                  setIsFeedScrolled(false);
-                }}
-                testId="market-home-scroll-to-top-btn"
-              />
-            )}
           </section>
         </div>
+        {displayed.length > 0 && (
+          <ScrollToTopButton
+            containerRef={scrollRef}
+            onClick={() => {
+              scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+              setIsHeaderCollapsed(false);
+              setIsFeedScrolled(false);
+            }}
+            testId="market-home-scroll-to-top-btn"
+          />
+        )}
       </div>
     </div>
   );

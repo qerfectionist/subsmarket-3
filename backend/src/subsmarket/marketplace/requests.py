@@ -80,6 +80,11 @@ def create_marketplace_request(
     if existing is not None:
         raise HTTPException(status_code=409, detail="MARKETPLACE_ACTIVE_REQUEST_EXISTS")
 
+    total_price = (
+        listing.bundle_price_kzt
+        if listing.sale_mode == "bundle" and listing.bundle_price_kzt is not None
+        else _calculate_total_price(amount, listing.price_per_gb_kzt)
+    )
     request = MarketplaceListingRequest(
         listing_id=listing.id,
         buyer_user_id=user.id,
@@ -88,10 +93,7 @@ def create_marketplace_request(
         operator_name_snapshot=listing.operator.name,
         amount_gb_snapshot=amount,
         price_per_gb_kzt_snapshot=listing.price_per_gb_kzt,
-        total_price_kzt_snapshot=_calculate_total_price(
-            amount,
-            listing.price_per_gb_kzt,
-        ),
+        total_price_kzt_snapshot=total_price,
     )
     request.listing = listing
     request.buyer = user
@@ -255,7 +257,10 @@ def close_marketplace_request(
     request.status = "closed"
     request.outcome = outcome
     request.reason = _normalize_reason(reason)
-    request.closed_at = utcnow()
+    now = utcnow()
+    request.closed_at = now
+    if outcome == "sold" and listing.status in {"active", "paused"}:
+        _apply_sold_stock_update(db, listing, request, now)
     enqueue_notification(
         db,
         recipient_user_id=request.buyer_user_id,
@@ -454,6 +459,7 @@ def _get_listing_and_request_for_update(
         raise HTTPException(status_code=404, detail="MARKETPLACE_REQUEST_NOT_FOUND")
     listing = db.scalar(
         select(MarketplaceListing)
+        .options(selectinload(MarketplaceListing.operator))
         .where(MarketplaceListing.id == listing_id)
         .with_for_update()
     )
@@ -472,6 +478,95 @@ def _get_listing_and_request_for_update(
     return listing, request
 
 
+def _apply_sold_stock_update(
+    db: Session,
+    listing: MarketplaceListing,
+    sold_request: MarketplaceListingRequest,
+    now,
+) -> None:
+    """Deplete remaining GB after a sale; archive exhausted or bundle listings."""
+    if listing.sale_mode == "bundle":
+        listing.status = "archived"
+        listing.updated_at = now
+        _expire_pending_requests(
+            db,
+            listing.id,
+            exclude_request_id=sold_request.id,
+            now=now,
+            message="Пакет гигабайтов уже продан.",
+        )
+        return
+
+    if listing.max_gb is None:
+        return
+
+    sold_gb = int(sold_request.amount_gb_snapshot)
+    remaining = listing.max_gb - sold_gb
+    min_lot = (
+        int(listing.operator.min_lot_gb)
+        if listing.operator and listing.operator.min_lot_gb is not None
+        else 1
+    )
+    if remaining < min_lot:
+        listing.status = "archived"
+        listing.updated_at = now
+        _expire_pending_requests(
+            db,
+            listing.id,
+            exclude_request_id=sold_request.id,
+            now=now,
+            message="У продавца закончились гигабайты.",
+        )
+        return
+
+    listing.max_gb = remaining
+    listing.updated_at = now
+    _expire_pending_requests(
+        db,
+        listing.id,
+        exclude_request_id=sold_request.id,
+        now=now,
+        min_amount_exclusive=Decimal(remaining),
+        message="У продавца осталось меньше гигабайтов, чем в вашей заявке.",
+    )
+
+
+def _expire_pending_requests(
+    db: Session,
+    listing_id: UUID,
+    *,
+    exclude_request_id: UUID,
+    now,
+    message: str,
+    min_amount_exclusive: Decimal | None = None,
+) -> None:
+    stmt = (
+        select(MarketplaceListingRequest)
+        .where(MarketplaceListingRequest.listing_id == listing_id)
+        .where(MarketplaceListingRequest.status == "pending")
+        .where(MarketplaceListingRequest.id != exclude_request_id)
+        .with_for_update()
+    )
+    if min_amount_exclusive is not None:
+        stmt = stmt.where(
+            MarketplaceListingRequest.amount_gb_snapshot > min_amount_exclusive
+        )
+    pending = list(db.scalars(stmt).all())
+    for item in pending:
+        item.status = "expired"
+        item.decided_at = now
+        enqueue_notification(
+            db,
+            recipient_user_id=item.buyer_user_id,
+            event_type="marketplace_request_expired",
+            payload={
+                "listing_id": str(listing_id),
+                "request_id": str(item.id),
+                "message": message,
+            },
+        )
+
+
 def _validate_requested_amount(
     listing: MarketplaceListing,
     amount: Decimal,
@@ -482,6 +577,11 @@ def _validate_requested_amount(
         raise HTTPException(status_code=422, detail="MARKETPLACE_AMOUNT_BELOW_MINIMUM")
     if not is_whole_gb(normalized):
         raise HTTPException(status_code=422, detail="MARKETPLACE_AMOUNT_INVALID_STEP")
+    if listing.sale_mode == "bundle":
+        if listing.max_gb is None or normalized != Decimal(listing.max_gb):
+            raise HTTPException(
+                status_code=422, detail="MARKETPLACE_BUNDLE_EXACT_AMOUNT_REQUIRED"
+            )
     if operator.min_lot_gb is not None and normalized < operator.min_lot_gb:
         raise HTTPException(status_code=422, detail="MARKETPLACE_AMOUNT_BELOW_MINIMUM")
     if operator.max_lot_gb is not None and normalized > operator.max_lot_gb:

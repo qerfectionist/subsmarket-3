@@ -28,6 +28,8 @@ export const errorLabels: Record<string, string> = {
   TELEGRAM_INIT_DATA_HASH_MISSING: "Telegram не передал данные для проверки. Откройте Mini App заново.",
   TELEGRAM_INIT_DATA_AUTH_DATE_MISSING: "Telegram не передал время сессии. Откройте Mini App заново.",
   TELEGRAM_INIT_DATA_AUTH_DATE_INVALID: "Telegram передал некорректную сессию. Откройте Mini App заново.",
+  TELEGRAM_INIT_DATA_AUTH_DATE_FUTURE:
+    "Telegram передал некорректное время сессии. Проверьте часы устройства и откройте Mini App заново.",
   TELEGRAM_INIT_DATA_USER_MISSING: "Telegram не передал профиль пользователя. Откройте Mini App заново.",
   TELEGRAM_INIT_DATA_USER_INVALID: "Telegram передал некорректный профиль. Откройте Mini App заново.",
   TELEGRAM_BOT_TOKEN_NOT_CONFIGURED: "Mini App пока не настроен для проверки Telegram-сессии.",
@@ -97,7 +99,7 @@ export const errorLabels: Record<string, string> = {
   MEMBER_NOT_ELIGIBLE_FOR_PREPAYMENT: "Предоплата доступна только активному участнику.",
   FAMILY_NOT_ELIGIBLE_FOR_PREPAYMENT: "В закрывающейся или закрытой семье предоплата недоступна.",
   MEMBER_PREPAYMENT_LIMIT_REACHED: "Ближайший будущий период уже создан. Несколько периодов отмечает владелец после договоренности.",
-  YEARLY_PREPAYMENT_LIMIT_REACHED: "За один раз можно отметить не больше трех годовых периодов.",
+  YEARLY_PREPAYMENT_LIMIT_REACHED: "За один раз можно отметить не больше одного годового периода.",
   ONLY_MEMBER_CAN_REPORT_PAYMENT: "Отметить оплату может только участник.",
   ONLY_MEMBER_CAN_CANCEL_REPORT: "Отменить отметку оплаты может только участник.",
   ONLY_OWNER_CAN_CONFIRM_PAYMENT: "Подтвердить оплату может только владелец семьи.",
@@ -113,7 +115,7 @@ export const errorLabels: Record<string, string> = {
   INVALID_PAYMENT_PHONE: "Укажите номер телефона для оплаты. Номера карт и IBAN запрещены.",
   PAYMENT_PHONE_ONLY_NO_CARD_OR_IBAN: "Укажите только номер телефона. Номера карт и IBAN запрещены.",
   INVALID_INTERNAL_JOB_TOKEN: "Внутренний токен задания неверный.",
-  INVALID_FAMILY_INVITE_CODE: "Введите код приглашения из 8 цифр.",
+  INVALID_FAMILY_INVITE_CODE: "Введите код приглашения из 6 цифр.",
   FAMILY_INVITE_NOT_FOUND: "Код приглашения не найден.",
   FAMILY_INVITE_INACTIVE: "Этот код больше не действует.",
   FAMILY_INVITE_NOT_ACCEPTING: "Семья сейчас не принимает новых участников.",
@@ -125,6 +127,17 @@ export const errorLabels: Record<string, string> = {
     "У вас уже есть объявление для этого оператора. Измените его цену или описание.",
   MARKETPLACE_LISTING_OPERATOR_IMMUTABLE:
     "Оператор опубликованного объявления изменить нельзя. Создайте новое объявление.",
+  MARKETPLACE_LISTING_SALE_MODE_IMMUTABLE:
+    "Формат продажи (по частям или пакетом) после публикации изменить нельзя.",
+  MARKETPLACE_BUNDLE_AMOUNT_REQUIRED: "Укажите объём пакета в ГБ.",
+  MARKETPLACE_BUNDLE_AMOUNT_IMMUTABLE:
+    "Объём пакета после публикации изменить нельзя. Можно изменить только цену.",
+  MARKETPLACE_BUNDLE_PRICE_REQUIRED: "Укажите цену за пакет.",
+  MARKETPLACE_BUNDLE_PRICE_FORBIDDEN: "Цена пакета доступна только при продаже пакетом.",
+  MARKETPLACE_BUNDLE_EXACT_AMOUNT_REQUIRED:
+    "Этот пакет продаётся целиком — выберите указанный объём.",
+  MARKETPLACE_MAX_GB_INCREASE_FORBIDDEN:
+    "Объём можно только уменьшить. Для новых ГБ создайте новое объявление.",
   MARKETPLACE_AMOUNT_BELOW_MINIMUM: "Укажите не менее 1 ГБ.",
   MARKETPLACE_AMOUNT_ABOVE_LISTING_MAXIMUM: "Продавец продаёт меньше ГБ. Выберите количество поменьше.",
   MARKETPLACE_MAX_BELOW_OPERATOR_MINIMUM: "Максимум меньше, чем оператор разрешает передать за раз.",
@@ -162,6 +175,8 @@ export const errorLabels: Record<string, string> = {
   ACCOUNT_LISTING_ARCHIVED: "Объявление аккаунта уже закрыто.",
   ACCOUNT_LISTING_UNAVAILABLE: "Это объявление аккаунта сейчас недоступно.",
   ACCOUNT_LISTING_NOT_EDITABLE: "Это объявление аккаунта сейчас нельзя изменить.",
+  ACCOUNT_LISTING_TERMS_IMMUTABLE:
+    "Тариф, срок и формат опубликованного объявления изменить нельзя. Можно изменить только цену.",
   ACCOUNT_LISTING_OWNER_REQUIRED: "Изменить объявление может только продавец.",
   ACCOUNT_LISTING_RENEW_REQUIRED: "Сначала продлите объявление.",
   ACCOUNT_LISTING_RENEW_TOO_EARLY: "Продлить объявление можно ближе к окончанию срока.",
@@ -196,5 +211,30 @@ export const errorLabels: Record<string, string> = {
   RATE_LIMIT_EXCEEDED: "Слишком много попыток. Повторите позже.",
   INTERNAL_JOB_TOKEN_REQUIRED: "Внутренний токен задания не настроен.",
   PUBLIC_NAME_POOL_EXHAUSTED:
-    "Свободные публичные имена временно закончились. Попробуйте позже."
+    "Свободные публичные имена временно закончились. Попробуйте позже.",
+  PROFILE_NOT_FOUND: "Профиль пользователя не найден.",
+  RATING_DEAL_NOT_FOUND: "Сделка для оценки не найдена.",
+  RATING_NOT_ELIGIBLE:
+    "Оценить автора можно только после подтверждённого доступа или завершённой сделки.",
+  RATING_SELF_FORBIDDEN: "Нельзя оценить собственный профиль.",
+  ACCOUNT_LISTINGS_LIMIT_REACHED:
+    "Достигнут лимит активных объявлений аккаунтов. Закройте одно из старых.",
+  TOTAL_ACTIVE_REQUESTS_LIMIT_REACHED:
+    "Достигнут лимит из 10 активных заявок. Дождитесь ответа или отмените старую заявку.",
+  MAX_ACCESS_ISSUES_REACHED:
+    "Достигнут лимит жалоб на доступ по этому месту (3 раза). Свяжитесь с владельцем или выйдите из семьи.",
+  TRUSTED_ORGANIZER_REQUIRED: "Годовые семьи могут создавать только проверенные организаторы.",
+  YEARLY_PAYMENT_PROOF_REQUIRED: "Для создания годовой семьи загрузите скриншот оплаты.",
+  PAYMENT_PROOF_ONLY_FOR_YEARLY_FAMILY: "Скриншот оплаты нужен только для годовой семьи.",
+  EMPTY_PAYMENT_PROOF: "Файл скриншота пустой. Выберите другое изображение.",
+  INVALID_PAYMENT_PROOF_FORMAT: "Поддерживаются только изображения PNG, JPEG или WebP.",
+  PAYMENT_PROOF_TOO_LARGE: "Размер скриншота не должен превышать 5 МБ.",
+  PAYMENT_PROOF_NOT_FOUND: "Скриншот оплаты не найден.",
+  PAYMENT_PROOF_FORBIDDEN: "Этот скриншот оплаты загружен другим пользователем.",
+  PAYMENT_PROOF_ALREADY_USED: "Этот скриншот уже прикреплён к другой семье. Загрузите новый.",
+  FAMILY_NOT_PENDING_REVIEW: "Эта годовая семья уже прошла проверку.",
+  MODERATION_FORBIDDEN: "Модерация доступна только администраторам SubsMarket.",
+  YEARLY_FAMILY_RECRUITMENT_CLOSED:
+    "Набор в эту годовую семью закрыт — она уже была полностью собрана.",
+  YEARLY_PAYMENT_DAY_LOCKED: "Дату оплаты годовой семьи изменить нельзя."
 };

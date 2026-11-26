@@ -1,0 +1,616 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ListingAuthor } from "../ListingAuthor";
+import { ServiceLogo } from "../branding";
+import { SystemSymbol } from "../SystemSymbol";
+import { ListingMetaFacts } from "../marketplace/ListingMetaFacts";
+import { formatAccountCardHeader, periodTitle } from "../marketplace/accountPlans";
+import { formatDate } from "../../format";
+import { triggerTelegramImpact } from "../../telegram";
+import { scrollElementAboveDock } from "../../utils/scrollIntoViewAboveDock";
+import type { AccountListing, MarketplaceListing, PublicOwner } from "../../types";
+
+const LISTING_STATUS_LABEL = {
+  active: "Опубликовано",
+  paused: "Скрыто",
+  expired: "Срок истёк",
+  archived: "В архиве"
+} as const;
+
+const DELIVERY_META = {
+  ready_account: {
+    label: "Готовый аккаунт",
+    note: "Вы передаёте покупателю готовый аккаунт с уже оформленной подпиской. Данные для входа отправляются в чате Telegram после принятия заявки."
+  },
+  own_account: {
+    label: "На аккаунт покупателя",
+    note: "Вы оформляете подписку на аккаунт покупателя. Способ передачи доступа обсуждается в чате Telegram после принятия заявки."
+  }
+} as const;
+
+function FactInfoTrigger({
+  open,
+  label,
+  testId,
+  onToggle,
+  children
+}: {
+  open: boolean;
+  label: string;
+  testId?: string;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={`my-expandable-fact-trigger${open ? " is-active" : ""}`}
+      data-testid={testId}
+      aria-label={label}
+      aria-expanded={open}
+      title={label}
+      onClick={() => {
+        triggerTelegramImpact("light");
+        onToggle();
+      }}
+    >
+      {children}
+      <SystemSymbol name="exclamationmark.circle" size={16} />
+    </button>
+  );
+}
+
+function scrollExpandableCardAboveDock(card: HTMLElement, body: HTMLElement | null) {
+  const cardRect = card.getBoundingClientRect();
+  const panel = card.querySelector<HTMLElement>(".my-expandable-card-panel");
+  const panelHeight = panel?.getBoundingClientRect().height ?? 0;
+  const bodyHeight = body?.scrollHeight ?? 0;
+  const rulesFold = card.querySelector<HTMLElement>(".my-expandable-rules-fold[data-open]");
+  const rulesText = rulesFold?.querySelector<HTMLElement>(".my-expandable-rules-text");
+  const pendingFoldGrowth =
+    rulesFold && rulesText
+      ? Math.max(0, rulesText.scrollHeight - rulesFold.getBoundingClientRect().height + 12)
+      : 0;
+  const pendingPanelGrowth = Math.max(0, bodyHeight - panelHeight);
+
+  scrollElementAboveDock(card, {
+    expectedBottom: cardRect.bottom + pendingPanelGrowth + pendingFoldGrowth,
+    cardSelector: ".my-expandable-card"
+  });
+}
+
+function ExpandableInfoFold({
+  open,
+  title,
+  lines
+}: {
+  open: boolean;
+  title: string;
+  lines: (string | null | undefined)[];
+}) {
+  const foldRef = useRef<HTMLDivElement | null>(null);
+  const visibleLines = lines.filter((line): line is string => Boolean(line));
+
+  useEffect(() => {
+    if (!open) return;
+    const fold = foldRef.current;
+    const card = fold?.closest<HTMLElement>(".my-expandable-card");
+    if (!fold || !card) return;
+    const body = card.querySelector<HTMLElement>(".my-expandable-card-body");
+    const frame = requestAnimationFrame(() => {
+      scrollExpandableCardAboveDock(card, body);
+    });
+    const onTransitionEnd = (event: TransitionEvent) => {
+      if (event.target === fold && event.propertyName === "grid-template-rows") {
+        scrollExpandableCardAboveDock(card, body);
+      }
+    };
+    fold.addEventListener("transitionend", onTransitionEnd);
+    return () => {
+      cancelAnimationFrame(frame);
+      fold.removeEventListener("transitionend", onTransitionEnd);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={foldRef}
+      className="my-expandable-rules-fold"
+      data-open={open || undefined}
+      aria-hidden={!open}
+      inert={!open}
+    >
+      <div className="my-expandable-card-clip">
+        <div className="my-expandable-rules-text">
+          <strong>{title}</strong>
+          {visibleLines.map((line, index) => (
+            <p key={index}>{line}</p>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function formatKzt(value: number) {
+  return `${value.toLocaleString("ru-KZ")} ₸`;
+}
+
+function ExpandableCardShell({
+  testId,
+  listingId,
+  expanded,
+  onToggle,
+  title,
+  displayTitle,
+  subtitle,
+  price,
+  unit,
+  serviceSlug,
+  serviceName,
+  owner,
+  statusLabel,
+  footerAction,
+  children
+}: {
+  testId: string;
+  listingId?: string;
+  expanded: boolean;
+  onToggle: () => void;
+  title: string;
+  displayTitle?: ReactNode;
+  subtitle?: string;
+  price: number;
+  unit?: string;
+  serviceSlug?: string;
+  serviceName: string;
+  owner: Pick<PublicOwner, "avatar_name"> & { photo_url?: string | null };
+  statusLabel: string;
+  footerAction?: ReactNode;
+  children: ReactNode;
+}) {
+  const cardRef = useRef<HTMLElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const card = cardRef.current;
+    if (!card) return;
+    const frame = requestAnimationFrame(() => {
+      scrollExpandableCardAboveDock(card, bodyRef.current);
+    });
+    const panel = card.querySelector<HTMLElement>(".my-expandable-card-panel");
+    const onTransitionEnd = (event: TransitionEvent) => {
+      if (event.target === panel && event.propertyName === "grid-template-rows") {
+        scrollExpandableCardAboveDock(card, bodyRef.current);
+      }
+    };
+    panel?.addEventListener("transitionend", onTransitionEnd);
+    return () => {
+      cancelAnimationFrame(frame);
+      panel?.removeEventListener("transitionend", onTransitionEnd);
+    };
+  }, [expanded]);
+
+  return (
+    <article
+      ref={cardRef}
+      className={`my-expandable-card${expanded ? " is-expanded" : ""}${footerAction ? " has-footer-action" : ""}`}
+      data-listing-id={listingId}
+      data-expanded={expanded ? "true" : "false"}
+    >
+      <button
+        type="button"
+        className="my-expandable-card-trigger"
+        data-testid={testId}
+        aria-expanded={expanded}
+        onClick={() => {
+          triggerTelegramImpact("light");
+          onToggle();
+        }}
+      >
+        <span className="sm-listing-main">
+          <ServiceLogo serviceSlug={serviceSlug} serviceName={serviceName} size={40} />
+          <span className="sm-listing-copy">
+            <strong title={title}>{displayTitle ?? title}</strong>
+            {subtitle ? <span>{subtitle}</span> : null}
+          </span>
+          <span className="sm-listing-price">
+            <strong>{formatKzt(price)}</strong>
+            {unit ? <span>{unit}</span> : null}
+          </span>
+        </span>
+        <span className="sm-listing-footer is-owner">
+          <ListingAuthor owner={owner} isOwner ownerLabel="Ваше объявление" />
+          <span className="my-expandable-card-status">
+            <span>{statusLabel}</span>
+            <SystemSymbol
+              name="chevron.down"
+              size={14}
+              className="my-expandable-card-chevron"
+            />
+          </span>
+        </span>
+      </button>
+
+      <div
+        className="my-expandable-card-panel"
+        data-open={expanded || undefined}
+        aria-hidden={!expanded}
+        inert={!expanded}
+      >
+        <div className="my-expandable-card-clip">
+          <div ref={bodyRef} className="my-expandable-card-body">
+            {children}
+          </div>
+        </div>
+      </div>
+
+      {footerAction ? (
+        <div className="my-expandable-card-footer-action">{footerAction}</div>
+      ) : null}
+    </article>
+  );
+}
+
+function RepeatListingButton({
+  busy,
+  onRepeat
+}: {
+  busy: boolean;
+  onRepeat: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="my-expandable-pill-btn"
+      data-testid="listing-repeat-btn"
+      disabled={busy}
+      onClick={() => {
+        triggerTelegramImpact("light");
+        onRepeat();
+      }}
+    >
+      <SystemSymbol name="repeat" size={15} />
+      <span>Опубликовать снова</span>
+    </button>
+  );
+}
+
+/** Shared single-row action bar: Edit primary pill + circular Renew / Archive. */
+function ExpandableListingActions({
+  isEditable,
+  canRenew,
+  renewLabel,
+  busy,
+  onEdit,
+  onRenew,
+  onArchive,
+  onRepeat
+}: {
+  isEditable: boolean;
+  canRenew: boolean;
+  renewLabel: string;
+  busy: boolean;
+  onEdit: () => void;
+  onRenew: () => void;
+  onArchive: () => void;
+  onRepeat?: () => void;
+}) {
+  if (!isEditable && !canRenew && !onRepeat) {
+    return null;
+  }
+
+  return (
+    <div className="my-expandable-actions">
+      {isEditable ? (
+        <div className="my-expandable-actions-row">
+          <button
+            type="button"
+            className="my-expandable-pill-btn"
+            data-testid="listing-settings-toggle"
+            disabled={busy}
+            onClick={() => {
+              triggerTelegramImpact("light");
+              onEdit();
+            }}
+          >
+            <SystemSymbol name="pencil" size={15} />
+            <span>Редактировать</span>
+          </button>
+
+          {canRenew ? (
+            <button
+              type="button"
+              className="my-expandable-circle-btn my-expandable-circle-btn--primary"
+              aria-label={renewLabel}
+              title={renewLabel}
+              data-testid="listing-renew-btn"
+              disabled={busy}
+              onClick={() => {
+                triggerTelegramImpact("light");
+                onRenew();
+              }}
+            >
+              <SystemSymbol name="repeat" size={16} />
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            className="my-expandable-circle-btn my-expandable-circle-btn--danger"
+            aria-label="Убрать объявление"
+            title="Убрать объявление"
+            disabled={busy}
+            onClick={() => {
+              triggerTelegramImpact("light");
+              onArchive();
+            }}
+          >
+            <SystemSymbol name="trash" size={16} />
+          </button>
+        </div>
+      ) : canRenew ? (
+        <button
+          type="button"
+          className="my-expandable-pill-btn my-expandable-pill-btn--primary"
+          data-testid="listing-renew-btn"
+          disabled={busy}
+          onClick={() => {
+            triggerTelegramImpact("light");
+            onRenew();
+          }}
+        >
+          <SystemSymbol name="repeat" size={15} />
+          <span>{renewLabel}</span>
+        </button>
+      ) : onRepeat ? (
+        <RepeatListingButton busy={busy} onRepeat={onRepeat} />
+      ) : null}
+    </div>
+  );
+}
+
+export function MyExpandableGigabytesCard({
+  listing,
+  expanded,
+  busy,
+  onToggle,
+  onEdit,
+  onRenew,
+  onArchive,
+  onRepeat
+}: {
+  listing: MarketplaceListing;
+  expanded: boolean;
+  busy: boolean;
+  onToggle: () => void;
+  onEdit: (listing: MarketplaceListing) => void;
+  onRenew: (id: string) => void;
+  onArchive: (id: string) => void;
+  onRepeat?: (listing: MarketplaceListing) => void;
+}) {
+  const [showRules, setShowRules] = useState(false);
+  const isBundle = listing.sale_mode === "bundle" && Boolean(listing.bundle_price_kzt);
+  const isEditable = listing.status === "active" || listing.status === "paused";
+  const showRepeatInFooter = listing.status === "archived" && Boolean(onRepeat);
+  const hasRules = Boolean(listing.operator.conditions || listing.operator.fee_note);
+  const subtitle = isBundle
+    ? listing.max_gb
+      ? `${listing.max_gb} ГБ`
+      : "Гигабайты"
+    : listing.max_gb
+      ? `до ${listing.max_gb} ГБ`
+      : "Гигабайты";
+
+  return (
+    <ExpandableCardShell
+      testId="my-gigabytes-listing-card"
+      listingId={listing.id}
+      expanded={expanded}
+      onToggle={() => {
+        if (expanded) setShowRules(false);
+        onToggle();
+      }}
+      title={listing.operator.name}
+      subtitle={subtitle}
+      price={isBundle ? listing.bundle_price_kzt! : listing.price_per_gb_kzt}
+      unit={isBundle ? "за пакет" : "за 1 ГБ"}
+      serviceSlug={`${listing.operator.slug}-family-tariff`}
+      serviceName={listing.operator.name}
+      owner={listing.owner}
+      statusLabel={LISTING_STATUS_LABEL[listing.status]}
+      footerAction={
+        showRepeatInFooter && onRepeat ? (
+          <RepeatListingButton busy={busy} onRepeat={() => onRepeat(listing)} />
+        ) : undefined
+      }
+    >
+      <div className="my-expandable-facts">
+        {listing.operator.validity_days || hasRules ? (
+          <div className="my-expandable-fact-row">
+            <span className="my-expandable-fact-label">
+              {listing.operator.validity_days ? "Срок действия" : "Условия перевода"}
+            </span>
+            <span className="my-expandable-fact-value">
+              {hasRules ? (
+                <FactInfoTrigger
+                  open={showRules}
+                  label={`Условия перевода ${listing.operator.name}`}
+                  testId="my-listing-rules-toggle"
+                  onToggle={() => setShowRules((prev) => !prev)}
+                >
+                  <span>
+                    {listing.operator.validity_days
+                      ? `${listing.operator.validity_days} дней`
+                      : listing.operator.name}
+                  </span>
+                </FactInfoTrigger>
+              ) : (
+                `${listing.operator.validity_days} дней`
+              )}
+            </span>
+          </div>
+        ) : null}
+        {listing.expires_at ? (
+          <div className="my-expandable-fact-row">
+            <span className="my-expandable-fact-label">Объявление до</span>
+            <span className="my-expandable-fact-value">{formatDate(listing.expires_at)}</span>
+          </div>
+        ) : null}
+        <ListingMetaFacts
+          isOwner
+          status={listing.status}
+          viewsCount={listing.views_count}
+          owner={listing.owner}
+        />
+      </div>
+
+      {listing.description ? (
+        <p className="my-expandable-comment">{listing.description}</p>
+      ) : null}
+
+      {hasRules ? (
+        <ExpandableInfoFold
+          open={showRules}
+          title={`Условия перевода ${listing.operator.name}`}
+          lines={[listing.operator.conditions, listing.operator.fee_note]}
+        />
+      ) : null}
+
+      <ExpandableListingActions
+        isEditable={isEditable}
+        canRenew={listing.can_renew}
+        renewLabel="Продлить на 7 дней"
+        busy={busy}
+        onEdit={() => onEdit(listing)}
+        onRenew={() => onRenew(listing.id)}
+        onArchive={() => onArchive(listing.id)}
+        onRepeat={!showRepeatInFooter && onRepeat ? () => onRepeat(listing) : undefined}
+      />
+    </ExpandableCardShell>
+  );
+}
+
+export function MyExpandableAccountCard({
+  listing,
+  expanded,
+  busy,
+  onToggle,
+  onEdit,
+  onRenew,
+  onArchive,
+  onRepeat
+}: {
+  listing: AccountListing;
+  expanded: boolean;
+  busy: boolean;
+  onToggle: () => void;
+  onEdit: (listing: AccountListing) => void;
+  onRenew: (id: string) => void;
+  onArchive: (id: string) => void;
+  onRepeat?: (listing: AccountListing) => void;
+}) {
+  const [showDeliveryInfo, setShowDeliveryInfo] = useState(false);
+  const isEditable = listing.status === "active" || listing.status === "paused";
+  const showRepeatInFooter = listing.status === "archived" && Boolean(onRepeat);
+  const periodLabel = listing.period_months ? periodTitle(listing.period_months) : null;
+  const deliveryMeta =
+    listing.delivery === "ready_account"
+      ? DELIVERY_META.ready_account
+      : listing.delivery === "own_account"
+        ? DELIVERY_META.own_account
+        : null;
+  const { visibleTitle, hiddenSuffix, subtitle } = formatAccountCardHeader(listing);
+  const displayTitle = hiddenSuffix ? (
+    <>
+      {visibleTitle}
+      <span className="visually-hidden">{hiddenSuffix}</span>
+    </>
+  ) : (
+    visibleTitle
+  );
+
+  return (
+    <ExpandableCardShell
+      testId="my-account-listing-card"
+      listingId={listing.id}
+      expanded={expanded}
+      onToggle={() => {
+        if (expanded) setShowDeliveryInfo(false);
+        onToggle();
+      }}
+      title={listing.title}
+      displayTitle={displayTitle}
+      subtitle={subtitle}
+      price={listing.price_kzt}
+      serviceSlug={listing.service.slug}
+      serviceName={listing.service.name}
+      owner={listing.owner}
+      statusLabel={LISTING_STATUS_LABEL[listing.status]}
+      footerAction={
+        showRepeatInFooter && onRepeat ? (
+          <RepeatListingButton busy={busy} onRepeat={() => onRepeat(listing)} />
+        ) : undefined
+      }
+    >
+      <div className="my-expandable-facts">
+        {deliveryMeta ? (
+          <div className="my-expandable-fact-row">
+            <span className="my-expandable-fact-label">Формат</span>
+            <span className="my-expandable-fact-value">
+              <FactInfoTrigger
+                open={showDeliveryInfo}
+                label={`Формат: ${deliveryMeta.label}`}
+                testId="account-delivery-info-toggle"
+                onToggle={() => setShowDeliveryInfo((prev) => !prev)}
+              >
+                <span data-testid="account-detail-delivery">{deliveryMeta.label}</span>
+              </FactInfoTrigger>
+            </span>
+          </div>
+        ) : null}
+        {periodLabel ? (
+          <div className="my-expandable-fact-row">
+            <span className="my-expandable-fact-label">Срок действия</span>
+            <span className="my-expandable-fact-value">{periodLabel}</span>
+          </div>
+        ) : null}
+        {listing.expires_at ? (
+          <div className="my-expandable-fact-row">
+            <span className="my-expandable-fact-label">Объявление до</span>
+            <span className="my-expandable-fact-value">{formatDate(listing.expires_at)}</span>
+          </div>
+        ) : null}
+        <ListingMetaFacts
+          isOwner
+          status={listing.status}
+          viewsCount={listing.views_count}
+          owner={listing.owner}
+        />
+      </div>
+
+      {listing.description ? (
+        <p className="my-expandable-comment">{listing.description}</p>
+      ) : null}
+
+      {deliveryMeta ? (
+        <ExpandableInfoFold
+          open={showDeliveryInfo}
+          title={deliveryMeta.label}
+          lines={[deliveryMeta.note]}
+        />
+      ) : null}
+
+      <ExpandableListingActions
+        isEditable={isEditable}
+        canRenew={listing.can_renew}
+        renewLabel="Продлить на 30 дней"
+        busy={busy}
+        onEdit={() => onEdit(listing)}
+        onRenew={() => onRenew(listing.id)}
+        onArchive={() => onArchive(listing.id)}
+        onRepeat={!showRepeatInFooter && onRepeat ? () => onRepeat(listing) : undefined}
+      />
+    </ExpandableCardShell>
+  );
+}

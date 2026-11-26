@@ -1,5 +1,19 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { SystemSymbol } from "../SystemSymbol";
 import { triggerTelegramSelection } from "../../telegram";
+import { scrollElementAboveDock } from "../../utils/scrollIntoViewAboveDock";
+import type { FamilyCreate } from "../../types";
+
+export const BANKS: FamilyCreate["payment_bank"][] = ["kaspi", "halyk", "freedom"];
+export const bankLogo = (bank: string) => `${import.meta.env.BASE_URL}brand-assets/banks/${bank}.svg`;
+export const chatLogo = (kind: string) => `${import.meta.env.BASE_URL}brand-assets/chats/${kind}.svg`;
+export type ChatChoice = NonNullable<FamilyCreate["chat_kind"]> | "none";
+export const CHAT_OPTIONS: { value: ChatChoice; label: string; icon?: string }[] = [
+  { value: "telegram", label: "Telegram", icon: chatLogo("telegram") },
+  { value: "whatsapp", label: "WhatsApp", icon: chatLogo("whatsapp") },
+  { value: "none", label: "Без чата" }
+];
+export const PHONE_MASK = "___ ___ __ __";
 
 /** A field as its own plate: the small label inside on top, the value under it. */
 export function PayoutField({
@@ -7,6 +21,12 @@ export function PayoutField({
   htmlFor,
   invalid,
   locked,
+  ready,
+  pulse,
+  labelAction,
+  onClear,
+  clearLabel,
+  clearTestId,
   children
 }: {
   label: ReactNode;
@@ -14,12 +34,45 @@ export function PayoutField({
   invalid?: boolean;
   /** Not its turn yet: shown, but greyed out and not editable. */
   locked?: boolean;
+  ready?: boolean;
+  pulse?: boolean;
+  labelAction?: ReactNode;
+  onClear?: () => void;
+  clearLabel?: string;
+  clearTestId?: string;
   children: ReactNode;
 }) {
+  const showClear = Boolean(onClear && !locked);
   return (
-    <div className="create-payout-field" data-invalid={invalid || undefined} data-locked={locked || undefined}>
-      <label htmlFor={htmlFor}>{label}</label>
+    <div
+      className="create-payout-field"
+      data-invalid={invalid || undefined}
+      data-locked={locked || undefined}
+      data-ready={ready || undefined}
+      data-pulse={pulse || undefined}
+      data-clearable={showClear || undefined}
+    >
+      {labelAction ? (
+        <div className="create-payout-field-head">
+          <label htmlFor={htmlFor}>{label}</label>
+          {labelAction}
+        </div>
+      ) : (
+        <label htmlFor={htmlFor}>{label}</label>
+      )}
       {children}
+      {showClear ? (
+        <button
+          type="button"
+          className="create-payout-clear"
+          data-testid={clearTestId}
+          aria-label={clearLabel ?? "Очистить"}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={onClear}
+        >
+          <SystemSymbol name="xmark" size={11} />
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -29,46 +82,135 @@ export function PayoutField({
  * 2 + name, 3 + chat. `chat` is true once they picked a chat themselves.
  */
 export type PayoutProgress = { stage: 0 | 1 | 2 | 3; chat: boolean };
-export const PAYOUT_START: PayoutProgress = { stage: 0, chat: false };
+export const PAYOUT_START: PayoutProgress = { stage: 1, chat: true };
 
 /** The last step can be sent only when every block has been walked through. */
-export const payoutDone = (progress: PayoutProgress) => progress.stage === 3 && progress.chat;
+export const payoutDone = (progress: PayoutProgress) => progress.stage >= 2 && progress.chat;
 
 /** One choice out of a few short names, as a segmented control; `null` = nothing picked yet. */
 export function Segmented<T extends string>({
   label,
+  className,
   options,
   value,
   testId,
   locked,
-  onChange
+  onChange,
+  onScrubChange
 }: {
   label: string;
-  options: { value: T; label: string; icon?: string }[];
+  className?: string;
+  options: { value: T; label: string; icon?: string; iconNode?: ReactNode; disabled?: boolean }[];
   value: T | null;
   testId: (value: T) => string;
   /** Not its turn yet: shown, but greyed out and not pressable. */
   locked?: boolean;
   onChange: (value: T) => void;
+  onScrubChange?: (value: T) => void;
 }) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const wasScrubbedRef = useRef(false);
+  const [scrubIndex, setScrubIndex] = useState<number | null>(null);
+  const count = options.length;
+  const activeIndex = value === null ? -1 : options.findIndex((option) => option.value === value);
+  const displayIndex = scrubIndex !== null ? scrubIndex : activeIndex;
+  const hasDisabledOption = options.some((option) => option.disabled);
+
+  const onSegmentedPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (locked || hasDisabledOption || e.button !== 0 || !trackRef.current || count <= 1) return;
+    e.stopPropagation();
+    const rect = trackRef.current.getBoundingClientRect();
+    const startX = e.clientX;
+    let moved = false;
+    let lastIdx = activeIndex;
+    const maxIdx = count - 1;
+
+    const updateFromClientX = (clientX: number) => {
+      const rel = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+      const floatIdx = Math.max(0, Math.min(maxIdx, rel * count - 0.5));
+      const snapIdx = Math.max(0, Math.min(maxIdx, Math.floor(rel * count)));
+      setScrubIndex(floatIdx);
+      if (snapIdx !== lastIdx) {
+        lastIdx = snapIdx;
+        triggerTelegramSelection();
+        (onScrubChange ?? onChange)(options[snapIdx].value);
+      }
+    };
+
+    const handleMove = (moveEv: PointerEvent) => {
+      if (!moved && Math.abs(moveEv.clientX - startX) < 5) return;
+      moved = true;
+      wasScrubbedRef.current = true;
+      updateFromClientX(moveEv.clientX);
+    };
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleUp);
+      window.removeEventListener("pointercancel", handleCancel);
+      setScrubIndex(null);
+    };
+
+    const handleUp = () => {
+      cleanup();
+      window.setTimeout(() => {
+        wasScrubbedRef.current = false;
+      }, 0);
+    };
+
+    const handleCancel = () => {
+      cleanup();
+      wasScrubbedRef.current = false;
+    };
+
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    window.addEventListener("pointerup", handleUp);
+    window.addEventListener("pointercancel", handleCancel);
+  };
+
   return (
-    <div className="create-segment" role="radiogroup" aria-label={label} data-empty={value === null || undefined} data-locked={locked || undefined}>
+    <div
+      ref={trackRef}
+      className={className ? `create-segment ${className}` : "create-segment"}
+      role="radiogroup"
+      aria-label={label}
+      data-empty={value === null || undefined}
+      data-locked={locked || undefined}
+      style={{ "--segment-count": count } as CSSProperties}
+      onPointerDown={onSegmentedPointerDown}
+      onClickCapture={(e) => {
+        if (!wasScrubbedRef.current) return;
+        wasScrubbedRef.current = false;
+        e.stopPropagation();
+      }}
+      onDragStart={(e) => e.preventDefault()}
+    >
+      {displayIndex >= 0 ? (
+        <span
+          className={`create-segment-glider${scrubIndex !== null ? " is-scrubbing" : ""}`}
+          aria-hidden="true"
+          style={{ transform: `translate3d(${displayIndex * 100}%, 0, 0)` }}
+        />
+      ) : null}
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           role="radio"
           aria-checked={option.value === value}
-          disabled={locked}
+          disabled={locked || option.disabled}
           data-testid={testId(option.value)}
           className="create-segment-option"
           onClick={() => {
-            if (option.value === value) return;
+            if (wasScrubbedRef.current) {
+              wasScrubbedRef.current = false;
+              return;
+            }
             triggerTelegramSelection();
             onChange(option.value);
           }}
         >
-          {option.icon ? <img src={option.icon} alt="" aria-hidden="true" draggable={false} /> : null}
+          {option.iconNode ?? (option.icon ? <img src={option.icon} alt="" aria-hidden="true" draggable={false} /> : null)}
           <span>{option.label}</span>
         </button>
       ))}
@@ -98,12 +240,16 @@ export function InfoToggle({
   open,
   controls,
   testId,
+  label,
+  iconOnly,
   children,
   onToggle
 }: {
   open: boolean;
   controls: string;
   testId: string;
+  label?: string;
+  iconOnly?: boolean;
   children: ReactNode;
   onToggle: () => void;
 }) {
@@ -112,6 +258,8 @@ export function InfoToggle({
       type="button"
       className="create-info-toggle"
       data-testid={testId}
+      data-icon-only={iconOnly || undefined}
+      aria-label={iconOnly ? label : undefined}
       aria-expanded={open}
       aria-controls={controls}
       // Keeps the keyboard and focus where they are: a question is not leaving the field.
@@ -121,7 +269,7 @@ export function InfoToggle({
       <span className="create-info-mark" aria-hidden="true">
         !
       </span>
-      {children}
+      {iconOnly ? null : children}
     </button>
   );
 }
@@ -141,8 +289,37 @@ export function InfoPanel({
   testId: string;
   children: ReactNode;
 }) {
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const textRef = useRef<HTMLParagraphElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    const reveal = () => {
+      const rect = panel.getBoundingClientRect();
+      const textHeight = textRef.current?.scrollHeight ?? 0;
+      scrollElementAboveDock(panel, {
+        expectedBottom: Math.max(rect.bottom, rect.top + textHeight),
+        clearance: 16
+      });
+    };
+    const frame = requestAnimationFrame(reveal);
+    const onTransitionEnd = (event: TransitionEvent) => {
+      if (event.target === panel && event.propertyName === "grid-template-rows") {
+        reveal();
+      }
+    };
+    panel.addEventListener("transitionend", onTransitionEnd);
+    return () => {
+      cancelAnimationFrame(frame);
+      panel.removeEventListener("transitionend", onTransitionEnd);
+    };
+  }, [open]);
+
   return (
     <div
+      ref={panelRef}
       id={id}
       className="create-info-panel"
       data-testid={`${testId}-panel`}
@@ -151,7 +328,7 @@ export function InfoPanel({
       inert={!open}
     >
       <div className="create-info-clip">
-        <p className="create-info-text" data-testid={`${testId}-text`}>
+        <p ref={textRef} className="create-info-text" data-testid={`${testId}-text`}>
           {children}
         </p>
       </div>
@@ -166,11 +343,13 @@ export function InfoPanel({
 export function CaptionInfo({
   question,
   testId,
+  iconOnly,
   answer,
   children
 }: {
   question: string;
   testId: string;
+  iconOnly?: boolean;
   answer: ReactNode;
   children: ReactNode;
 }) {
@@ -183,6 +362,8 @@ export function CaptionInfo({
           open={open}
           controls={`${testId}-text`}
           testId={testId}
+          label={question}
+          iconOnly={iconOnly}
           onToggle={() => setOpen((current) => !current)}
         >
           {question}

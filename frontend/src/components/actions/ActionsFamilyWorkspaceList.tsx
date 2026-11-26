@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Button as AppButton } from "../ui";
 import {
   FamilyCard,
@@ -13,6 +14,7 @@ import { Badge } from "../layout";
 import { RequisiteBox } from "../RequisiteBox";
 import { memberCardStatus, statusText } from "../../format";
 import { triggerTelegramImpact } from "../../telegram";
+import { scrollElementAboveDock } from "../../utils/scrollIntoViewAboveDock";
 import type {
   MyFamily,
   OwnerFamilyDetails,
@@ -49,8 +51,8 @@ export interface ActionsFamilyWorkspaceListProps {
   onCreatePrepayment: (memberId: string) => void;
   onReportPayment: (payment: FamilyPayment) => Promise<unknown>;
   onCancelPaymentReport: (payment: FamilyPayment) => Promise<unknown>;
-  onApproveRequest: (familyId: string, request: any) => Promise<unknown>;
-  onRejectRequest: (familyId: string, request: any) => Promise<unknown>;
+  onApproveRequest: (familyId: string, request: OwnerFamilyRequest) => Promise<unknown>;
+  onRejectRequest: (familyId: string, request: OwnerFamilyRequest) => Promise<unknown>;
   onAccessProvided: (familyId: string, member: FamilyMember) => Promise<unknown>;
   onRemindAccess: (familyId: string, member: FamilyMember) => Promise<unknown>;
   onCancelBeforeAccess: (familyId: string, member: FamilyMember) => Promise<unknown>;
@@ -99,8 +101,25 @@ export function ActionsFamilyWorkspaceList({
   onNotReceived,
   onRecordPrepayment
 }: ActionsFamilyWorkspaceListProps) {
+  const listRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!expandedFamilyId) return;
+    const frame = requestAnimationFrame(() => {
+      const escapedId =
+        typeof CSS !== "undefined" && typeof CSS.escape === "function"
+          ? CSS.escape(expandedFamilyId)
+          : expandedFamilyId.replace(/"/g, '\\"');
+      const card = listRef.current?.querySelector<HTMLElement>(
+        `[data-family-id="${escapedId}"]`
+      );
+      if (card) scrollElementAboveDock(card);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [expandedFamilyId]);
+
   return (
-    <>
+    <div ref={listRef} className="actions-feed-group">
       {items.map((item) => {
         const details = ownerDetails[item.family.id];
         const isExpanded = expandedFamilyId === item.family.id;
@@ -199,8 +218,8 @@ export function ActionsFamilyWorkspaceList({
                   <OwnerDetails
                     family={item.family}
                     details={details}
-                    onApprove={(request) => onApproveRequest(item.family.id, request)}
-                    onReject={(request) => onRejectRequest(item.family.id, request)}
+                    onApprove={(request) => onApproveRequest(item.family.id, request as OwnerFamilyRequest)}
+                    onReject={(request) => onRejectRequest(item.family.id, request as OwnerFamilyRequest)}
                     onAccessProvided={(member) =>
                       onAccessProvided(item.family.id, member)
                     }
@@ -227,6 +246,6 @@ export function ActionsFamilyWorkspaceList({
           </article>
         );
       })}
-    </>
+    </div>
   );
 }

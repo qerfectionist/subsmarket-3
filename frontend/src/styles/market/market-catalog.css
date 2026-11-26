@@ -66,6 +66,7 @@
   color: var(--app-muted);
   font-size: var(--app-size-label);
   line-height: var(--app-leading-label);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .sm-market-category-family-actions,
@@ -114,14 +115,14 @@
   white-space: normal;
 }
 .sm-market-service-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sm-market-service-chevron { color: var(--app-muted); font-size: 20px; font-weight: var(--app-weight-regular); line-height: 1; text-align: right; }
+.sm-market-service-chevron { color: var(--app-muted); font-size: var(--app-size-section); font-weight: var(--app-weight-regular); line-height: 1; text-align: right; }
 .sm-category-icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 .sm-category-glyph-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 .sm-category-glyph-icon { color: var(--app-text); }
-.sm-market-service-tile-tariff .sm-market-service-icon { color: var(--app-category-tariff, #64d2ff); }
-.sm-market-service-tile-subscription .sm-market-service-icon { color: var(--app-category-subscription, #bf5af2); }
-.sm-market-service-tile-gigabytes .sm-market-service-icon { color: var(--app-category-gigabytes, #30d158); }
-.sm-market-service-tile-accounts .sm-market-service-icon { color: var(--app-category-accounts, #ff9f0a); }
+.sm-market-service-tile-tariff .sm-market-service-icon,
+.sm-market-service-tile-subscription .sm-market-service-icon,
+.sm-market-service-tile-gigabytes .sm-market-service-icon,
+.sm-market-service-tile-accounts .sm-market-service-icon { color: var(--app-category-gigabytes, #30d158); }
 .sm-market-service-tile-tariff .sm-market-service-icon > .sm-system-symbol,
 .sm-market-service-tile-subscription .sm-market-service-icon > .sm-system-symbol,
 .sm-market-service-tile-gigabytes .sm-market-service-icon > .sm-system-symbol,
@@ -132,10 +133,14 @@
   overflow: hidden;
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--app-segment-gap);
   min-height: 44px;
-  padding: var(--app-segment-padding); border: 1px solid var(--app-control-border); border-radius: var(--app-radius-pill);
-  background: var(--app-control-material); box-shadow: var(--app-control-shadow);
-  backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);
+  padding: var(--app-segment-padding); border: 1px solid rgba(255, 255, 255, 0.045); border-radius: var(--app-radius-pill);
+  background: var(--app-surface-inset, #131315); box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
   touch-action: none;
+}
+:root.tma-light .sm-market-family-type-switch {
+  background: var(--app-secondary-bg, #e5e5ea);
+  border-color: rgba(0, 0, 0, 0.06);
 }
 .sm-market-family-type-switch button {
   position: relative;
@@ -143,9 +148,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
+  min-height: 36px;
   height: 100%;
-  padding: 8px 12px;
+  padding: 6px 12px;
   border: 0;
   border-radius: var(--app-radius-pill);
   background: transparent !important;
@@ -154,7 +159,7 @@
   color: var(--app-muted);
   font-family: inherit;
   font-size: var(--app-size-caption);
-  font-weight: 600;
+  font-weight: 500;
   line-height: var(--app-leading-caption);
   cursor: pointer;
   user-select: none;
@@ -163,15 +168,19 @@
 .sm-market-family-type-switch button.is-active,
 .sm-market-family-type-switch button[aria-pressed="true"] {
   color: var(--app-text) !important;
+  font-weight: 600;
 }
 .sm-market-family-type-switch::before {
   content: ""; position: absolute; z-index: 0; inset: var(--app-segment-padding) auto var(--app-segment-padding) var(--app-segment-padding);
   /* Две колонки и один gap: ширина капсулы равна ширине сегмента. */
   width: calc((100% - 2 * var(--app-segment-padding) - var(--app-segment-gap)) / 2); border-radius: var(--app-radius-pill);
-  background: var(--app-nav-active); box-shadow: var(--app-nav-active-shadow);
+  background: rgba(255, 255, 255, 0.12); box-shadow: var(--app-nav-active-shadow);
   /* Шаг равен ширине сегмента плюс gap. */
   transform: translateX(calc(var(--catalog-type-position) * (100% + var(--app-segment-gap))));
   transition: none; pointer-events: none;
+}
+:root.tma-light .sm-market-family-type-switch::before {
+  background: var(--app-surface, #ffffff);
 }
   .sm-market-family-section { display: grid; gap: var(--app-space-3); }
   .sm-market-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 0; min-height: 44px; }
@@ -188,7 +197,7 @@
   /* Узкие экраны: та же компактная метрика чипов, что у «Мои» (screens.css, ≤440px). */
   @media (max-width: 440px) {
     .sm-market-section-heading .sm-market-filter-chip,
-    .sm-market-section-heading .sm-history-filter-chip { gap: 4px; min-width: 0; padding-inline: 13px; font-size: 12px; }
+    .sm-market-section-heading .sm-history-filter-chip { gap: 4px; min-width: 0; padding-inline: 11px; font-size: var(--app-size-label); }
   }
 .sm-market-section-heading h2 {
   font-size: var(--app-size-section);
@@ -299,16 +308,25 @@
 .sm-market-screen-catalog .sm-market-family-section,
 .sm-market-screen-catalog .sm-market-catalog-stack,
 .sm-market-screen-catalog .gb-stack {
+  position: relative;
   flex: 1 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  gap: 10px;
+  /* Room for .sm-market-search:focus-within outline so top/sides are never clipped. */
+  padding: 4px 4px 0;
+  margin: -4px -4px 0;
+  gap: 4px;
 }
-.sm-market-screen-catalog .sm-market-section-heading {
+.sm-market-screen-catalog .sm-market-section-heading,
+:root[data-ios27-layout="on"] .sm-market-screen-catalog .sm-market-section-heading {
   flex-shrink: 0;
-  margin-top: 0;
+  margin-top: 12px;
+}
+.sm-market-screen-catalog .sm-market-family-section > .sm-market-section-heading:first-child,
+:root[data-ios27-layout="on"] .sm-market-screen-catalog .sm-market-family-section > .sm-market-section-heading:first-child {
+  margin-top: 6px;
 }
 .sm-market-catalog-feed-scroll {
   flex: 1 1 0;
@@ -319,6 +337,10 @@
   scrollbar-width: none;
   scroll-snap-type: y proximity;
   padding-top: 0;
+}
+.sm-market-catalog-feed-scroll[data-auto-scrolling="true"],
+.sm-market-catalog-swipe-pane[data-auto-scrolling="true"] {
+  scroll-snap-type: none;
 }
 .sm-market-catalog-feed-scroll::-webkit-scrollbar {
   display: none;

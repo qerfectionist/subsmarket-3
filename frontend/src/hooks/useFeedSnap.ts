@@ -3,21 +3,33 @@ import { useCallback, useEffect, useRef } from "react";
 interface UseFeedSnapOptions {
   enabled?: boolean;
   itemCount?: number;
-  tailCardTarget?: "second" | "first";
+  tailCardTarget?: "third" | "second" | "first";
   enableScrollSnap?: boolean;
   /** What counts as a card to snap to; market and «Мои» cards by default. */
   cardSelector?: string;
 }
 
+function sumExpandablePanelHeight(cards: NodeListOf<HTMLElement>, startIndex: number) {
+  let height = 0;
+  for (let i = startIndex; i < cards.length; i++) {
+    const panel = cards[i].querySelector<HTMLElement>(".my-expandable-card-panel");
+    if (panel) {
+      height += panel.getBoundingClientRect().height;
+    }
+  }
+  return height;
+}
+
 export function useFeedSnap({
   enabled = true,
   itemCount = 0,
-  tailCardTarget = "second",
+  tailCardTarget = "third",
   enableScrollSnap = true,
   cardSelector = ".sm-listing"
 }: UseFeedSnapOptions = {}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isDraggingRef = useRef(false);
+  const touchStartScrollTopRef = useRef(0);
   const snapTimeoutRef = useRef<number | null>(null);
   const scrollingTimeoutRef = useRef<number | null>(null);
   const isScrolledRef = useRef(false);
@@ -75,6 +87,7 @@ export function useFeedSnap({
     updateScrollAttribute();
     const container = containerRef.current;
     if (!container || !enabled) return;
+    if (container.dataset.closingScroll || container.dataset.autoScrolling) return;
     const cards = container.querySelectorAll<HTMLElement>(cardSelector);
     if (cards.length === 0) {
       container.style.paddingBottom = "0px";
@@ -83,26 +96,43 @@ export function useFeedSnap({
     const firstCard = cards[0];
     const lastCard = cards[cards.length - 1];
     const lastCardRect = lastCard.getBoundingClientRect();
-    const totalContentHeight = lastCardRect.bottom - firstCard.getBoundingClientRect().top;
+    const totalContentHeight =
+      lastCardRect.bottom -
+      firstCard.getBoundingClientRect().top -
+      sumExpandablePanelHeight(cards, 0);
+    const minClearance = 104;
     if (cards.length <= 1) {
-      container.style.paddingBottom = "76px";
+      container.style.paddingBottom = `${minClearance}px`;
       return;
     }
-    if (tailCardTarget !== "first" && totalContentHeight <= container.clientHeight - 76) {
-      container.style.paddingBottom = "76px";
+    if (tailCardTarget !== "first" && totalContentHeight <= container.clientHeight - minClearance) {
+      container.style.paddingBottom = `${minClearance}px`;
       return;
     }
 
-    // Keep at least the last 2 cards visible when scrolled to the end of the feed,
-    // or when tailCardTarget === "first", allow scrolling until the last card is at the top
-    const referenceCard =
-      tailCardTarget === "first"
-        ? lastCard
-        : (cards.length >= 2 ? cards[cards.length - 2] : cards[0]);
-    const refRect = referenceCard.getBoundingClientRect();
-    const tailHeight = lastCardRect.bottom - refRect.top;
+    // Keep at least the last 3 (or 2 / 1) cards visible when scrolled to the end of the feed,
+    // stepping down automatically when tall cards (e.g. cards with action bars) exceed
+    // the visible viewport above the bottom dock.
+    let tailCount =
+      tailCardTarget === "first" ? 1 : tailCardTarget === "third" ? 3 : 2;
+    const maxVisibleTail = Math.max(0, container.clientHeight - minClearance);
+    let tailHeight = 0;
+    while (tailCount > 1) {
+      const refIndex = Math.max(0, cards.length - tailCount);
+      const refRect = cards[refIndex].getBoundingClientRect();
+      tailHeight =
+        lastCardRect.bottom - refRect.top - sumExpandablePanelHeight(cards, refIndex);
+      if (tailHeight <= maxVisibleTail) break;
+      tailCount -= 1;
+    }
+    if (tailCount === 1) {
+      const refIndex = cards.length - 1;
+      const refRect = cards[refIndex].getBoundingClientRect();
+      tailHeight =
+        lastCardRect.bottom - refRect.top - sumExpandablePanelHeight(cards, refIndex);
+    }
     const diff = container.clientHeight - tailHeight;
-    const targetPadding = Math.max(76, diff);
+    const targetPadding = Math.max(minClearance, diff);
     container.style.paddingBottom = `${Math.round(targetPadding)}px`;
   }, [cardSelector, enabled, tailCardTarget, updateScrollAttribute]);
 
@@ -110,6 +140,8 @@ export function useFeedSnap({
     if (!enableScrollSnap) return;
     const container = containerRef.current;
     if (!container || !enabled || isDraggingRef.current) return;
+    if (container.dataset.closingScroll || container.dataset.autoScrolling) return;
+    if (container.querySelector(".my-expandable-card.is-expanded")) return;
 
     updatePadding();
 
@@ -119,12 +151,14 @@ export function useFeedSnap({
     const currentScrollTop = container.scrollTop;
     if (currentScrollTop <= 0) return;
 
-    if (currentScrollTop < 45) {
+    if (currentScrollTop < 30) {
       container.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
     const containerRect = container.getBoundingClientRect();
+    const padTop = parseFloat(window.getComputedStyle(container).paddingTop) || 0;
+    const anchorTop = containerRect.top + padTop;
     const cards = container.querySelectorAll<HTMLElement>(cardSelector);
     if (!cards.length) return;
 
@@ -133,9 +167,9 @@ export function useFeedSnap({
 
     cards.forEach((card) => {
       const cardRect = card.getBoundingClientRect();
-      const distance = cardRect.top - containerRect.top;
+      const distance = cardRect.top - anchorTop;
       const targetScroll = currentScrollTop + distance;
-      if (targetScroll < 45 || targetScroll > maxScrollTop + 10) return;
+      if (targetScroll < -10 || targetScroll > maxScrollTop + 10) return;
 
       if (Math.abs(distance) < Math.abs(minDistance)) {
         minDistance = distance;
@@ -143,9 +177,9 @@ export function useFeedSnap({
       }
     });
 
-    if (Math.abs(minDistance) >= 3 && Math.abs(minDistance) < 140) {
+    if (minDistance !== Infinity && Math.abs(minDistance) >= 2) {
       const target = Math.min(maxScrollTop, Math.max(0, Math.round(closestTargetScrollTop)));
-      if (Math.abs(target - currentScrollTop) >= 3) {
+      if (Math.abs(target - currentScrollTop) >= 2) {
         container.scrollTo({ top: target, behavior: "smooth" });
       }
     }
@@ -220,12 +254,15 @@ export function useFeedSnap({
 
   const handleTouchStart = useCallback(() => {
     isDraggingRef.current = true;
+    touchStartScrollTopRef.current = containerRef.current?.scrollTop ?? 0;
     if (snapTimeoutRef.current) window.clearTimeout(snapTimeoutRef.current);
   }, []);
 
   const handleTouchEnd = useCallback(() => {
     isDraggingRef.current = false;
     if (!enabled) return;
+    const currentTop = containerRef.current?.scrollTop ?? 0;
+    if (Math.abs(currentTop - touchStartScrollTopRef.current) < 3) return;
     if (snapTimeoutRef.current) window.clearTimeout(snapTimeoutRef.current);
     snapTimeoutRef.current = window.setTimeout(snapToNearestCard, 140);
   }, [enabled, snapToNearestCard]);

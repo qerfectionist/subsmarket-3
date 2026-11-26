@@ -3,15 +3,8 @@ import type { Family, FamilyRequest, FamilyService, MyFamily } from "./types";
 
 export const DEFAULT_FAMILY_VARIANTS: Record<string, string> = {
   netflix: "Premium",
-  spotify: "Family",
   "google one": "2 ТБ",
   "google-one": "2 ТБ",
-  "apple music": "Family",
-  "apple-music": "Family",
-  "apple one": "Family",
-  "apple-one": "Family",
-  "youtube premium": "Family",
-  "youtube-premium": "Family",
   "яндекс плюс": "Мульти",
   "yandex plus": "Мульти",
   "yandex-plus": "Мульти",
@@ -22,13 +15,29 @@ export const DEFAULT_FAMILY_VARIANTS: Record<string, string> = {
   "disney-plus": "Premium",
   duolingo: "Super",
   mybook: "Премиум",
-  "microsoft 365": "Family",
   kaspersky: "Standard"
 };
 
+function stripRedundantFamilyWord(value: string) {
+  return value
+    .replace(/(?:^|[\s\-–—•·]+)family(?=$|[\s\-–—•·]+)/gi, " ")
+    .replace(/\s{2,}/g, " ")
+    .replace(/^[\s\-–—•·:]+|[\s\-–—•·:]+$/g, "")
+    .trim();
+}
+
 export function serviceTitle(service: FamilyService) {
-  const variant = service.variant || DEFAULT_FAMILY_VARIANTS[service.name.trim().toLowerCase()];
-  return `${service.name}${variant ? ` ${variant}` : ""}`;
+  const baseName = stripRedundantFamilyWord(service.name) || service.name.trim();
+  const lookupKey = baseName.toLowerCase();
+  const rawVariant =
+    service.variant ||
+    DEFAULT_FAMILY_VARIANTS[lookupKey] ||
+    DEFAULT_FAMILY_VARIANTS[service.name.trim().toLowerCase()];
+  const variant =
+    rawVariant && service.family_type !== "tariff"
+      ? stripRedundantFamilyWord(rawVariant)
+      : rawVariant?.trim() ?? "";
+  return `${baseName}${variant ? ` ${variant}` : ""}`;
 }
 
 export function familyTitle(
@@ -39,31 +48,43 @@ export function familyTitle(
     >
   >
 ) {
-  const serviceName = (family.service_name ?? "").trim();
-  if (!serviceName) {
+  const rawServiceName = (family.service_name ?? "").trim();
+  if (!rawServiceName) {
     return "Заявка в семью";
   }
 
   if (family.family_type === "tariff" && family.plan_name) {
     const planName = family.plan_name.trim();
-    if (planName.toLowerCase().startsWith(serviceName.toLowerCase())) {
+    if (planName.toLowerCase().startsWith(rawServiceName.toLowerCase())) {
       return planName;
     }
-    return `${serviceName} ${planName}`;
+    return `${rawServiceName} ${planName}`;
   }
+
+  const serviceName =
+    family.family_type === "tariff"
+      ? rawServiceName
+      : stripRedundantFamilyWord(rawServiceName) || rawServiceName;
 
   const rawVariant = family.service_variant?.trim();
   if (rawVariant) {
-    const variantLower = rawVariant.toLowerCase();
+    const variant =
+      family.family_type === "tariff"
+        ? rawVariant
+        : stripRedundantFamilyWord(rawVariant);
+    if (!variant) {
+      return serviceName;
+    }
+    const variantLower = variant.toLowerCase();
     const serviceLower = serviceName.toLowerCase();
     if (variantLower.startsWith(serviceLower)) {
-      const rest = rawVariant.slice(serviceLower.length).replace(/^[\s\-–—|•·:]+/, "").trim();
+      const rest = variant.slice(serviceLower.length).replace(/^[\s\-–—|•·:]+/, "").trim();
       return rest ? `${serviceName} ${rest}` : serviceName;
     }
     if (serviceLower.endsWith(variantLower)) {
       return serviceName;
     }
-    return `${serviceName} ${rawVariant}`;
+    return `${serviceName} ${variant}`;
   }
 
   const lookupKey = serviceName.toLowerCase();

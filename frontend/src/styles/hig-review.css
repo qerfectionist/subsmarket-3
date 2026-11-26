@@ -30,10 +30,10 @@
   overflow: visible;
   clip: auto;
   white-space: normal;
-  font-size: .6875rem;
-  line-height: .8125rem;
-  font-weight: 400;
-  letter-spacing: normal;
+  font-size: var(--app-size-micro);
+  line-height: var(--app-leading-micro);
+  font-weight: var(--app-weight-regular);
+  letter-spacing: 0;
   font-synthesis: none;
 }
 :root[data-hig-review="on"] .subs-dock button.subs-dock-item {
@@ -81,7 +81,7 @@
   border-radius: var(--app-radius-pill);
   background: var(--app-secondary-bg);
   color: var(--app-text);
-  font-size: .875rem;
+  font-size: var(--app-size-label);
   flex-shrink: 0;
 }
 :root[data-hig-review="on"] .sm-market-filter-chip > svg,

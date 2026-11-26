@@ -4,8 +4,21 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from subsmarket.core.database import get_auth_db, get_db
+from subsmarket.identity.dependencies import get_current_user
 from subsmarket.identity.models import User
-from subsmarket.identity.schemas import MeResponse
+from subsmarket.identity.profile import (
+    get_my_profile,
+    get_public_profile,
+    submit_user_rating,
+    update_my_profile_bio,
+)
+from subsmarket.identity.schemas import (
+    MeResponse,
+    ProfileBioUpdate,
+    ProfileRatingCreate,
+    PublicProfileOut,
+    UserOut,
+)
 from subsmarket.identity.service import PublicNamePoolExhausted, upsert_user
 from subsmarket.identity.telegram import parse_telegram_user
 
@@ -55,3 +68,39 @@ def refresh_telegram_profile(
     telegram_user=Depends(parse_telegram_user),
 ) -> MeResponse:
     return _me_response(db, auth_db, telegram_user)
+
+
+@router.get("/me/profile", response_model=PublicProfileOut)
+def get_my_profile_endpoint(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> PublicProfileOut:
+    return get_my_profile(db, user)
+
+
+@router.patch("/me/profile", response_model=UserOut)
+def patch_my_profile_endpoint(
+    data: ProfileBioUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> User:
+    return update_my_profile_bio(db, user, data)
+
+
+@router.get("/profiles/{public_name}", response_model=PublicProfileOut)
+def get_public_profile_endpoint(
+    public_name: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> PublicProfileOut:
+    return get_public_profile(db, user, public_name)
+
+
+@router.post("/profiles/{public_name}/ratings", response_model=PublicProfileOut)
+def post_profile_rating_endpoint(
+    public_name: str,
+    data: ProfileRatingCreate,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> PublicProfileOut:
+    return submit_user_rating(db, user, public_name, data)

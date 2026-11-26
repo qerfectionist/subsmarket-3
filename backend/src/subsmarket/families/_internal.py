@@ -24,7 +24,7 @@ from subsmarket.families.pagination import (
 from subsmarket.identity.models import User
 from subsmarket.notifications.service import enqueue_notification
 
-ACTIVE_OWNER_FAMILY_STATUSES = {"active", "full", "closing"}
+ACTIVE_OWNER_FAMILY_STATUSES = {"pending_review", "active", "full", "closing"}
 OWNER_ACTIVE_FAMILY_LIMIT = 2
 ALLOWED_PERIODS = {"monthly", "yearly"}
 ACTIVE_REQUEST_STATUS = "pending"
@@ -262,7 +262,12 @@ def _get_payment_for_update(db: Session, payment_id: UUID) -> FamilyPayment:
 
 def _release_family_slot(family: Family) -> None:
     family.active_members_count = max(1, family.active_members_count - 1)
-    if family.status == "full" and family.active_members_count < family.max_members:
+    # Yearly families stop recruiting once all slots were filled at least once.
+    if (
+        family.status == "full"
+        and family.active_members_count < family.max_members
+        and not (family.period == "yearly" and family.has_been_full)
+    ):
         family.status = "active"
 
 

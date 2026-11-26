@@ -31,7 +31,7 @@ The UI must show these as separate sections:
 Marketplace Engine is for one-off listings:
 
 - mobile data/GB sales - implemented;
-- account/access sales - planned.
+- account/access sales - implemented.
 
 Marketplace listings must not be implemented as `Family` records and must not reuse
 family membership or recurring payment logic.

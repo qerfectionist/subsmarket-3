@@ -1,11 +1,13 @@
+import calendar
 import uuid
-from datetime import timedelta
+from datetime import date, timedelta
 
 from sqlalchemy.orm import Session
 
 from subsmarket.catalog.models import FamilyService
 from subsmarket.core.database import SessionLocal, kz_today, utcnow
 from subsmarket.dev.cleanup import clean_all_cards, clean_archive
+from subsmarket.families.calendar import add_months
 from subsmarket.families.models import Family, FamilyMember, FamilyRequest
 from subsmarket.identity.models import User
 from subsmarket.marketplace.account_models import (
@@ -58,6 +60,22 @@ def _ensure_seller(db: Session) -> User:
         db.add(seller)
         db.flush()
     return seller
+
+
+def _next_date_for_day(today: date, payment_day: int) -> date:
+    """Return the nearest upcoming date matching payment_day."""
+    base = today.replace(
+        day=min(payment_day, calendar.monthrange(today.year, today.month)[1])
+    )
+    if base <= today:
+        next_month = add_months(today.replace(day=1), 1)
+        base = next_month.replace(
+            day=min(
+                payment_day,
+                calendar.monthrange(next_month.year, next_month.month)[1],
+            )
+        )
+    return base
 
 
 def seed_test_incoming(db: Session | None = None) -> dict[str, int]:
@@ -198,7 +216,7 @@ def seed_test_incoming(db: Session | None = None) -> dict[str, int]:
                     member_share_kzt=800,
                     rounding_delta_kzt=0,
                     payment_day=15,
-                    next_payment_date=today + timedelta(days=20),
+                    next_payment_date=_next_date_for_day(today, 15),
                     created_at=now - timedelta(hours=3),
                 )
                 db.add(family)
@@ -293,7 +311,7 @@ def seed_test_incoming(db: Session | None = None) -> dict[str, int]:
                 member_share_kzt=1200,
                 rounding_delta_kzt=0,
                 payment_day=10,
-                next_payment_date=today + timedelta(days=15),
+                next_payment_date=_next_date_for_day(today, 10),
                 created_at=now,
             )
             db.add(ext_fam)

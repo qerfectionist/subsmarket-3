@@ -37,13 +37,13 @@
   border: 0;
   border-radius: var(--app-radius-pill);
   background: var(--app-secondary-bg);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+  box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
 :root[data-ios27-layout="on"] .sm-market-search:focus-within {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+  box-shadow: none;
 }
 
 :root[data-ios27-layout="on"] .sm-market-search > svg {
@@ -70,9 +70,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--app-border) 82%, var(--app-banner-purple) 18%);
+  border: 0;
   border-radius: 20px;
-  background: var(--app-border);
+  background: var(--app-surface-inset);
   box-shadow: none;
 }
 
@@ -127,13 +127,11 @@
 
 :root[data-ios27-layout="on"] .sm-market-screen-event-pulse-top {
   top: 0;
-  border-top: 1px solid var(--pulse-edge);
   background: linear-gradient(to bottom, var(--pulse-edge) 0%, var(--pulse-edge-soft) 18%, var(--pulse-edge-deep) 52%, transparent 100%);
 }
 
 :root[data-ios27-layout="on"] .sm-market-screen-event-pulse-bottom {
   bottom: 0;
-  border-bottom: 1px solid var(--pulse-edge);
   background: linear-gradient(to top, var(--pulse-edge) 0%, var(--pulse-edge-soft) 18%, var(--pulse-edge-deep) 52%, transparent 100%);
 }
 
@@ -146,13 +144,11 @@
 
 :root[data-ios27-layout="on"] .sm-market-screen-event-pulse-left {
   left: 0;
-  border-left: 1px solid var(--pulse-edge);
   background: linear-gradient(to right, var(--pulse-edge) 0%, var(--pulse-edge-soft) 18%, var(--pulse-edge-deep) 52%, transparent 100%);
 }
 
 :root[data-ios27-layout="on"] .sm-market-screen-event-pulse-right {
   right: 0;
-  border-right: 1px solid var(--pulse-edge);
   background: linear-gradient(to left, var(--pulse-edge) 0%, var(--pulse-edge-soft) 18%, var(--pulse-edge-deep) 52%, transparent 100%);
 }
 
@@ -207,7 +203,7 @@
   z-index: 3;
   inset: 0;
   border-radius: inherit;
-  border: 1px solid var(--app-action-banner-border);
+  border: 2px solid var(--app-action-banner-border);
   background: transparent;
   box-shadow: none;
   opacity: 1;
@@ -314,7 +310,7 @@
   font-size: var(--app-size-body);
   font-weight: var(--app-weight-semibold);
   line-height: var(--app-leading-card);
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -375,7 +371,7 @@
   font-size: var(--app-size-label);
   font-weight: var(--app-weight-medium);
   line-height: var(--app-leading-label);
-  letter-spacing: 0.005em;
+  letter-spacing: 0;
   max-width: 8.5rem;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -387,12 +383,12 @@
   align-items: center;
   min-height: 26px;
   padding: 5px 10px;
-  border: 1px solid color-mix(in srgb, var(--app-muted) 34%, transparent);
+  border: 0;
   border-radius: var(--app-market-action-inner-radius);
-  background: transparent;
-  font-size: 12px;
+  background: var(--app-secondary-bg);
+  font-size: var(--app-size-label);
   font-weight: var(--app-weight-regular);
-  line-height: 1.3;
+  line-height: var(--app-leading-label);
   white-space: nowrap;
 }
 
@@ -488,9 +484,10 @@
 
 :root[data-ios27-layout="on"] [data-testid="actions-screen"] .action-summary strong {
   color: var(--app-text);
-  font-size: 24px;
+  font-size: var(--app-size-section);
   font-weight: var(--app-weight-semibold);
-  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
   line-height: 1;
 }
 
@@ -523,7 +520,8 @@
 }
 
 :root[data-ios27-layout="on"] [data-testid="actions-screen"] .action-summary > div:first-child strong {
-  font-size: 48px;
+  font-size: var(--app-size-hero);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
 }
 
@@ -692,11 +690,11 @@
   }
 
   :root[data-ios27-layout="on"] [data-testid="actions-screen"] .action-summary span {
-    font-size: 12px;
+    font-size: var(--app-size-label);
   }
 
   :root[data-ios27-layout="on"] [data-testid="actions-screen"] .action-summary strong {
-    font-size: 22px;
+    font-size: var(--app-size-section);
   }
 
   :root[data-ios27-layout="on"] [data-testid="actions-screen"] .action-summary > div:first-child span {
@@ -704,7 +702,7 @@
   }
 
   :root[data-ios27-layout="on"] [data-testid="actions-screen"] .action-summary > div:first-child strong {
-    font-size: 40px;
+    font-size: var(--app-size-screen);
   }
 
   :root[data-ios27-layout="on"] [data-testid="actions-screen"] .request-card-heading {
@@ -836,7 +834,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
   overflow: hidden;
-  border: 1px solid var(--app-surface-inset);
+  border: 0;
   border-radius: var(--app-radius-md);
   background: var(--app-surface-inset);
 }

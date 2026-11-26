@@ -12,6 +12,11 @@ import { SystemSymbol } from "./SystemSymbol";
 import { triggerTelegramSelection } from "../telegram";
 import { calculatePreviewShare } from "./families/createFamilyForm";
 import { DRAFT_TTL_MS, MAX_DRAFTS, type CreateFamilyDraft } from "../hooks/useCreateFamilyDraft";
+import {
+  canShowSwipeHint,
+  recordSwipeHintShown,
+  recordSwipeHintUsed
+} from "../hooks/useSwipePeekHint";
 import type { FamilyService } from "../types";
 
 const DAY = 86_400_000;
@@ -19,6 +24,11 @@ const DAY = 86_400_000;
 const SHEET_EXIT_MS = 240;
 /** How far a row slides left to show the bin. */
 const SWIPE_OPEN = 56;
+/** Peek hint: after 3s of viewing, gently nudge the top draft left to reveal the trash button. */
+const SWIPE_HINT_DELAY_MS = 3000;
+const SWIPE_HINT_PX = 48;
+const SWIPE_HINT_HOLD_MS = 1250;
+const SWIPE_HINT_SETTLE_MS = 700;
 
 /** What is left to fill in, in the person's words (the payout step asks for the requisites). */
 const LEFT: Record<CreateFamilyDraft["step"], string> = {
@@ -47,15 +57,25 @@ export function CreateDraftsCount({ count }: { count: number }) {
 function DraftRow({
   draft,
   service,
+  editMode,
+  allowHint,
+  onInteract,
+  onExitEdit,
   onResume,
   onDiscard
 }: {
   draft: CreateFamilyDraft;
   service: FamilyService;
+  editMode?: boolean;
+  allowHint?: boolean;
+  onInteract?: () => void;
+  onExitEdit?: () => void;
   onResume: () => void;
   onDiscard: () => void;
 }) {
   const [offset, setOffset] = useState(0);
+  const [hintOffset, setHintOffset] = useState(0);
+  const [hinting, setHinting] = useState(false);
   const drag = useRef<{ x: number; y: number; start: number; moved: boolean } | null>(null);
   // The click that ends a swipe is not a tap on the row.
   const swiped = useRef(false);
@@ -64,7 +84,47 @@ function DraftRow({
   // Said only when it matters: a draft about to be dropped.
   const expiring = daysLeft <= 5;
 
+  useEffect(() => {
+    setOffset(0);
+  }, [editMode]);
+
+  useEffect(() => {
+    if (editMode || !allowHint || offset !== 0 || !canShowSwipeHint("draft-delete", 3)) {
+      setHintOffset(0);
+      setHinting(false);
+      return;
+    }
+    let holdTimer: number | undefined;
+    let settleTimer: number | undefined;
+    let frameId: number | undefined;
+    const delayTimer = window.setTimeout(() => {
+      if (!canShowSwipeHint("draft-delete", 3)) return;
+      recordSwipeHintShown("draft-delete");
+      setHinting(true);
+      frameId = window.requestAnimationFrame(() => {
+        setHintOffset(-SWIPE_HINT_PX);
+        holdTimer = window.setTimeout(() => {
+          setHintOffset(0);
+          settleTimer = window.setTimeout(() => setHinting(false), SWIPE_HINT_SETTLE_MS);
+        }, SWIPE_HINT_HOLD_MS);
+      });
+    }, SWIPE_HINT_DELAY_MS);
+    return () => {
+      window.clearTimeout(delayTimer);
+      if (frameId !== undefined) window.cancelAnimationFrame(frameId);
+      if (holdTimer !== undefined) window.clearTimeout(holdTimer);
+      if (settleTimer !== undefined) window.clearTimeout(settleTimer);
+    };
+  }, [editMode, allowHint, offset]);
+
+  const effectiveOffset = editMode ? -SWIPE_OPEN : offset;
+  const shownOffset = editMode ? -SWIPE_OPEN : offset !== 0 || drag.current?.moved ? offset : hintOffset;
+
   function onPointerDown(event: ReactPointerEvent) {
+    if (editMode) return;
+    onInteract?.();
+    setHinting(false);
+    setHintOffset(0);
     drag.current = { x: event.clientX, y: event.clientY, start: offset, moved: false };
   }
   function onPointerMove(event: ReactPointerEvent) {
@@ -84,23 +144,25 @@ function DraftRow({
     drag.current = null;
     if (!current?.moved) return;
     swiped.current = true;
+    recordSwipeHintUsed("draft-delete");
     setOffset((value) => (value < -SWIPE_OPEN / 2 ? -SWIPE_OPEN : 0));
   }
 
   return (
     <div
       className="create-drafts-row"
-      data-open={offset !== 0 || undefined}
+      data-open={effectiveOffset !== 0 || undefined}
+      data-hinting={hinting || undefined}
       data-dragging={drag.current?.moved || undefined}
       // 0 → 1 as the card gives way: the bin grows and shows in step with it.
-      style={{ "--swipe": Math.min(1, -offset / SWIPE_OPEN), "--swipe-px": `${-offset}px` } as CSSProperties}
+      style={{ "--swipe": Math.min(1, -shownOffset / SWIPE_OPEN), "--swipe-px": `${-shownOffset}px` } as CSSProperties}
     >
       <button
         type="button"
         className="create-drafts-delete"
         data-testid="create-draft-discard"
         aria-label={`Удалить черновик ${service.name}`}
-        tabIndex={offset === -SWIPE_OPEN ? 0 : -1}
+        tabIndex={effectiveOffset === -SWIPE_OPEN ? 0 : -1}
         onClick={onDiscard}
       >
         <SystemSymbol name="trash" size={20} />
@@ -116,6 +178,11 @@ function DraftRow({
         onClick={(event) => {
           if (swiped.current) {
             swiped.current = false;
+            return;
+          }
+          if (editMode) {
+            event.preventDefault();
+            onExitEdit?.();
             return;
           }
           // A tap on a swiped-open row closes it instead of opening the draft.
@@ -176,6 +243,8 @@ export function CreateDraftsSheet({
 }) {
   const [closing, setClosing] = useState(false);
   const [pull, setPull] = useState(0);
+  const [hintDismissed, setHintDismissed] = useState(false);
+  const [editMode, setEditMode] = useState(false);
   const pullStart = useRef<number | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
 
@@ -233,21 +302,48 @@ export function CreateDraftsSheet({
           }}
         >
           <div className="account-sheet-handle" aria-hidden />
-          <h2 id="create-drafts-title">Черновики</h2>
+          <div className="create-drafts-head">
+            <h2 id="create-drafts-title">Черновики</h2>
+            {drafts.length > 0 ? (
+              <button
+                type="button"
+                className="create-drafts-edit"
+                data-testid="create-drafts-edit"
+                data-active={editMode || undefined}
+                aria-pressed={editMode}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={() => {
+                  triggerTelegramSelection();
+                  setHintDismissed(true);
+                  setEditMode((value) => !value);
+                }}
+              >
+                {editMode ? "Готово" : "Изменить"}
+              </button>
+            ) : null}
+          </div>
         </div>
         <div className="create-drafts-list">
-          {drafts.map((draft) => {
+          {drafts.map((draft, index) => {
             const service = services.find((item) => item.id === draft.form.service_id);
             return service ? (
               <DraftRow
                 key={draft.id}
                 draft={draft}
                 service={service}
+                editMode={editMode}
+                allowHint={index === 0 && !editMode && !hintDismissed && !closing}
+                onInteract={() => setHintDismissed(true)}
+                onExitEdit={() => setEditMode(false)}
                 onResume={() => {
+                  setHintDismissed(true);
                   triggerTelegramSelection();
                   onResume(draft);
                 }}
-                onDiscard={() => onDiscard(draft)}
+                onDiscard={() => {
+                  setHintDismissed(true);
+                  onDiscard(draft);
+                }}
               />
             ) : null;
           })}
@@ -260,23 +356,6 @@ export function CreateDraftsSheet({
           <small className="create-drafts-note">Новая заменит самый старый черновик</small>
         ) : null}
       </div>
-    </div>,
-    document.body
-  );
-}
-
-/** «Черновик удалён · Вернуть»: a few seconds to take a delete back. */
-export function CreateDraftUndo({ onUndo, onDone }: { onUndo: () => void; onDone: () => void }) {
-  useEffect(() => {
-    const timer = window.setTimeout(onDone, 5000);
-    return () => window.clearTimeout(timer);
-  }, [onDone]);
-  return createPortal(
-    <div className="create-draft-undo" role="status" data-testid="create-draft-undo">
-      <span>Черновик удалён</span>
-      <button type="button" data-testid="create-draft-undo-button" onClick={onUndo}>
-        Вернуть
-      </button>
     </div>,
     document.body
   );

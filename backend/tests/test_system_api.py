@@ -39,7 +39,6 @@ def test_ready_endpoint_checks_database(monkeypatch) -> None:
         "status": "ok",
         "database": "ok",
         "rate_limit": "local",
-        "revision": "35b66b9",
     }
 
 

@@ -1,12 +1,20 @@
 from __future__ import annotations
 
+import hmac
 from uuid import UUID
 
-from fastapi import Depends, Header, Response
+from fastapi import Depends, Header, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
+from subsmarket.core.config import settings
 from subsmarket.core.database import get_db
 from subsmarket.families.api.deps import get_current_user
+from subsmarket.families.moderation import (
+    get_family_payment_proof_for_viewer,
+    moderate_yearly_family,
+    parse_admin_telegram_ids,
+    upload_payment_proof,
+)
 from subsmarket.families.schemas import (
     FamilyChatKindUpdate,
     FamilyChatOut,
@@ -17,10 +25,15 @@ from subsmarket.families.schemas import (
     FamilyDescriptionUpdate,
     FamilyInviteOut,
     FamilyMemberOut,
+    FamilyModerationCreate,
     FamilyOut,
     FamilyPaymentDayUpdate,
+    FamilyPaymentRequisiteUpdate,
     FamilyPriceUpdate,
     FamilyVisibilityUpdate,
+    PaymentProofOut,
+    PaymentProofUploadCreate,
+    PaymentRequisiteOut,
 )
 from subsmarket.families.service import (
     acknowledge_family_closing,
@@ -38,22 +51,31 @@ from subsmarket.families.service import (
     to_member_out,
     update_family_description,
     update_family_payment_day,
+    update_family_payment_requisite,
     update_family_price,
     update_family_visibility,
 )
+from subsmarket.identity.telegram import parse_telegram_user
 
 
 def post_family(
     payload: FamilyCreate,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    dev_pro_mode: str | None = Header(default=None, alias="X-Dev-Pro-Mode"),
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ) -> FamilyCreateResult:
+    bypass_owner_limit = bool(
+        settings.is_development
+        and settings.dev_auth_enabled
+        and dev_pro_mode == "1"
+    )
     family = create_family(
         db,
         user,
         payload,
         idempotency_key=idempotency_key,
+        bypass_owner_limit=bypass_owner_limit,
     )
     invite = get_family_invite(db, user, family.id)
     return FamilyCreateResult(
@@ -108,6 +130,15 @@ def patch_family_visibility(
         update_family_visibility(db, user, family_id, payload),
         include_owner_photo=True,
     )
+
+
+def patch_family_payment_requisite(
+    family_id: UUID,
+    payload: FamilyPaymentRequisiteUpdate,
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+) -> PaymentRequisiteOut:
+    return update_family_payment_requisite(db, user, family_id, payload)
 
 
 def post_family_availability_confirmed(
@@ -207,3 +238,68 @@ def post_family_chat_whatsapp(
     if result is None:
         raise RuntimeError("Family chat was not saved")
     return result
+
+
+def post_payment_proof(
+    payload: PaymentProofUploadCreate,
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+) -> PaymentProofOut:
+    proof = upload_payment_proof(
+        db,
+        user,
+        content_base64=payload.content_base64,
+        content_type=payload.content_type,
+    )
+    return PaymentProofOut.model_validate(proof)
+
+
+def get_family_payment_proof(
+    family_id: UUID,
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+) -> Response:
+    proof = get_family_payment_proof_for_viewer(db, user, family_id)
+    return Response(content=proof.file_data, media_type=proof.content_type)
+
+
+def _require_moderator_telegram_id(
+    request: Request,
+    x_internal_job_token: str | None = Header(default=None),
+    x_telegram_init_data: str | None = Header(default=None),
+    x_dev_telegram_user_id: int | None = Header(default=None),
+    x_dev_telegram_username: str | None = Header(default=None),
+    x_dev_telegram_first_name: str | None = Header(default=None),
+) -> int | None:
+    if (
+        settings.internal_job_token
+        and x_internal_job_token
+        and hmac.compare_digest(x_internal_job_token, settings.internal_job_token)
+    ):
+        return None
+    tg_user = parse_telegram_user(
+        request=request,
+        x_telegram_init_data=x_telegram_init_data,
+        x_dev_telegram_user_id=x_dev_telegram_user_id,
+        x_dev_telegram_username=x_dev_telegram_username,
+        x_dev_telegram_first_name=x_dev_telegram_first_name,
+    )
+    if tg_user.telegram_user_id not in parse_admin_telegram_ids():
+        raise HTTPException(status_code=403, detail="MODERATION_FORBIDDEN")
+    return tg_user.telegram_user_id
+
+
+def post_family_moderation(
+    family_id: UUID,
+    payload: FamilyModerationCreate,
+    moderator_telegram_id: int | None = Depends(_require_moderator_telegram_id),
+    db: Session = Depends(get_db),
+) -> FamilyOut:
+    family = moderate_yearly_family(
+        db,
+        family_id,
+        decision=payload.decision,
+        moderator_telegram_id=moderator_telegram_id,
+        reason=payload.reason,
+    )
+    return to_family_out(family, include_owner_photo=True)

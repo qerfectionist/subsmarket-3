@@ -9,6 +9,10 @@ from subsmarket.core.api import router as core_router
 from subsmarket.core.config import DEFAULT_PAYMENT_REQUISITE_SECRET, settings
 from subsmarket.core.observability import configure_sentry
 from subsmarket.core.rate_limit import RateLimitMiddleware
+from subsmarket.core.security_headers import (
+    RequestSizeLimitMiddleware,
+    SecurityHeadersMiddleware,
+)
 from subsmarket.dev.api import router as dev_router
 from subsmarket.families.api import router as families_router
 from subsmarket.identity.api import router as identity_router
@@ -42,17 +46,28 @@ def create_app() -> FastAPI:
     validate_runtime_settings()
     configure_sentry()
     app = FastAPI(title="SubsMarket API", version="0.1.0")
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=settings.cors_origins,
-        allow_credentials=False,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    app.add_middleware(RequestSizeLimitMiddleware)
     app.add_middleware(
         RateLimitMiddleware,
         telegram_user_id_resolver=verified_telegram_user_id,
     )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+        allow_headers=[
+            "Content-Type",
+            "Idempotency-Key",
+            "X-Telegram-Init-Data",
+            "X-Internal-Job-Token",
+            "X-Telegram-Bot-Api-Secret-Token",
+            "X-Dev-Telegram-User-Id",
+            "X-Dev-Telegram-Username",
+            "X-Dev-Telegram-First-Name",
+        ],
+    )
+    app.add_middleware(SecurityHeadersMiddleware)
 
     app.include_router(core_router)
     app.include_router(identity_router)

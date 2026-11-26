@@ -37,14 +37,14 @@ export function useTouchScrollLock() {
       // 2. Never interfere with horizontal swipe widgets
       if (
         target.closest(
-          ".actions-archive-carousel-viewport, .actions-archive-carousel-track, .actions-scope-swipe-viewport, .actions-scope-swipe-track, .my-product-scope-swipe-viewport, .my-product-scope-swipe-track, .sm-market-catalog-swipe-viewport, .sm-market-catalog-swipe-track, .my-calendar-month-viewport, .product-scope-switch, .family-type-switch, .sm-market-family-type-switch, .owner-tabs, [data-swipe-track]"
+          ".actions-archive-carousel-viewport, .actions-archive-carousel-track, .actions-scope-swipe-viewport, .actions-scope-swipe-track, .my-product-scope-swipe-viewport, .my-product-scope-swipe-track, .sm-market-catalog-swipe-viewport, .sm-market-catalog-swipe-track, .my-payment-calendar, .my-calendar-month-viewport, .product-scope-switch, .family-type-switch, .sm-market-family-type-switch, .owner-tabs, [data-swipe-track]"
         )
       ) {
         return;
       }
 
       const scrollable = target.closest(
-        ".my-feed-scroll, .actions-tab-content, .actions-archive-feed-scroll, .sm-market-home-feed-scroll, .sm-market-catalog-feed-scroll, .subs-screen-scroll, .my-calendar-disclosure-content, .wizard-scroll, .create-service-sections, .app-shell, textarea, [data-scrollable]"
+        ".my-feed-scroll, .actions-tab-content, .actions-archive-feed-scroll, .sm-market-home-feed-scroll, .sm-market-catalog-feed-scroll, .subs-screen-scroll, .my-calendar-disclosure-content, .my-history-disclosure-content, .wizard-scroll, .create-service-sections, .app-shell, textarea, [data-scrollable]"
       ) as HTMLElement | null;
 
       if (!scrollable) {

@@ -1,14 +1,78 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" style="background: #08080a; color-scheme: dark;">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>SubsMarket</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+    <style>
+      @keyframes sm-skel-p { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.92; } }
+      .sm-boot-skel { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; max-width: 430px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(90px + env(safe-area-inset-bottom, 0px)); gap: 12px; box-sizing: border-box; position: relative; animation: sm-skel-p 1.8s ease-in-out infinite; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", system-ui, sans-serif; pointer-events: none; }
+      .sm-boot-top { display: flex; justify-content: space-between; align-items: center; min-height: 38px; }
+      .sm-boot-box { background: #1c1c1e; border-radius: 8px; }
+      .sm-boot-search { width: 100%; height: 44px; background: #1c1c1e; border-radius: 16px; }
+      .sm-boot-banner { width: 100%; height: 72px; background: #1c1c1e; border-radius: 20px; }
+      .sm-boot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .sm-boot-tile { height: 60px; background: #1c1c1e; border-radius: 16px; }
+      .sm-boot-head-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0 2px; }
+      .sm-boot-card { display: flex; flex-direction: column; background: #1c1c1e; border-radius: 20px; overflow: hidden; }
+      .sm-boot-card-head { display: grid; grid-template-columns: 40px 1fr 64px; gap: 12px; padding: 16px; min-height: 75px; align-items: center; box-sizing: border-box; }
+      .sm-boot-card-foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; height: 42px; background: #131315; box-sizing: border-box; }
+      .sm-boot-dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 430px; z-index: 100; background: linear-gradient(to bottom, transparent 0%, rgba(8, 8, 10, 0.40) 20%, rgba(8, 8, 10, 0.90) 55%, #08080a 100%); padding: 20px 0 calc(12px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+      .sm-boot-dock-nav { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; width: 100%; box-sizing: border-box; }
+      .sm-boot-dock-tab { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+      .sm-boot-dock-icon { width: 24px; height: 24px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); }
+      .sm-boot-dock-label { width: 32px; height: 7px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); }
+    </style>
   </head>
-  <body>
-    <div id="root"></div>
+  <body style="background: #08080a; margin: 0; padding: 0;">
+    <div id="root">
+      <div class="sm-boot-skel" role="status" aria-label="Загружаем SubsMarket...">
+        <div class="sm-boot-top">
+          <div class="sm-boot-box" style="width: 140px; height: 28px;"></div>
+          <div class="sm-boot-box" style="width: 36px; height: 36px; border-radius: 50%;"></div>
+        </div>
+        <div class="sm-boot-search"></div>
+        <div class="sm-boot-banner"></div>
+        <div class="sm-boot-grid">
+          <div class="sm-boot-tile"></div>
+          <div class="sm-boot-tile"></div>
+          <div class="sm-boot-tile"></div>
+          <div class="sm-boot-tile"></div>
+        </div>
+        <div class="sm-boot-head-row">
+          <div class="sm-boot-box" style="width: 140px; height: 22px; border-radius: 6px;"></div>
+          <div class="sm-boot-box" style="width: 46px; height: 24px; border-radius: 999px;"></div>
+        </div>
+        <div class="sm-boot-card">
+          <div class="sm-boot-card-head">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: #2c2c2e;"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="width: 65%; height: 16px; border-radius: 6px; background: #2c2c2e;"></div>
+              <div style="width: 40%; height: 12px; border-radius: 6px; background: #2c2c2e; opacity: 0.6;"></div>
+            </div>
+            <div style="width: 54px; height: 18px; border-radius: 6px; background: #2c2c2e; justify-self: end;"></div>
+          </div>
+          <div class="sm-boot-card-foot">
+            <div style="display: flex; gap: 4px;">
+              <div style="width: 8px; height: 8px; border-radius: 50%; background: #2c2c2e;"></div>
+              <div style="width: 8px; height: 8px; border-radius: 50%; background: #2c2c2e;"></div>
+              <div style="width: 8px; height: 8px; border-radius: 50%; background: #2c2c2e;"></div>
+              <div style="width: 8px; height: 8px; border-radius: 50%; background: #2c2c2e;"></div>
+            </div>
+            <div style="width: 68px; height: 14px; border-radius: 6px; background: #2c2c2e;"></div>
+          </div>
+        </div>
+        <div class="sm-boot-dock">
+          <div class="sm-boot-dock-nav">
+            <div class="sm-boot-dock-tab"><div class="sm-boot-dock-icon"></div><div class="sm-boot-dock-label"></div></div>
+            <div class="sm-boot-dock-tab"><div class="sm-boot-dock-icon"></div><div class="sm-boot-dock-label"></div></div>
+            <div class="sm-boot-dock-tab"><div class="sm-boot-dock-icon"></div><div class="sm-boot-dock-label"></div></div>
+            <div class="sm-boot-dock-tab"><div class="sm-boot-dock-icon"></div><div class="sm-boot-dock-label"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -5,6 +5,12 @@ import { SystemSymbol } from "./SystemSymbol";
 
 export type NavStyle = "classic" | "spotify";
 
+declare global {
+  interface Window {
+    setNavStyle?: (style: NavStyle) => void;
+  }
+}
+
 export function setNavStylePreference(style: NavStyle) {
   try {
     localStorage.setItem("subsmarket.navStyle", style);
@@ -157,7 +163,7 @@ export function BottomNav({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    (window as any).setNavStyle = setNavStylePreference;
+    window.setNavStyle = setNavStylePreference;
     const handler = (e: Event) => {
       const custom = e as CustomEvent<NavStyle>;
       if (custom.detail) setNavStyle(custom.detail);

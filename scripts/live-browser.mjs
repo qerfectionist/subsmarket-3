@@ -23,7 +23,7 @@ if (!fs.existsSync(tmpDir)) {
 
 const args = process.argv.slice(2);
 const isHeadless = args.includes("--headless");
-const port = process.env.VITE_PORT || "5173";
+const port = process.env.VITE_PORT || "5180";
 const defaultUrl = `http://127.0.0.1:${port}/?dev_user=1`;
 
 console.log("\n🌐 ========================================================");

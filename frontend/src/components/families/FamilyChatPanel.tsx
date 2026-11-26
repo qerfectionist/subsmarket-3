@@ -109,63 +109,132 @@ export function FamilyChatConnect({
   if (chat.status === "connected") {
     return (
       <section className="family-chat-panel" data-testid="family-chat-panel" data-chat-status="connected">
-        <p className="family-chat-done">
-          <SystemSymbol name="checkmark" size={16} />
-          {chat.kind === "telegram" ? "Чат в Telegram подключён" : "Чат в WhatsApp подключён"}
-        </p>
-        <p className="family-chat-lead">
-          Участники получат ссылку на чат, когда вы добавите их в семью.
-        </p>
+        <div className="family-chat-head">
+          <div className="family-chat-title-group">
+            <span className="family-chat-badge is-connected" aria-hidden="true">
+              <SystemSymbol name="checkmark" size={16} />
+            </span>
+            <div className="family-chat-heading">
+              <h3>Чат подключён</h3>
+              <p className="family-chat-sub">
+                {chat.kind === "telegram"
+                  ? "Telegram · ссылка откроется участникам"
+                  : "WhatsApp · ссылка откроется участникам"}
+              </p>
+            </div>
+          </div>
+        </div>
         <FamilyChatButton chat={chat} />
       </section>
     );
   }
 
+  const isTelegram = chat.kind === "telegram";
+  const targetKind: FamilyChat["kind"] = isTelegram ? "whatsapp" : "telegram";
   const linkInvalid = linkTouched && !WHATSAPP_LINK_RE.test(link.trim());
+
   return (
-    <section className="family-chat-panel" data-testid="family-chat-panel" data-chat-status="pending" data-chat-kind={chat.kind}>
-      <h3>Подключите чат семьи</h3>
-      {chat.kind === "telegram" ? (
+    <section
+      className="family-chat-panel"
+      data-testid="family-chat-panel"
+      data-chat-status="pending"
+      data-chat-kind={chat.kind}
+    >
+      <div className="family-chat-head">
+        <div className="family-chat-title-group">
+          <span
+            className={`family-chat-badge ${isTelegram ? "is-telegram" : "is-whatsapp"}`}
+            aria-hidden="true"
+          >
+            <SystemSymbol name={isTelegram ? "paperplane" : "message"} size={15} />
+          </span>
+          <div className="family-chat-heading">
+            <h3>Чат семьи</h3>
+            <p className="family-chat-sub">
+              {isTelegram ? "Telegram · бот подключит сам" : "WhatsApp · по ссылке-приглашению"}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="family-chat-switch"
+          data-testid="family-chat-switch"
+          disabled={setKind.isPending}
+          aria-label={isTelegram ? "Переключить на WhatsApp" : "Переключить на Telegram"}
+          onClick={() => void switchTo(targetKind)}
+        >
+          <span
+            className={`family-chat-switch-dot is-${targetKind}`}
+            aria-hidden="true"
+          />
+          <span>{isTelegram ? "WhatsApp" : "Telegram"}</span>
+        </button>
+      </div>
+
+      {isTelegram ? (
         <>
           <p className="family-chat-lead">
-            Telegram откроет выбор группы. Нажмите «Создать группу» — бот уже будет в ней
-            и сам пришлёт ссылку для участников.
+            Откроется Telegram — нажмите «Создать группу», бот сам выдаст ссылку{"\u00A0"}участникам.
           </p>
           <AppButton
             type="button"
+            fullWidth
+            className="family-chat-cta"
             data-testid="family-chat-create-telegram"
             onClick={() => chat.connect_url && openTelegramLink(chat.connect_url)}
           >
-            Создать чат
+            <span className="family-chat-cta-inner">
+              <SystemSymbol name="paperplane" size={15} />
+              <span>Создать чат</span>
+            </span>
           </AppButton>
           <p className="family-chat-wait" aria-live="polite">
-            Ждём, когда бот появится в группе…
+            <span className="family-chat-pulse-dot" aria-hidden="true" />
+            <span>Ожидаем бота в{"\u00A0"}группе…</span>
           </p>
         </>
       ) : (
         <>
           <ol className="family-chat-steps">
             <li>
-              <span>Скопируйте название группы</span>
-              <button type="button" data-testid="family-chat-copy-name" onClick={() => void copyName()}>
-                {copied ? "Скопировано" : groupName}
-              </button>
+              <span className="family-chat-step-num" aria-hidden="true">1</span>
+              <div className="family-chat-step-content">
+                <span>Скопируйте название</span>
+                <button
+                  type="button"
+                  className={`family-chat-step-btn${copied ? " is-done" : ""}`}
+                  data-testid="family-chat-copy-name"
+                  onClick={() => void copyName()}
+                >
+                  <SystemSymbol name={copied ? "checkmark" : "doc.on.doc"} size={13} />
+                  <span>{copied ? "Скопировано" : groupName}</span>
+                </button>
+              </div>
             </li>
             <li>
-              <span>Создайте группу в WhatsApp с этим названием</span>
-              <button
-                type="button"
-                data-testid="family-chat-open-whatsapp"
-                onClick={() => openExternalLink("https://wa.me/")}
-              >
-                Открыть WhatsApp
-              </button>
+              <span className="family-chat-step-num" aria-hidden="true">2</span>
+              <div className="family-chat-step-content">
+                <span>Создайте группу с{"\u00A0"}этим названием</span>
+                <button
+                  type="button"
+                  className="family-chat-step-btn"
+                  data-testid="family-chat-open-whatsapp"
+                  onClick={() => openExternalLink("https://wa.me/")}
+                >
+                  <span>Открыть WhatsApp</span>
+                </button>
+              </div>
             </li>
             <li>
-              <span>В группе: «Пригласить по ссылке» → «Копировать ссылку». Вставьте её сюда</span>
+              <span className="family-chat-step-num" aria-hidden="true">3</span>
+              <div className="family-chat-step-content">
+                <span>Вставьте ссылку из{"\u00A0"}«Пригласить по{"\u00A0"}ссылке»</span>
+              </div>
             </li>
           </ol>
-          <div>
+
+          <div className="family-chat-input-wrap">
             <Input
               aria-label="Ссылка на группу WhatsApp"
               placeholder="https://chat.whatsapp.com/…"
@@ -179,12 +248,15 @@ export function FamilyChatConnect({
             />
             {linkInvalid ? (
               <small className="field-error" role="alert">
-                Нужна ссылка вида chat.whatsapp.com/… из «Пригласить по ссылке»
+                Нужна ссылка вида chat.whatsapp.com/… из{"\u00A0"}«Пригласить по{"\u00A0"}ссылке»
               </small>
             ) : null}
           </div>
+
           <AppButton
             type="button"
+            fullWidth
+            className="family-chat-cta"
             data-testid="family-chat-save-whatsapp"
             disabled={connectWhatsapp.isPending || !link.trim()}
             onClick={() => void saveLink()}
@@ -193,20 +265,12 @@ export function FamilyChatConnect({
           </AppButton>
         </>
       )}
+
       {error ? (
         <small className="field-error" role="alert">
           {error}
         </small>
       ) : null}
-      <button
-        type="button"
-        className="family-chat-switch"
-        data-testid="family-chat-switch"
-        disabled={setKind.isPending}
-        onClick={() => void switchTo(chat.kind === "telegram" ? "whatsapp" : "telegram")}
-      >
-        {chat.kind === "telegram" ? "Лучше WhatsApp" : "Лучше Telegram"}
-      </button>
     </section>
   );
 }

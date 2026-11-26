@@ -4,7 +4,7 @@ from datetime import timedelta
 from uuid import UUID
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from subsmarket.core.config import settings
@@ -49,6 +49,7 @@ def create_account_listing(
     )
     if claim.is_replay:
         return to_account_listing_out(_get_listing(db, claim.resource_id), user.id)
+    _ensure_active_listings_limit(db, user.id)
     service = _get_active_service(db, data.service_slug)
     title = _plan_title(service, data.plan_code, data.period_months, data.delivery)
     now = utcnow()
@@ -97,8 +98,19 @@ def update_account_listing(
     listing = _get_owned_listing_for_update(db, user.id, listing_id)
     if listing.status not in {"active", "paused", "expired"}:
         raise HTTPException(status_code=409, detail="ACCOUNT_LISTING_NOT_EDITABLE")
+    if listing.plan_code is not None and (
+        ("plan_code" in data.model_fields_set and data.plan_code != listing.plan_code)
+        or (
+            "period_months" in data.model_fields_set
+            and data.period_months != listing.period_months
+        )
+        or ("delivery" in data.model_fields_set and data.delivery != listing.delivery)
+    ):
+        raise HTTPException(
+            status_code=409, detail="ACCOUNT_LISTING_TERMS_IMMUTABLE"
+        )
     plan_fields = {"plan_code", "period_months", "delivery"} & data.model_fields_set
-    if plan_fields:
+    if plan_fields and listing.plan_code is None:
         plan_code = data.plan_code if "plan_code" in plan_fields else listing.plan_code
         months = (
             data.period_months
@@ -268,7 +280,7 @@ def _get_owned_listing_for_update(
         select(MarketplaceAccountListing)
         .options(
             selectinload(MarketplaceAccountListing.service),
-            joinedload(MarketplaceAccountListing.seller),
+            selectinload(MarketplaceAccountListing.seller),
         )
         .where(MarketplaceAccountListing.id == listing_id)
         .with_for_update()
@@ -334,6 +346,22 @@ def _expire_pending_requests(db: Session, listing_id: UUID, *, message: str) -> 
             },
         )
     return len(requests)
+
+
+def _ensure_active_listings_limit(db: Session, seller_user_id: UUID) -> None:
+    active_count = (
+        db.scalar(
+            select(func.count(MarketplaceAccountListing.id))
+            .where(MarketplaceAccountListing.seller_user_id == seller_user_id)
+            .where(MarketplaceAccountListing.status.in_({"active", "paused"}))
+        )
+        or 0
+    )
+    if active_count >= settings.marketplace_account_max_active_listings_per_seller:
+        raise HTTPException(
+            status_code=409,
+            detail="ACCOUNT_LISTINGS_LIMIT_REACHED",
+        )
 
 
 __all__ = [

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AsyncContent } from "../components/AsyncContent";
 import { SystemSymbol } from "../components/SystemSymbol";
 import { CREATE_TITLES, CreateShell } from "../components/CreateCategoryPicker";
+import { useToast } from "../components/ui";
 import { useTelegramBackButton } from "../hooks/useTelegramAppEffects";
 import { formatError } from "../format";
 import {
@@ -12,9 +13,7 @@ import {
   useCreateAccountListing,
   useCreateAccountRequest,
   useMyAccountListings,
-  usePauseAccountListing,
   useRenewAccountListing,
-  useResumeAccountListing,
   useUpdateAccountListing
 } from "../hooks/useApi";
 import { showTelegramConfirm, triggerTelegramImpact } from "../telegram";
@@ -28,35 +27,49 @@ import {
   AccountsListingDetails,
   AccountsListingForm,
   AccountsMyListingsView,
+  ListingCreatedScreen,
   type AccountCategoryFilter
 } from "../components/marketplace";
+import type { AccountCreateStep } from "../components/marketplace/AccountsListingForm";
 import { findPlan, selectionForService } from "../components/marketplace/accountPlans";
 
-type ScreenMode = "catalog" | "detail" | "create" | "mine";
+type ScreenMode = "catalog" | "detail" | "create" | "created" | "mine";
 
 const EMPTY_FORM: AccountListingCreate = {
-  service_slug: "chatgpt",
-  plan_code: "plus",
+  service_slug: "",
+  plan_code: "",
   period_months: 1,
   delivery: "own_account",
   price_kzt: 3990
 };
 
-const screenTitle = (mode: ScreenMode) =>
+const screenTitle = (mode: ScreenMode, isOwner?: boolean) =>
   ({
     catalog: "Объявления аккаунтов",
-    detail: "Объявление",
+    detail: isOwner ? "Моё объявление" : "Объявление",
     create: "Объявление",
+    created: "Объявление создано",
     mine: "Мои объявления"
   })[mode];
 
 export function AccountsScreen({
   onBack,
+  onClosingChange,
+  onOpenOwnListing,
+  onOpenProfile,
   embedded,
   initialMode = "catalog",
-  initialListingId
+  initialListingId,
+  animateDetailEntrance = false,
+  initialEditListing = null,
+  owner = { avatar_name: "Вы", photo_url: null }
 }: {
   onBack: () => void;
+  onClosingChange?: (closing: boolean) => void;
+  /** Redirect clicks on owner's own listing directly to «Мои». */
+  onOpenOwnListing?: (listingId: string) => void;
+  /** Open public profile of the seller when buyer taps owner chip. */
+  onOpenProfile?: (publicName: string) => void;
   /**
    * Set when the form is opened from «Создать»: its own title and a back arrow to the menu,
    * and after publishing the person is taken to the new listing in «Мои».
@@ -64,34 +77,84 @@ export function AccountsScreen({
   embedded?: { onPublished: () => void; serviceSlug?: string | null; repeat?: AccountListing | null };
   initialMode?: "catalog" | "mine" | "create";
   initialListingId?: string | null;
+  /** Reveal the Accounts catalog briefly before expanding the selected card on top. */
+  animateDetailEntrance?: boolean;
+  /** Open directly in edit mode for an existing listing (returns via onBack on save/back). */
+  initialEditListing?: AccountListing | null;
+  /** Preview card author shown in Market card preview while creating/editing. */
+  owner?: { avatar_name: string; photo_url?: string | null };
 }) {
-  const [mode, setMode] = useState<ScreenMode>(initialListingId ? "detail" : initialMode);
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const [mode, setMode] = useState<ScreenMode>(() => {
+    if (initialEditListing) return "create";
+    if (initialListingId) return "catalog";
+    return initialMode;
+  });
   const [selectedId, setSelectedId] = useState<string | null>(initialListingId ?? null);
+  const [expandedId, setExpandedId] = useState<string | null>(() => {
+    if (!initialListingId) return null;
+    if (!animateDetailEntrance || prefersReducedMotion()) return initialListingId;
+    return null;
+  });
   const [category, setCategory] = useState<AccountCategoryFilter>("all");
   const [sort, setSort] = useState<MarketplaceSort | "all">("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [isInfoOpen, setIsInfoOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<AccountListingCreate>(EMPTY_FORM);
+  const [isScreenClosing, setIsScreenClosing] = useState(false);
+  const staggeredEntryRef = useRef<string | null>(null);
+  const transitionTimerRef = useRef<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(initialEditListing?.id ?? null);
+  const [editingLegacy, setEditingLegacy] = useState(
+    Boolean(initialEditListing && !initialEditListing.plan_code)
+  );
+  const [createdListing, setCreatedListing] = useState<AccountListing | null>(null);
+  const [returnToCreatedAfterEdit, setReturnToCreatedAfterEdit] = useState(false);
+  const [createStep, setCreateStep] = useState<AccountCreateStep>(
+    initialEditListing || embedded?.serviceSlug ? "terms" : "service"
+  );
+  const [form, setForm] = useState<AccountListingCreate>(() =>
+    initialEditListing
+      ? {
+          ...EMPTY_FORM,
+          service_slug: initialEditListing.service.slug,
+          plan_code: initialEditListing.plan_code ?? "",
+          period_months: initialEditListing.period_months ?? 1,
+          delivery: initialEditListing.delivery ?? "own_account",
+          price_kzt: initialEditListing.price_kzt
+        }
+      : EMPTY_FORM
+  );
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { toast } = useToast();
   const originMode: ScreenMode = initialListingId ? "catalog" : initialMode;
 
   const servicesQuery = useAccountServices();
   const listingsQuery = useAccountListings(null, sort === "all" ? "recent" : sort);
   const myListingsQuery = useMyAccountListings();
-  const listingQuery = useAccountListing(mode === "detail" ? selectedId : null);
+  const listingQuery = useAccountListing(selectedId);
   const createListing = useCreateAccountListing();
   const updateListing = useUpdateAccountListing();
-  const pauseListing = usePauseAccountListing();
-  const resumeListing = useResumeAccountListing();
   const renewListing = useRenewAccountListing();
   const archiveListing = useArchiveAccountListing();
   const createRequest = useCreateAccountRequest();
 
   const services = servicesQuery.data ?? [];
   const listings = listingsQuery.data ?? [];
+  const catalogListings = useMemo(() => {
+    const fetched = listingQuery.data;
+    if (
+      initialListingId &&
+      fetched &&
+      fetched.id === initialListingId &&
+      !listings.some((item) => item.id === fetched.id)
+    ) {
+      return [fetched, ...listings];
+    }
+    return listings;
+  }, [initialListingId, listingQuery.data, listings]);
   const myListings = myListingsQuery.data ?? [];
   const selectedListing = listingQuery.data ?? null;
 
@@ -116,6 +179,7 @@ export function AccountsScreen({
             }
           : picked
       );
+      setCreateStep("terms");
     }
     setPresetApplied(true);
   }, [embedded?.repeat, presetApplied, presetSlug, services]);
@@ -125,13 +189,12 @@ export function AccountsScreen({
     [form.service_slug, services]
   );
 
-  async function run(label: string, action: () => Promise<unknown>, message: string) {
+  async function run(label: string, action: () => Promise<unknown>, message?: string) {
     try {
       setBusy(label);
       setError(null);
-      setNotice(null);
       await action();
-      setNotice(message);
+      if (message) toast.success({ title: message });
     } catch (err) {
       setError(formatError(err));
     } finally {
@@ -140,20 +203,41 @@ export function AccountsScreen({
   }
 
   function openListing(id: string) {
+    if (mode === "catalog") {
+      // Tapping any blurred background card dismisses the open card without a double-card jump.
+      if (expandedId !== null && expandedId !== id) {
+        setExpandedId(null);
+        setError(null);
+        return;
+      }
+    }
+    const isOwn =
+      catalogListings.find((item) => item.id === id)?.is_owner ??
+      myListings.find((item) => item.id === id)?.is_owner;
+    if (isOwn && onOpenOwnListing) {
+      onOpenOwnListing(id);
+      return;
+    }
+    if (mode === "catalog") {
+      setExpandedId((prev) => (prev === id ? null : id));
+      setError(null);
+      return;
+    }
     setSelectedId(id);
     setMode("detail");
     setError(null);
-    setNotice(null);
   }
 
   function startCreate() {
     setEditingId(null);
-    setForm(services[0] ? selectionForService(EMPTY_FORM, services[0]) : EMPTY_FORM);
+    setForm(EMPTY_FORM);
+    setCreateStep("service");
     setMode("create");
   }
 
   function startEdit(listing: AccountListing) {
     setEditingId(listing.id);
+    setEditingLegacy(!listing.plan_code);
     const service = services.find((item) => item.slug === listing.service.slug);
     const base: AccountListingCreate = { ...EMPTY_FORM, price_kzt: listing.price_kzt };
     // Listings made before the catalog have no plan: the seller picks one now.
@@ -171,6 +255,7 @@ export function AccountsScreen({
           ? selectionForService(base, service)
           : { ...base, service_slug: listing.service.slug }
     );
+    setCreateStep("terms");
     setMode("create");
   }
 
@@ -183,41 +268,130 @@ export function AccountsScreen({
         if (editingId) {
           const updated = await updateListing.mutateAsync({
             id: editingId,
-            payload: {
-              plan_code: payload.plan_code,
-              period_months: payload.period_months,
-              delivery: payload.delivery,
-              price_kzt: payload.price_kzt
-            }
+            payload: editingLegacy
+              ? {
+                  plan_code: payload.plan_code,
+                  period_months: payload.period_months,
+                  delivery: payload.delivery,
+                  price_kzt: payload.price_kzt
+                }
+              : { price_kzt: payload.price_kzt }
           });
-          setSelectedId(updated.id);
-          setMode("detail");
+          if (returnToCreatedAfterEdit) {
+            setCreatedListing(updated);
+            setEditingId(null);
+            setEditingLegacy(false);
+            setReturnToCreatedAfterEdit(false);
+            setMode("created");
+          } else if (initialEditListing) {
+            toast.success({ title: "Объявление обновлено" });
+            onBack();
+          } else {
+            setSelectedId(updated.id);
+            setEditingId(null);
+            setEditingLegacy(false);
+            setMode("detail");
+          }
         } else {
-          await createListing.mutateAsync(payload);
-          if (embedded) embedded.onPublished();
-          else setMode("mine");
+          const created = await createListing.mutateAsync(payload);
+          setCreatedListing(created);
+          setReturnToCreatedAfterEdit(false);
+          setMode("created");
         }
-      },
-      editingId ? "Объявление обновлено" : "Объявление опубликовано на 30 дней"
+      }
     );
   }
 
+  function finishCreated() {
+    setCreatedListing(null);
+    setReturnToCreatedAfterEdit(false);
+    setEditingId(null);
+    if (embedded) embedded.onPublished();
+    else setMode("mine");
+  }
+
   function goBack() {
-    if (mode === originMode) return onBack();
+    if (isScreenClosing) return;
+    if (mode === "created") {
+      finishCreated();
+      return;
+    }
+    if (mode === "create" && editingId && returnToCreatedAfterEdit) {
+      setEditingId(null);
+      setReturnToCreatedAfterEdit(false);
+      setMode("created");
+      return;
+    }
+    if (mode === "create" && initialEditListing) {
+      onBack();
+      return;
+    }
+    if (mode === "create" && editingId && selectedId) {
+      setEditingId(null);
+      setMode("detail");
+      return;
+    }
+    if (mode === "create" && !editingId && createStep === "terms") {
+      setCreateStep("service");
+      return;
+    }
+    if (mode === originMode) {
+      if (!onClosingChange || prefersReducedMotion()) {
+        onBack();
+        return;
+      }
+      setIsScreenClosing(true);
+      onClosingChange(true);
+      transitionTimerRef.current = window.setTimeout(() => {
+        onBack();
+      }, 195);
+      return;
+    }
     setMode(originMode);
+    setCreateStep("service");
     setSelectedId(null);
     setEditingId(null);
   }
 
-  useTelegramBackButton(true, goBack);
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!animateDetailEntrance || !initialListingId) return;
+    if (staggeredEntryRef.current === initialListingId) return;
+    if (prefersReducedMotion()) {
+      staggeredEntryRef.current = initialListingId;
+      setExpandedId(initialListingId);
+      return;
+    }
+    const expandTimer = window.setTimeout(() => {
+      staggeredEntryRef.current = initialListingId;
+      setExpandedId(initialListingId);
+    }, 260);
+    return () => window.clearTimeout(expandTimer);
+  }, [animateDetailEntrance, initialListingId]);
+
+  useTelegramBackButton(mode !== "created", goBack);
   useEffect(() => {
     document.querySelector(".app-shell")?.scrollTo({ top: 0, behavior: "auto" });
-  }, [mode, selectedId]);
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [mode, selectedId, createStep]);
+
+  const handleRequest = (id: string) =>
+    run(
+      "account-request",
+      () => createRequest.mutateAsync(id),
+      "Запрос отправлен продавцу"
+    );
 
   const body = (
     <>
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
-      {notice ? <div className="gb-notice" role="status">{notice}</div> : null}
 
       <AsyncContent
         query={
@@ -232,7 +406,7 @@ export function AccountsScreen({
       >
         {mode === "catalog" ? (
           <AccountsCatalogView
-            listings={listings}
+            listings={catalogListings}
             searchTerm={searchTerm}
             onSearchTerm={setSearchTerm}
             category={category}
@@ -243,6 +417,10 @@ export function AccountsScreen({
             onCategory={setCategory}
             onSort={setSort}
             onListing={openListing}
+            expandedId={expandedId}
+            busy={busy}
+            onRequest={handleRequest}
+            onOpenProfile={onOpenProfile}
             onLoadMore={() => listingsQuery.fetchNextPage()}
             onCreate={startCreate}
             onRefresh={() => void listingsQuery.refetch()}
@@ -254,28 +432,9 @@ export function AccountsScreen({
             listing={selectedListing}
             loading={listingQuery.isLoading}
             busy={busy}
-            onRequest={(id) =>
-              run(
-                "account-request",
-                () => createRequest.mutateAsync(id),
-                "Запрос отправлен продавцу"
-              )
-            }
+            onOpenProfile={onOpenProfile}
+            onRequest={handleRequest}
             onEdit={startEdit}
-            onPause={(id) =>
-              run(
-                "account-pause",
-                () => pauseListing.mutateAsync(id),
-                "Объявление скрыто"
-              )
-            }
-            onResume={(id) =>
-              run(
-                "account-resume",
-                () => resumeListing.mutateAsync(id),
-                "Объявление опубликовано"
-              )
-            }
             onRenew={(id) =>
               run(
                 "account-renew",
@@ -298,13 +457,17 @@ export function AccountsScreen({
           />
         ) : null}
 
-        {mode === "create" ? (
+        {mode === "create" || mode === "created" ? (
           <AccountsListingForm
+            step={mode === "created" ? "terms" : createStep}
             form={form}
             services={services}
             activeService={activeService}
+            owner={owner}
             editing={Boolean(editingId)}
             busy={busy !== null}
+            inactive={mode === "created"}
+            onStepChange={setCreateStep}
             onChange={setForm}
             onSubmit={submitListing}
           />
@@ -313,6 +476,7 @@ export function AccountsScreen({
         {mode === "mine" ? (
           <AccountsMyListingsView
             listings={myListings}
+            loading={myListingsQuery.isLoading}
             loadingMore={myListingsQuery.isFetchingNextPage}
             hasMore={Boolean(myListingsQuery.hasNextPage)}
             onCreate={startCreate}
@@ -324,10 +488,42 @@ export function AccountsScreen({
     </>
   );
 
-  if (embedded) {
+  if (mode === "created" && createdListing) {
     return (
-      <CreateShell title={CREATE_TITLES.accounts} onBack={goBack} testId="accounts-screen">
-        {body}
+      <>
+        <div className="created-blurred-underlay" aria-hidden="true" inert>
+          <CreateShell title="Цена и условия" onBack={goBack}>
+            <div className="screen-body-inset">{body}</div>
+          </CreateShell>
+        </div>
+        <div data-testid="accounts-screen">
+          <ListingCreatedScreen
+            kind="account"
+            listing={createdListing}
+            onEdit={() => {
+              setReturnToCreatedAfterEdit(true);
+              startEdit(createdListing);
+            }}
+            onDone={finishCreated}
+          />
+        </div>
+      </>
+    );
+  }
+
+  if (embedded || mode === "create") {
+    const createTitle = editingId
+      ? "Редактировать"
+      : createStep === "service"
+        ? "Какой сервис?"
+        : "Цена и условия";
+    return (
+      <CreateShell
+        title={mode === "create" ? createTitle : CREATE_TITLES.accounts}
+        onBack={goBack}
+        testId="accounts-screen"
+      >
+        {mode === "create" ? <div className="screen-body-inset">{body}</div> : body}
       </CreateShell>
     );
   }
@@ -340,6 +536,18 @@ export function AccountsScreen({
       {mode === "catalog" ? (
         <>
           <header className="sm-market-catalog-header">
+            <button
+              type="button"
+              className="gb-back sm-market-catalog-back"
+              aria-label="Назад"
+              data-testid="catalog-back-btn"
+              onClick={() => {
+                triggerTelegramImpact("light");
+                goBack();
+              }}
+            >
+              <SystemSymbol name="chevron.backward" size={20} />
+            </button>
             <h1>Аккаунты</h1>
             <button
               type="button"
@@ -390,13 +598,9 @@ export function AccountsScreen({
             <SystemSymbol name="chevron.backward" size={20} />
           </button>
           <div className="gb-header-title-wrap">
-            {mode === "detail" ? (
-              <span className="gb-header-eyebrow">
-                {selectedListing?.service.name ?? "АККАУНТ"}
-              </span>
-            ) : null}
-            <h1>{screenTitle(mode)}</h1>
+            <h1>{screenTitle(mode, selectedListing?.is_owner)}</h1>
           </div>
+          <span aria-hidden="true" />
         </header>
       )}
 

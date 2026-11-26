@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useFeedSnap } from "../../hooks/useFeedSnap";
 import { Button as AppButton } from "../ui";
 import { ScrollToTopButton } from "../ScrollToTopButton";
-import { GigabytesListingCard as ListingRow } from "../ListingCard";
+import { ExpandablePublicGigabytesCard } from "./ExpandablePublicGigabytesCard";
 import { FilterMenu, type FilterMenuOption } from "../FilterMenu";
 import { SystemSymbol } from "../SystemSymbol";
 import type { MarketplaceListing, MarketplaceOperator, MarketplaceSort } from "../../types";
@@ -26,6 +26,10 @@ export function GigabytesCatalogView({
   onOperator,
   onSort,
   onListing,
+  expandedId = null,
+  busy = null,
+  onBuy,
+  onOpenProfile,
   onLoadMore,
   onCreate,
   onRefresh
@@ -42,6 +46,10 @@ export function GigabytesCatalogView({
   onOperator: (value: string | null) => void;
   onSort: (value: MarketplaceSort | "all") => void;
   onListing: (id: string) => void;
+  expandedId?: string | null;
+  busy?: string | null;
+  onBuy: (id: string, amountGb: string) => Promise<void>;
+  onOpenProfile?: (publicName: string) => void;
   onLoadMore: () => unknown;
   onCreate: () => void;
   onRefresh?: () => void;
@@ -151,35 +159,33 @@ export function GigabytesCatalogView({
             <span>{activeSortOption.label}</span>
           </button>
 
-          {isOperatorMenuOpen ? (
-            <FilterMenu
-              id="gigabytes-operator-menu"
-              label="Оператор"
-              options={operatorOptions}
-              selectedValue={operator ?? "all"}
-              testIdPrefix="gigabytes-operator-option"
-              onSelect={(value) => {
-                onOperator(value === "all" ? null : value);
-                setIsOperatorMenuOpen(false);
-              }}
-              onClose={() => setIsOperatorMenuOpen(false)}
-            />
-          ) : null}
+          <FilterMenu
+            id="gigabytes-operator-menu"
+            label="Оператор"
+            open={isOperatorMenuOpen}
+            options={operatorOptions}
+            selectedValue={operator ?? "all"}
+            testIdPrefix="gigabytes-operator-option"
+            onSelect={(value) => {
+              onOperator(value === "all" ? null : value);
+              setIsOperatorMenuOpen(false);
+            }}
+            onClose={() => setIsOperatorMenuOpen(false)}
+          />
 
-          {isSortMenuOpen ? (
-            <FilterMenu
-              id="gigabytes-sort-menu"
-              label="Сортировка объявлений"
-              options={sortOptions}
-              selectedValue={sort}
-              testIdPrefix="gigabytes-sort-option"
-              onSelect={(value) => {
-                onSort(value as MarketplaceSort | "all");
-                setIsSortMenuOpen(false);
-              }}
-              onClose={() => setIsSortMenuOpen(false)}
-            />
-          ) : null}
+          <FilterMenu
+            id="gigabytes-sort-menu"
+            label="Сортировка объявлений"
+            open={isSortMenuOpen}
+            options={sortOptions}
+            selectedValue={sort}
+            testIdPrefix="gigabytes-sort-option"
+            onSelect={(value) => {
+              onSort(value as MarketplaceSort | "all");
+              setIsSortMenuOpen(false);
+            }}
+            onClose={() => setIsSortMenuOpen(false)}
+          />
         </div>
       </div>
 
@@ -188,6 +194,12 @@ export function GigabytesCatalogView({
           className="sm-market-catalog-feed-scroll"
           ref={feedSnap.containerRef}
           {...feedSnap.scrollHandlers}
+          onClick={(event) => {
+            if (!expandedId) return;
+            const target = event.target as HTMLElement | null;
+            if (target?.closest(".sm-listing, button, a, input")) return;
+            onListing(expandedId);
+          }}
         >
           {loading ? (
             <div className="sm-market-family-list" aria-label="Загружаем объявления" role="status">
@@ -232,7 +244,15 @@ export function GigabytesCatalogView({
           ) : (
             <div className="sm-market-family-list">
               {displayedListings.map((listing) => (
-                <ListingRow key={listing.id} listing={listing} onClick={() => onListing(listing.id)} />
+                <ExpandablePublicGigabytesCard
+                  key={listing.id}
+                  listing={listing}
+                  expanded={expandedId === listing.id}
+                  busy={busy}
+                  onToggle={() => onListing(listing.id)}
+                  onBuy={onBuy}
+                  onOpenProfile={onOpenProfile}
+                />
               ))}
             </div>
           )}
@@ -242,14 +262,13 @@ export function GigabytesCatalogView({
               {loadingMore ? "Загружаем…" : "Показать ещё"}
             </AppButton>
           ) : null}
-
-          {displayedListings.length > 0 && (
-            <ScrollToTopButton
-              containerRef={feedSnap.containerRef}
-              testId="gigabytes-catalog-scroll-to-top-btn"
-            />
-          )}
         </div>
+        {displayedListings.length > 0 && (
+          <ScrollToTopButton
+            containerRef={feedSnap.containerRef}
+            testId="gigabytes-catalog-scroll-to-top-btn"
+          />
+        )}
       </div>
     </section>
   );

@@ -45,6 +45,13 @@ export async function goToCreateStep(page: Page, target: Step) {
 const click = (page: Page, testId: string) =>
   page.getByTestId(testId).evaluate((element) => (element as HTMLElement).click());
 
+async function expandPayoutSummaryIfFolded(page: Page) {
+  const summary = page.getByTestId("create-payout-summary");
+  if ((await summary.count()) > 0 && (await summary.isVisible())) {
+    await summary.evaluate((element) => (element as HTMLElement).click());
+  }
+}
+
 /**
  * «Выплата» wakes one question at a time: bank, phone, name, chat. Walks it as
  * far as `upTo` needs, using the first bank and a plain phone where nothing is filled.
@@ -68,9 +75,26 @@ export async function revealPayout(page: Page, upTo: "phone" | "name" | "chat") 
 }
 
 export async function fillCreateField(page: Page, testId: string, value: string) {
-  if (testId === "create-payment-phone-input") await revealPayout(page, "phone");
-  else if (testId === "create-recipient-name-input") await revealPayout(page, "name");
-  else await goToCreateStep(page, FIELD_STEP[testId] ?? "terms");
+  if (testId === "create-payment-phone-input") {
+    await revealPayout(page, "phone");
+    await expandPayoutSummaryIfFolded(page);
+  } else if (testId === "create-recipient-name-input") {
+    await revealPayout(page, "name");
+    await expandPayoutSummaryIfFolded(page);
+  } else {
+    await goToCreateStep(page, FIELD_STEP[testId] ?? "terms");
+  }
+  if (testId === "create-plan-name-input") {
+    await goToCreateStep(page, "service");
+    if ((await page.getByTestId(testId).count()) === 0) {
+      const customTile = page.locator('[data-testid^="tariff-custom-tile-"]').first();
+      if ((await customTile.count()) > 0) {
+        await customTile.evaluate((el) => (el as HTMLElement).click());
+      }
+    }
+    await page.getByTestId(testId).fill(value);
+    return;
+  }
   await page.getByTestId(testId).fill(value);
 }
 
@@ -102,11 +126,13 @@ export async function pickCreateService(page: Page, slug: string, category = "al
 
 /** Fills what is still required and presses «Создать семью». The caller waits for the network. */
 export async function pressCreateFamily(page: Page) {
-  await revealPayout(page, "chat");
+  await revealPayout(page, "phone");
+  await expandPayoutSummaryIfFolded(page);
   const phone = page.getByTestId("create-payment-phone-input");
   if (!(await phone.inputValue())) await phone.fill("+77001234567");
   const name = page.getByTestId("create-recipient-name-input");
   if (!(await name.inputValue())) await name.fill("Айгерим Б.");
+  await revealPayout(page, "chat");
   // The chat has to be picked on purpose; nothing is preselected.
   if ((await page.locator('[data-testid^="create-chat-"][aria-checked="true"]').count()) === 0) {
     await click(page, "create-chat-telegram");

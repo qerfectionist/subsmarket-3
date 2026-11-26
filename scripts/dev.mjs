@@ -22,8 +22,10 @@ if (!existsSync(python)) {
 const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
 const backendDir = path.join(repoRoot, "backend");
 const frontendDir = path.join(repoRoot, "frontend");
-const backendPort = 8002;
+const backendPort = 8003;
 const backendBaseUrl = `http://127.0.0.1:${backendPort}`;
+const frontendPort = 5180;
+const frontendBaseUrl = `http://127.0.0.1:${frontendPort}`;
 const children = [];
 let shuttingDown = false;
 
@@ -53,11 +55,11 @@ async function waitUntilUp(url, timeoutMs = 60_000) {
 async function preflight() {
   const [backend, frontend] = await Promise.all([
     isUp(`${backendBaseUrl}/ready`),
-    isUp("http://127.0.0.1:5173/")
+    isUp(frontendBaseUrl)
   ]);
   if (backend && frontend) {
     console.log("Dev stack already running:");
-    console.log("  frontend  http://127.0.0.1:5173/");
+    console.log(`  frontend  ${frontendBaseUrl}/`);
     console.log(`  backend   ${backendBaseUrl}/health`);
   }
   return { backend, frontend };
@@ -76,7 +78,7 @@ function start(name, command, args, options = {}) {
     const stillHealthy =
       name === "backend"
         ? await isUp(`${backendBaseUrl}/health`)
-        : await isUp("http://127.0.0.1:5173/");
+        : await isUp(frontendBaseUrl);
     if (stillHealthy) {
       console.log(`[${name}] process exited, but service is still reachable — keeping dev session alive.`);
       return;
@@ -120,7 +122,7 @@ async function main() {
   const status = await preflight();
   if (status.backend && status.frontend) {
     if (shouldOpen) {
-      openBrowser("http://localhost:5173/");
+      openBrowser(`http://localhost:${frontendPort}/`);
     }
     process.exit(0);
   }
@@ -148,7 +150,7 @@ async function main() {
   }
 
   if (!status.frontend) {
-    console.log("Starting frontend on http://127.0.0.1:5173");
+    console.log(`Starting frontend on ${frontendBaseUrl}`);
     // SUBS_LAN=1 (start-phone.bat): listen on the local network so a phone can open it.
     const lan = process.env.SUBS_LAN === "1";
     start("frontend", npmCmd, lan ? ["run", "dev", "--", "--host"] : ["run", "dev"], {
@@ -157,15 +159,15 @@ async function main() {
     });
     if (shouldOpen) {
       console.log("Waiting for frontend readiness...");
-      await waitUntilUp("http://127.0.0.1:5173/");
+      await waitUntilUp(`${frontendBaseUrl}/`);
     }
   }
 
   if (shouldOpen) {
     console.log("\n========================================================");
     console.log("  SubsMarket 3.0 запущен и готов к работе!");
-    console.log("  Frontend: http://localhost:5173/");
-    console.log("  Backend:  http://127.0.0.1:8002/");
+    console.log(`  Frontend: http://localhost:${frontendPort}/`);
+    console.log(`  Backend:  ${backendBaseUrl}/`);
     console.log("========================================================\n");
     if (process.env.SUBS_LAN === "1") {
       const addresses = Object.values(os.networkInterfaces())
@@ -173,10 +175,10 @@ async function main() {
         .filter((item) => item && item.family === "IPv4" && !item.internal)
         .map((item) => item.address);
       console.log("  С телефона (та же Wi-Fi сеть):");
-      for (const address of addresses) console.log(`    http://${address}:5173/`);
+      for (const address of addresses) console.log(`    http://${address}:${frontendPort}/`);
       console.log("========================================================\n");
     }
-    openBrowser("http://localhost:5173/");
+    openBrowser(`http://localhost:${frontendPort}/`);
   }
 }
 

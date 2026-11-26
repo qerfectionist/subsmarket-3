@@ -12,12 +12,17 @@ from subsmarket.core.idempotency import claim_idempotency, complete_idempotency
 from subsmarket.families._internal import (
     ACTIVE_MEMBER_STATUSES,
     _get_member_for_update,
+    _get_owned_family_for_update,
     _get_payment_for_update,
     _period_count_label,
+    normalize_payment_phone,
 )
 from subsmarket.families.audit import record_family_audit_event
 from subsmarket.families.calendar import add_payment_period, payment_due_at
-from subsmarket.families.crypto import decrypt_payment_requisite
+from subsmarket.families.crypto import (
+    decrypt_payment_requisite,
+    encrypt_payment_requisite,
+)
 from subsmarket.families.models import (
     Family,
     FamilyMember,
@@ -27,6 +32,7 @@ from subsmarket.families.models import (
 from subsmarket.families.queries import to_member_out, to_payment_out
 from subsmarket.families.schemas import (
     AccessConfirmationResult,
+    FamilyPaymentRequisiteUpdate,
     PaymentConfirmationResult,
     PaymentRequisiteOut,
     PrepaymentPeriodsCreate,
@@ -193,7 +199,7 @@ def get_open_payment_requisite(
     )
     if not can_view:
         raise HTTPException(status_code=403, detail="PAYMENT_REQUISITE_FORBIDDEN")
-    if member.access_confirmed_at is None:
+    if member.role != "owner" and member.access_confirmed_at is None:
         raise HTTPException(status_code=409, detail="ACCESS_NOT_CONFIRMED")
 
     requisite = db.scalar(
@@ -214,6 +220,46 @@ def _recipient_name(requisite: FamilyPaymentRequisite) -> str | None:
     if not requisite.encrypted_recipient_name:
         return None
     return decrypt_payment_requisite(requisite.encrypted_recipient_name)
+
+
+def update_family_payment_requisite(
+    db: Session,
+    user: User,
+    family_id: UUID,
+    data: FamilyPaymentRequisiteUpdate,
+) -> PaymentRequisiteOut:
+    family = _get_owned_family_for_update(db, user, family_id)
+    if family.status not in {"active", "full"}:
+        raise HTTPException(status_code=409, detail="FAMILY_NOT_MUTABLE")
+    requisite = db.scalar(
+        select(FamilyPaymentRequisite).where(
+            FamilyPaymentRequisite.family_id == family.id
+        )
+    )
+    if requisite is None:
+        raise HTTPException(status_code=500, detail="PAYMENT_REQUISITE_NOT_FOUND")
+    payment_phone = normalize_payment_phone(data.phone)
+    if data.bank is not None:
+        requisite.bank = data.bank
+    requisite.encrypted_phone = encrypt_payment_requisite(payment_phone)
+    if data.recipient_name is not None:
+        cleaned = " ".join(data.recipient_name.split())
+        requisite.encrypted_recipient_name = (
+            encrypt_payment_requisite(cleaned) if cleaned else None
+        )
+    record_family_audit_event(
+        db,
+        family_id=family.id,
+        action="family_payment_requisite_updated",
+        actor_user_id=user.id,
+        details={"bank": requisite.bank},
+    )
+    db.flush()
+    return PaymentRequisiteOut(
+        bank=requisite.bank,
+        phone=decrypt_payment_requisite(requisite.encrypted_phone),
+        recipient_name=_recipient_name(requisite),
+    )
 
 
 def create_member_prepayment(db: Session, user: User, member_id: UUID) -> FamilyPayment:
@@ -328,7 +374,7 @@ def record_owner_prepaid_periods(
             status_code=409,
             detail="FAMILY_NOT_ELIGIBLE_FOR_PREPAYMENT",
         )
-    if family.period == "yearly" and data.periods > 3:
+    if family.period == "yearly" and data.periods > 1:
         raise HTTPException(status_code=409, detail="YEARLY_PREPAYMENT_LIMIT_REACHED")
     if family.period == "monthly" and data.periods > 12:
         raise HTTPException(status_code=409, detail="MONTHLY_PREPAYMENT_LIMIT_REACHED")

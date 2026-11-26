@@ -1,0 +1,235 @@
+/**
+ * screens-family-inbox.css
+ * SubsMarket 3.0 — Family Action Inbox (Owner view)
+ * Canonical quiet HIG styling
+ */
+
+.action-inbox-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.action-inbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.action-inbox-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-inbox-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--app-warning);
+}
+
+.action-inbox-title {
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.action-inbox-badge {
+  font-size: var(--app-size-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--app-muted);
+}
+
+.action-applicant-card {
+  background: var(--app-surface);
+  border: none;
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: var(--app-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.applicant-profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.applicant-profile-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.applicant-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: var(--app-text);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.applicant-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.applicant-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.applicant-name {
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+}
+
+.applicant-time {
+  font-size: var(--app-size-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--app-muted);
+}
+
+.applicant-subtitle {
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+}
+
+.applicant-chat-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #24a1de;
+  border: 0;
+  color: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.applicant-chat-btn:active {
+  transform: scale(0.94);
+  opacity: 0.85;
+}
+
+.applicant-chat-btn svg {
+  display: block;
+  color: #ffffff;
+}
+
+.applicant-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.applicant-approve-btn {
+  height: 40px;
+  border-radius: var(--app-radius-pill);
+  background: rgba(48, 209, 88, 0.16);
+  border: none;
+  color: var(--app-success);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.applicant-approve-btn:active {
+  transform: scale(0.98);
+  background: rgba(48, 209, 88, 0.22);
+}
+
+.applicant-reject-btn {
+  height: 40px;
+  border-radius: var(--app-radius-pill);
+  background: rgba(255, 69, 58, 0.14);
+  border: none;
+  color: var(--app-danger);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.applicant-reject-btn:active {
+  transform: scale(0.98);
+  background: rgba(255, 69, 58, 0.2);
+}
+
+.more-requests-link-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--app-surface);
+  border: none;
+  color: var(--app-text);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.more-requests-link-btn:active {
+  transform: scale(0.99);
+}
+
+.more-requests-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.more-requests-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--app-warning);
+}
+
+.more-requests-text {
+  font-size: var(--app-size-label);
+  color: var(--app-text);
+}
+
+.more-requests-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--app-size-micro);
+  color: var(--app-muted);
+}

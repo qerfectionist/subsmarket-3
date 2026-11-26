@@ -196,159 +196,15 @@
   text-align: center;
 }
 
-/* Family chat panel: after creation and in «Мои». */
-.family-chat-panel {
-  display: grid;
-  gap: 12px;
-  padding: 16px;
-  border-radius: var(--app-radius-lg);
-  background: var(--app-surface);
-}
-
-.family-chat-panel h3 {
-  margin: 0;
-  font-size: var(--app-size-card);
-  line-height: var(--app-leading-card);
-}
-
-.family-chat-lead,
-.family-chat-wait {
-  margin: 0;
-  color: var(--app-muted);
-  font-size: var(--app-size-caption);
-  line-height: var(--app-leading-caption);
-}
-
-.family-chat-done {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: var(--app-success);
-  font-weight: var(--app-weight-semibold);
-}
-
-.family-chat-steps {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding-left: 22px;
-  list-style: decimal outside;
-}
-
-.family-chat-steps li::marker {
-  color: var(--app-muted);
-  font-weight: var(--app-weight-semibold);
-}
-
-.family-chat-steps li {
-  display: list-item;
-  font-size: var(--app-size-caption);
-}
-
-.family-chat-steps li > span {
-  display: block;
-  margin-bottom: 6px;
-}
-
-.app-shell .family-chat-steps button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 6px 14px;
-  border: 0;
-  border-radius: var(--app-radius-pill);
-  background: var(--app-secondary-bg);
-  color: var(--app-text);
-  font: inherit;
-  font-size: var(--app-size-caption);
-  box-shadow: none;
-}
-
-.app-shell .family-chat-switch {
-  justify-self: center;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 0;
-  background: none;
-  color: var(--app-muted);
-  font: inherit;
-  font-size: var(--app-size-caption);
-  box-shadow: none;
-}
-
-/* Join request: service rules, contact for the invite, confirmation. */
+/* Join request action. */
 .join-request-form {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
 }
 
-.join-request-rules {
-  display: grid;
-  gap: 6px;
-  padding: 12px 14px;
-  border-radius: var(--app-radius-md);
-  background: var(--app-surface);
-  font-size: var(--app-size-caption);
-}
-
-.join-request-rules ul {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding-left: 18px;
-  color: var(--app-muted);
-}
-
-.join-request-confirm {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: var(--app-size-caption);
-  line-height: var(--app-leading-caption);
-}
-
-.join-request-confirm input {
-  flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--app-text);
-}
-
-/* Owner: the address or number to send the invite to. */
-.owner-join-contact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-  margin: 8px 0 0;
-  font-size: var(--app-size-caption);
-}
-
-.owner-join-contact > span {
-  color: var(--app-muted);
-}
-
-.owner-join-contact > strong {
-  overflow-wrap: anywhere;
-}
-
-.app-shell .owner-join-contact > button {
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 0;
-  border-radius: var(--app-radius-pill);
-  background: var(--app-secondary-bg);
-  color: var(--app-text);
-  font: inherit;
-  font-size: var(--app-size-label);
-  box-shadow: none;
-}
-
 .family-detail-join {
-  margin-top: 16px;
+  margin-top: 0;
 }
 
 /*
@@ -368,6 +224,17 @@
   background: var(--app-bg);
   /* Widens the background to the screen edges without widening the box. */
   box-shadow: -16px 0 var(--app-bg), 16px 0 var(--app-bg);
+}
+
+/* Steps 2 and 3 & marketplace create forms scroll under the bar: soft top fade into the button. */
+.create-screen .listing-form-footer::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  inset-inline: -16px;
+  height: 28px;
+  background: linear-gradient(to bottom, transparent, var(--app-bg));
+  pointer-events: none;
 }
 
 /* Fills the strip under the bar down to the menu, so nothing scrolls through it. */
@@ -391,7 +258,7 @@
   box-shadow: none;
 }
 
-.app-shell .create-screen .gb-form label,
+:is(.app-shell, .market-shell) .create-screen .gb-form label,
 .create-screen .gb-form .ui-field {
   font-size: var(--app-size-caption);
   line-height: var(--app-leading-caption);
@@ -399,16 +266,23 @@
 }
 
 .create-screen .account-service-ribbon {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
-  padding: 8px 0 0;
-  overflow: visible;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 6px 16px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.create-screen .account-service-ribbon::-webkit-scrollbar {
+  display: none;
 }
 
 .create-screen .gb-form .account-service-tile {
-  width: auto;
-  min-height: 92px;
+  flex: 0 0 auto;
+  width: 92px;
+  min-height: 78px;
   align-content: center;
   background: var(--app-surface);
 }
@@ -417,33 +291,133 @@
 /* The same header as «Создать», «Мои» and «Заявки»: a 48px row with the title
    centred, and the back button on the left in the room the title leaves. */
 .create-form-header.gb-header {
-  justify-content: center;
   min-height: 48px;
   margin-bottom: 16px;
 }
 
-
-.create-form-header .gb-back {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  transform: translateY(-50%);
-}
-
-.app-shell .create-form-header .gb-back:active {
-  transform: translateY(-50%) scale(0.92);
-}
-
 .create-form-header .gb-header-title-wrap {
-  flex: 1 1 auto;
-  align-items: center;
   min-width: 0;
-  padding-inline: 48px;
 }
 
-.app-shell .create-form-header h1 {
+:is(.app-shell, .market-shell) .create-form-header h1 {
   font-size: var(--app-size-screen);
   line-height: var(--app-leading-screen);
   font-weight: var(--app-weight-semibold);
   text-align: center;
+}
+
+/* «Семья создана»: summary card and invite code card. */
+.family-created-head {
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.app-shell .family-created-head h1 {
+  margin: 0;
+  font-size: var(--app-size-screen);
+  line-height: var(--app-leading-screen);
+  font-weight: var(--app-weight-semibold);
+}
+
+.family-created-card,
+.family-created-invite {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--app-radius-xl, 20px);
+  background: var(--app-surface);
+}
+
+.family-created-summary-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.family-created-summary-title {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+.family-created-summary-title strong {
+  font-size: var(--app-size-card);
+  line-height: var(--app-leading-card);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+  overflow-wrap: anywhere;
+}
+
+.family-created-summary-title span {
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  color: var(--app-muted);
+}
+
+.family-created-price {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 2px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.family-created-price strong {
+  font-size: var(--app-size-section);
+  line-height: var(--app-leading-section);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+}
+
+.family-created-price span {
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+}
+
+.family-created-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--app-text) 10%, transparent);
+  font-size: var(--app-size-caption);
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.family-created-invite-label {
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+}
+
+.family-created-invite-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.family-created-code {
+  font-size: var(--app-size-section);
+  line-height: var(--app-leading-section);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-text);
+}
+
+.family-created-copy-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.family-created-hint {
+  margin: 0;
+  font-size: var(--app-size-caption);
+  line-height: var(--app-leading-caption);
+  color: var(--app-muted);
 }

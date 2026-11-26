@@ -1,6 +1,6 @@
 .family-card {
   background: var(--app-surface);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-lg);
   padding: 16px;
 }
@@ -23,16 +23,16 @@
   border-radius: var(--app-radius-pill);
   color: var(--app-link);
   display: inline-flex;
-  font-size: 12px;
-  font-weight: 900;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
   padding: 6px 10px;
 }
 
 .type-label {
   border-radius: var(--app-radius-pill);
   display: inline-flex;
-  font-size: 12px;
-  font-weight: 900;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
   padding: 6px 10px;
 }
 
@@ -47,7 +47,7 @@
 }
 
 .family-card h3 {
-  font-size: 21px;
+  font-size: var(--app-size-section);
   letter-spacing: -0.03em;
 }
 
@@ -72,12 +72,12 @@
 .metrics span {
   color: var(--app-muted);
   display: block;
-  font-size: 11px;
+  font-size: var(--app-size-micro);
   margin-bottom: 4px;
 }
 
 .metrics strong {
-  font-size: 15px;
+  font-size: var(--app-size-caption);
 }
 
 .card-actions {
@@ -88,7 +88,7 @@
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--app-link) 8%, transparent), transparent 58%),
     var(--app-surface);
-  border: 1px dashed var(--app-border);
+  border: none;
   border-radius: var(--app-radius-lg);
   display: grid;
   gap: 12px;
@@ -96,7 +96,7 @@
 }
 
 .empty-state strong {
-  font-size: 17px;
+  font-size: var(--app-size-card);
 }
 
 .empty-state p,
@@ -121,7 +121,7 @@
 .form-grid label {
   color: var(--app-muted);
   display: grid;
-  font-weight: 800;
+  font-weight: var(--app-weight-semibold);
   gap: 8px;
   grid-column: 1 / -1;
 }
@@ -132,7 +132,7 @@
 
 .field-helper {
   color: var(--app-muted);
-  font-size: 12px;
+  font-size: var(--app-size-label);
   font-weight: 500;
   line-height: 1.35;
   margin-top: -2px;
@@ -140,7 +140,7 @@
 
 .field-error {
   color: var(--app-danger);
-  font-size: 12px;
+  font-size: var(--app-size-label);
   font-weight: 600;
   line-height: 1.35;
   margin-top: -2px;
@@ -160,7 +160,7 @@
 
 .create-preview {
   background: var(--app-secondary-bg);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-lg);
   display: grid;
   gap: 10px;
@@ -178,12 +178,12 @@
 .create-preview span {
   color: var(--app-muted);
   display: block;
-  font-size: 12px;
+  font-size: var(--app-size-label);
   margin-bottom: 4px;
 }
 
 .create-preview strong {
-  font-size: 20px;
+  font-size: var(--app-size-section);
   letter-spacing: -0.03em;
 }
 
@@ -207,7 +207,7 @@
 
 .owner-work-summary div {
   background: var(--app-secondary-bg);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-md);
   padding: 10px;
 }
@@ -221,17 +221,17 @@
 
 .owner-work-summary span {
   display: block;
-  font-size: 11px;
+  font-size: var(--app-size-micro);
   margin-bottom: 4px;
 }
 
 .owner-work-summary strong {
-  font-size: 18px;
+  font-size: var(--app-size-section);
 }
 
 .owner-settings-card {
   background: var(--app-surface);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-lg);
   display: grid;
   gap: 10px;
@@ -239,7 +239,7 @@
 }
 
 .owner-settings-form {
-  border-top: 1px solid var(--app-border);
+  border-top: none;
   display: grid;
   gap: 10px;
   padding-top: 12px;
@@ -247,7 +247,7 @@
 
 .invite-owner-card {
   background: var(--app-secondary-bg);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-lg);
   display: grid;
   gap: 10px;
@@ -261,7 +261,7 @@
 
 .invite-owner-card strong {
   display: block;
-  font-size: 24px;
+  font-size: var(--app-size-screen);
   letter-spacing: 0.12em;
   margin-top: 4px;
 }
@@ -269,13 +269,13 @@
 .owner-settings-card label {
   color: var(--app-muted);
   display: grid;
-  font-size: 12px;
+  font-size: var(--app-size-label);
   gap: 6px;
 }
 
 .owner-settings-card input,
 .owner-settings-card textarea {
-  font-size: 15px;
+  font-size: var(--app-size-caption);
 }
 
 .owner-settings-grid {
@@ -287,12 +287,12 @@
 
 .member-next-step span {
   display: block;
-  font-size: 11px;
+  font-size: var(--app-size-micro);
   margin-bottom: 4px;
 }
 
 .member-next-step {
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-lg);
   padding: 14px;
 }
@@ -335,7 +335,7 @@
 .detail-section,
 .status-block {
   background: var(--app-secondary-bg);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-lg);
   padding: 14px;
 }
@@ -343,7 +343,7 @@
 .detail-item span {
   color: var(--app-muted);
   display: block;
-  font-size: 12px;
+  font-size: var(--app-size-label);
   margin-bottom: 4px;
 }
 
@@ -360,7 +360,7 @@
 }
 
 .detail-section h3 {
-  font-size: 18px;
+  font-size: var(--app-size-section);
   letter-spacing: -0.03em;
 }
 
@@ -374,7 +374,7 @@
 }
 
 .flow-step {
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-md);
   padding: 12px;
 }
@@ -385,12 +385,12 @@
 
 .flow-step-done {
   background: var(--app-success-soft);
-  border-color: var(--app-border);
+  border-color: transparent;
 }
 
 .flow-step-active {
   background: var(--app-secondary-bg);
-  border-color: var(--app-border);
+  border-color: transparent;
 }
 
 .flow-step-pending {
@@ -408,7 +408,7 @@
   align-items: center;
   color: var(--app-muted);
   display: flex;
-  font-size: 12px;
+  font-size: var(--app-size-label);
   gap: 8px;
   line-height: 1.35;
 }
@@ -440,7 +440,7 @@
 
 .audit-event {
   background: var(--app-surface);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-md);
   padding: 12px;
 }
@@ -448,7 +448,7 @@
 .audit-event span {
   color: var(--app-muted);
   display: block;
-  font-size: 12px;
+  font-size: var(--app-size-label);
   margin-bottom: 4px;
 }
 
@@ -459,7 +459,7 @@
 
 .owner-details {
   background: var(--app-surface);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-lg);
   display: grid;
   gap: 10px;
@@ -475,14 +475,14 @@
 }
 
 .owner-details h4 {
-  font-size: 18px;
+  font-size: var(--app-size-section);
   margin-top: 8px;
 }
 
 .list-row {
   align-items: flex-start;
   background: var(--app-surface);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-md);
   display: flex;
   flex-direction: column;

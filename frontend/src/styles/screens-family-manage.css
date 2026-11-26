@@ -1,0 +1,314 @@
+/**
+ * screens-family-manage.css
+ * SubsMarket 3.0 — Family Payments & Manage Section (matching AccountsListingDetails toolbar)
+ */
+
+.family-payments-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.family-payments-header {
+  padding: 4px 4px 2px;
+}
+
+.family-payments-title {
+  margin: 0;
+  font-size: var(--app-size-section);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+}
+
+.family-payments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.family-payment-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.family-payment-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.family-payment-amount {
+  font-size: var(--app-size-card);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.family-payment-meta {
+  margin: 0;
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+}
+
+.family-manage-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Owner / Member Action Toolbar (matches account-owner-card) */
+.family-owner-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.family-owner-btn-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.app-shell button.family-owner-btn {
+  height: 46px;
+  min-height: 46px !important;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--app-surface);
+  border: none;
+  color: var(--app-text);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--app-shadow-sm);
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.app-shell button.family-owner-btn.is-active {
+  background: var(--app-secondary-bg);
+}
+
+.app-shell button.family-owner-btn:active:not(:disabled) {
+  transform: scale(0.97);
+  background: var(--app-secondary-bg);
+}
+
+.app-shell button.family-owner-btn-destructive {
+  height: 44px;
+  min-height: 44px !important;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--app-danger-soft);
+  border: none;
+  color: var(--app-danger);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: none;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.app-shell button.family-owner-btn-destructive:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.family-availability-caption {
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Edit & Close Family Cards */
+.family-edit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.family-edit-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.family-edit-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.family-edit-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.family-edit-hint {
+  font-size: var(--app-size-label);
+  line-height: 1.35;
+  color: var(--app-muted);
+}
+
+.app-shell button.family-edit-disable-invite {
+  align-self: flex-start;
+  min-height: 36px !important;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--app-danger);
+  font-size: var(--app-size-label);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.family-close-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.family-close-head strong {
+  font-size: var(--app-size-card);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+}
+
+.family-close-head span {
+  font-size: var(--app-size-caption);
+  line-height: 1.4;
+  color: var(--app-muted);
+}
+
+/* Segmented tabs & OwnerDetails cards */
+.family-manage-section .owner-details {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.family-manage-section .owner-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--app-surface-inset, #131315);
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+:root.tma-light .family-manage-section .owner-tabs {
+  background: var(--app-secondary-bg, #e5e5ea);
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+.family-manage-section .owner-tabs-glider {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  height: calc(100% - 6px);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: translate3d(calc(var(--owner-tab-pos, 0) * 100%), 0, 0);
+  will-change: transform;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+
+:root.tma-light .family-manage-section .owner-tabs-glider {
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.family-manage-section .owner-tabs[data-scrubbing="true"] .owner-tabs-glider {
+  transition: transform 40ms linear;
+}
+
+.app-shell .family-manage-section .owner-tabs > button.segmented-option {
+  position: relative;
+  z-index: 2;
+  min-height: 36px !important;
+  height: 36px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--app-muted);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+  touch-action: pan-y;
+  transition: color 0.15s ease;
+}
+
+.app-shell .family-manage-section .owner-tabs > button.segmented-option-active {
+  background: transparent !important;
+  color: var(--app-text);
+  font-weight: var(--app-weight-semibold);
+  box-shadow: none !important;
+}
+
+.family-manage-section .owner-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.family-manage-section .owner-panel > h4 {
+  margin: 0;
+  font-size: var(--app-size-card);
+  font-weight: var(--app-weight-semibold);
+}
+
+.family-manage-section .owner-list-row {
+  padding: 12px 0;
+  border-top: 1px solid color-mix(in srgb, var(--app-text) 8%, transparent);
+}
+
+.family-manage-section .owner-list-row:first-of-type {
+  padding-top: 4px;
+  border-top: 0;
+}

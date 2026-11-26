@@ -1,12 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "sileo";
 import { initFrontendObservability } from "./observability";
 import { App } from "./App";
-import { Toaster, ToastProvider } from "./components/ui";
+import { AppErrorBoundary } from "./components/AppErrorBoundary";
 
 initFrontendObservability();
 import "@heroui/styles";
+import "sileo/styles.css";
 import "./styles/tokens.css";
 import "./styles.css";
 import "./styles/ui.css";
@@ -19,6 +21,8 @@ import "./styles/hig-review.css";
 const ios27LayoutEnabled = new URLSearchParams(window.location.search).get("ios27") !== "off";
 document.documentElement.dataset.ios27Layout = ios27LayoutEnabled ? "on" : "off";
 document.documentElement.dataset.higReview = new URLSearchParams(window.location.search).get("hig") === "on" ? "on" : "off";
+const paletteParam = new URLSearchParams(window.location.search).get("palette");
+if (paletteParam) document.documentElement.dataset.palette = paletteParam;
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -32,11 +36,11 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <ToastProvider>
+    <AppErrorBoundary>
+      <QueryClientProvider client={queryClient}>
         <App />
-        <Toaster duration={3000} />
-      </ToastProvider>
-    </QueryClientProvider>
+        <Toaster position="top-center" theme="dark" options={{ roundness: 10 }} />
+      </QueryClientProvider>
+    </AppErrorBoundary>
   </StrictMode>
 );

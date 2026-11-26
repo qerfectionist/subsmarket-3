@@ -11,6 +11,7 @@ from sqlalchemy import (
     Index,
     Integer,
     Text,
+    UniqueConstraint,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -58,6 +59,10 @@ class MarketplaceAccountListing(Base):
             "delivery is null or delivery in ('own_account', 'ready_account')",
             name="marketplace_account_listing_delivery_ck",
         ),
+        CheckConstraint(
+            "views_count >= 0",
+            name="marketplace_account_listing_views_ck",
+        ),
         Index(
             "marketplace_account_listing_catalog_idx",
             "status",
@@ -89,6 +94,9 @@ class MarketplaceAccountListing(Base):
     period_months: Mapped[int | None] = mapped_column(Integer, nullable=True)
     delivery: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(Text, default="active")
+    views_count: Mapped[int] = mapped_column(
+        Integer, default=0, server_default="0"
+    )
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     published_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow
@@ -189,3 +197,26 @@ class MarketplaceAccountRequest(Base):
 
     listing: Mapped[MarketplaceAccountListing] = relationship()
     buyer: Mapped[User] = relationship()
+
+
+class MarketplaceAccountListingView(Base):
+    __tablename__ = "marketplace_account_listing_views"
+    __table_args__ = (
+        UniqueConstraint(
+            "listing_id",
+            "viewer_user_id",
+            name="marketplace_account_listing_view_uq",
+        ),
+        Index("marketplace_account_listing_view_listing_idx", "listing_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    listing_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("marketplace_account_listings.id", ondelete="CASCADE")
+    )
+    viewer_user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow
+    )

@@ -1,128 +1,133 @@
-/* Sell an account: service search and ribbon, delivery, plan row and sheet. */
-.account-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: var(--app-radius-md);
-  background: var(--app-secondary-bg);
+/* Sell an account: 2-step wizard matching «Подписки» (Stageshow & Apple HIG) */
+.create-progress[data-steps="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:is(.app-shell, .market-shell) .account-form p.account-pay-note {
+  margin: -4px 0 0;
+  padding-inline: 4px;
   color: var(--app-muted);
-}
-
-.gb-form .account-search input {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--app-text);
-  font: inherit;
-  box-shadow: none;
-  outline: none;
-}
-
-.account-service-ribbon {
-  display: flex;
-  gap: 8px;
-  margin: 0 -16px;
-  padding: 8px 16px 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: 16px;
-}
-
-.account-service-ribbon::-webkit-scrollbar {
-  display: none;
-}
-
-.gb-form .account-service-tile {
-  position: relative;
-  display: grid;
-  flex: 0 0 auto;
-  justify-items: center;
-  gap: 6px;
-  width: 84px;
-  padding: 10px 6px;
-  border: 2px solid transparent;
-  border-radius: var(--app-radius-md);
-  background: var(--app-secondary-bg);
-  color: var(--app-text);
-  font: inherit;
   font-size: var(--app-size-label);
   line-height: var(--app-leading-label);
   text-align: center;
-  box-shadow: none;
-  scroll-snap-align: start;
 }
 
-.gb-form .account-service-tile[aria-checked="true"] {
-  border-color: var(--app-text);
-  font-weight: var(--app-weight-semibold);
+/* Compact cycle steppers inside TermsRow («Тариф» and «Срок») */
+.create-mini-stepper.account-cycle-stepper {
+  gap: 2px;
 }
 
-.account-segmented {
-  display: flex;
-  gap: var(--app-segment-gap);
-  padding: var(--app-segment-padding);
-  border-radius: var(--app-radius-pill);
-  background: var(--app-surface);
-}
-
-.gb-form .account-segmented > button,
-.account-sheet .account-segmented > button {
-  flex: 1 1 0;
-  min-height: 40px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: var(--app-radius-pill);
-  background: transparent;
-  color: var(--app-muted);
-  font: inherit;
-  font-size: var(--app-size-caption);
-  box-shadow: none;
-}
-
-.gb-form .account-segmented > button[aria-checked="true"],
-.account-sheet .account-segmented > button[aria-checked="true"] {
-  background: var(--app-secondary-bg);
+.account-stepper-value {
+  min-width: 58px;
+  padding: 0 6px;
   color: var(--app-text);
+  font-size: var(--app-size-caption);
   font-weight: var(--app-weight-semibold);
+  line-height: 32px;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-.gb-form .account-plan-row {
+.account-plan-static {
+  padding-right: 4px;
+  color: var(--app-muted);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+}
+
+/* Glass sliding segmented control matching Step 3 Bank control */
+.account-slider {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 10px 14px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--app-surface-inset, #131315);
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  box-sizing: border-box;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  isolation: isolate;
+}
+
+:root.tma-light .account-slider { background: var(--app-secondary-bg, #e5e5ea); border-color: rgba(0, 0, 0, 0.06); }
+
+.account-slider::-webkit-scrollbar { display: none; }
+
+.account-slider-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--thumb-width, calc((100% - 6px) / var(--seg-count, 2)));
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  will-change: transform, width;
+  transform: translate3d(var(--thumb-left, 3px), 0, 0);
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    width 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.account-slider-thumb.is-scrubbing { transition: transform 40ms linear; }
+:root.tma-light .account-slider-thumb {
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+:is(.app-shell, .market-shell) .account-slider-option {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 38px;
+  min-height: 38px !important;
+  padding: 0 8px;
   border: 0;
-  border-radius: var(--app-radius-md);
-  background: var(--app-secondary-bg);
+  border-radius: 11px;
+  background: transparent !important;
+  box-shadow: none;
+  outline: none;
   color: var(--app-muted);
   font: inherit;
-  text-align: left;
-  box-shadow: none;
-}
-
-.account-plan-row-copy {
-  display: grid;
-  flex: 1 1 auto;
-  gap: 2px;
-  min-width: 0;
-}
-
-.account-plan-row-copy strong {
-  color: var(--app-text);
-}
-
-.account-plan-row-copy span {
   font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: pan-y;
+  transition: color 0.15s ease, opacity 0.15s ease;
 }
 
+:is(.app-shell, .market-shell) .account-slider[data-many="true"] .account-slider-option {
+  flex: 1 0 auto;
+  padding: 0 10px;
+  font-size: var(--app-size-label);
+}
+
+:is(.app-shell, .market-shell) .account-slider-option:hover:not([aria-checked="true"]):not(:disabled) {
+  color: color-mix(in srgb, var(--app-text) 78%, transparent);
+}
+
+:is(.app-shell, .market-shell) .account-slider-option[aria-checked="true"] {
+  color: var(--app-text);
+  font-weight: var(--app-weight-semibold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-slider-thumb {
+    transition: none;
+  }
+}
+
+/* Shared sheet primitives (used by CreateDraftsSheet) */
 .account-sheet-backdrop {
   position: fixed;
   inset: 0;
@@ -130,85 +135,47 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgb(0 0 0 / 45%);
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+[data-keyboard-open] .account-sheet-backdrop {
+  top: var(--app-keyboard-offset, 0px);
+  bottom: auto;
+  height: var(--app-keyboard-height, 100dvh);
 }
 
 .account-sheet {
   display: grid;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  max-width: 560px;
+  max-width: 440px;
   max-height: 85vh;
-  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+  padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
   overflow-y: auto;
-  border-radius: var(--app-radius-lg) var(--app-radius-lg) 0 0;
-  background: var(--app-bg);
+  border-radius: 28px 28px 0 0;
+  background: var(--app-surface, #1c1c1e);
+  box-shadow: 0 -24px 40px 8px rgb(0 0 0 / 70%);
   color: var(--app-text);
 }
 
-.account-sheet h2 {
-  margin: 0;
-  font-size: var(--app-size-section);
-}
-
-.account-sheet p {
-  margin: 0;
+[data-keyboard-open] .account-sheet {
+  max-height: calc(var(--app-keyboard-height, 85vh) - 12px);
+  padding-bottom: 16px;
 }
 
 .account-sheet-handle {
   justify-self: center;
   width: 36px;
-  height: 5px;
-  border-radius: var(--app-radius-pill);
-  background: var(--app-border);
+  height: 4px;
+  border-radius: var(--app-radius-pill, 9999px);
+  background: color-mix(in srgb, var(--app-text) 24%, transparent);
 }
 
-.account-plan-list {
-  display: grid;
-  overflow: hidden;
-  border-radius: var(--app-radius-md);
-  background: var(--app-surface);
-}
-
-.account-plan-list > button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 52px;
-  padding: 10px 14px;
-  border: 0;
-  border-bottom: 1px solid var(--app-border);
-  border-radius: 0;
-  background: transparent;
-  color: var(--app-text);
-  font: inherit;
-  text-align: left;
-  box-shadow: none;
-}
-
-.account-plan-list > button:last-child {
-  border-bottom: 0;
-}
-
-.account-plan-list > button span {
-  color: var(--app-muted);
-  font-size: var(--app-size-caption);
-}
-
-.account-plan-list > button[aria-checked="true"] {
-  background: var(--app-surface-inset);
-}
-
-.account-plan-list > button[aria-checked="true"] strong::before {
-  content: "✓ ";
-}
-
-.gb-detail-meta-row {
-  flex-wrap: wrap;
-}
-
-.account-form .gb-preview-copy strong {
-  font-size: var(--app-size-caption);
-  line-height: var(--app-leading-caption);
+.account-sheet h2 {
+  margin: 0;
+  font-size: var(--app-size-section);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: -0.01em;
 }

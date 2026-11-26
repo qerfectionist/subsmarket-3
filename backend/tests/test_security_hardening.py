@@ -1,0 +1,531 @@
+from __future__ import annotations
+
+import asyncio
+from datetime import date, timedelta
+from uuid import uuid4
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+from starlette.requests import Request
+
+from subsmarket.core.rate_limit import (
+    DEFAULT_RATE_LIMIT_RULES,
+    InMemoryRateLimiter,
+    reset_rate_limiter,
+)
+from subsmarket.core.security_headers import (
+    RequestSizeLimitMiddleware,
+    SecurityHeadersMiddleware,
+)
+from subsmarket.families.schemas import (
+    FamilyChatKindUpdate,
+    FamilyChatWhatsappUpdate,
+    FamilyCloseCreate,
+    FamilyCreate,
+    FamilyDescriptionUpdate,
+    FamilyRequestCreate,
+)
+from subsmarket.main import create_app
+from subsmarket.marketplace.account_schemas import AccountRequestAction
+from subsmarket.marketplace.schemas import MarketplaceRequestCreate
+
+EXPECTED_SECURITY_HEADERS = {
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=()",
+    "strict-transport-security": "max-age=31536000; includeSubDomains",
+}
+
+
+def _dummy_request(method: str, path: str) -> Request:
+    scope = {
+        "type": "http",
+        "method": method,
+        "path": path,
+        "headers": [],
+    }
+    return Request(scope)
+
+
+def test_security_headers_present_on_normal_and_error_responses() -> None:
+    reset_rate_limiter()
+    app = create_app()
+    with TestClient(app) as client:
+        ok_resp = client.get("/health")
+        assert ok_resp.status_code == 200
+        for header, expected in EXPECTED_SECURITY_HEADERS.items():
+            assert ok_resp.headers.get(header) == expected
+
+        webhook_limit = RequestSizeLimitMiddleware.WEBHOOK_MAX_BODY_BYTES
+        too_large_resp = client.post(
+            "/api/telegram/webhook",
+            headers={"content-length": str(webhook_limit + 1)},
+            content=b"{}",
+        )
+        assert too_large_resp.status_code == 413
+        assert too_large_resp.json() == {"detail": "REQUEST_TOO_LARGE"}
+        for header, expected in EXPECTED_SECURITY_HEADERS.items():
+            assert too_large_resp.headers.get(header) == expected
+
+
+def test_request_size_limit_handles_invalid_and_oversized_content_length() -> None:
+    inner = FastAPI()
+
+    @inner.post("/echo")
+    async def echo(request: Request) -> dict[str, int]:
+        body = await request.body()
+        return {"size": len(body)}
+
+    inner.add_middleware(RequestSizeLimitMiddleware)
+    inner.add_middleware(SecurityHeadersMiddleware)
+
+    with TestClient(inner) as client:
+        bad = client.post(
+            "/echo", headers={"content-length": "not-a-number"}, content=b"{}"
+        )
+        assert bad.status_code == 400
+        assert bad.json() == {"detail": "INVALID_CONTENT_LENGTH"}
+
+        negative = client.post("/echo", headers={"content-length": "-5"}, content=b"{}")
+        assert negative.status_code == 400
+        assert negative.json() == {"detail": "INVALID_CONTENT_LENGTH"}
+
+        max_limit = RequestSizeLimitMiddleware.MAX_BODY_BYTES
+        oversized = client.post(
+            "/echo",
+            headers={"content-length": str(max_limit + 1)},
+            content=b"{}",
+        )
+        assert oversized.status_code == 413
+        assert oversized.json() == {"detail": "REQUEST_TOO_LARGE"}
+
+        ok = client.post("/echo", content=b'{"ok":true}')
+        assert ok.status_code == 200
+        assert ok.json() == {"size": 11}
+
+
+def test_request_size_limit_blocks_streamed_body_without_content_length() -> None:
+    inner = FastAPI()
+
+    @inner.post("/upload")
+    async def upload(request: Request) -> dict[str, int]:
+        body = await request.body()
+        return {"size": len(body)}
+
+    app = RequestSizeLimitMiddleware(inner)
+    chunks = [b"a" * 600_000, b"b" * 600_000]
+    sent_messages: list[dict[str, object]] = []
+
+    async def receive() -> dict[str, object]:
+        if chunks:
+            chunk = chunks.pop(0)
+            return {"type": "http.request", "body": chunk, "more_body": bool(chunks)}
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message: dict[str, object]) -> None:
+        sent_messages.append(message)
+
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/upload",
+        "headers": [],
+        "query_string": b"",
+    }
+    asyncio.run(app(scope, receive, send))
+    assert sent_messages[0]["status"] == 413
+
+
+def test_cors_restricts_methods_and_allows_expected_headers() -> None:
+    reset_rate_limiter()
+    app = create_app()
+    with TestClient(app) as client:
+        allowed_preflight = client.options(
+            "/api/families",
+            headers={
+                "Origin": "https://mini.example.com",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "X-Telegram-Init-Data, Content-Type",
+            },
+        )
+        assert allowed_preflight.status_code == 200
+        allow_methods = allowed_preflight.headers.get(
+            "access-control-allow-methods", ""
+        )
+        assert "DELETE" not in allow_methods
+        assert "PUT" not in allow_methods
+        assert "POST" in allow_methods
+
+        disallowed_preflight = client.options(
+            "/api/families",
+            headers={
+                "Origin": "https://mini.example.com",
+                "Access-Control-Request-Method": "DELETE",
+            },
+        )
+        assert disallowed_preflight.status_code == 400
+
+
+def test_rate_limit_rules_cover_browse_health_and_invites() -> None:
+    limiter = InMemoryRateLimiter(DEFAULT_RATE_LIMIT_RULES)
+
+    families_rule = limiter.matching_rule(_dummy_request("GET", "/api/families"))
+    assert families_rule is not None
+    assert families_rule.name == "families_browse"
+    assert families_rule.key_by_telegram_user is True
+
+    families_page_rule = limiter.matching_rule(
+        _dummy_request("GET", "/api/families/page")
+    )
+    assert families_page_rule is not None
+    assert families_page_rule.name == "families_browse"
+
+    listings_rule = limiter.matching_rule(
+        _dummy_request("GET", "/api/marketplace/listings")
+    )
+    assert listings_rule is not None
+    assert listings_rule.name == "listings_browse"
+    assert listings_rule.key_by_telegram_user is True
+
+    accounts_rule = limiter.matching_rule(
+        _dummy_request("GET", "/api/marketplace/accounts/listings")
+    )
+    assert accounts_rule is not None
+    assert accounts_rule.name == "account_listings_browse"
+    assert accounts_rule.key_by_telegram_user is True
+
+    invite_rule = limiter.matching_rule(
+        _dummy_request("GET", "/api/families/invites/123456")
+    )
+    assert invite_rule is not None
+    assert invite_rule.key_by_telegram_user is True
+
+    health_rule = limiter.matching_rule(_dummy_request("GET", "/health"))
+    ready_rule = limiter.matching_rule(_dummy_request("GET", "/ready"))
+    assert health_rule is not None and health_rule.name == "health_endpoints"
+    assert ready_rule is not None and ready_rule.name == "health_endpoints"
+
+    me_rule = limiter.matching_rule(_dummy_request("GET", "/api/me"))
+    assert me_rule is not None and me_rule.max_requests == 60
+
+
+def test_input_schemas_reject_unknown_fields_and_invalid_close_dates() -> None:
+    with pytest.raises(ValidationError):
+        FamilyCreate(
+            service_id=uuid4(),
+            max_members=4,
+            total_price_kzt=4000,
+            payment_day=15,
+            next_payment_date=date.today() + timedelta(days=10),
+            payment_bank="kaspi",
+            payment_phone="+77001234567",
+            unexpected_field="injected",  # type: ignore[call-arg]
+        )
+
+    for schema_cls, kwargs in (
+        (FamilyDescriptionUpdate, {"description": "ok", "extra": 1}),
+        (FamilyRequestCreate, {"rules_confirmed": True, "extra": 1}),
+        (FamilyChatKindUpdate, {"kind": "telegram", "extra": 1}),
+        (
+            FamilyChatWhatsappUpdate,
+            {"url": "https://chat.whatsapp.com/AbCdEf12345", "extra": 1},
+        ),
+        (MarketplaceRequestCreate, {"amount_gb": 5, "extra": 1}),
+        (AccountRequestAction, {"reason": "no", "extra": 1}),
+    ):
+        with pytest.raises(ValidationError):
+            schema_cls(**kwargs)
+
+    with pytest.raises(ValidationError, match="CLOSES_ON_TOO_FAR"):
+        FamilyCloseCreate(closes_on=date.today() + timedelta(days=400))
+
+
+def test_rate_limit_covers_payment_and_member_actions() -> None:
+    limiter = InMemoryRateLimiter(DEFAULT_RATE_LIMIT_RULES)
+    uid = str(uuid4())
+
+    for action in ("report-paid", "cancel-report", "confirm", "not-received"):
+        rule = limiter.matching_rule(
+            _dummy_request("POST", f"/api/families/payments/{uid}/{action}")
+        )
+        assert rule is not None, f"No rule for payment {action}"
+        assert rule.name == "family_payment_action"
+        assert rule.key_by_telegram_user is True
+
+    for action in (
+        "access-provided",
+        "remind-access-confirmation",
+        "access-issue",
+        "access-confirmed",
+        "cancel-before-access",
+        "leave",
+        "remove",
+    ):
+        rule = limiter.matching_rule(
+            _dummy_request("POST", f"/api/families/members/{uid}/{action}")
+        )
+        assert rule is not None, f"No rule for member {action}"
+        assert rule.name == "family_member_action"
+        assert rule.key_by_telegram_user is True
+
+    prep_rule = limiter.matching_rule(
+        _dummy_request("POST", f"/api/families/members/{uid}/prepayments")
+    )
+    assert prep_rule is not None
+    assert prep_rule.name == "family_member_prepayments"
+    assert prep_rule.key_by_telegram_user is True
+
+
+def test_account_listings_limit_per_seller() -> None:
+    from fastapi import HTTPException
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+
+    from subsmarket.core.config import settings
+    from subsmarket.core.database import Base, utcnow
+    from subsmarket.identity.models import User
+    from subsmarket.marketplace.account_listings import (
+        _ensure_active_listings_limit,
+    )
+    from subsmarket.marketplace.account_models import (
+        MarketplaceAccountListing,
+        MarketplaceAccountService,
+    )
+    from subsmarket.models import import_models
+
+    import_models()
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    with factory() as session:
+        user = User(
+            telegram_user_id=999888,
+            username="limit_seller",
+            first_name="Limit",
+        )
+        svc = MarketplaceAccountService(
+            slug="netflix", name="Netflix", is_active=True
+        )
+        session.add_all([user, svc])
+        session.commit()
+        session.refresh(user)
+        session.refresh(svc)
+
+        max_allowed = settings.marketplace_account_max_active_listings_per_seller
+        now = utcnow()
+        for idx in range(max_allowed):
+            session.add(
+                MarketplaceAccountListing(
+                    seller_user_id=user.id,
+                    service_id=svc.id,
+                    title=f"Listing {idx}",
+                    price_kzt=1000,
+                    status="active",
+                    expires_at=now + timedelta(days=30),
+                )
+            )
+        session.commit()
+
+        with pytest.raises(HTTPException) as exc:
+            _ensure_active_listings_limit(session, user.id)
+        assert exc.value.status_code == 409
+        assert exc.value.detail == "ACCOUNT_LISTINGS_LIMIT_REACHED"
+
+
+def test_name_pool_exhaustion_fallback_generates_unique_name(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+
+    from subsmarket.core.database import Base
+    from subsmarket.identity.models import User
+    from subsmarket.identity.service import assign_public_name
+    from subsmarket.models import import_models
+
+    monkeypatch.setattr(
+        "subsmarket.identity.service._ensure_development_pool",
+        lambda db: None,
+    )
+
+    import_models()
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    with factory() as session:
+        user = User(
+            telegram_user_id=12345678,
+            username="test_fallback",
+            first_name="Fallback",
+        )
+        session.add(user)
+        session.commit()
+        session.refresh(user)
+
+        name = assign_public_name(session, user)
+        assert name == "Участник #12345678"
+        assert user.public_name == "Участник #12345678"
+
+
+def test_payment_day_update_blocked_when_members_present() -> None:
+    from fastapi import HTTPException
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+
+    from subsmarket.core.database import Base
+    from subsmarket.families.creation import update_family_payment_day
+    from subsmarket.families.models import Family, FamilyService
+    from subsmarket.families.schemas import FamilyPaymentDayUpdate
+    from subsmarket.identity.models import User
+    from subsmarket.models import import_models
+
+    import_models()
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    with factory() as session:
+        owner = User(telegram_user_id=111, username="owner", first_name="Owner")
+        svc = FamilyService(
+            name="Spotify", slug="spotify", category="music", status="active"
+        )
+        session.add_all([owner, svc])
+        session.commit()
+        session.refresh(owner)
+        session.refresh(svc)
+
+        family = Family(
+            owner_user_id=owner.id,
+            service_id=svc.id,
+            family_type="subscription",
+            period="monthly",
+            total_price_kzt=3000,
+            member_share_kzt=750,
+            rounding_delta_kzt=0,
+            payment_day=10,
+            next_payment_date=date.today() + timedelta(days=5),
+            status="active",
+            max_members=4,
+            active_members_count=2,  # Has 1 member in addition to owner
+            has_been_full=False,
+        )
+        session.add(family)
+        session.commit()
+        session.refresh(family)
+
+        with pytest.raises(HTTPException) as exc:
+            update_family_payment_day(
+                session,
+                owner,
+                family.id,
+                FamilyPaymentDayUpdate(
+                    payment_day=20,
+                    next_payment_date=date.today() + timedelta(days=15),
+                ),
+            )
+        assert exc.value.status_code == 409
+        assert exc.value.detail == "FAMILY_PAYMENT_DAY_LOCKED"
+
+
+def test_access_issues_limit_exceeded() -> None:
+    from fastapi import HTTPException
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+
+    from subsmarket.core.database import Base
+    from subsmarket.families.access_issues import report_access_issue
+    from subsmarket.families.models import (
+        Family,
+        FamilyAuditLog,
+        FamilyMember,
+        FamilyService,
+    )
+    from subsmarket.identity.models import User
+    from subsmarket.models import import_models
+
+    import_models()
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    with factory() as session:
+        owner = User(telegram_user_id=201, username="owner2", first_name="Owner")
+        member_user = User(
+            telegram_user_id=202, username="member2", first_name="Member"
+        )
+        svc = FamilyService(
+            name="YouTube", slug="youtube", category="video", status="active"
+        )
+        session.add_all([owner, member_user, svc])
+        session.commit()
+        session.refresh(owner)
+        session.refresh(member_user)
+        session.refresh(svc)
+
+        family = Family(
+            owner_user_id=owner.id,
+            service_id=svc.id,
+            family_type="subscription",
+            period="monthly",
+            total_price_kzt=3000,
+            member_share_kzt=750,
+            rounding_delta_kzt=0,
+            payment_day=10,
+            next_payment_date=date.today() + timedelta(days=5),
+            status="active",
+            max_members=4,
+            active_members_count=2,
+            has_been_full=False,
+        )
+        session.add(family)
+        session.commit()
+        session.refresh(family)
+
+        member = FamilyMember(
+            family_id=family.id,
+            user_id=member_user.id,
+            role="member",
+            status="awaiting_confirmation",
+        )
+        session.add(member)
+        session.commit()
+        session.refresh(member)
+
+        # Record 3 previous access issue reports in audit log
+        for _ in range(3):
+            session.add(
+                FamilyAuditLog(
+                    family_id=family.id,
+                    actor_user_id=member_user.id,
+                    target_member_id=member.id,
+                    action="family_access_issue_reported",
+                )
+            )
+        session.commit()
+
+        # 4th report must raise MAX_ACCESS_ISSUES_REACHED
+        with pytest.raises(HTTPException) as exc:
+            report_access_issue(session, member_user, member.id)
+        assert exc.value.status_code == 409
+        assert exc.value.detail == "MAX_ACCESS_ISSUES_REACHED"

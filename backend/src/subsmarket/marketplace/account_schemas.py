@@ -74,6 +74,7 @@ class AccountListingOut(BaseModel):
     delivery: AccountDelivery | None = None
     status: Literal["active", "paused", "expired", "archived"]
     is_owner: bool
+    views_count: int = Field(default=0, ge=0)
     can_renew: bool
     renew_available_at: datetime | None = None
     expires_at: datetime
@@ -88,10 +89,14 @@ class AccountListingPageOut(BaseModel):
 
 
 class AccountRequestAction(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     reason: str | None = Field(default=None, max_length=200)
 
 
 class AccountRequestClose(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     outcome: Literal["sold", "not_sold"]
     reason: str | None = Field(default=None, max_length=200)
 

@@ -1,0 +1,510 @@
+/* Unified Receipt Confirmation overlay: blurs the real underlying screen + choreographed motion. */
+.created-blurred-underlay {
+  filter: blur(12px) saturate(1.25) brightness(0.68);
+  transform: scale(1.015);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: filter, transform;
+  animation: created-underlay-blur 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:root.tma-light .created-blurred-underlay,
+[data-theme="light"] .created-blurred-underlay {
+  filter: blur(12px) saturate(1.15) brightness(0.92);
+}
+
+.created-family-underlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  max-width: var(--app-page-width, 430px);
+  margin: 0 auto;
+  padding: calc(36px + var(--app-inset-top, 0px)) 16px 0;
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.created-family-underlay-price {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 0;
+}
+
+.created-family-underlay-price strong {
+  font-size: var(--app-size-hero);
+  line-height: 1.05;
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: -0.03em;
+  color: var(--app-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.created-family-underlay-price span {
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+}
+
+.created-family-underlay-rows {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--app-surface, #1c1c1e);
+}
+
+.created-family-underlay-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--app-size-caption);
+  color: var(--app-muted);
+}
+
+.created-family-underlay-row strong {
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.created-screen-layout {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(20px + var(--app-inset-top, 0px)) 16px calc(var(--app-nav-clearance, 108px) + 28px);
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+/* Translucent frosted veil over the real blurred form */
+.created-backdrop-veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(8, 8, 10, 0.32);
+  backdrop-filter: blur(8px) saturate(135%);
+  -webkit-backdrop-filter: blur(8px) saturate(135%);
+  animation: created-backdrop-in 260ms ease-out both;
+}
+
+:root.tma-light .created-backdrop-veil,
+[data-theme="light"] .created-backdrop-veil {
+  background: rgba(242, 243, 247, 0.42);
+}
+
+/* Phase 1: borderless floating kinetic loader directly over the blurred screen */
+.created-loading-stage {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  margin: auto 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: created-loader-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.created-loading-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+}
+
+.created-loading-outer {
+  display: block;
+  animation: created-spin 1.45s linear infinite;
+  will-change: transform;
+}
+
+.created-loading-inner {
+  position: absolute;
+  display: block;
+  animation: created-spin-reverse 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: transform;
+}
+
+.created-loading-track {
+  stroke: color-mix(in srgb, var(--app-text) 14%, transparent);
+}
+
+.created-loading-arc {
+  stroke: var(--app-success, #30d158);
+  stroke-dasharray: 1 150;
+  stroke-dashoffset: 0;
+  animation: created-arc-sweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.created-loading-inner-arc {
+  stroke: color-mix(in srgb, var(--app-text) 72%, transparent);
+  stroke-dasharray: 22 54;
+  stroke-dashoffset: 0;
+}
+
+.created-loading-label {
+  color: var(--app-text);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+  line-height: var(--app-leading-caption);
+  letter-spacing: 0;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.42);
+}
+
+:root.tma-light .created-loading-label,
+[data-theme="light"] .created-loading-label {
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
+}
+
+.created-receipt-card {
+  position: relative;
+  display: grid;
+  gap: 15px;
+  width: 100%;
+  max-width: 366px;
+  margin: auto 0;
+  padding: 22px 18px 18px;
+  box-sizing: border-box;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--app-surface, #1c1c1e) 92%, transparent);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 12%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--app-text) 9%, transparent),
+    0 24px 48px rgba(0, 0, 0, 0.48);
+  will-change: transform, opacity;
+  animation: created-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 30ms both;
+}
+
+:root.tma-light .created-receipt-card,
+[data-theme="light"] .created-receipt-card {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.06),
+    0 20px 44px rgba(15, 23, 42, 0.14);
+}
+
+.created-hero {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+/* Concentric two-ring confirmation mark + one-shot celebration ripple */
+.created-success-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--app-success, #30d158) 15%, transparent);
+  animation: created-badge-in 460ms cubic-bezier(0.34, 1.56, 0.64, 1) 110ms both;
+}
+
+.created-success-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--app-success, #30d158) 55%, transparent);
+  pointer-events: none;
+  animation: created-ripple-once 680ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+}
+
+.created-success-core {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--app-success, #30d158);
+  color: #ffffff;
+  animation: created-core-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) 160ms both;
+}
+
+.created-check-svg {
+  display: block;
+}
+
+.created-check-path {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 0;
+  animation: created-check-draw 380ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+}
+
+:is(.app-shell, .market-shell) .created-hero h1 {
+  margin: 0;
+  max-width: 260px;
+  font-size: var(--app-size-section);
+  line-height: var(--app-leading-section);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: -0.02em;
+  color: var(--app-text);
+  animation: created-item-in 320ms cubic-bezier(0.22, 1, 0.36, 1) 190ms both;
+}
+
+:is(.app-shell, .market-shell) p.created-hero-subtitle {
+  margin: 0;
+  max-width: 268px;
+  color: var(--app-muted);
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  font-weight: var(--app-weight-regular);
+  letter-spacing: 0;
+  text-wrap: balance;
+  animation: created-item-in 320ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+/* Quiet inset summary receipt box — staggered rows */
+.created-receipt-box {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 15px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--app-text) 5%, var(--app-bg, #08080a));
+  animation: created-item-in 340ms cubic-bezier(0.22, 1, 0.36, 1) 270ms both;
+}
+
+:root.tma-light .created-receipt-box,
+[data-theme="light"] .created-receipt-box {
+  background: #f5f6f8;
+}
+
+.created-receipt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  animation: created-row-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.created-receipt-row:nth-child(1) { animation-delay: 290ms; }
+.created-receipt-row:nth-child(2) { animation-delay: 330ms; }
+.created-receipt-row:nth-child(3) { animation-delay: 370ms; }
+.created-receipt-row:nth-child(4) { animation-delay: 410ms; }
+.created-receipt-row:nth-child(5) { animation-delay: 450ms; }
+
+.created-receipt-row dt {
+  margin: 0;
+  color: var(--app-muted);
+  font-weight: 400;
+  flex-shrink: 0;
+}
+
+.created-receipt-row dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--app-text);
+  font-weight: var(--app-weight-medium);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.created-receipt-service {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  max-width: 100%;
+}
+
+.created-receipt-code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  margin: -3px -9px -3px 0;
+  min-height: 28px !important;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-text) 8%, transparent) !important;
+  color: var(--app-text);
+  font: inherit;
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.created-receipt-code-btn:active { transform: scale(0.96); }
+.created-receipt-code-btn.is-copied { color: var(--app-success, #30d158); }
+
+.created-receipt-actions {
+  display: grid;
+  gap: 6px;
+  margin-top: 0;
+  animation: created-item-in 320ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both;
+}
+
+:is(.app-shell, .market-shell) .created-primary-cta {
+  height: 46px;
+  min-height: 46px !important;
+  border-radius: 9999px;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), opacity 130ms ease;
+}
+
+:is(.app-shell, .market-shell) .created-primary-cta:active { transform: scale(0.975); }
+
+:is(.app-shell, .market-shell) .created-edit-cta {
+  height: 36px;
+  min-height: 36px !important;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent !important;
+  box-shadow: none;
+  color: var(--app-muted);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+  transition: color 140ms ease, background-color 140ms ease, transform 130ms ease;
+}
+
+:is(.app-shell, .market-shell) .created-edit-cta:active {
+  background: color-mix(in srgb, var(--app-text) 7%, transparent) !important;
+  color: var(--app-text);
+  transform: scale(0.98);
+}
+
+:is(.app-shell, .market-shell) .created-receipt-actions.is-single .created-edit-cta {
+  height: 44px;
+  min-height: 44px !important;
+  background: color-mix(in srgb, var(--app-text) 8%, transparent) !important;
+  color: var(--app-text);
+}
+
+.created-edit-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+:is(.app-shell, .market-shell) p.created-footnote {
+  margin: -4px 0 0;
+  color: var(--app-muted);
+  font-size: var(--app-size-micro);
+  line-height: var(--app-leading-micro);
+  font-weight: var(--app-weight-regular);
+  text-align: center;
+  text-wrap: balance;
+}
+
+@keyframes created-underlay-blur {
+  from {
+    filter: blur(0px) saturate(1) brightness(1);
+    transform: scale(1);
+  }
+  to {
+    filter: blur(12px) saturate(1.25) brightness(0.68);
+    transform: scale(1.015);
+  }
+}
+
+@keyframes created-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes created-loader-in {
+  from { opacity: 0; transform: scale(0.86); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes created-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes created-spin-reverse {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes created-arc-sweep {
+  0% {
+    stroke-dasharray: 10 144;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 92 144;
+    stroke-dashoffset: -32;
+  }
+  100% {
+    stroke-dasharray: 10 144;
+    stroke-dashoffset: -144;
+  }
+}
+
+@keyframes created-card-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.95); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes created-badge-in {
+  from { opacity: 0; transform: scale(0.62); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes created-core-pop {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes created-ripple-once {
+  from { opacity: 0.55; transform: scale(0.95); }
+  to { opacity: 0; transform: scale(1.48); }
+}
+
+@keyframes created-check-draw {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes created-item-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes created-row-in {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .created-blurred-underlay,
+  .created-backdrop-veil,
+  .created-loading-stage,
+  .created-loading-outer,
+  .created-loading-inner,
+  .created-loading-arc,
+  .created-receipt-card,
+  .created-success-ring,
+  .created-success-ring::after,
+  .created-success-core,
+  .created-check-path,
+  .created-hero h1,
+  .created-hero-subtitle,
+  .created-receipt-box,
+  .created-receipt-row,
+  .created-receipt-actions {
+    animation: none;
+  }
+  .created-success-ring::after { opacity: 0; }
+}

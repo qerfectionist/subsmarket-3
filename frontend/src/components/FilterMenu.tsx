@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
+import { usePopoverPresence } from "../hooks/usePopoverPresence";
 import { SystemSymbol } from "./SystemSymbol";
 import { triggerTelegramSelection } from "../telegram";
 
@@ -15,6 +15,7 @@ export type FilterMenuProps = {
   label: string;
   options: FilterMenuOption[];
   selectedValue: string;
+  open?: boolean;
   testIdPrefix?: string;
   align?: "right" | "left";
   onSelect: (value: string) => void;
@@ -26,44 +27,31 @@ export function FilterMenu({
   label,
   options,
   selectedValue,
+  open = true,
   testIdPrefix,
   align = "right",
   onSelect,
   onClose
 }: FilterMenuProps) {
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const rendered = usePopoverPresence(menuRef, open, align);
 
   useEffect(() => {
-    const el = menuRef.current;
-    if (!el) return;
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) return;
-
-    gsap.fromTo(
-      el,
-      {
-        opacity: 0,
-        scale: 0.95,
-        y: -4,
-        transformOrigin: align === "left" ? "top left" : "top right"
-      },
-      {
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        duration: 0.16,
-        ease: "power2.out"
-      }
-    );
-  }, [align]);
-
-  useEffect(() => {
-    if (!onClose) return;
+    if (!onClose || !open) return;
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target;
-      if (target instanceof Node && !menuRef.current?.contains(target)) {
-        onClose();
+      if (!(target instanceof Node) || menuRef.current?.contains(target)) {
+        return;
       }
+      // Let the trigger button's click handler toggle the already-open menu closed cleanly
+      // instead of closing on pointerdown and immediately re-opening on click.
+      if (
+        target instanceof Element &&
+        target.closest(`[aria-controls="${CSS.escape(id)}"], [aria-haspopup="menu"][aria-expanded="true"]`)
+      ) {
+        return;
+      }
+      onClose();
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -76,7 +64,9 @@ export function FilterMenu({
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose]);
+  }, [id, onClose, open]);
+
+  if (!rendered) return null;
 
   const handleSelect = (value: string) => {
     triggerTelegramSelection();
@@ -90,6 +80,7 @@ export function FilterMenu({
       className={`sm-market-filter-menu${align === "left" ? " sm-market-filter-menu-left" : ""}`}
       role="menu"
       aria-label={label}
+      aria-hidden={!open || undefined}
     >
       {options.map((option) => (
         <button

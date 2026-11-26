@@ -1,4 +1,5 @@
 import { getTelegramInitData } from "../telegram";
+import { isDevProModeEnabled } from "../utils/devProMode";
 
 export const DEV_TELEGRAM_USER_KEY = "subsmarket.devTelegramUser";
 
@@ -27,6 +28,12 @@ export const DEV_TELEGRAM_USERS: DevTelegramUser[] = [
     username: "demo_newbie",
     firstName: "New User",
     label: "Newbie"
+  },
+  {
+    id: 200010,
+    username: "alihan_seller",
+    firstName: "Alihan",
+    label: "Alihan"
   }
 ];
 
@@ -38,8 +45,15 @@ export function isDevUserSwitchVisible() {
   if (!isDevAuthEnabled()) {
     return false;
   }
-  if (new URLSearchParams(window.location.search).get("dev_user") === "0") {
-    return false;
+  if (typeof window !== "undefined") {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("dev_user") === "0") {
+      return false;
+    }
+    // Removed from normal UI per user feedback: only available during automated tests (webdriver) or explicit ?dev_user=1
+    if (!window.navigator?.webdriver && params.get("dev_user") !== "1") {
+      return false;
+    }
   }
   return true;
 }
@@ -72,7 +86,8 @@ export function authHeaders(): HeadersInit {
   return {
     "X-Dev-Telegram-User-Id": String(devUser.id),
     "X-Dev-Telegram-Username": devUser.username,
-    "X-Dev-Telegram-First-Name": devUser.firstName
+    "X-Dev-Telegram-First-Name": devUser.firstName,
+    ...(isDevProModeEnabled() ? { "X-Dev-Pro-Mode": "1" } : {})
   };
 }
 
@@ -132,5 +147,25 @@ export async function resetAndSeedAllApi(): Promise<{
     headers: { ...authHeaders() }
   });
   if (!res.ok) throw new Error("Failed to reset and seed cards");
+  return res.json();
+}
+
+export async function deleteFamilyDevApi(familyId: string): Promise<{ deleted: number }> {
+  const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "";
+  const res = await fetch(`${baseUrl}/api/dev/families/${encodeURIComponent(familyId)}`, {
+    method: "DELETE",
+    headers: { ...authHeaders() }
+  });
+  if (!res.ok) throw new Error("Failed to delete family in dev mode");
+  return res.json();
+}
+
+export async function deleteAllFamiliesDevApi(): Promise<{ families: number }> {
+  const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "";
+  const res = await fetch(`${baseUrl}/api/dev/families/delete-all`, {
+    method: "POST",
+    headers: { ...authHeaders() }
+  });
+  if (!res.ok) throw new Error("Failed to delete all families in dev mode");
   return res.json();
 }

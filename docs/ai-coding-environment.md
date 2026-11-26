@@ -76,15 +76,16 @@ sm-build       # Сборка фронтенда
 1. **Модульные правила `.clinerules/`**:
    - `00-core.md`: Принципы работы, ADHD-стиль вывода, безопасность (запрет деструктивных git-команд).
    - `10-architecture.md`: Модульный монолит, границы Family и Marketplace движков, правило анти-монолита (350–400 строк).
-   - `20-coding.md`: React 19, Lucide иконки, TypeScript, `kz_today()`, `utcnow()`, `Column.payload["key"].as_string()`.
+   - `20-coding.md`: React 19, `@iconify-icons/solar` (`SystemSymbol`), TypeScript, `kz_today()`, `utcnow()`, `Column.payload["key"].as_string()`.
    - `30-testing.md`: Таргетированные тесты, регресс раз в 10 изменений, обязательный визуальный скриншот.
    - `40-git.md`: Защита dirty worktree, delta diff, гигиена пробелов.
 
-2. **MCP-серверы (`.mcp.json` и `cline_mcp_settings.json`)**:
+2. **MCP-серверы (`.mcp.json`)**:
    - `playwright`: Браузерная автоматизация и снятие скриншотов через `@executeautomation/playwright-mcp-server`.
    - `context7`: Анализ документации и контекста через `@upstash/context7-mcp`.
+   - `sentry`: Мониторинг ошибок через `@sentry/mcp-server`.
+   - `postgres`: Прямые read-only запросы к локальному PostgreSQL через `@modelcontextprotocol/server-postgres`.
 
-3. **Mise Задачи (`mise.toml`)**:
-   - `mise run verify` -> `scripts/verify.ps1` (ruff lint + compileall + labels + tsc build + diff hygiene за ~6.5 сек).
-   - `mise run dev` -> запуск инфраструктуры и локального стека.
-   - `mise run test` -> запуск тестов.
+3. **Mise Задачи (`mise.toml`) и npm-хелперы (`package.json`)**:
+   - `mise.toml`: `verify`, `dev`, `tunnel`, `snap`, `test`, `lint`, `typecheck`, `seed`.
+   - `npm run`: `verify:agent` (< 1.5s), `verify:fast`, `scout`, `symbols`, `audit:ast`, `figma:sync`, `mcp:profile`, `browser:live`.

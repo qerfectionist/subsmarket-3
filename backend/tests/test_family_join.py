@@ -96,7 +96,7 @@ def make_family(db: Session, owner: User, service: FamilyService):
     )
 
 
-def test_view_tells_what_the_request_needs(db: Session) -> None:
+def test_view_tells_rules_without_asking_for_contact(db: Session) -> None:
     service = make_service(db, "youtube-premium", GOOGLE_METADATA)
     owner = make_user(db, 1)
     candidate = make_user(db, 2)
@@ -104,37 +104,25 @@ def test_view_tells_what_the_request_needs(db: Session) -> None:
 
     view = get_family_view(db, candidate, family.id)
 
-    assert view.join.contact_kind == "gmail"
+    assert view.join.contact_kind is None
     assert view.join.rules == ["Сменить семью Google можно раз в 12 месяцев"]
-    assert view.join.confirm == GOOGLE_METADATA["join_confirm"]
+    assert view.join.confirm is None
 
 
-@pytest.mark.parametrize(
-    ("contact", "confirmed", "detail"),
-    [
-        (None, True, "JOIN_CONTACT_REQUIRED"),
-        ("aigerim.gmail.com", True, "JOIN_CONTACT_EMAIL_INVALID"),
-        ("aigerim@gmail.com", False, "JOIN_RULES_NOT_CONFIRMED"),
-    ],
-)
-def test_request_needs_contact_and_confirmation(
-    db: Session, contact: str | None, confirmed: bool, detail: str
-) -> None:
+def test_request_needs_no_contact_or_confirmation_checkbox(db: Session) -> None:
     service = make_service(db, "youtube-premium", GOOGLE_METADATA)
     owner = make_user(db, 3)
     candidate = make_user(db, 4)
     family = make_family(db, owner, service)
 
-    with pytest.raises(HTTPException) as exc:
-        create_join_request(
-            db, candidate, family.id, join_contact=contact, rules_confirmed=confirmed
-        )
-
-    assert exc.value.status_code == 400
-    assert exc.value.detail == detail
+    request = create_join_request(
+        db, candidate, family.id, join_contact=None, rules_confirmed=False
+    )
+    assert request.join_contact_kind is None
+    assert request.encrypted_join_contact is None
 
 
-def test_owner_gets_the_contact_on_request_and_member(db: Session) -> None:
+def test_request_never_persists_invite_contact_for_owner_or_member(db: Session) -> None:
     service = make_service(db, "youtube-premium", GOOGLE_METADATA)
     owner = make_user(db, 5)
     candidate = make_user(db, 6)
@@ -150,32 +138,29 @@ def test_owner_gets_the_contact_on_request_and_member(db: Session) -> None:
 
     stored = db.get(FamilyRequest, request.id)
     assert stored is not None
-    assert stored.encrypted_join_contact
-    assert "gmail" not in stored.encrypted_join_contact
+    assert stored.join_contact_kind is None
+    assert stored.encrypted_join_contact is None
     [owner_request] = list_owner_family_requests(db, owner, family.id)
     owner_view = to_owner_family_request_out(owner_request)
-    assert owner_view.join_contact_kind == "gmail"
-    assert owner_view.join_contact == "aigerim.b@gmail.com"
+    assert owner_view.join_contact_kind is None
+    assert owner_view.join_contact is None
 
     approve_join_request(db, owner, request.id)
     members = list_family_members(db, owner, family.id)
     member = next(item for item in members if item.user_id == candidate.id)
-    assert to_member_out(member).join_contact == "aigerim.b@gmail.com"
+    assert to_member_out(member).join_contact is None
 
 
-def test_phone_contact_is_normalized(db: Session) -> None:
+def test_phone_services_submit_without_phone_contact(db: Session) -> None:
     service = make_service(db, "beeline", {"join_contact": "phone"})
     owner = make_user(db, 7)
     candidate = make_user(db, 8)
     family = make_family(db, owner, service)
 
-    request = create_join_request(
-        db, candidate, family.id, join_contact="8 700 123 45 67"
-    )
+    request = create_join_request(db, candidate, family.id)
 
-    [owner_request] = list_owner_family_requests(db, owner, family.id)
-    assert owner_request.id == request.id
-    assert to_owner_family_request_out(owner_request).join_contact == "+77001234567"
+    assert request.join_contact_kind is None
+    assert request.encrypted_join_contact is None
 
 
 def test_services_without_contact_need_nothing(db: Session) -> None:

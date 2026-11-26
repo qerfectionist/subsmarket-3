@@ -3,6 +3,7 @@ import {
   useRef,
   type PointerEvent as ReactPointerEvent
 } from "react";
+import { animatePositionPeek, useSwipePeekSchedule } from "../../hooks/useSwipePeekHint";
 import { triggerTelegramSelection } from "../../telegram";
 import type { FamilyType } from "../../types";
 import type { CatalogFilter, CatalogPointerState } from "./types";
@@ -104,8 +105,29 @@ export function useCatalogSwipePager({
     catalogAnimationFrame.current = requestAnimationFrame(step);
   }
 
+  const { cancelPeek, markUsed } = useSwipePeekSchedule({
+    key: "catalog-swipe-pager",
+    enabled: isCatalog,
+    elementRef: catalogViewportRef,
+    delayMs: 2800,
+    onPeek: () => {
+      if (catalogPointerRef.current || catalogAnimationFrame.current !== null) return false;
+      const base = familyType === "tariff" ? 1 : 0;
+      const width = catalogViewportRef.current?.clientWidth || 360;
+      const peak = 22 / (width + CATALOG_SWIPE_GAP);
+      const direction: 1 | -1 = base === 0 ? 1 : -1;
+      return animatePositionPeek({
+        peak,
+        direction,
+        onProgress: (delta) => setCatalogPosition(base + delta),
+        onDone: () => setCatalogPosition(base)
+      });
+    }
+  });
+
   function handleCatalogPointerDown(event: ReactPointerEvent<HTMLElement>) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    cancelPeek();
     stopCatalogAnimation();
     catalogAnimationTargetRef.current = null;
     catalogWasSwiped.current = false;
@@ -202,6 +224,7 @@ export function useCatalogSwipePager({
 
     const nextType: FamilyType = target === 1 ? "tariff" : "subscription";
     if (nextType !== familyType) {
+      markUsed();
       triggerTelegramSelection();
       onSelectCatalogFilter("all");
       onOpenFamilyCatalog(nextType);
@@ -213,6 +236,7 @@ export function useCatalogSwipePager({
   }, []);
 
   useEffect(() => {
+    cancelPeek();
     const wasCatalog = wasCatalogRef.current;
     wasCatalogRef.current = isCatalog;
     if (!isCatalog) {

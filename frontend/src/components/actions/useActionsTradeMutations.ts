@@ -34,8 +34,8 @@ export interface UseActionsTradeMutationsOptions {
   devCards: DevTestCardsState;
   setDevCards: Dispatch<SetStateAction<DevTestCardsState>>;
   onCancelRequest?: (requestId: string) => void;
-  onApproveRequest: (familyId: string, request: any) => Promise<unknown>;
-  onRejectRequest: (familyId: string, request: any) => Promise<unknown>;
+  onApproveRequest: (familyId: string, request: OwnerFamilyRequest) => Promise<unknown>;
+  onRejectRequest: (familyId: string, request: OwnerFamilyRequest) => Promise<unknown>;
   setIsArchiveOpen: (open: boolean) => void;
   setActionsTab: (tab: ActionsTab) => void;
 }

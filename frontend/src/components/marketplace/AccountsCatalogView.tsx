@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useFeedSnap } from "../../hooks/useFeedSnap";
 import { Button as AppButton } from "../ui";
 import { ScrollToTopButton } from "../ScrollToTopButton";
-import { AccountListingCard as ListingRow } from "../ListingCard";
+import { ExpandablePublicAccountCard } from "./ExpandablePublicAccountCard";
 import { FilterMenu, type FilterMenuOption } from "../FilterMenu";
 import { SystemSymbol } from "../SystemSymbol";
 import { resolveServiceBrand } from "../branding";
@@ -88,6 +88,10 @@ export function AccountsCatalogView({
   onCategory,
   onSort,
   onListing,
+  expandedId,
+  busy,
+  onRequest,
+  onOpenProfile,
   onLoadMore,
   onCreate,
   onRefresh
@@ -103,6 +107,10 @@ export function AccountsCatalogView({
   onCategory: (value: AccountCategoryFilter) => void;
   onSort: (value: MarketplaceSort | "all") => void;
   onListing: (id: string) => void;
+  expandedId: string | null;
+  busy: string | null;
+  onRequest: (id: string) => void | Promise<unknown>;
+  onOpenProfile?: (publicName: string) => void;
   onLoadMore: () => unknown;
   onCreate: () => void;
   onRefresh?: () => void;
@@ -219,37 +227,35 @@ export function AccountsCatalogView({
             <span>{activeSortOption.label}</span>
           </button>
 
-          {isCategoryMenuOpen ? (
-            <FilterMenu
-              id="account-category-menu"
-              label="Категория сервиса"
-              options={categoryMenuOptions}
-              selectedValue={category}
-              testIdPrefix="account-category-option"
-              onSelect={(value) => {
-                onCategory(value as AccountCategoryFilter);
-                setIsCategoryMenuOpen(false);
-                feedSnap.containerRef.current?.scrollTo({ top: 0, behavior: "auto" });
-              }}
-              onClose={() => setIsCategoryMenuOpen(false)}
-            />
-          ) : null}
+          <FilterMenu
+            id="account-category-menu"
+            label="Категория сервиса"
+            open={isCategoryMenuOpen}
+            options={categoryMenuOptions}
+            selectedValue={category}
+            testIdPrefix="account-category-option"
+            onSelect={(value) => {
+              onCategory(value as AccountCategoryFilter);
+              setIsCategoryMenuOpen(false);
+              feedSnap.containerRef.current?.scrollTo({ top: 0, behavior: "auto" });
+            }}
+            onClose={() => setIsCategoryMenuOpen(false)}
+          />
 
-          {isSortMenuOpen ? (
-            <FilterMenu
-              id="account-sort-menu"
-              label="Сортировка объявлений"
-              options={sortOptions}
-              selectedValue={sort}
-              testIdPrefix="account-sort-option"
-              onSelect={(value) => {
-                onSort(value as MarketplaceSort | "all");
-                setIsSortMenuOpen(false);
-                feedSnap.containerRef.current?.scrollTo({ top: 0, behavior: "auto" });
-              }}
-              onClose={() => setIsSortMenuOpen(false)}
-            />
-          ) : null}
+          <FilterMenu
+            id="account-sort-menu"
+            label="Сортировка объявлений"
+            open={isSortMenuOpen}
+            options={sortOptions}
+            selectedValue={sort}
+            testIdPrefix="account-sort-option"
+            onSelect={(value) => {
+              onSort(value as MarketplaceSort | "all");
+              setIsSortMenuOpen(false);
+              feedSnap.containerRef.current?.scrollTo({ top: 0, behavior: "auto" });
+            }}
+            onClose={() => setIsSortMenuOpen(false)}
+          />
         </div>
       </div>
 
@@ -258,6 +264,12 @@ export function AccountsCatalogView({
           className="sm-market-catalog-feed-scroll"
           ref={feedSnap.containerRef}
           {...feedSnap.scrollHandlers}
+          onClick={(event) => {
+            if (!expandedId) return;
+            const target = event.target as HTMLElement | null;
+            if (target?.closest(".sm-listing, button, a, input")) return;
+            onListing(expandedId);
+          }}
         >
           {loading ? (
             <div className="sm-market-family-list" aria-label="Загружаем объявления" role="status">
@@ -306,7 +318,15 @@ export function AccountsCatalogView({
           ) : (
             <div className="sm-market-family-list">
               {displayedListings.map((item) => (
-                <ListingRow key={item.id} listing={item} onClick={() => onListing(item.id)} />
+                <ExpandablePublicAccountCard
+                  key={item.id}
+                  listing={item}
+                  expanded={expandedId === item.id}
+                  busy={busy}
+                  onToggle={() => onListing(item.id)}
+                  onRequest={onRequest}
+                  onOpenProfile={onOpenProfile}
+                />
               ))}
             </div>
           )}
@@ -321,14 +341,13 @@ export function AccountsCatalogView({
               {loadingMore ? "Загружаем…" : "Показать ещё"}
             </AppButton>
           ) : null}
-
-          {displayedListings.length > 0 && (
-            <ScrollToTopButton
-              containerRef={feedSnap.containerRef}
-              testId="accounts-catalog-scroll-to-top-btn"
-            />
-          )}
         </div>
+        {displayedListings.length > 0 && (
+          <ScrollToTopButton
+            containerRef={feedSnap.containerRef}
+            testId="accounts-catalog-scroll-to-top-btn"
+          />
+        )}
       </div>
     </section>
   );

@@ -20,6 +20,8 @@ import type {
   MyFamily,
   OwnerFamilyRequest,
   PaymentConfirmationResult,
+  PaymentProof,
+  PaymentProofUploadCreate,
   PaymentRequisite
 } from "../types";
 
@@ -172,6 +174,13 @@ export function updateFamilyPaymentDay(
     payment_day: paymentDay,
     next_payment_date: nextPaymentDate
   });
+}
+
+export function updateFamilyPaymentRequisite(
+  familyId: string,
+  payload: { bank?: string; phone: string; recipient_name?: string | null }
+): Promise<PaymentRequisite> {
+  return patch<PaymentRequisite>(`/api/families/${familyId}/payment-requisite`, payload);
 }
 
 export function closeFamily(familyId: string, closesOn: string): Promise<Family> {
@@ -371,4 +380,10 @@ export function confirmPaymentReceived(
 
 export function markPaymentNotReceived(paymentId: string): Promise<FamilyPayment> {
   return post<FamilyPayment>(`/api/families/payments/${paymentId}/not-received`);
+}
+
+export function uploadPaymentProof(
+  payload: PaymentProofUploadCreate
+): Promise<PaymentProof> {
+  return post<PaymentProof>("/api/families/payment-proofs", payload);
 }

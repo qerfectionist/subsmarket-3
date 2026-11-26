@@ -37,7 +37,7 @@ Checked on 2026-06-27:
 - Cloudflare proxying is enabled for `api.subsmarket.xyz`. DNS-only mode caused
   Cloudflare Error 1000 because the Render target is also behind Cloudflare.
 - `https://api.subsmarket.xyz/health` returns `{"status":"ok"}`.
-- `https://api.subsmarket.xyz/ready` returns database `ok`.
+- `https://api.subsmarket.xyz/ready` returns `status: ok`, `database: ok`, `rate_limit: local|redis|fallback`.
 - Backend CORS allows `https://subsmarket.xyz` and
   `https://www.subsmarket.xyz`.
 - The temporary Render API key used for setup has been revoked.
@@ -171,7 +171,7 @@ The cutover is complete only when all checks pass:
 ```text
 https://subsmarket.xyz                 -> Mini App opens
 https://api.subsmarket.xyz/health      -> {"status":"ok"}
-https://api.subsmarket.xyz/ready       -> database: ok
+https://api.subsmarket.xyz/ready       -> {"status":"ok","database":"ok","rate_limit":"..."}
 ```
 
 Then run:

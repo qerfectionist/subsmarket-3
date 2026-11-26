@@ -1,5 +1,5 @@
 import { AccountListingCard, FamilyListingCard, GigabytesListingCard } from "../ListingCard";
-import { ScrollToTopButton } from "../ScrollToTopButton";
+import { ExpandablePublicFamilyCard } from "../families/ExpandablePublicFamilyCard";
 import { SystemSymbol } from "../SystemSymbol";
 import type { Offer } from "./types";
 
@@ -19,7 +19,10 @@ export function CatalogResultsPane({
   onResetSearch,
   onCreateFamily,
   onLoadMoreFamilies,
+  expandedFamilyId = null,
+  onToggleFamilyExpand,
   onOpenFamily,
+  onOpenOrganizerProfile,
   onOpenGigabytes,
   onOpenAccounts
 }: {
@@ -38,7 +41,10 @@ export function CatalogResultsPane({
   onResetSearch: () => void;
   onCreateFamily: () => void;
   onLoadMoreFamilies?: () => void;
+  expandedFamilyId?: string | null;
+  onToggleFamilyExpand?: (id: string) => void;
   onOpenFamily: (id: string) => void;
+  onOpenOrganizerProfile?: (publicName: string) => void;
   onOpenGigabytes: (id?: string) => void;
   onOpenAccounts: (id?: string) => void;
 }) {
@@ -109,13 +115,28 @@ export function CatalogResultsPane({
           {displayed.map(offer => {
             if (offer.kind === "family") {
               const f = offer.item;
+              const isJoined = joined.has(f.id);
               const status = pending.has(f.id)
                 ? "Заявка отправлена"
-                : joined.has(f.id)
+                : isJoined
                 ? "Вы в семье"
                 : f.free_slots <= 0
                 ? "Мест нет"
                 : null;
+              if (!isJoined && onToggleFamilyExpand) {
+                return (
+                  <ExpandablePublicFamilyCard
+                    key={f.id}
+                    family={f}
+                    status={status}
+                    expanded={expandedFamilyId === f.id}
+                    testId={showTestIds ? "family-card" : ""}
+                    onToggle={() => onToggleFamilyExpand(f.id)}
+                    onOpenProfile={onOpenOrganizerProfile}
+                    onOpenFullFamily={onOpenFamily}
+                  />
+                );
+              }
               return (
                 <FamilyListingCard
                   key={f.id}
@@ -156,9 +177,6 @@ export function CatalogResultsPane({
           {isLoadingMoreFamilies ? "Загружаем…" : "Показать ещё"}
         </button>
       ) : null}
-      {displayed.length > 0 && (
-        <ScrollToTopButton testId="market-catalog-scroll-to-top-btn" />
-      )}
     </div>
   );
 }

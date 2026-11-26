@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { gsap } from "gsap";
+import { getTodayKz } from "./createFamilyForm";
 import { Button as AppButton, Input, TextArea, Typography, useToast } from "../ui";
+import { SystemSymbol } from "../SystemSymbol";
 import { formatError } from "../../format";
 import { useReportAccessIssue } from "../../hooks/api";
 import { triggerTelegramNotification } from "../../telegram";
+import { scrollElementAboveDock } from "../../utils/scrollIntoViewAboveDock";
 import type {
   Family,
   FamilyMember,
@@ -171,7 +174,7 @@ export function OwnerActions({
   const [nextPaymentDateDraft, setNextPaymentDateDraft] = useState(
     family.next_payment_date
   );
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getTodayKz();
   const defaultCloseDate =
     family.next_payment_date < today ? today : family.next_payment_date;
   const [closeDateDraft, setCloseDateDraft] = useState(defaultCloseDate);
@@ -202,52 +205,82 @@ export function OwnerActions({
     paymentDayValue <= 31 &&
     Boolean(nextPaymentDateDraft);
 
+  const lastConfirmedText = family.availability_confirmed_at
+    ? new Intl.DateTimeFormat("ru-KZ", {
+        dateStyle: "short",
+        timeStyle: "short"
+      }).format(new Date(family.availability_confirmed_at))
+    : "нет данных";
+
   return (
     <div className="owner-settings-card">
-      <div className="row-actions">
-        <AppButton
+      <button
+        type="button"
+        className="family-manage-action-row"
+        data-testid="owner-details-button"
+        disabled={busy !== null}
+        onClick={() => onLoadOwnerDetails(family.id)}
+      >
+        <span className="family-manage-row-left">
+          <SystemSymbol name="person.2" size={18} />
+          <span className="family-manage-row-copy">
+            <strong>Заявки и участники</strong>
+            <span>Обновить список и статусы</span>
+          </span>
+        </span>
+        <SystemSymbol name="chevron.forward" size={15} className="family-manage-row-chevron" />
+      </button>
+
+      <div className="family-manage-row">
+        <div className="family-manage-row-left">
+          <SystemSymbol name="verified.check" size={18} />
+          <div className="family-manage-row-copy">
+            <strong>Актуальность семьи</strong>
+            <span>Подтверждено: {lastConfirmedText}</span>
+          </div>
+        </div>
+        <button
           type="button"
-          size="sm"
-          data-testid="owner-details-button"
-          disabled={busy !== null}
-          onClick={() => onLoadOwnerDetails(family.id)}
-        >
-          Заявки и участники
-        </AppButton>
-        <AppButton
-          type="button"
-          variant="secondary"
-          size="sm"
+          className="family-manage-chip-btn"
           data-testid="confirm-availability-button"
           disabled={busy !== null || !["active", "full"].includes(family.status)}
           onClick={() => onConfirmAvailability(family.id)}
         >
-          Семья актуальна
-        </AppButton>
+          Подтвердить
+        </button>
       </div>
-      <Typography as="small" variant="body" level={4} className="muted">
-        Последнее подтверждение:{" "}
-        {family.availability_confirmed_at
-          ? new Intl.DateTimeFormat("ru-KZ", {
-              dateStyle: "short",
-              timeStyle: "short"
-            }).format(new Date(family.availability_confirmed_at))
-          : "нет данных"}
-      </Typography>
 
-      <AppButton
+      <button
         type="button"
-        variant="tertiary"
-        fullWidth
+        className="family-manage-action-row"
         data-testid="owner-settings-toggle"
         aria-expanded={settingsOpen}
         onClick={() => setSettingsOpen((current) => !current)}
       >
-        {settingsOpen ? "Скрыть настройки" : "Настройки семьи"}
-      </AppButton>
+        <span className="family-manage-row-left">
+          <SystemSymbol name="pencil" size={18} />
+          <span className="family-manage-row-copy">
+            <strong>Параметры семьи</strong>
+            <span>Описание, цена, даты и закрытие</span>
+          </span>
+        </span>
+        <SystemSymbol
+          name="chevron.forward"
+          size={15}
+          className={`family-manage-chevron${settingsOpen ? " is-open" : ""}`}
+        />
+      </button>
 
       {settingsOpen ? (
-        <OwnerSettingsFormAnimated>
+        <div
+          className="owner-settings-form-wrap"
+          ref={(node) => {
+            if (node) {
+              requestAnimationFrame(() => scrollElementAboveDock(node));
+            }
+          }}
+        >
+          <OwnerSettingsFormAnimated>
           <div className="owner-settings-grid">
             <Input
               label="Доступ работает до"
@@ -351,7 +384,8 @@ export function OwnerActions({
           <Typography as="small" variant="body" level={4} className="muted">
             Дату оплаты можно менять только пока семья ещё не была полностью собрана.
           </Typography>
-        </OwnerSettingsFormAnimated>
+          </OwnerSettingsFormAnimated>
+        </div>
       ) : null}
     </div>
   );

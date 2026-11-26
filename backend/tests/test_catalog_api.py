@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from subsmarket.core.config import settings
-from subsmarket.core.database import Base, get_db
+from subsmarket.core.database import Base, get_auth_db, get_db
 from subsmarket.main import app
 from subsmarket.models import import_models
 
@@ -33,6 +33,7 @@ def db() -> Iterator[Session]:
 @pytest.fixture()
 def client(db: Session) -> Iterator[TestClient]:
     app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_auth_db] = lambda: db
     try:
         with TestClient(app) as test_client:
             yield test_client

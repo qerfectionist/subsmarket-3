@@ -21,6 +21,8 @@ FamilyMemberRemovalReason = Literal[
 
 
 class FamilyCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     service_id: uuid.UUID
     plan_name: str | None = Field(default=None, max_length=120)
     full_speed_gb: int | None = Field(default=None, ge=1, le=5000)
@@ -37,6 +39,7 @@ class FamilyCreate(BaseModel):
     chat_kind: FamilyChatKind | None = None
     # False keeps the family out of the Market: people reach it only by the invite link.
     is_search_visible: bool = True
+    payment_proof_id: uuid.UUID | None = None
 
     @field_validator("payment_recipient_name")
     @classmethod
@@ -66,14 +69,20 @@ class FamilyCreate(BaseModel):
 
 
 class FamilyDescriptionUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     description: str | None = Field(default=None, max_length=1000)
 
 
 class FamilyPriceUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     total_price_kzt: int = Field(gt=0, le=1_000_000)
 
 
 class FamilyPaymentDayUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     payment_day: int = Field(ge=1, le=31)
     next_payment_date: date
 
@@ -91,19 +100,47 @@ class FamilyPaymentDayUpdate(BaseModel):
 
 
 class FamilyVisibilityUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     is_search_visible: bool
 
 
+class FamilyPaymentRequisiteUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    bank: PaymentBank | None = None
+    phone: str = Field(min_length=6, max_length=32)
+    recipient_name: str | None = Field(default=None, max_length=40)
+
+
 class PrepaymentPeriodsCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     periods: int = Field(ge=1, le=12)
 
 
 class FamilyMemberRemovalCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     reason: FamilyMemberRemovalReason
 
 
 class FamilyCloseCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     closes_on: date
+
+    @field_validator("closes_on")
+    @classmethod
+    def validate_closes_on(cls, value: date) -> date:
+        from subsmarket.core.database import kz_today
+
+        today = kz_today()
+        if value < today:
+            raise ValueError("CLOSES_ON_IN_PAST")
+        if (value - today).days > 366:
+            raise ValueError("CLOSES_ON_TOO_FAR")
+        return value
 
 
 class PublicOwner(BaseModel):
@@ -141,7 +178,35 @@ class FamilyOut(BaseModel):
     is_search_visible: bool
     closing_started_at: datetime | None = None
     closes_at: datetime | None = None
+    payment_proof_verified_at: datetime | None = None
+    payment_verified: bool = False
+    price_updated_at: datetime | None = None
     created_at: datetime
+
+
+class PaymentProofUploadCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    content_base64: str = Field(min_length=16, max_length=7_500_000)
+    content_type: Literal["image/png", "image/jpeg", "image/webp"]
+
+
+class PaymentProofOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    family_id: uuid.UUID | None = None
+    content_type: str
+    file_size: int
+    status: str
+    created_at: datetime
+
+
+class FamilyModerationCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    decision: Literal["approve", "reject"]
+    reason: str | None = Field(default=None, max_length=500)
 
 
 class FamilyInviteOut(BaseModel):
@@ -194,6 +259,8 @@ class FamilyRequestOut(BaseModel):
 
 
 class FamilyRequestCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     join_contact: str | None = Field(default=None, max_length=120)
     rules_confirmed: bool = False
 
@@ -300,10 +367,14 @@ class FamilyChatOut(BaseModel):
 
 
 class FamilyChatKindUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     kind: FamilyChatKind
 
 
 class FamilyChatWhatsappUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     url: str = Field(min_length=10, max_length=200)
 
 

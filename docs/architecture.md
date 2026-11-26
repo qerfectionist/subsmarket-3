@@ -167,22 +167,21 @@ SubsMarket в этом движке является витриной, прин�
 Отвечает за:
 
 - Telegram-аутентификацию;
-- обязательный username;
-- минимальный профиль;
+- обязательный username и публичный псевдоним (`public_name_pool`);
+- публичный профиль (`public_name`, `bio`) и статус `is_trusted_organizer`;
+- оценки по завершённым сделкам (`UserRating`, `1–5` звёзд);
 - ограничения пользователя.
 
 Не хранит телефон пользователя.
 
 ### Catalog
 
-Отвечает за справочники:
+Отвечает за справочник Family Engine:
 
-- сервисы семейных подписок;
-- тарифы операторов;
-- категории аккаунтов;
-- мобильные операторы для гигабайтов.
+- сервисы семейных подписок (`FamilyService`, `family_type=subscription`);
+- семейные тарифы мобильных операторов (`family_type=tariff`).
 
-Каталоги разных движков не смешиваются в одной универсальной записи.
+Справочники маркетплейса (`MarketplaceOperator`, `MarketplaceAccountService`, `account_catalog.py`, `operator_catalog.py`) живут в модуле `marketplace/`, отдельно от `catalog/`.
 
 ### Families
 
@@ -194,17 +193,17 @@ SubsMarket в этом движке является витриной, прин�
 
 Реализованные вертикали:
 
-- `MarketplaceOperator` - проверенный справочник операторов;
-- `MarketplaceListing` - оператор, цена за 1 ГБ и срок публикации;
-- `MarketplaceListingRequest` - выбранный покупателем объем со снимком цены.
-- `MarketplaceAccountService` - справочник сервисов аккаунтов;
-- `MarketplaceAccountListing` - название предложения, цена и срок 30 дней;
-- `MarketplaceAccountRequest` - заявка со снимком сервиса, названия и цены.
+- `MarketplaceOperator` - проверенный справочник операторов (`operator_catalog.py`);
+- `MarketplaceListing` - ГБ (`sale_mode = per_gb | bundle`, `price_per_gb_kzt`, `bundle_price_kzt`, `max_gb`, `views_count`, срок 7 дней);
+- `MarketplaceListingView` и `MarketplaceListingRequest`;
+- `MarketplaceAccountService` - справочник 26 сервисов аккаунтов (`account_catalog.py`);
+- `MarketplaceAccountListing` - `plan_code`, `period_months`, `delivery`, `price_kzt`, `views_count`, срок 30 дней;
+- `MarketplaceAccountListingView` и `MarketplaceAccountRequest`.
 
-Тип объявления определяет дополнительные данные:
+Тип объявления определяет структуру данных:
 
-- для аккаунта: сервис, описание, срок доступа, цена;
-- для гигабайтов: оператор, цена за 1 ГБ и описание.
+- для аккаунта: `service`, `plan_code`, `period_months` (`1/3/6/12`), `delivery`, `price_kzt` (без свободного текста);
+- для гигабайтов: `operator`, `sale_mode` (`per_gb` | `bundle`), `price_per_gb_kzt` / `bundle_price_kzt`, `max_gb` и описание.
 
 Таблица `marketplace_listings` сознательно ограничена
 `listing_type=mobile_data`. Аккаунты хранятся в отдельных таблицах, поэтому
@@ -223,17 +222,15 @@ SubsMarket в этом движке является витриной, прин�
 
 ### Audit
 
-В первом этапе хранит критичные события Family Engine.
+Хранит `FamilyAuditLog` для критичных событий Family Engine.
 
-Позже может хранить историю публикации и изменения объявлений Marketplace,
-но не должен превращаться в общую бизнес-сущность.
+Позже может расширяться аудитом объявлений Marketplace, не превращаясь в общую бизнес-сущность.
 
-### Trust
+### Trust и модерация
 
-Будущий модуль рейтинга, отзывов и жалоб.
-
-Он может получать подтвержденные события из обоих движков, но не входит в
-первый MVP.
+- Базовый слой доверия уже работает в `identity/`: `PublicProfileOut`, завершённые сделки и оценки `UserRating` (`family_member`, `marketplace_gb`, `marketplace_account`).
+- Годовая верификация (`FamilyPaymentProof`, `is_trusted_organizer`) и модерация через `bot/` и `families/moderation.py` уже реализованы.
+- Отдельная система жалоб, штрафов и арбитражных споров остаётся следующим этапом развития модуля Trust.
 
 ## Структура backend
 
@@ -241,14 +238,17 @@ SubsMarket в этом движке является витриной, прин�
 backend/
   src/
     subsmarket/
-      core/           # config, database, datetime, idempotency, money, rate_limit, security
-      identity/       # telegram auth, users, models, api
-      catalog/        # services catalog, categories, models, api
-      families/       # family engine: creation, requests, members, payments, audit, models, api/
-      marketplace/    # listings, operators, requests for GB and accounts, models, api/
+      core/           # config, database, idempotency, models, observability, rate_limit*, security_headers
+      identity/       # telegram auth, dependencies, avatars, models, profile, schemas, service, api
+      catalog/        # family services catalog (FamilyService), models, schemas, service, api
+      families/       # _internal, access_issues, audit, calendar, chat, creation, crypto, invites,
+                      # join_contact, members, moderation, pagination, payments, queries, requests, schemas, service, api/
+      marketplace/    # listings, operators, operator_catalog, rules, queries, requests, views, jobs, owners, schemas, service, api;
+                      # accounts: account_catalog, account_listings, account_queries, account_requests, account_models, account_schemas, account_service, account_api
       notifications/  # telegram dispatch, queues, models
       jobs/           # background scheduler, lifecycle jobs, monitoring, api
-      bot/            # telegram webhook, entrypoint, set_webhook
+      bot/            # telegram webhook, group FamilyChat connect, yearly moderation, /verify, telegram_api
+      mcp/            # MCP tools server
       ops/            # health, metrics, smoke tests
       dev/            # seeders, demo flows, testing endpoints
 ```

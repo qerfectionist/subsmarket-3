@@ -20,6 +20,7 @@ from subsmarket.marketplace.account_models import (
 from subsmarket.marketplace.models import (
     MarketplaceListing,
     MarketplaceListingRequest,
+    MarketplaceListingView,
     MarketplaceOperator,
 )
 from subsmarket.marketplace.operators import operator_is_open, operator_open_clause
@@ -39,6 +40,7 @@ from subsmarket.marketplace.schemas import (
     MarketplacePriceInsightOut,
 )
 from subsmarket.marketplace.time import as_utc
+from subsmarket.marketplace.views import record_unique_listing_view
 
 ListingSort = Literal["recent", "price_asc", "price_desc"]
 RequestRole = Literal["buyer", "seller"]
@@ -70,6 +72,13 @@ def get_listing_view(
         and (listing.status != "active" or as_utc(listing.expires_at) <= now)
     ):
         raise HTTPException(status_code=404, detail="MARKETPLACE_LISTING_NOT_FOUND")
+    record_unique_listing_view(
+        db,
+        listing=listing,
+        listing_model=MarketplaceListing,
+        view_model=MarketplaceListingView,
+        viewer_user_id=user.id,
+    )
     return to_listing_out(listing, user.id)
 
 
@@ -348,11 +357,16 @@ def to_listing_out(listing: MarketplaceListing, user_id: UUID) -> MarketplaceLis
         listing_type="mobile_data",
         operator=MarketplaceOperatorOut.model_validate(listing.operator),
         owner=to_marketplace_listing_owner(listing.seller),
+        sale_mode=listing.sale_mode,
         price_per_gb_kzt=listing.price_per_gb_kzt,
+        bundle_price_kzt=listing.bundle_price_kzt,
         max_gb=listing.max_gb,
         description=listing.description,
         status=listing.status,
         is_owner=listing.seller_user_id == user_id,
+        views_count=(
+            listing.views_count if listing.seller_user_id == user_id else 0
+        ),
         can_renew=can_renew,
         renew_available_at=renew_available_at,
         expires_at=listing.expires_at,

@@ -43,7 +43,13 @@ def _verify_init_data(init_data: str, bot_token: str) -> dict[str, str]:
             status_code=401,
             detail="TELEGRAM_INIT_DATA_AUTH_DATE_INVALID",
         ) from exc
-    if datetime.now(UTC) - auth_date > MAX_INIT_DATA_AGE:
+    now = datetime.now(UTC)
+    if auth_date > now + timedelta(minutes=5):
+        raise HTTPException(
+            status_code=401,
+            detail="TELEGRAM_INIT_DATA_AUTH_DATE_FUTURE",
+        )
+    if now - auth_date > MAX_INIT_DATA_AGE:
         raise HTTPException(status_code=401, detail="TELEGRAM_INIT_DATA_EXPIRED")
 
     return values

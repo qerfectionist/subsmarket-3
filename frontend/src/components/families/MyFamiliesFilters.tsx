@@ -28,6 +28,72 @@ export const myFamilyRoleFilterOptions: readonly {
 
 export type MyFamilyFilter = "all" | "tariff" | "subscription";
 
+export type CalendarFlowFilter = "all" | "expense" | "income";
+
+export const calendarFlowFilterOptions: readonly {
+  value: CalendarFlowFilter;
+  label: string;
+  icon: SystemSymbolName;
+}[] = [
+  { value: "all", label: "Все", icon: "round-sort-vertical" },
+  { value: "expense", label: "Траты", icon: "chevron.up" },
+  { value: "income", label: "Сборы", icon: "crown" }
+];
+
+export function CalendarFlowChip({
+  value,
+  onChange
+}: {
+  value: CalendarFlowFilter;
+  onChange: (value: CalendarFlowFilter) => void;
+}) {
+  const activeIndex = calendarFlowFilterOptions.findIndex((option) => option.value === value);
+  const activeOption = calendarFlowFilterOptions[activeIndex >= 0 ? activeIndex : 0];
+
+  return (
+    <button
+      type="button"
+      className={`sm-market-filter-chip${value !== "all" ? " is-active" : ""}`}
+      aria-label={`Поток платежей: ${activeOption.label}. Нажмите для переключения`}
+      data-testid="my-calendar-flow-chip"
+      onClick={() => {
+        triggerTelegramImpact("light");
+        onChange(
+          calendarFlowFilterOptions[(activeIndex + 1) % calendarFlowFilterOptions.length].value
+        );
+      }}
+    >
+      <SystemSymbol name={activeOption.icon} size={14} />
+      <span>{activeOption.label}</span>
+    </button>
+  );
+}
+
+export function CalendarNearestChip({
+  isAwayFromNearest,
+  onJumpNearest
+}: {
+  isAwayFromNearest: boolean;
+  onJumpNearest: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`sm-market-filter-chip${isAwayFromNearest ? " is-active" : ""}`}
+      aria-label="Вернуться к ближайшему платежу"
+      data-testid="my-calendar-nearest-chip"
+      disabled={!isAwayFromNearest}
+      onClick={() => {
+        triggerTelegramImpact("light");
+        onJumpNearest();
+      }}
+    >
+      <SystemSymbol name="calendar.mark" size={14} />
+      <span>Ближайший</span>
+    </button>
+  );
+}
+
 export const myFamilyFilterOptions: readonly { value: MyFamilyFilter; label: string }[] = [
   { value: "all", label: "Все" },
   { value: "tariff", label: "Тарифы" },
@@ -96,13 +162,21 @@ export function MyScreenContextAction({
   isCalendarOpen,
   onToggleCalendar,
   isHistoryOpen,
-  onToggleHistory
+  onToggleHistory,
+  isArchiveOpen = false,
+  onToggleArchive,
+  hasEvents = false,
+  hasUnreadArchive = false
 }: {
   scope: MyProductScope;
   isCalendarOpen: boolean;
   onToggleCalendar: () => void;
   isHistoryOpen: boolean;
   onToggleHistory: () => void;
+  isArchiveOpen?: boolean;
+  onToggleArchive?: () => void;
+  hasEvents?: boolean;
+  hasUnreadArchive?: boolean;
 }) {
   if (scope === "families") {
     return (
@@ -120,25 +194,47 @@ export function MyScreenContextAction({
         }}
       >
         <SystemSymbol name="calendar" size={24} />
+        {hasEvents ? <span className="context-action-dot" aria-hidden="true" /> : null}
       </button>
     );
   }
 
   return (
-    <button
-      type="button"
-      className={`my-screen-context-action${isHistoryOpen ? " is-active" : ""}`}
-      aria-expanded={isHistoryOpen}
-      aria-controls={scope === "accounts" ? "my-account-orders" : "my-gigabytes-orders"}
-      aria-label="История"
-      title="История заказов"
-      data-testid={scope === "accounts" ? "my-accounts-orders-trigger" : "my-gigabytes-orders-trigger"}
-      onClick={() => {
-        triggerTelegramImpact("light");
-        onToggleHistory();
-      }}
-    >
-      <SystemSymbol name="clock" size={24} />
-    </button>
+    <div className="actions-header-actions">
+      <button
+        type="button"
+        className={`my-screen-context-action${isHistoryOpen ? " is-active" : ""}`}
+        aria-expanded={isHistoryOpen}
+        aria-controls={scope === "accounts" ? "my-account-orders" : "my-gigabytes-orders"}
+        aria-label="История"
+        title="История заказов"
+        data-testid={scope === "accounts" ? "my-accounts-orders-trigger" : "my-gigabytes-orders-trigger"}
+        onClick={() => {
+          triggerTelegramImpact("light");
+          onToggleHistory();
+        }}
+      >
+        <SystemSymbol name="clock" size={24} />
+        {hasEvents ? <span className="context-action-dot" aria-hidden="true" /> : null}
+      </button>
+      {onToggleArchive ? (
+        <button
+          type="button"
+          className={`my-screen-context-action${isArchiveOpen ? " is-active" : ""}`}
+          aria-expanded={isArchiveOpen}
+          aria-controls={scope === "accounts" ? "my-account-archive" : "my-gigabytes-archive"}
+          aria-label="Архив"
+          title="Архив объявлений"
+          data-testid={scope === "accounts" ? "my-accounts-archive-trigger" : "my-gigabytes-archive-trigger"}
+          onClick={() => {
+            triggerTelegramImpact("light");
+            onToggleArchive();
+          }}
+        >
+          <SystemSymbol name="archive" size={24} />
+          {hasUnreadArchive ? <span className="context-action-dot" aria-hidden="true" /> : null}
+        </button>
+      ) : null}
+    </div>
   );
 }

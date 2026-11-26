@@ -1,28 +1,40 @@
-import {
-  Button as AppButton,
-  Typography
-} from "../components/ui";
+import { useEffect, useRef, useState } from "react";
+import { Button as AppButton, Typography } from "../components/ui";
 import { SystemSymbol } from "../components/SystemSymbol";
-
-import { ServiceLogo } from "../components/branding";
-import { ListingAuthor } from "../components/ListingAuthor";
-import { Badge, EmptyState, Panel } from "../components/layout";
-import { PanelSkeleton } from "../components/skeleton";
+import { EmptyState, Panel } from "../components/layout";
+import { FamilyDetailsSkeleton } from "../components/skeleton";
 import { RequisiteBox } from "../components/RequisiteBox";
 import { JoinRequestForm } from "../components/families/JoinRequestForm";
-import { familyTitle, formatDate, formatDateTime, statusText } from "../format";
-import { familyKindLabels, periodLabels } from "../labels";
+import {
+  FamilySubscriptionCard,
+  FamilyActionInbox,
+  FamilyOnboardingTracker,
+  FamilyMembersList,
+  FamilyHistoryDrawer,
+  FamilySettingsDrawer,
+  FamilyEditScreen,
+  FamilyManageSection
+} from "../components/families";
+import { FamilyPaymentSection } from "../components/families/FamilyPaymentSection";
 import type {
   FamilyAuditLog,
   FamilyInvite,
   FamilyMember,
+  FamilyMemberRemovalReason,
   FamilyPayment,
   FamilyRequest,
   FamilyRequestCreate,
   FamilyView,
+  OwnerFamilyDetails,
   PaymentRequisite
 } from "../types";
-import { openTelegramUser } from "../telegram";
+import {
+  canUseTelegramMainButton,
+  hideTelegramMainButton,
+  openTelegramUser,
+  setTelegramMainButton
+} from "../telegram";
+import { useEventIndicator } from "../hooks/useEventIndicator";
 
 export function FamilyDetailsScreen({
   view,
@@ -30,6 +42,9 @@ export function FamilyDetailsScreen({
   busy,
   isLoading,
   loadError,
+  ownerDetails,
+  auditLogs,
+  invite,
   onBack,
   onRefresh,
   onCreateRequest,
@@ -38,13 +53,31 @@ export function FamilyDetailsScreen({
   onGetRequisite,
   onReportPayment,
   onCancelPaymentReport,
-  auditLogs,
-  invite,
   onCreateInvite,
   onRotateInvite,
   onDisableInvite,
   onUpdateVisibility,
-  onConfirmAvailability
+  onConfirmAvailability,
+  onApproveRequest,
+  onRejectRequest,
+  onNavigateToActions,
+  onLoadOwnerDetails,
+  onUpdateDescription,
+  onUpdatePrice,
+  onUpdatePaymentDay,
+  onCloseFamily,
+  onAccessProvided,
+  onRemindAccess,
+  onCancelBeforeAccess,
+  onRemoveMember,
+  onConfirmPayment,
+  onNotReceived,
+  onRecordPrepayment,
+  onAcknowledgeClosing,
+  onLeaveFamily,
+  onCreatePrepayment,
+  onClosingChange,
+  onOpenProfile
 }: {
   view: FamilyView | null;
   requisite: PaymentRequisite | null;
@@ -53,6 +86,7 @@ export function FamilyDetailsScreen({
   busy: string | null;
   isLoading?: boolean;
   loadError?: boolean;
+  ownerDetails?: OwnerFamilyDetails | null;
   onBack: () => void;
   onRefresh: () => void;
   onCreateRequest: (familyId: string, body: FamilyRequestCreate) => void;
@@ -66,24 +100,141 @@ export function FamilyDetailsScreen({
   onDisableInvite: (familyId: string) => void;
   onUpdateVisibility: (familyId: string, isSearchVisible: boolean) => void;
   onConfirmAvailability: (familyId: string) => void;
+  onApproveRequest?: (requestId: string) => void;
+  onRejectRequest?: (requestId: string) => void;
+  onNavigateToActions?: () => void;
+  onLoadOwnerDetails?: (familyId: string) => void;
+  onUpdateDescription?: (familyId: string, description: string | null) => void;
+  onUpdatePrice?: (familyId: string, totalPriceKzt: number) => void;
+  onUpdatePaymentDay?: (familyId: string, paymentDay: number, nextPaymentDate: string) => void;
+  onCloseFamily?: (familyId: string, closesOn: string) => void;
+  onAccessProvided?: (familyId: string, member: FamilyMember) => Promise<unknown>;
+  onRemindAccess?: (familyId: string, member: FamilyMember) => Promise<unknown>;
+  onCancelBeforeAccess?: (familyId: string, member: FamilyMember) => Promise<unknown>;
+  onRemoveMember?: (familyId: string, member: FamilyMember, reason: FamilyMemberRemovalReason) => Promise<unknown>;
+  onConfirmPayment?: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
+  onNotReceived?: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
+  onRecordPrepayment?: (familyId: string, member: FamilyMember, periods: number) => Promise<unknown>;
+  onAcknowledgeClosing?: (familyId: string) => void;
+  onLeaveFamily?: (memberId: string) => void;
+  onCreatePrepayment?: (memberId: string) => void;
+  onClosingChange?: (closing: boolean) => void;
+  onOpenProfile?: (publicName: string) => void;
 }) {
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+
+  const familyId = view?.family?.id;
+  const latestHistorySig =
+    auditLogs.length > 0 ? (auditLogs[0].id || auditLogs[0].created_at) : null;
+  const { hasUnread: hasUnreadHistory, markSeen: markHistorySeen } =
+    useEventIndicator(
+      `subsmarket_history_seen_${familyId ?? ""}`,
+      latestHistorySig
+    );
+
+  const handleBack = () => {
+    if (isClosing) return;
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    setIsClosing(true);
+    onClosingChange?.(true);
+    if (reducedMotion) {
+      onBack();
+      return;
+    }
+    setTimeout(() => {
+      onBack();
+    }, 175);
+  };
+
+  const initialMembership = view?.my_membership;
+  const isOwner = initialMembership?.role === "owner";
+  const isMember = Boolean(initialMembership && !isOwner);
+  const serviceName = view?.family?.service_name;
+  const ownerUsername = view?.owner_username;
+  const inviteCode = invite?.code;
+  const membershipId = initialMembership?.id;
+  const membershipStatus = initialMembership?.status;
+  const loadedOwnerIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!isOwner || !familyId || !onLoadOwnerDetails) return;
+    if (ownerDetails || loadedOwnerIdRef.current === familyId) return;
+    loadedOwnerIdRef.current = familyId;
+    onLoadOwnerDetails(familyId);
+  }, [isOwner, familyId, ownerDetails, onLoadOwnerDetails]);
+
+  // Setup Telegram MainButton (all hooks must precede early returns)
+  useEffect(() => {
+    if (!canUseTelegramMainButton()) return;
+    if (editing) return;
+
+    if (isOwner && inviteCode) {
+      return setTelegramMainButton(`Поделиться инвайт-кодом ${inviteCode}`, () => {
+        void copyInviteCode(inviteCode);
+      });
+    }
+
+    if (membershipStatus === "awaiting_confirmation" && membershipId) {
+      return setTelegramMainButton("Всё работает (Подтвердить доступ)", () => {
+        onConfirmAccess(membershipId);
+      });
+    }
+
+    if (isMember && ownerUsername && serviceName) {
+      return setTelegramMainButton("Написать владельцу в Telegram", () => {
+        openTelegramUser(
+          ownerUsername,
+          `Здравствуйте! Я участник вашей семьи ${serviceName} в SubsMarket.`
+        );
+      });
+    }
+
+    hideTelegramMainButton();
+    return () => hideTelegramMainButton();
+  }, [editing, isOwner, isMember, membershipStatus, membershipId, inviteCode, ownerUsername, serviceName, onConfirmAccess]);
+
   if (loadError) {
-    return <Panel title="Семья">
-      <div className="ui-feedback ui-feedback-error" role="alert">
-        <strong>Не удалось открыть семью</strong>
-        <p>Проверьте соединение и повторите загрузку.</p>
-        <AppButton variant="secondary" onClick={onRefresh}>Повторить</AppButton>
-        <AppButton variant="tertiary" onClick={onBack}>Назад</AppButton>
-      </div>
-    </Panel>;
-  }
-  if (isLoading && !view) {
     return (
-      <Panel title="Семья" description="Загружаем данные семьи…">
-        <PanelSkeleton lines={4} />
+      <Panel title="Семья">
+        <div className="ui-feedback ui-feedback-error" role="alert">
+          <strong>Не удалось открыть семью</strong>
+          <p>Проверьте соединение и повторите загрузку.</p>
+          <AppButton variant="secondary" onClick={onRefresh}>Повторить</AppButton>
+          <AppButton variant="tertiary" onClick={onBack}>Назад</AppButton>
+        </div>
       </Panel>
     );
   }
+
+  if (isLoading && !view) {
+    return (
+      <div className="family-details-page family-details-container">
+        <header className="family-detail-topbar-modern">
+          <div className="family-topbar-left">
+            <button
+              type="button"
+              className="gb-back"
+              aria-label="Назад"
+              onClick={handleBack}
+            >
+              <SystemSymbol name="chevron.backward" size={20} />
+            </button>
+          </div>
+          <Typography as="h1" variant="heading" level={4} className="family-topbar-title">
+            Семья
+          </Typography>
+          <div className="family-topbar-right" />
+        </header>
+        <FamilyDetailsSkeleton />
+      </div>
+    );
+  }
+
   if (!view) {
     return (
       <Panel
@@ -103,343 +254,269 @@ export function FamilyDetailsScreen({
   }
 
   const { family, my_membership: membership, my_request: request } = view;
-  const viewerState = membership ? "member" : request ? "request" : "public";
+  const isGuest = !membership && !request && view.can_request;
+
+  // Requests and Members for the family
+  const pendingRequests = ownerDetails?.requests ?? [];
+  const familyMembers = ownerDetails?.members ?? (membership ? [membership] : []);
+  const ownerName = view.owner_username || family.owner?.avatar_name || family.owner?.first_name || "owner";
+
+  if (isOwner && editing) {
+    return (
+      <FamilyEditScreen
+        family={family}
+        requisite={requisite}
+        ownerMemberId={membership?.id}
+        owner={{ avatar_name: ownerName, photo_url: family.owner?.photo_url ?? null }}
+        onCancel={() => setEditing(false)}
+        onSaved={() => {
+          setEditing(false);
+          onRefresh();
+        }}
+      />
+    );
+  }
+
+  // Requisites visibility rule:
+  // Owner always sees requisites.
+  // Member sees requisites ONLY after access confirmed (Step 4 / active)
+  const showRequisites =
+    Boolean(requisite) &&
+    (isOwner || (isMember && Boolean(membership?.access_confirmed_at)));
 
   return (
-    <div className={`family-details-page family-details-page-${viewerState}`}>
-      <Panel>
-        <header className="family-detail-topbar">
-          <AppButton
+    <div className="family-details-page family-details-container">
+      {/* Modern Top Navigation Bar */}
+      <header className="family-detail-topbar-modern">
+        <div className="family-topbar-left">
+          <button
             type="button"
-            size="icon"
-            variant="tertiary"
-            className="family-detail-icon-button"
+            className="gb-back"
             aria-label="Назад"
-            onClick={onBack}
+            onClick={handleBack}
           >
-            <SystemSymbol name="arrow.left" size={21} />
-          </AppButton>
-          <div className="family-detail-heading">
-            <Typography as="span" variant="label" level={2}>
-              {familyKindLabels[family.family_type]}
-            </Typography>
-            <Typography as="h1" variant="heading" level={4}>
-              Объявление
-            </Typography>
-          </div>
-          <AppButton
-            type="button"
-            size="icon"
-            variant="tertiary"
-            className="family-detail-icon-button"
-            aria-label="Обновить"
-            data-testid="family-detail-refresh-button"
-            onClick={onRefresh}
-          >
-            <SystemSymbol name="arrow.clockwise" size={20} />
-          </AppButton>
-        </header>
+            <SystemSymbol name="chevron.backward" size={20} />
+          </button>
+        </div>
 
-        <FamilyOverview family={family} />
+        <Typography as="h1" variant="heading" level={4} className="family-topbar-title">
+          Семья
+        </Typography>
 
-        {membership?.role === "owner" && (
-          <OwnerInvitePanel
-            family={family}
-            invite={invite}
-            busy={busy}
-            onCreate={onCreateInvite}
-            onRotate={onRotateInvite}
-            onDisable={onDisableInvite}
-            onUpdateVisibility={onUpdateVisibility}
-            onConfirmAvailability={onConfirmAvailability}
-          />
-        )}
-
-        <section className="family-detail-status-section">
-          {membership ? (
-            <StatusBlock
-              title={statusText(membership.status)}
-              text={
-                membership.role === "owner"
-                  ? "Вы владелец этой семьи."
-                  : "Вы участник этой семьи."
-              }
-            />
-          ) : request ? (
-            <StatusBlock
-              title={statusText(request.status)}
-              text={`Заявка создана ${formatDateTime(request.created_at)}.`}
-            />
-          ) : (
-            <StatusBlock
-              title={view.can_request ? "Можно вступить" : family.free_slots <= 0 ? "Свободных мест нет" : "Вступление недоступно"}
-              text={view.can_request ? "Сначала получите доступ, затем оплатите владельцу." : "Посмотрите другие предложения в Маркете."}
-            />
+        <div className="family-topbar-right">
+          {(isOwner || isMember) && (
+            <button
+              type="button"
+              className="history-icon-btn"
+              onClick={() => {
+                markHistorySeen();
+                setHistoryOpen(true);
+              }}
+              aria-label="История семьи"
+              title="История семьи"
+            >
+              <SystemSymbol name="clock" size={20} />
+              {hasUnreadHistory && <span className="history-dot" />}
+            </button>
           )}
-        </section>
 
-        <FamilyFlowSteps
+          {isOwner && (
+            <button
+              type="button"
+              className="settings-icon-btn"
+              data-testid="owner-settings-toggle"
+              aria-label="Настройки семьи"
+              aria-expanded={settingsOpen}
+              title="Настройки семьи"
+              onClick={() => setSettingsOpen(true)}
+            >
+              <SystemSymbol name="gear" size={20} />
+            </button>
+          )}
+        </div>
+      </header>
+
+      <div className="family-details-body">
+        {/* 1. Subscription Overview Card */}
+        <FamilySubscriptionCard
+        family={family}
+        invite={invite}
+        isOwner={isOwner}
+        ownerUsername={view.owner_username}
+        rules={view.join?.rules ?? []}
+        busy={busy}
+        onRotateInvite={onRotateInvite}
+        onUpdateVisibility={onUpdateVisibility}
+        onCopyInvite={copyInviteCode}
+        onOpenProfile={onOpenProfile}
+        onOpenOwnerChat={() => {
+          if (view.owner_username) {
+            openTelegramUser(
+              view.owner_username,
+              `Здравствуйте, я участник вашей семьи ${family.service_name} в SubsMarket.`
+            );
+          }
+        }}
+      />
+
+      {/* 2A. Owner Action Inbox (shown only to Owner when requests exist) */}
+      {isOwner && onApproveRequest && onRejectRequest && (
+        <FamilyActionInbox
+          requests={pendingRequests}
+          busy={busy}
+          onApprove={onApproveRequest}
+          onReject={onRejectRequest}
+          onNavigateToActions={onNavigateToActions}
+        />
+      )}
+
+      {/* 2B. Member Onboarding Tracker (never shown to Owner!) */}
+      {!isOwner && (membership || request) && (
+        <FamilyOnboardingTracker
           membership={membership}
           request={request}
           payments={view.my_payments}
-          canRequest={view.can_request}
+          busy={busy}
+          ownerUsername={view.owner_username}
+          onConfirmAccess={onConfirmAccess}
+          onReportAccessIssue={onReportAccessIssue}
+          onOpenOwnerChat={() => {
+            if (view.owner_username) {
+              openTelegramUser(
+                view.owner_username,
+                `Здравствуйте, я участник вашей семьи ${family.service_name} в SubsMarket.`
+              );
+            }
+          }}
         />
+      )}
 
-        {!membership && !request && view.can_request && (
-          <section className="family-detail-join" aria-label="Заявка в семью">
-            <JoinRequestForm
-              join={view.join}
-              busy={busy !== null}
-              onSubmit={(body) => onCreateRequest(family.id, body)}
-            />
-          </section>
-        )}
-
-        <section className="family-detail-actions">
-          <div className="workspace-actions">
-          {membership?.status === "awaiting_confirmation" && (
-            <>
-              <AppButton
-                type="button"
-                data-testid="detail-confirm-access-button"
-                disabled={busy !== null}
-                onClick={() => onConfirmAccess(membership.id)}
-              >
-                Всё работает
-              </AppButton>
-              <AppButton
-                type="button"
-                variant="secondary"
-                data-testid="detail-access-issue-button"
-                disabled={busy !== null}
-                onClick={() => onReportAccessIssue(membership.id)}
-              >
-                Не работает
-              </AppButton>
-            </>
-          )}
-          {membership?.access_confirmed_at && (
-            <AppButton
-              type="button"
-              variant="secondary"
-              data-testid="detail-show-requisite-button"
-              disabled={busy !== null}
-              onClick={() => onGetRequisite(membership.id)}
-            >
-              Показать реквизиты
-            </AppButton>
-          )}
-          {view.owner_username && membership?.role !== "owner" && (
-            <AppButton
-              type="button"
-              variant="secondary"
-              data-testid="owner-chat-button"
-              onClick={() =>
-                openTelegramUser(
-                  view.owner_username!,
-                  `Здравствуйте, я оставил заявку в вашу семью ${familyTitle(family)} в SubsMarket.`
-                )
-              }
-            >
-              Написать владельцу
-            </AppButton>
-          )}
-          {!view.can_request && !membership && request && (
-            <Badge>{statusText(request.status)}</Badge>
-          )}
-          </div>
-        </section>
-
-        {requisite && <RequisiteBox requisite={requisite} />}
-
-        {membership && (
-          <FamilyPaymentActions
-            payments={view.my_payments}
-            onReportPayment={onReportPayment}
-            onCancelPaymentReport={onCancelPaymentReport}
+      {/* 2C. Public Guest Join Request Form */}
+      {isGuest && (
+        <section className="family-detail-join" aria-label="Заявка в семью">
+          <JoinRequestForm
+            busy={busy !== null}
+            onSubmit={(body) => onCreateRequest(family.id, body)}
           />
-        )}
+        </section>
+      )}
 
-        {membership && <FamilyAuditTimeline logs={auditLogs} />}
-      </Panel>
-    </div>
-  );
-}
-
-function FamilyOverview({ family }: { family: FamilyView["family"] }) {
-  return (
-    <article className="family-overview-card" data-testid="family-card">
-      <div className="family-overview-head">
-        <ServiceLogo
-          serviceSlug={family.service_slug}
+      {/* 3. Family Members List (only visible to members and owner of this family) */}
+      {(isOwner || isMember) && (
+        <FamilyMembersList
+          members={familyMembers}
+          ownerName={ownerName}
+          ownerPublicName={family.owner?.avatar_name}
+          ownerPhotoUrl={family.owner?.photo_url}
+          isOwner={isOwner}
+          freeSlots={family.free_slots}
+          maxMembers={family.max_members}
+          inviteCode={invite?.code}
           serviceName={family.service_name}
-          familyType={family.family_type}
-          size={46}
+          busy={busy !== null}
+          onCopyInvite={copyInviteCode}
+          onCreateInvite={() => onCreateInvite(family.id)}
+          onRotateInvite={() => onRotateInvite(family.id)}
+          onOpenProfile={onOpenProfile}
+          onOpenChat={(username) => {
+            openTelegramUser(
+              username,
+              `Здравствуйте, я участник вашей семьи ${family.service_name} в SubsMarket.`
+            );
+          }}
         />
-        <div className="family-overview-title">
-          <Typography as="h2" variant="subtitle" level={1}>
-            {familyTitle(family)}
-          </Typography>
-          <div className="family-overview-badges">
-            <Badge>{statusText(family.status)}</Badge>
-            <span>{periodLabels[family.period]}</span>
-          </div>
-        </div>
+      )}
+
+      {/* 4. Kaspi Gold Requisites (Hidden during steps 1-3 for members) */}
+      {showRequisites && requisite && <RequisiteBox requisite={requisite} />}
+
+      {/* 5. Payments list */}
+      {membership && (
+        <FamilyPaymentSection
+          payments={view.my_payments}
+          onReportPayment={onReportPayment}
+          onCancelPaymentReport={onCancelPaymentReport}
+        />
+      )}
+
+      {/* 6. Owner Management & Member Actions */}
+      <FamilyManageSection
+        family={family}
+        membership={membership}
+        invite={invite}
+        ownerDetails={ownerDetails ?? null}
+        hasRequisite={Boolean(requisite)}
+        busy={busy}
+        onLoadOwnerDetails={onLoadOwnerDetails}
+        onCreateInvite={onCreateInvite}
+        onRotateInvite={onRotateInvite}
+        onDisableInvite={onDisableInvite}
+        onUpdateDescription={onUpdateDescription}
+        onUpdatePrice={onUpdatePrice}
+        onUpdatePaymentDay={onUpdatePaymentDay}
+        onCloseFamily={onCloseFamily}
+        onConfirmAvailability={onConfirmAvailability}
+        onApproveRequest={
+          onApproveRequest
+            ? (_familyId, req: FamilyRequest) => Promise.resolve(onApproveRequest(req.id))
+            : undefined
+        }
+        onRejectRequest={
+          onRejectRequest
+            ? (_familyId, req: FamilyRequest) => Promise.resolve(onRejectRequest(req.id))
+            : undefined
+        }
+        onAccessProvided={onAccessProvided}
+        onRemindAccess={onRemindAccess}
+        onCancelBeforeAccess={onCancelBeforeAccess}
+        onRemoveMember={onRemoveMember}
+        onConfirmPayment={onConfirmPayment}
+        onNotReceived={onNotReceived}
+        onRecordPrepayment={onRecordPrepayment}
+        onGetRequisite={onGetRequisite}
+        onAcknowledgeClosing={onAcknowledgeClosing}
+        onLeaveFamily={onLeaveFamily}
+        onCreatePrepayment={onCreatePrepayment}
+      />
       </div>
 
-      <section className="detail-grid family-overview-metrics" aria-label="Основные условия">
-        <DetailItem
-          label="Доля"
-          value={`${family.member_share_kzt.toLocaleString("ru-KZ")} ₸`}
+      {/* 5. History Drawer (Lightyear Style Timeline) */}
+      <FamilyHistoryDrawer
+        isOpen={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        logs={auditLogs}
+        serviceSlug={family.service_slug}
+        serviceName={family.service_name}
+        familyType={family.family_type}
+      />
+
+      {/* 6. Owner Settings Bottom Sheet */}
+      {isOwner && (
+        <FamilySettingsDrawer
+          isOpen={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          family={family}
+          invite={invite}
+          requisite={requisite}
+          ownerMemberId={membership?.id}
+          busy={busy}
+          onConfirmAvailability={onConfirmAvailability}
+          onUpdateVisibility={onUpdateVisibility}
+          onRotateInvite={onRotateInvite}
+          onCreateInvite={onCreateInvite}
+          onDisableInvite={onDisableInvite}
+          onCopyInvite={copyInviteCode}
+          onUpdateDescription={onUpdateDescription}
+          onUpdatePrice={onUpdatePrice}
+          onUpdatePaymentDay={onUpdatePaymentDay}
+          onCloseFamily={onCloseFamily}
+          onEdit={() => {
+            setSettingsOpen(false);
+            setEditing(true);
+          }}
         />
-        <DetailItem
-          label="Свободно"
-          value={`${family.free_slots} из ${family.max_members}`}
-        />
-        <DetailItem
-          label="Общая цена"
-          value={`${family.total_price_kzt.toLocaleString("ru-KZ")} ₸`}
-        />
-      </section>
-
-      <dl className="family-overview-facts">
-        <div>
-          <dt>Оплата</dt>
-          <dd>{family.payment_day} числа</dd>
-        </div>
-        <div>
-          <dt>Следующая оплата</dt>
-          <dd>{formatDate(family.next_payment_date)}</dd>
-        </div>
-        <div>
-          <dt>Владелец</dt>
-          <dd><ListingAuthor owner={family.owner} /></dd>
-        </div>
-      </dl>
-
-      <div className="family-overview-copy">
-        <Typography as="p" variant="body" level={3}>
-          {family.description || "Описание пока не добавлено."}
-        </Typography>
-        {family.owner_rules ? (
-          <Typography as="p" variant="body" level={3}>
-            {family.owner_rules}
-          </Typography>
-        ) : null}
-      </div>
-    </article>
-  );
-}
-
-function OwnerInvitePanel({
-  family,
-  invite,
-  busy,
-  onCreate,
-  onRotate,
-  onDisable,
-  onUpdateVisibility,
-  onConfirmAvailability
-}: {
-  family: FamilyView["family"];
-  invite: FamilyInvite | null;
-  busy: string | null;
-  onCreate: (familyId: string) => void;
-  onRotate: (familyId: string) => void;
-  onDisable: (familyId: string) => void;
-  onUpdateVisibility: (familyId: string, isSearchVisible: boolean) => void;
-  onConfirmAvailability: (familyId: string) => void;
-}) {
-  const editable = ["active", "full"].includes(family.status);
-  const formattedCode = invite
-    ? invite.code.length === 6
-      ? `${invite.code.slice(0, 3)} ${invite.code.slice(3)}`
-      : `${invite.code.slice(0, 4)} ${invite.code.slice(4)}`
-    : null;
-
-  return (
-    <section className="invite-owner-card">
-      <div>
-        <Typography as="span" variant="body" level={4} className="muted">
-          Код приглашения
-        </Typography>
-        <Typography as="strong" variant="subtitle" level={2} data-testid="owner-invite-code">
-          {formattedCode ?? "Код ещё не создан"}
-        </Typography>
-        <Typography as="p" variant="body" level={3} className="muted">
-          По коду человек увидит карточку и отправит обычную заявку.
-        </Typography>
-        <Typography as="p" variant="body" level={3} className="muted">
-          Последнее подтверждение:{" "}
-          {family.availability_confirmed_at
-            ? formatDateTime(family.availability_confirmed_at)
-            : "нет данных"}
-        </Typography>
-      </div>
-      <div className="row-actions">
-        {!invite ? (
-          <AppButton
-            type="button"
-            data-testid="create-invite-button"
-            disabled={busy !== null || !editable}
-            onClick={() => onCreate(family.id)}
-          >
-            Создать код
-          </AppButton>
-        ) : (
-          <>
-            <AppButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => void copyInviteCode(invite.code)}
-            >
-              Копировать
-            </AppButton>
-            <AppButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              disabled={busy !== null || !editable}
-              onClick={() => onRotate(family.id)}
-            >
-              Заменить код
-            </AppButton>
-            <AppButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              disabled={busy !== null || !editable}
-              onClick={() => onDisable(family.id)}
-            >
-              Отключить код
-            </AppButton>
-          </>
-        )}
-        <AppButton
-          type="button"
-          variant="secondary"
-          size="sm"
-          data-testid="toggle-family-visibility-button"
-          disabled={busy !== null || !editable}
-          onClick={() =>
-            onUpdateVisibility(family.id, !family.is_search_visible)
-          }
-        >
-          {family.is_search_visible ? "Скрыть из поиска" : "Показывать в поиске"}
-        </AppButton>
-        <AppButton
-          type="button"
-          variant="secondary"
-          size="sm"
-          data-testid="detail-confirm-availability-button"
-          disabled={busy !== null || !editable}
-          onClick={() => onConfirmAvailability(family.id)}
-        >
-          Семья актуальна
-        </AppButton>
-      </div>
-    </section>
+      )}
+    </div>
   );
 }
 
@@ -456,263 +533,4 @@ async function copyInviteCode(code: string) {
   input.select();
   document.execCommand("copy");
   input.remove();
-}
-
-function DetailItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="detail-item">
-      <Typography as="span" variant="body" level={4}>{label}</Typography>
-      <Typography as="strong" variant="subtitle" level={3}>{value}</Typography>
-    </div>
-  );
-}
-
-function StatusBlock({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="status-block">
-      <Typography as="strong" variant="subtitle" level={3}>{title}</Typography>
-      <Typography as="p" variant="body" level={3}>{text}</Typography>
-    </div>
-  );
-}
-
-function FamilyFlowSteps({
-  membership,
-  request,
-  payments,
-  canRequest
-}: {
-  membership: FamilyMember | null;
-  request: FamilyRequest | null;
-  payments: FamilyPayment[];
-  canRequest: boolean;
-}) {
-  const latestPayment = payments[0];
-  const hasRequest = Boolean(request || membership);
-  const hasApproval = Boolean(membership);
-  const hasAccess = Boolean(membership?.access_provided_at);
-  const hasAccessConfirmation = Boolean(membership?.access_confirmed_at);
-  const paymentReported = latestPayment?.status === "payment_reported";
-  const paymentPaid = latestPayment?.status === "paid";
-
-  const steps = [
-    {
-      title: "Заявка",
-      text: canRequest
-        ? "Нажмите кнопку заявки, владелец увидит ваш профиль."
-        : "Заявка уже не требуется или недоступна.",
-      state: hasRequest ? "done" : "active"
-    },
-    {
-      title: "Решение",
-      text: "После заявки владелец пишет вам в Telegram и принимает решение.",
-      state: hasApproval ? "done" : hasRequest ? "active" : "pending"
-    },
-    {
-      title: "Доступ",
-      text: "Деньги переводятся только после фактического доступа к сервису.",
-      state: hasAccessConfirmation ? "done" : hasAccess ? "active" : "pending"
-    },
-    {
-      title: "Оплата",
-      text: paymentReported
-        ? "Вы отметили оплату. Теперь владелец должен подтвердить получение."
-        : "После подтверждения доступа откроются реквизиты владельца.",
-      state: paymentPaid
-        ? "done"
-        : hasAccessConfirmation
-          ? "active"
-          : "pending"
-    }
-  ];
-
-  return (
-    <section className="family-flow-compact" aria-label="Порядок вступления">
-      <div className="flow-steps">
-        {steps.map((step, index) => (
-          <div
-            className={`flow-step flow-step-${step.state}`}
-            key={step.title}
-            title={step.text}
-          >
-            <span aria-hidden>{index + 1}</span>
-            <Typography as="strong" variant="subtitle" level={3}>
-              {step.title}
-            </Typography>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function FamilyPaymentActions({
-  payments,
-  onReportPayment,
-  onCancelPaymentReport
-}: {
-  payments: FamilyPayment[];
-  onReportPayment: (payment: FamilyPayment) => Promise<unknown>;
-  onCancelPaymentReport: (payment: FamilyPayment) => Promise<unknown>;
-}) {
-  if (payments.length === 0) {
-    return null;
-  }
-  return (
-    <section className="detail-section">
-      <Typography as="h3" variant="subtitle" level={2}>Платежи</Typography>
-      {payments.map((payment) => (
-        <div className="list-row" key={payment.id}>
-          <div>
-            <Typography as="strong" variant="subtitle" level={3}>
-              {payment.amount_kzt.toLocaleString("ru-KZ")} ₸ ·{" "}
-              {statusText(payment.status)}
-            </Typography>
-            <Typography as="p" variant="body" level={3}>
-              {paymentKindText(payment.kind)} · {periodLabels[payment.period]} · до{" "}
-              {formatDateTime(payment.due_at)}
-            </Typography>
-            <PaymentTimeline payment={payment} />
-          </div>
-          {(payment.status === "due" || payment.status === "overdue") && (
-            <AppButton
-              type="button"
-              data-testid="detail-report-payment-button"
-              onClick={() => void onReportPayment(payment)}
-            >
-              Оплатил
-            </AppButton>
-          )}
-          {payment.status === "payment_reported" && (
-            <AppButton
-              type="button"
-              variant="secondary"
-              data-testid="detail-cancel-payment-report-button"
-              onClick={() => void onCancelPaymentReport(payment)}
-            >
-              Отменить отметку
-            </AppButton>
-          )}
-        </div>
-      ))}
-    </section>
-  );
-}
-
-function PaymentTimeline({ payment }: { payment: FamilyPayment }) {
-  const steps = [
-    {
-      label: "Реквизиты",
-      date: payment.requisites_opened_at,
-      done: Boolean(payment.requisites_opened_at)
-    },
-    {
-      label: "Участник отметил оплату",
-      date: payment.reported_paid_at,
-      done: Boolean(payment.reported_paid_at)
-    },
-    {
-      label: "Владелец подтвердил",
-      date: payment.confirmed_paid_at,
-      done: Boolean(payment.confirmed_paid_at)
-    }
-  ];
-
-  return (
-    <div className="mini-timeline">
-      {steps.map((step) => (
-        <span
-          className={step.done ? "mini-timeline-step done" : "mini-timeline-step"}
-          key={step.label}
-        >
-          <b />
-          {step.label}
-          {step.date ? ` · ${formatDateTime(step.date)}` : ""}
-        </span>
-      ))}
-      {payment.overdue_at && (
-        <span className="mini-timeline-step overdue">
-          <b />
-          Просрочено · {formatDateTime(payment.overdue_at)}
-        </span>
-      )}
-    </div>
-  );
-}
-
-function FamilyAuditTimeline({ logs }: { logs: FamilyAuditLog[] }) {
-  if (logs.length === 0) {
-    return (
-      <section className="detail-section">
-        <h3>История семьи</h3>
-        <p>История появится после первых действий по семье.</p>
-      </section>
-    );
-  }
-
-  return (
-    <section className="detail-section">
-      <h3>История семьи</h3>
-      <div className="audit-timeline">
-        {logs.slice(0, 12).map((log) => (
-          <div className="audit-event" key={log.id}>
-            <span>{formatDateTime(log.created_at)}</span>
-            <strong>{auditActionText(log.action)}</strong>
-            {(log.old_status || log.new_status) && (
-              <p>
-                {log.old_status ? statusText(log.old_status) : "Новое"} →{" "}
-                {log.new_status ? statusText(log.new_status) : "без статуса"}
-              </p>
-            )}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function paymentKindText(kind: string) {
-  const labels: Record<string, string> = {
-    first: "первый платеж",
-    regular: "регулярный платеж",
-    prepaid: "предоплата"
-  };
-  return labels[kind] ?? kind;
-}
-
-function auditActionText(action: string) {
-  const labels: Record<string, string> = {
-    family_created: "Семья создана",
-    family_request_created: "Заявка отправлена",
-    family_request_cancelled: "Заявка отменена",
-    family_request_approved: "Заявка принята",
-    family_request_rejected: "Заявка отклонена",
-    family_request_expired: "Заявка истекла",
-    family_request_cancelled_family_full: "Заявка закрыта: семья заполнена",
-    family_became_full: "Семья заполнена",
-    family_access_provided: "Владелец выдал доступ",
-    family_access_confirmation_reminded: "Владелец напомнил подтвердить доступ",
-    family_access_confirmation_overdue_reminded: "Доступ ожидает подтверждения больше суток",
-    family_access_confirmed: "Участник подтвердил доступ",
-    first_payment_overdue: "Первый платеж просрочен",
-    family_payment_reported: "Участник отметил оплату",
-    family_payment_report_cancelled: "Участник отменил отметку оплаты",
-    family_payment_confirmed: "Владелец подтвердил оплату",
-    family_payment_not_received: "Владелец отметил, что оплату не получил",
-    family_payment_cancelled: "Будущий платеж отменен",
-    family_prepayment_created: "Участник создал предоплату",
-    family_prepayment_recorded_by_owner: "Владелец отметил предоплату",
-    regular_payment_created: "Создан регулярный платеж",
-    regular_payment_due: "Регулярный платеж к оплате",
-    regular_payment_overdue: "Регулярный платеж просрочен",
-    family_member_cancelled_before_access: "Вступление отменено до доступа",
-    family_member_left: "Участник вышел из семьи",
-    family_description_updated: "Описание семьи обновлено",
-    family_price_updated: "Стоимость семьи обновлена",
-    family_payment_day_updated: "Дата оплаты обновлена",
-    family_closing_started: "Семья закрывается",
-    family_closing_acknowledged: "Участник подтвердил предупреждение о закрытии",
-    family_closed: "Семья закрыта"
-  };
-  return labels[action] ?? action;
 }

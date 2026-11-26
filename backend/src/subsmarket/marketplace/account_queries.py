@@ -19,6 +19,7 @@ from subsmarket.marketplace.account_catalog import (
 )
 from subsmarket.marketplace.account_models import (
     MarketplaceAccountListing,
+    MarketplaceAccountListingView,
     MarketplaceAccountRequest,
     MarketplaceAccountService,
 )
@@ -38,6 +39,7 @@ from subsmarket.marketplace.pagination import (
     encode_cursor,
 )
 from subsmarket.marketplace.time import as_utc
+from subsmarket.marketplace.views import record_unique_listing_view
 
 AccountListingSort = Literal["recent", "price_asc", "price_desc"]
 AccountRequestRole = Literal["buyer", "seller"]
@@ -95,6 +97,13 @@ def get_account_listing_view(
         and (listing.status != "active" or as_utc(listing.expires_at) <= utcnow())
     ):
         raise HTTPException(status_code=404, detail="ACCOUNT_LISTING_NOT_FOUND")
+    record_unique_listing_view(
+        db,
+        listing=listing,
+        listing_model=MarketplaceAccountListing,
+        view_model=MarketplaceAccountListingView,
+        viewer_user_id=user.id,
+    )
     return to_account_listing_out(listing, user.id)
 
 
@@ -256,6 +265,9 @@ def to_account_listing_out(
         delivery=listing.delivery,
         status=listing.status,
         is_owner=listing.seller_user_id == user_id,
+        views_count=(
+            listing.views_count if listing.seller_user_id == user_id else 0
+        ),
         can_renew=can_renew,
         renew_available_at=renew_available_at,
         expires_at=listing.expires_at,

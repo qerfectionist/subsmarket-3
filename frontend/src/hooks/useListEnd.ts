@@ -26,7 +26,11 @@ export function useListEnd(containerRef: RefObject<HTMLElement | null>, rowSelec
     const lastBottom = rows[rows.length - 1].getBoundingClientRect().bottom;
     // 40px button with at least 12px clear above and below it.
     const roomForButton = visibleBottom - lastBottom >= 64;
-    const atEnd = first >= rows.length - 2 && roomForButton;
+    const atScrollBottom =
+      container.scrollHeight - container.clientHeight - container.scrollTop <= 16;
+    const atEnd =
+      (first >= rows.length - 2 || (atScrollBottom && first >= rows.length - 3)) &&
+      roomForButton;
     setReached(atEnd);
     if (!atEnd) return;
     const centre = (lastBottom + visibleBottom) / 2;

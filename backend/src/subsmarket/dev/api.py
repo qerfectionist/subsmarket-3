@@ -1,12 +1,20 @@
 from __future__ import annotations
 
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from subsmarket.core.config import settings
 from subsmarket.core.database import get_db
 from subsmarket.core.rate_limit import reset_rate_limiter
-from subsmarket.dev.cleanup import clean_all_cards, clean_archive, purge_all_test_data
+from subsmarket.dev.cleanup import (
+    clean_all_cards,
+    clean_archive,
+    delete_all_families_dev,
+    delete_family_dev,
+    purge_all_test_data,
+)
 from subsmarket.dev.demo_data import seed_demo_account_orders
 from subsmarket.dev.seed_incoming_cards import reset_and_reseed_all
 
@@ -69,3 +77,22 @@ def reset_and_seed_endpoint(
 ) -> dict[str, int]:
     reset_rate_limiter()
     return reset_and_reseed_all(db)
+
+
+@router.delete("/families/{family_id}")
+def delete_family_dev_endpoint(
+    family_id: UUID,
+    db: Session = Depends(get_db),
+    _: None = Depends(require_development),
+) -> dict[str, int]:
+    reset_rate_limiter()
+    return delete_family_dev(db, family_id)
+
+
+@router.post("/families/delete-all")
+def delete_all_families_dev_endpoint(
+    db: Session = Depends(get_db),
+    _: None = Depends(require_development),
+) -> dict[str, int]:
+    reset_rate_limiter()
+    return delete_all_families_dev(db)

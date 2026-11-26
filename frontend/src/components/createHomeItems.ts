@@ -1,6 +1,7 @@
 import { formatKzt, matchesServiceQuery, servicePopularity } from "./families/createFamilyForm";
 import { matchesServiceSearch } from "./marketplace/accountPlans";
 import type { CreateCategory } from "./CreateCategoryPicker";
+import type { QuickRepeatTarget } from "./CreateQuickRepeatSheet";
 import type {
   AccountListing,
   AccountService,
@@ -16,8 +17,12 @@ export type CreateHomeItem = {
   kind: CreateCategory;
   title: string;
   subtitle: string;
+  /** Compact price/unit hint for the horizontal «Повторить» rail. */
+  shortSubtitle?: string;
   logoSlug: string;
   tariffLogo: boolean;
+  /** Present on repeat items that support the 3-second quick-publish bottom sheet. */
+  quickRepeat?: QuickRepeatTarget;
   open: () => void;
 };
 
@@ -96,7 +101,7 @@ export function searchCreateItems(
   ];
 }
 
-const RECENT_LIMIT = 10;
+const RECENT_LIMIT = 20;
 
 /**
  * What this person created before, newest first, one row per service and kind,
@@ -117,6 +122,7 @@ export function recentCreateItems(
         kind: tariff ? "tariff" : "subscription",
         title: family.service_name,
         subtitle: `${tariff ? "Тариф" : "Подписка"} · ${formatKzt(family.member_share_kzt)} за место`,
+        shortSubtitle: `${formatKzt(family.member_share_kzt)} за место`,
         logoSlug: family.service_slug,
         tariffLogo: tariff,
         open: () => actions.onRepeatFamily(family)
@@ -135,8 +141,10 @@ export function recentCreateItems(
         subtitle: ["Аккаунт", listing.plan_name?.replace(`${listing.service.name} `, ""), formatKzt(listing.price_kzt)]
           .filter(Boolean)
           .join(" · "),
+        shortSubtitle: formatKzt(listing.price_kzt),
         logoSlug: listing.service.slug,
         tariffLogo: false,
+        quickRepeat: { kind: "accounts", listing },
         open: () => actions.onRepeatAccount(listing)
       }
     });
@@ -149,9 +157,17 @@ export function recentCreateItems(
         key: `gigabytes-${listing.operator.slug}`,
         kind: "gigabytes",
         title: listing.operator.name,
-        subtitle: `Гигабайты · ${formatKzt(listing.price_per_gb_kzt)} за ГБ`,
+        subtitle:
+          listing.sale_mode === "bundle" && listing.bundle_price_kzt
+            ? `Гигабайты · ${formatKzt(listing.bundle_price_kzt)} за пакет`
+            : `Гигабайты · ${formatKzt(listing.price_per_gb_kzt)} за ГБ`,
+        shortSubtitle:
+          listing.sale_mode === "bundle" && listing.bundle_price_kzt
+            ? `${formatKzt(listing.bundle_price_kzt)} за пакет`
+            : `${formatKzt(listing.price_per_gb_kzt)} за ГБ`,
         logoSlug: `${listing.operator.slug}-family-tariff`,
         tariffLogo: true,
+        quickRepeat: { kind: "gigabytes", listing },
         open: () => actions.onRepeatGigabytes(listing)
       }
     });

@@ -1580,7 +1580,7 @@ def test_create_family_requires_telegram_username(
                 total_price_kzt=3000,
                 max_members=3,
                 payment_day=15,
-                next_payment_date=date(2026, 11, 15),
+                next_payment_date=date.today() + timedelta(days=30),
                 payment_bank="kaspi",
                 payment_phone="+7 777 111 2233",
             ),

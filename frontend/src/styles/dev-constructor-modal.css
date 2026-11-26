@@ -24,8 +24,8 @@
   width: 100%;
   max-width: 480px;
   max-height: 90vh;
-  background: var(--surface-bg, #1a1a1c);
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  background: var(--app-surface, #1c1c1e);
+  border: 1px solid var(--app-action-banner-border, rgba(255, 255, 255, 0.1));
   border-radius: 20px 20px 0 0;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
   display: flex;
@@ -46,7 +46,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 14px 18px;
-  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-bottom: 1px solid var(--app-action-banner-border, rgba(255, 255, 255, 0.08));
 }
 
 .dev-constructor-title-wrap {
@@ -56,25 +56,25 @@
 }
 
 .dev-constructor-title {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: var(--app-size-input, 1rem);
+  font-weight: var(--app-weight-semibold, 600);
   color: #fff;
   letter-spacing: -0.01em;
 }
 
 .dev-constructor-badge {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--app-size-micro, 11px);
+  font-weight: var(--app-weight-semibold, 600);
   padding: 2px 7px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
-  color: var(--text-secondary, #a1a1aa);
+  color: var(--app-muted, #98989f);
 }
 
 .dev-constructor-close-btn {
   background: transparent;
   border: none;
-  color: var(--text-secondary, #a1a1aa);
+  color: var(--app-muted, #98989f);
   cursor: pointer;
   padding: 4px;
   border-radius: 8px;
@@ -112,9 +112,9 @@
   padding: 8px 12px;
   border: none;
   background: transparent;
-  color: var(--text-secondary, #a1a1aa);
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--app-muted, #98989f);
+  font-size: var(--app-size-label, 13px);
+  font-weight: var(--app-weight-semibold, 600);
   border-radius: 9px;
   cursor: pointer;
   transition: all 0.18s ease;
@@ -122,7 +122,7 @@
 }
 
 .dev-constructor-scope-tab.is-active {
-  background: var(--accent-color, #2563eb);
+  background: var(--app-accent, #2563eb);
   color: #fff;
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
 }
@@ -135,11 +135,11 @@
 }
 
 .dev-constructor-section-label {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--app-size-micro, 11px);
+  font-weight: var(--app-weight-semibold, 600);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted, #71717a);
+  letter-spacing: 0.04em;
+  color: var(--app-muted, #98989f);
 }
 
 /* Quick action grid */
@@ -158,8 +158,8 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   color: #fff;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--app-size-label, 13px);
+  font-weight: var(--app-weight-semibold, 600);
   cursor: pointer;
   transition: all 0.15s ease;
   text-align: left;
@@ -201,7 +201,7 @@
 }
 
 .dev-card-btn-icon {
-  font-size: 16px;
+  font-size: var(--app-size-input, 1rem);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -219,9 +219,9 @@
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.03);
-  color: var(--text-secondary, #a1a1aa);
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--app-muted, #98989f);
+  font-size: var(--app-size-label, 13px);
+  font-weight: var(--app-weight-semibold, 600);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -251,7 +251,7 @@
   color: #fff;
   border-radius: 10px;
   padding: 8px 10px;
-  font-size: 12px;
+  font-size: var(--app-size-label, 13px);
 }
 
 .dev-custom-submit-btn {
@@ -260,8 +260,8 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 10px;
   color: #fff;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--app-size-label, 13px);
+  font-weight: var(--app-weight-semibold, 600);
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease;
@@ -283,9 +283,9 @@
   border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.03);
-  color: var(--text-secondary, #a1a1aa);
-  font-size: 11px;
-  font-weight: 600;
+  color: var(--app-muted, #98989f);
+  font-size: var(--app-size-micro, 11px);
+  font-weight: var(--app-weight-semibold, 600);
   cursor: pointer;
   text-align: center;
   transition: all 0.15s ease;
@@ -308,13 +308,13 @@
 
 .dev-constructor-foot {
   padding: 10px 18px;
-  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.06));
+  border-top: 1px solid var(--app-action-banner-border, rgba(255, 255, 255, 0.06));
   background: rgba(0, 0, 0, 0.2);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
-  color: var(--text-muted, #71717a);
+  font-size: var(--app-size-micro, 11px);
+  color: var(--app-muted, #98989f);
 }
 
 /* Trigger button in DevUserSwitch */
@@ -322,8 +322,8 @@
   background: linear-gradient(135deg, rgba(37, 99, 235, 0.3), rgba(147, 51, 234, 0.3));
   border: 1px solid rgba(99, 102, 241, 0.5);
   color: #c7d2fe;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--app-size-label, 13px);
+  font-weight: var(--app-weight-semibold, 600);
   padding: 6px 11px;
   border-radius: 8px;
   cursor: pointer;
@@ -375,8 +375,8 @@
   border: 1px solid rgba(139, 92, 246, 0.6);
   border-radius: 999px;
   color: #fff;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--app-size-label, 13px);
+  font-weight: var(--app-weight-semibold, 600);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 12px rgba(124, 58, 237, 0.35);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -398,8 +398,9 @@
 .dev-floating-fab-count {
   background: #7c3aed;
   color: #fff;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--app-size-micro, 11px);
+  font-weight: var(--app-weight-semibold, 600);
+  font-variant-numeric: tabular-nums;
   padding: 1px 6px;
   border-radius: 999px;
 }

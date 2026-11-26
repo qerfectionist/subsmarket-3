@@ -23,6 +23,8 @@ Telegram Mini App и инфраструктура доверия для совм
 Документы:
 
 - [Продуктовое видение](docs/product-vision.md)
+- [Правила продукта](docs/product-invariants.md)
+- [Дизайн-система](docs/design-system.md)
 - [Архитектура](docs/architecture.md)
 - [Спецификация MVP](docs/mvp-spec.md)
 - [Доменная модель](docs/domain-model.md)
@@ -33,35 +35,24 @@ Telegram Mini App и инфраструктура доверия для совм
 - [Долгий roadmap](docs/long-term-roadmap.md)
 - [Каталог семейных подписок](docs/catalog.md)
 - [Деплой и инфраструктура](docs/deployment.md)
+- [Мониторинг и безопасность](docs/monitoring-and-security-setup.md)
+- [Статус production](docs/production-cutover-status.md)
+- [Чеклист релиза](docs/release-checklist.md)
+- [Нагрузочное тестирование](docs/load-testing.md)
+- [Локальный демо-поток](docs/local-demo-flow.md)
+- [Среда разработки AI](docs/ai-coding-environment.md)
 - [Резервное копирование и восстановление](docs/database-backup-and-restore.md)
 - [Аудит старого проекта](docs/legacy-audit.md)
 
-## Первый этап
+## Текущий охват системы
 
-1. Каталог цифровых сервисов.
-2. Поиск доступных семей.
-3. Создание семьи.
-4. Заявка на вступление.
-5. Подтверждение заявки владельцем.
-6. Учет участников семьи.
-7. Подтверждение доступа перед раскрытием реквизитов.
-8. Календарь взносов и контроль своевременной оплаты.
-9. 30-минутный таймер первого платежа.
-10. Telegram-аутентификация и напоминания.
+В текущей версии реализованы:
 
-Владелец принимает участника в семью внутри Subsmarket. Добавление в семейный
-план YouTube, Netflix или другого сервиса он выполняет отдельно, например по
-email. Mini App фиксирует получение доступа, но не хранит логины и пароли.
+1. `Family Engine` — семьи цифровых подписок и семейные тарифы (`subscription` / `tariff`), 6-значные инвайты, `FamilyChat` (`telegram` / `whatsapp` / без чата), годовые семьи для `is_trusted_organizer` со скриншотом оплаты (`FamilyPaymentProof`) и модерацией в Telegram-боте (`mod_approve`/`mod_reject`, `/verify`).
+2. `Identity / Trust` — публичные профили (`public_name`, `bio`), счётчик завершённых сделок и оценки `UserRating` (`1–5`).
+3. `Marketplace Engine` — объявления ГБ (`per_gb` / `bundle`, лимиты `Tele2`, `Beeline`, `activ`) и аккаунтов (26 сервисов `account_catalog.py`), просмотры `views_count`.
 
-В текущей версии нет чеков, платежного посредничества, споров, админки,
-отдельного диалогового интерфейса бота, `slot_config` и
-`slot_type`. Семьи тарифов существуют как отдельный тип Family без сложных
-слотов: одно место = один участник. Объявления о гигабайтах реализованы в
-отдельном Marketplace Engine и не используют модель семьи. Объявления
-аккаунтов также не содержат логины, пароли или платёжные реквизиты.
-
-Следующие этапы добавляются отдельно и не должны заранее усложнять модель
-семьи подписки.
+По-прежнему отсутствуют платёжное посредничество/escrow, чеки ежемесячных переводов участников, арбитражные споры, веб-админка, `slot_config` и `slot_type`. Объявления ГБ и аккаунтов не хранят логины, пароли и банковские реквизиты.
 
 ## Локальный запуск
 
@@ -89,15 +80,20 @@ npm --prefix frontend install
 npm run dev
 ```
 
-Команды проверки:
+Команды проверки и разработки:
 
 ```powershell
+npm run verify:agent   # Быстрая агентская проверка (< 1.5с)
+npm run verify:fast    # Быстрая сборка/типы/линтер
+npm run scout -- q     # Быстрый поиск по кодовой базе
+npm run audit:ast      # AST-аудит и лимиты строк
+npm run check:error-labels
 npm run build
 npm run test:ui
 npm run backend:lint
 npm run backend:compile
 npm run backend:test
-npm run backend:test:postgres
+npm run scheduler:check
 npm run check:diff
 npm run check
 ```

@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 import { SystemSymbol } from "../SystemSymbol";
+import { triggerTelegramSelection } from "../../telegram";
 
 /** The market's search field: magnifier, input, and a clear button once there is text. */
 export function MarketSearchField({
@@ -31,17 +32,24 @@ export function MarketSearchField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === "Enter") onEnter?.(event.currentTarget);
+          if (event.key === "Enter") {
+            event.preventDefault();
+            onEnter?.(event.currentTarget);
+          }
         }}
       />
       {value ? (
         <button
           type="button"
           className="sm-market-search-clear"
+          data-testid={`${testId}-clear`}
           aria-label="Очистить поиск"
-          onClick={() => onChange("")}
+          onClick={() => {
+            triggerTelegramSelection();
+            onChange("");
+          }}
         >
-          <SystemSymbol name="xmark" size={18} />
+          <SystemSymbol name="xmark.circle" size={18} />
         </button>
       ) : null}
     </label>

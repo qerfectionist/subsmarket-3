@@ -1,17 +1,24 @@
 import { useState } from "react";
 import { Panel } from "./layout";
+import { BentoLogoStack } from "./BentoLogoStack";
+import { ServiceLogo } from "./branding";
 import { SystemSymbol } from "./SystemSymbol";
+import { useToast } from "./ui";
 import { MarketSearchField } from "./market/MarketSearchField";
 import { CreateFeed } from "./CreateFeed";
 import { CreateRecentSection } from "./CreateRecentSection";
-import { CreateTicker } from "./CreateTicker";
-import { CreateDraftsCount, CreateDraftsSheet, CreateDraftUndo } from "./CreateDraftsSheet";
+import { CreateContinueSection } from "./CreateContinueSection";
+import { CreateDraftsCount, CreateDraftsSheet } from "./CreateDraftsSheet";
+import { CreateQuickRepeatSheet, type QuickRepeatTarget } from "./CreateQuickRepeatSheet";
+import { parseSmartCreateQuery, type SmartCreateMatch } from "./createSmartInput";
 import type { CreateFamilyDraft } from "../hooks/useCreateFamilyDraft";
-import { triggerTelegramSelection } from "../telegram";
-import { servicePopularity } from "./families/createFamilyForm";
-import { CREATE_TITLES, type CreateCategory } from "./CreateCategoryPicker";
+import { formatError } from "../format";
+import { triggerTelegramImpact, triggerTelegramSelection } from "../telegram";
+import type { CreateCategory } from "./CreateCategoryPicker";
 import {
   useAccountServices,
+  useCreateAccountListing,
+  useCreateMarketplaceListing,
   useMarketplaceOperators,
   useMyAccountListings,
   useMyMarketplaceListings
@@ -21,46 +28,37 @@ import {
   searchCreateItems,
   type CreateHomeActions
 } from "./createHomeItems";
-import type { FamilyService, MyFamily } from "../types";
+import type { AccountListing, FamilyService, MarketplaceListing, MyFamily } from "../types";
 
 const KIND_ICONS: Record<
   CreateCategory,
-  "person.2" | "antenna.radiowaves.left.and.right" | "key" | "globe"
+  "person.2.duotone" | "antenna.duotone" | "key.duotone" | "globe.duotone"
 > = {
-  subscription: "person.2",
-  tariff: "antenna.radiowaves.left.and.right",
-  accounts: "key",
-  gigabytes: "globe"
+  tariff: "antenna.duotone",
+  subscription: "person.2.duotone",
+  gigabytes: "globe.duotone",
+  accounts: "key.duotone"
 };
 
-const KINDS: CreateCategory[] = ["subscription", "tariff", "accounts", "gigabytes"];
+const KINDS: CreateCategory[] = ["tariff", "subscription", "gigabytes", "accounts"];
+
+const CREATE_TITLES: Record<CreateCategory, string> = {
+  tariff: "Тарифы",
+  subscription: "Подписки",
+  gigabytes: "Гигабайты",
+  accounts: "Аккаунты"
+};
+
+const CREATE_SUBTITLES: Record<CreateCategory, string> = {
+  tariff: "Делить тариф",
+  subscription: "Делить сервис",
+  gigabytes: "Продать пакет",
+  accounts: "Продать доступ"
+};
 
 /**
- * «Яндекс Плюс, Spotify и ещё 22»: two of the most popular names, the first pair
- * that fits on one line even on a narrow phone, then how many more.
- */
-function examples(names: string[]) {
-  const top = names.slice(0, 8);
-  let shown = top.slice(0, 2);
-  search: for (let i = 0; i < top.length; i += 1) {
-    for (let j = i + 1; j < top.length; j += 1) {
-      if (`${top[i]}, ${top[j]}`.length <= 22) {
-        shown = [top[i], top[j]];
-        break search;
-      }
-    }
-  }
-  const rest = names.length - shown.length;
-  return rest > 0 ? `${shown.join(", ")} и ещё ${rest}` : shown.join(", ");
-}
-
-function popularFirst(list: FamilyService[]) {
-  return [...list].sort((a, b) => servicePopularity(a.slug) - servicePopularity(b.slug));
-}
-
-/**
- * «Создать»: a search across everything that can be created, the four kinds,
- * and what this person created before, so a repeat takes one tap.
+ * «Создать»: search (with invisible smart parsing for price/GB/seats), the four kinds,
+ * 3-second repeat rail with quick-publish sheet, and only truly unfinished work below.
  */
 export function CreateHome({
   services,
@@ -69,7 +67,9 @@ export function CreateHome({
   drafts = [],
   onResumeDraft,
   onDiscardDraft,
-  onRestoreDraft,
+  onEditAccount,
+  onEditGigabytes,
+  onOpenInMine: _onOpenInMine,
   ...actions
 }: CreateHomeActions & {
   services: FamilyService[];
@@ -79,31 +79,24 @@ export function CreateHome({
   drafts?: CreateFamilyDraft[];
   onResumeDraft?: (draft: CreateFamilyDraft) => void;
   onDiscardDraft?: (id: string) => void;
-  /** Undo of a delete. */
-  onRestoreDraft?: (draft: CreateFamilyDraft) => void;
+  onEditAccount?: (listing: AccountListing) => void;
+  onEditGigabytes?: (listing: MarketplaceListing) => void;
+  onOpenInMine?: (scope: "accounts" | "gigabytes") => void;
 }) {
+  const { toast } = useToast();
   const [query, setQuery] = useState("");
-  // The kind whose drafts are shown in the sheet.
   const [draftsKind, setDraftsKind] = useState<"subscription" | "tariff" | null>(null);
-  // The draft just deleted, while «Вернуть» is on screen.
-  const [deletedDraft, setDeletedDraft] = useState<CreateFamilyDraft | null>(null);
+  const [quickRepeat, setQuickRepeat] = useState<QuickRepeatTarget | null>(null);
+  const [smartBusy, setSmartBusy] = useState(false);
+
   const accountServices = useAccountServices().data ?? [];
-  // The operators endpoint lists only operators that take listings now.
   const operators = useMarketplaceOperators().data ?? [];
   const accountListings = useMyAccountListings().data ?? [];
   const gigabyteListings = useMyMarketplaceListings().data ?? [];
-
-  const subscriptions = popularFirst(services.filter((item) => item.family_type !== "tariff"));
-  const tariffs = popularFirst(services.filter((item) => item.family_type === "tariff"));
-  const descriptions: Record<CreateCategory, string> = {
-    subscription: examples(subscriptions.map((item) => item.name)),
-    tariff: examples(tariffs.map((item) => item.name)),
-    accounts: examples(accountServices.map((item) => item.name)),
-    gigabytes: examples(operators.map((item) => item.name))
-  };
+  const createGb = useCreateMarketplaceListing();
+  const createAccount = useCreateAccountListing();
 
   const searching = query.trim() !== "";
-  // Drafts by kind, only those whose service is still in the catalog.
   const draftsOf = (kind: CreateCategory) =>
     kind === "subscription" || kind === "tariff"
       ? drafts.filter(
@@ -111,24 +104,63 @@ export function CreateHome({
         )
       : [];
   const found = searching ? searchCreateItems(query, { services, accountServices, operators }, actions) : [];
+  const smartMatch = searching
+    ? parseSmartCreateQuery(query, { services, accountServices, operators })
+    : null;
   const recent = searching
     ? []
     : recentCreateItems({ families: myFamilies, accountListings, gigabyteListings }, actions);
 
+  async function handleSmartPrimary(match: SmartCreateMatch) {
+    if (smartBusy) return;
+    if (match.kind === "family") {
+      triggerTelegramSelection();
+      actions.onPickService(match.service);
+      return;
+    }
+    if (!match.canPublishDirect) {
+      triggerTelegramSelection();
+      if (match.kind === "gigabytes") actions.onPickOperator(match.operator.slug);
+      else actions.onPickAccount(match.service.slug);
+      return;
+    }
+    triggerTelegramImpact("medium");
+    setSmartBusy(true);
+    try {
+      if (match.kind === "gigabytes") {
+        await createGb.mutateAsync(match.payload);
+      } else {
+        await createAccount.mutateAsync(match.payload);
+      }
+      toast.success({ title: "Объявление опубликовано" });
+      setQuery("");
+    } catch (err) {
+      toast.error({ title: formatError(err) });
+    } finally {
+      setSmartBusy(false);
+    }
+  }
+
+  function handleSmartConfigure(match: SmartCreateMatch) {
+    triggerTelegramSelection();
+    if (match.kind === "gigabytes") actions.onPickOperator(match.operator.slug);
+    else if (match.kind === "accounts") actions.onPickAccount(match.service.slug);
+    else actions.onPickService(match.service);
+  }
+
   return (
     <div className="create-screen create-home" data-testid="create-home">
-      <Panel title="Что создаём?" description={<CreateTicker />}>
+      <Panel title="Что создаём?">
         <MarketSearchField
           ariaLabel="Найти, что создать"
           testId="create-search"
           placeholder="Сервис, оператор или аккаунт"
           value={query}
           onChange={setQuery}
-          // Enter only closes the keyboard.
           onEnter={(input) => input.blur()}
         />
 
-        {searching && found.length === 0 ? (
+        {searching && found.length === 0 && !smartMatch ? (
           <div className="sm-market-empty create-results-empty" data-testid="create-search-empty">
             <SystemSymbol name="magnifyingglass" size={28} />
             <h3>Ничего не найдено</h3>
@@ -144,7 +176,49 @@ export function CreateHome({
             </div>
           </div>
         ) : searching ? (
-          <CreateFeed items={found} testId="create-search-results" resetKey={query} />
+          <>
+            {smartMatch ? (
+              <div className="create-smart-card" data-testid="create-smart-card">
+                <div className="create-smart-card-top">
+                  <ServiceLogo
+                    serviceSlug={smartMatch.logoSlug}
+                    serviceName={smartMatch.title}
+                    familyType={smartMatch.tariffLogo ? "tariff" : "subscription"}
+                    size={40}
+                  />
+                  <div className="create-smart-card-copy">
+                    <strong>{smartMatch.title}</strong>
+                    <span>{smartMatch.subtitle}</span>
+                  </div>
+                </div>
+                <div className="create-smart-card-actions">
+                  <button
+                    type="button"
+                    className="create-quick-btn-primary"
+                    data-testid="create-smart-primary"
+                    disabled={smartBusy}
+                    onClick={() => void handleSmartPrimary(smartMatch)}
+                  >
+                    {smartBusy ? "Публикуем..." : smartMatch.ctaLabel}
+                  </button>
+                  {smartMatch.kind !== "family" && smartMatch.canPublishDirect ? (
+                    <button
+                      type="button"
+                      className="my-expandable-pill-btn create-quick-btn-secondary"
+                      data-testid="create-smart-configure"
+                      disabled={smartBusy}
+                      onClick={() => handleSmartConfigure(smartMatch)}
+                    >
+                      Настроить
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+            {found.length > 0 ? (
+              <CreateFeed items={found} testId="create-search-results" resetKey={query} />
+            ) : null}
+          </>
         ) : (
           <>
             <div className="create-kinds">
@@ -156,28 +230,58 @@ export function CreateHome({
                   data-testid={`create-kind-${kind}`}
                   onClick={() => {
                     triggerTelegramSelection();
-                    // A kind with drafts asks first: one of them, or a new one.
                     if (draftsOf(kind).length > 0 && (kind === "subscription" || kind === "tariff")) setDraftsKind(kind);
                     else onOpen(kind);
                   }}
                 >
-                  <span className="create-kind-icon" aria-hidden="true">
-                    <SystemSymbol name={KIND_ICONS[kind]} size={24} />
+                  <span className="create-kind-top">
+                    <span className="create-kind-icon" aria-hidden="true">
+                      <SystemSymbol name={KIND_ICONS[kind]} size={24} />
+                    </span>
+                    <BentoLogoStack category={kind} />
                   </span>
                   <span className="create-kind-copy">
-                    <strong>{CREATE_TITLES[kind]}</strong>
-                    {descriptions[kind] ? <span>{descriptions[kind]}</span> : null}
+                    <span className="create-kind-title-row">
+                      <strong>{CREATE_TITLES[kind]}</strong>
+                      {draftsOf(kind).length > 0 ? <CreateDraftsCount count={draftsOf(kind).length} /> : null}
+                    </span>
+                    <span className="create-kind-subtitle">{CREATE_SUBTITLES[kind]}</span>
                   </span>
-                  {draftsOf(kind).length > 0 ? <CreateDraftsCount count={draftsOf(kind).length} /> : null}
-                  <SystemSymbol name="chevron.forward" size={18} />
                 </button>
               ))}
             </div>
 
-            {recent.length > 0 ? <CreateRecentSection items={recent} /> : null}
+            {recent.length > 0 ? (
+              <CreateRecentSection items={recent} onQuickRepeat={setQuickRepeat} />
+            ) : null}
+            <CreateContinueSection
+              drafts={drafts}
+              services={services}
+              accountListings={accountListings}
+              gigabyteListings={gigabyteListings}
+              onResumeDraft={onResumeDraft}
+              onDiscardDraft={onDiscardDraft ? (draft) => onDiscardDraft(draft.id) : undefined}
+              onEditAccount={onEditAccount}
+              onEditGigabytes={onEditGigabytes}
+            />
           </>
         )}
       </Panel>
+
+      {quickRepeat ? (
+        <CreateQuickRepeatSheet
+          target={quickRepeat}
+          operators={operators}
+          accountServices={accountServices}
+          onOpenFullForm={(adjusted) => {
+            setQuickRepeat(null);
+            if (adjusted.kind === "gigabytes") actions.onRepeatGigabytes(adjusted.listing);
+            else actions.onRepeatAccount(adjusted.listing);
+          }}
+          onClose={() => setQuickRepeat(null)}
+        />
+      ) : null}
+
       {draftsKind && onResumeDraft && onDiscardDraft ? (
         <CreateDraftsSheet
           drafts={draftsOf(draftsKind)}
@@ -187,26 +291,13 @@ export function CreateHome({
             setDraftsKind(null);
             onResumeDraft(item);
           }}
-          onDiscard={(item) => {
-            onDiscardDraft(item.id);
-            setDeletedDraft(item);
-          }}
+          onDiscard={(item) => onDiscardDraft(item.id)}
           onCreateNew={() => {
             const kind = draftsKind;
             setDraftsKind(null);
             onOpen(kind);
           }}
           onClose={() => setDraftsKind(null)}
-        />
-      ) : null}
-      {deletedDraft && onRestoreDraft ? (
-        <CreateDraftUndo
-          key={deletedDraft.id}
-          onUndo={() => {
-            onRestoreDraft(deletedDraft);
-            setDeletedDraft(null);
-          }}
-          onDone={() => setDeletedDraft(null)}
         />
       ) : null}
     </div>

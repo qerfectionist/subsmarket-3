@@ -143,14 +143,20 @@ def resolve_family_invite(
     if invite is None:
         raise HTTPException(status_code=404, detail="FAMILY_INVITE_NOT_FOUND")
     family = invite.family
-    if invite.status != "active" or family.status in {"closing", "closed"}:
+    if invite.status != "active" or family.status in {
+        "pending_review",
+        "rejected",
+        "closing",
+        "closed",
+    }:
         raise HTTPException(status_code=410, detail="FAMILY_INVITE_INACTIVE")
     return get_family_view(db, user, family.id, invite_code=code)
 
 
 def normalize_family_invite_code(value: str) -> str:
-    code = re.sub(r"[\s-]", "", value.strip())
-    if not re.fullmatch(r"\d{6,8}", code):
+    cleaned = re.sub(r"^invite_", "", value.strip(), flags=re.IGNORECASE)
+    code = re.sub(r"[\s-]", "", cleaned)
+    if not re.fullmatch(r"\d{6}", code):
         raise HTTPException(status_code=400, detail="INVALID_FAMILY_INVITE_CODE")
     return code
 

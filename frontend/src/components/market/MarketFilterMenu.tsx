@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
+import { useRef } from "react";
+import { usePopoverPresence } from "../../hooks/usePopoverPresence";
 import { SystemSymbol } from "../SystemSymbol";
 import { triggerTelegramSelection } from "../../telegram";
 import type { FilterMenuOption } from "./types";
@@ -9,6 +9,7 @@ export function MarketFilterMenu({
   label,
   options,
   selectedValue,
+  open = true,
   testIdPrefix,
   onSelect
 }: {
@@ -16,34 +17,14 @@ export function MarketFilterMenu({
   label: string;
   options: FilterMenuOption[];
   selectedValue: string;
+  open?: boolean;
   testIdPrefix: string;
   onSelect: (value: string) => void;
 }) {
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const rendered = usePopoverPresence(menuRef, open, "right");
 
-  useEffect(() => {
-    const el = menuRef.current;
-    if (!el) return;
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) return;
-
-    gsap.fromTo(
-      el,
-      {
-        opacity: 0,
-        scale: 0.95,
-        y: -4,
-        transformOrigin: "top right"
-      },
-      {
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        duration: 0.16,
-        ease: "power2.out"
-      }
-    );
-  }, []);
+  if (!rendered) return null;
 
   const handleSelect = (value: string) => {
     triggerTelegramSelection();
@@ -51,7 +32,14 @@ export function MarketFilterMenu({
   };
 
   return (
-    <div ref={menuRef} id={id} className="sm-market-filter-menu" role="menu" aria-label={label}>
+    <div
+      ref={menuRef}
+      id={id}
+      className="sm-market-filter-menu"
+      role="menu"
+      aria-label={label}
+      aria-hidden={!open || undefined}
+    >
       {options.map(option => (
         <button
           key={option.value}

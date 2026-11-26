@@ -3,7 +3,8 @@ import {
   type ReactNode
 } from "react";
 import { SystemSymbol } from "../SystemSymbol";
-import { triggerTelegramSelection } from "../../telegram";
+import { ScrollToTopButton } from "../ScrollToTopButton";
+import { triggerTelegramImpact, triggerTelegramSelection } from "../../telegram";
 import type { FamilyType } from "../../types";
 import {
   type CatalogFilter,
@@ -34,6 +35,7 @@ export type MarketCatalogViewProps = {
   scrollRef: React.RefObject<HTMLDivElement | null>;
   onScroll?: (scrollTop: number) => void;
   onOpenFamilyCatalog: (type: FamilyType) => void;
+  onBack?: () => void;
   catalogTitle: string;
   catalogSectionTitle: string;
   catalogSearchPlaceholder: string;
@@ -58,9 +60,14 @@ export type MarketCatalogViewProps = {
   onRefresh?: () => void;
   onLoadMoreFamilies?: () => void;
   onCreateFamily: (type: FamilyType) => void;
+  expandedFamilyId?: string | null;
+  onToggleFamilyExpand?: (id: string) => void;
   onOpenFamily: (id: string) => void;
+  onOpenFamilyInCatalog?: (id: string, type: FamilyType) => void;
+  onOpenOrganizerProfile?: (publicName: string) => void;
   onOpenGigabytes: (id?: string) => void;
   onOpenAccounts: (id?: string) => void;
+  onOpenProfile?: () => void;
   onOpenMine?: () => void;
   screenPulseRef: React.RefObject<ScreenPulseHandle | null>;
 };
@@ -79,6 +86,7 @@ export function MarketCatalogView({
   scrollRef,
   onScroll,
   onOpenFamilyCatalog,
+  onBack,
   catalogTitle,
   catalogSectionTitle,
   catalogSearchPlaceholder,
@@ -103,9 +111,14 @@ export function MarketCatalogView({
   onRefresh,
   onLoadMoreFamilies,
   onCreateFamily,
+  expandedFamilyId = null,
+  onToggleFamilyExpand,
   onOpenFamily,
+  onOpenFamilyInCatalog,
+  onOpenOrganizerProfile,
   onOpenGigabytes,
   onOpenAccounts,
+  onOpenProfile,
   onOpenMine,
   screenPulseRef
 }: MarketCatalogViewProps) {
@@ -176,7 +189,21 @@ export function MarketCatalogView({
       <ScreenEventPulse ref={screenPulseRef} />
       {isCatalog ? (
         <header className="sm-market-catalog-header">
-          <h1>{catalogTitle}</h1>
+          {onBack ? (
+            <button
+              type="button"
+              className="gb-back sm-market-catalog-back"
+              aria-label="Назад"
+              data-testid="catalog-back-btn"
+              onClick={() => {
+                triggerTelegramImpact("light");
+                onBack();
+              }}
+            >
+              <SystemSymbol name="chevron.backward" size={20} />
+            </button>
+          ) : null}
+          <h1 data-long={catalogTitle.length > 14 || undefined}>{catalogTitle}</h1>
         </header>
       ) : (
         <header className="sm-market-header">
@@ -187,7 +214,8 @@ export function MarketCatalogView({
             type="button"
             className="sm-market-avatar-button"
             aria-label="Мой профиль"
-            onClick={() => onOpenMine?.()}
+            data-testid="market-profile-avatar-btn"
+            onClick={() => (onOpenProfile ?? onOpenMine)?.()}
           >
             {(firstName || userName || "SM").slice(0, 2).toUpperCase()}
           </button>
@@ -306,7 +334,7 @@ export function MarketCatalogView({
                             viewport?.removeAttribute("data-scrolled");
                           }
                           onScroll?.(top);
-                          if (!isFeedDraggingRef.current) {
+                          if (!isFeedDraggingRef.current && container.dataset.autoScrolling !== "true") {
                             if (snapTimeoutRef.current) {
                               window.clearTimeout(snapTimeoutRef.current);
                             }
@@ -323,6 +351,12 @@ export function MarketCatalogView({
                   className="sm-market-catalog-swipe-pane"
                   aria-hidden={paneType !== familyType}
                   data-catalog-type={paneType}
+                  onClick={event => {
+                    if (paneType !== familyType || !expandedFamilyId) return;
+                    const target = event.target as HTMLElement | null;
+                    if (target?.closest(".sm-listing, button, a, input")) return;
+                    onToggleFamilyExpand?.(expandedFamilyId);
+                  }}
                 >
                   <CatalogResultsPane
                     displayed={catalogDisplayedByType[paneType]}
@@ -340,60 +374,79 @@ export function MarketCatalogView({
                     onResetSearch={() => onSearchTermChange("")}
                     onCreateFamily={() => onCreateFamily(paneType)}
                     onLoadMoreFamilies={onLoadMoreFamilies}
+                    expandedFamilyId={expandedFamilyId}
+                    onToggleFamilyExpand={onToggleFamilyExpand}
                     onOpenFamily={onOpenFamily}
+                    onOpenOrganizerProfile={onOpenOrganizerProfile}
                     onOpenGigabytes={onOpenGigabytes}
                     onOpenAccounts={onOpenAccounts}
                   />
                 </div>
               ))}
             </div>
+            {catalogDisplayedByType[familyType].length > 0 && (
+              <ScrollToTopButton
+                key={familyType}
+                containerRef={scrollRef}
+                testId="market-catalog-scroll-to-top-btn"
+              />
+            )}
           </div>
         ) : (
-          <div
-            className="sm-market-catalog-feed-scroll"
-            ref={scrollRef}
-            onScroll={event => {
-              const container = event.currentTarget;
-              const top = container.scrollTop;
-              const isScrolled = top > 2;
-              const stack = container.closest<HTMLElement>(".sm-market-catalog-stack, .sm-market-family-section");
-              if (isScrolled) {
-                container.setAttribute("data-scrolled", "true");
-                stack?.setAttribute("data-scrolled", "true");
-              } else {
-                container.removeAttribute("data-scrolled");
-                stack?.removeAttribute("data-scrolled");
-              }
-              onScroll?.(top);
-              if (!isFeedDraggingRef.current) {
-                if (snapTimeoutRef.current) {
-                  window.clearTimeout(snapTimeoutRef.current);
+          <>
+            <div
+              className="sm-market-catalog-feed-scroll"
+              ref={scrollRef}
+              onScroll={event => {
+                const container = event.currentTarget;
+                const top = container.scrollTop;
+                const isScrolled = top > 2;
+                const stack = container.closest<HTMLElement>(".sm-market-catalog-stack, .sm-market-family-section");
+                if (isScrolled) {
+                  container.setAttribute("data-scrolled", "true");
+                  stack?.setAttribute("data-scrolled", "true");
+                } else {
+                  container.removeAttribute("data-scrolled");
+                  stack?.removeAttribute("data-scrolled");
                 }
-                snapTimeoutRef.current = window.setTimeout(snapToNearestCard, 140);
-              }
-            }}
-            onTouchStart={handleFeedTouchStart}
-            onTouchMove={handleFeedTouchMove}
-            onTouchEnd={handleFeedTouchEnd}
-            onTouchCancel={handleFeedTouchEnd}
-            onWheel={handleFeedWheel}
-          >
-            <MarketPopularFeed
-              displayed={displayed}
-              isLoading={isLoading}
-              error={error}
-              pending={pending}
-              joined={joined}
-              hasMoreFamilies={!isCatalog && Boolean(hasMoreFamilies)}
-              isLoadingMoreFamilies={isLoadingMoreFamilies}
-              onRefresh={onRefresh}
-              onSearchTermChange={onSearchTermChange}
-              onLoadMoreFamilies={onLoadMoreFamilies}
-              onOpenFamily={onOpenFamily}
-              onOpenGigabytes={onOpenGigabytes}
-              onOpenAccounts={onOpenAccounts}
-            />
-          </div>
+                onScroll?.(top);
+                if (!isFeedDraggingRef.current && container.dataset.autoScrolling !== "true") {
+                  if (snapTimeoutRef.current) {
+                    window.clearTimeout(snapTimeoutRef.current);
+                  }
+                  snapTimeoutRef.current = window.setTimeout(snapToNearestCard, 140);
+                }
+              }}
+              onTouchStart={handleFeedTouchStart}
+              onTouchMove={handleFeedTouchMove}
+              onTouchEnd={handleFeedTouchEnd}
+              onTouchCancel={handleFeedTouchEnd}
+              onWheel={handleFeedWheel}
+            >
+              <MarketPopularFeed
+                displayed={displayed}
+                isLoading={isLoading}
+                error={error}
+                pending={pending}
+                joined={joined}
+                hasMoreFamilies={!isCatalog && Boolean(hasMoreFamilies)}
+                isLoadingMoreFamilies={isLoadingMoreFamilies}
+                onRefresh={onRefresh}
+                onSearchTermChange={onSearchTermChange}
+                onLoadMoreFamilies={onLoadMoreFamilies}
+                onOpenFamily={onOpenFamily}
+                onOpenFamilyInCatalog={onOpenFamilyInCatalog}
+                onOpenGigabytes={onOpenGigabytes}
+                onOpenAccounts={onOpenAccounts}
+              />
+            </div>
+            {displayed.length > 0 && (
+              <ScrollToTopButton
+                containerRef={scrollRef}
+                testId="market-popular-scroll-to-top-btn"
+              />
+            )}
+          </>
         )}
       </section>
     </div>

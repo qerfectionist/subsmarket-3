@@ -123,7 +123,7 @@ export function AccountTradeRequestCard({
         })()}
       </div>
 
-      {hasActions && !timeRemaining.isExpired ? (
+      {hasActions && !(request.status === "pending" && timeRemaining.isExpired) && request.status !== "expired" ? (
         <div className={`gb-request-actions my-trade-request-actions${request.role === "seller" && request.status === "accepted" ? " is-deal-resolution" : ""}`}>
           {request.role === "seller" && request.status === "pending" ? (
             <TradeRequestSellerActions
@@ -184,7 +184,7 @@ export function AccountTradeRequestCard({
                   openTelegramUser(request.counterparty_username!, request.telegram_draft ?? undefined);
                 }}
               >
-                <SystemSymbol name="message" size={17} />
+                <SystemSymbol name="paperplane" size={16} />
                 <span>Написать покупателю</span>
               </button>
             ) : (

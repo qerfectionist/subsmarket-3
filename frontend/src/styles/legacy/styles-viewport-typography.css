@@ -1,6 +1,6 @@
 .family-list-item [data-testid="open-family-button"] [class*="label"],
 .family-list-item [data-testid="open-family-button"] [class*="Label"] {
-  font-weight: 760;
+  font-weight: var(--app-weight-semibold);
 }
 
 .family-row-price {
@@ -12,8 +12,8 @@
 }
 
 .family-row-price strong {
-  font-size: 16px;
-  font-weight: 800;
+  font-size: var(--app-size-card);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.03em;
   line-height: 1;
   white-space: nowrap;
@@ -21,8 +21,8 @@
 
 .family-row-price small {
   color: var(--app-muted);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -58,8 +58,8 @@
 
 .family-compact-copy strong {
   color: var(--app-text);
-  font-size: 15px;
-  font-weight: 760;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.02em;
   line-height: 1.12;
   overflow: hidden;
@@ -69,8 +69,8 @@
 
 .family-compact-copy small {
   color: var(--app-muted);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
   line-height: 1.15;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -89,7 +89,7 @@
 }
 
 .market-recommendations .service-logo-monogram {
-  font-size: 11px;
+  font-size: var(--app-size-micro);
 }
 
 .market-recommendations .family-row-price {
@@ -97,11 +97,11 @@
 }
 
 .market-recommendations .family-row-price strong {
-  font-size: 15px;
+  font-size: var(--app-size-caption);
 }
 
 .market-recommendations .family-row-price small {
-  font-size: 11px;
+  font-size: var(--app-size-micro);
 }
 
 .market-recommendations .market-more-row {
@@ -115,8 +115,8 @@
   border-radius: 0;
   color: var(--app-muted);
   display: flex;
-  font-size: 15px;
-  font-weight: 720;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   justify-content: space-between;
   min-height: 58px;
   padding: 0 16px;
@@ -133,8 +133,8 @@
 .market-more-row strong {
   color: var(--app-accent);
   flex: 0 0 auto;
-  font-size: 15px;
-  font-weight: 760;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   margin-left: 12px;
 }
 
@@ -270,7 +270,7 @@ body {
   background: var(--category-subscription);
 }
 
-/* Raiton-inspired typography pass: Manrope, calmer weights, 14/20 body rhythm. */
+/* Unified typography pass: SF Pro weights and calmer label/body rhythm. */
 body,
 .app-shell :where(button:not(.button):not(.sm-listing):not(.subs-dock-item)),
 input:not(.input),
@@ -284,20 +284,20 @@ textarea {
 }
 
 .market-hero-card span {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: 0.02em;
 }
 
 .market-hero-card strong {
-  font-size: 20px;
-  font-weight: 700;
+  font-size: var(--app-size-section);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.02em;
   line-height: 1.16;
 }
 
 .market-hero-card p {
-  font-size: 14px;
+  font-size: var(--app-size-caption);
   font-weight: 500;
   line-height: 20px;
 }
@@ -327,7 +327,7 @@ textarea {
 }
 
 .family-row-price strong {
-  font-weight: 700;
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.02em;
 }
 
@@ -370,7 +370,7 @@ textarea {
 
 .family-detail-icon-button {
   background: var(--app-surface);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: 50%;
   color: var(--app-text);
   height: 42px;
@@ -387,16 +387,16 @@ textarea {
 .family-detail-heading span {
   color: var(--app-muted);
   display: block;
-  font-size: 10px;
-  font-weight: 750;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: 0.05em;
   line-height: 1.1;
   text-transform: uppercase;
 }
 
 .family-detail-heading h1 {
-  font-size: 18px;
-  font-weight: 750;
+  font-size: var(--app-size-section);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.03em;
   line-height: 1.15;
   margin: 2px 0 0;
@@ -407,7 +407,7 @@ textarea {
 
 .family-overview-card {
   background: var(--app-surface);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-xl);
   box-shadow: var(--app-shadow);
   display: grid;
@@ -427,8 +427,8 @@ textarea {
 }
 
 .family-overview-title h2 {
-  font-size: 18px;
-  font-weight: 720;
+  font-size: var(--app-size-section);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.03em;
   line-height: 1.12;
   margin: 0;
@@ -445,13 +445,13 @@ textarea {
 }
 
 .family-overview-badges .badge {
-  font-size: 10px;
+  font-size: var(--app-size-micro);
   padding: 4px 8px;
 }
 
 .family-overview-badges > span:not(.badge) {
   color: var(--app-muted);
-  font-size: 12px;
+  font-size: var(--app-size-label);
   font-weight: 600;
 }
 
@@ -470,14 +470,14 @@ textarea {
 }
 
 .family-overview-metrics .detail-item span {
-  font-size: 10px;
-  font-weight: 650;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
   margin-bottom: 2px;
 }
 
 .family-overview-metrics .detail-item strong {
   display: block;
-  font-size: 15px;
+  font-size: var(--app-size-caption);
   letter-spacing: -0.02em;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -485,8 +485,8 @@ textarea {
 }
 
 .family-overview-facts {
-  border-bottom: 1px solid var(--app-border);
-  border-top: 1px solid var(--app-border);
+  border-bottom: none;
+  border-top: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;

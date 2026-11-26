@@ -173,6 +173,44 @@ def send_access_confirmation_reminders(db: Session) -> int:
             )
             notification_count += created
 
+    awaiting_access_members = list(
+        db.scalars(
+            select(FamilyMember)
+            .join(FamilyMember.family)
+            .options(contains_eager(FamilyMember.family))
+            .where(FamilyMember.status == "awaiting_access")
+            .where(FamilyMember.joined_at <= now - timedelta(hours=24))
+            .order_by(FamilyMember.joined_at.asc())
+            .limit(_job_scan_limit())
+            .with_for_update(of=FamilyMember, skip_locked=True)
+        ).all()
+    )
+    for member in awaiting_access_members:
+        family = member.family
+        owner_notification_created = _enqueue_member_notification_once(
+            db,
+            member=member,
+            recipient_user_id=family.owner_user_id,
+            event_type="access_provision_overdue_owner",
+            message=(
+                "Вы приняли заявку больше суток назад, но ещё не выдали доступ. "
+                "Предоставьте доступ или отмените заявку до выдачи доступа."
+            ),
+        )
+        if owner_notification_created:
+            record_family_audit_event(
+                db,
+                family_id=family.id,
+                action="family_access_provision_overdue_reminded",
+                target_user_id=member.user_id,
+                target_member_id=member.id,
+                details={
+                    "joined_at": member.joined_at.isoformat(),
+                    "reminded_at": now.isoformat(),
+                },
+            )
+            notification_count += owner_notification_created
+
     if notification_count:
         db.flush()
     return notification_count

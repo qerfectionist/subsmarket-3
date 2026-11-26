@@ -11,9 +11,9 @@
   /* In the system's own greys: a count, not an alarm, and no new accent colour. */
   background: var(--app-secondary-bg, #2c2c2e);
   color: var(--app-text);
-  font-size: 13px;
+  font-size: var(--app-size-label);
   font-weight: var(--app-weight-semibold);
-  line-height: 18px;
+  line-height: var(--app-leading-label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -88,10 +88,45 @@
   cursor: grab;
 }
 
-.create-drafts-grip > h2 {
-  font-size: 22px;
+.create-drafts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.create-drafts-head > h2 {
+  font-size: var(--app-size-section);
   font-weight: var(--app-weight-semibold);
-  line-height: 28px;
+  line-height: var(--app-leading-section);
+}
+
+.create-drafts-sheet .create-drafts-edit {
+  min-height: 32px;
+  padding: 0 10px;
+  margin-right: -6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--app-muted);
+  font: inherit;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+  line-height: var(--app-leading-caption);
+  cursor: pointer;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.create-drafts-sheet .create-drafts-edit:hover {
+  color: var(--app-text);
+}
+
+.create-drafts-sheet .create-drafts-edit[data-active] {
+  margin-right: 0;
+  background: var(--app-secondary-bg, #2c2c2e);
+  color: var(--app-text);
+  font-weight: var(--app-weight-semibold);
 }
 
 .create-drafts-sheet:focus {
@@ -128,7 +163,16 @@
   color: var(--app-danger, #ff453a);
   opacity: var(--swipe, 0);
   transform: translateY(-50%) scale(calc(0.6 + 0.4 * var(--swipe, 0)));
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1);
   pointer-events: none;
+}
+
+.create-drafts-row[data-hinting] .create-drafts-delete {
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.create-drafts-row[data-dragging] .create-drafts-delete {
+  transition: none;
 }
 
 .create-drafts-row[data-open] .create-drafts-delete {
@@ -156,6 +200,10 @@
   text-align: left;
   touch-action: pan-y;
   transition: margin-right 0.25s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.create-drafts-row[data-hinting] .create-drafts-open {
+  transition: margin-right 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .create-drafts-row[data-dragging] .create-drafts-open {
@@ -194,21 +242,21 @@
 
 .create-drafts-sheet .create-row-copy > strong {
   color: var(--app-text);
-  font-size: 16px;
+  font-size: var(--app-size-card);
   font-weight: var(--app-weight-semibold);
-  line-height: 21px;
+  line-height: var(--app-leading-card);
 }
 
 .create-drafts-sheet .create-row-copy > span {
   color: var(--app-muted);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
 }
 
 .create-drafts-sheet .create-row-copy > .create-drafts-expiring {
   color: var(--app-warning, #ffd60a);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
 }
 
 /* What tells two drafts of one service apart: the share and the places. */
@@ -222,15 +270,15 @@
 
 .create-drafts-price > strong {
   color: var(--app-text);
-  font-size: 15px;
+  font-size: var(--app-size-caption);
   font-weight: var(--app-weight-semibold);
-  line-height: 21px;
+  line-height: var(--app-leading-caption);
 }
 
 .create-drafts-price > span {
   color: var(--app-muted);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
 }
 
 /* The quiet second action: a new one, under the drafts. */
@@ -243,11 +291,11 @@
   margin-top: 16px;
   border: 0;
   border-radius: 16px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-text) 16%, transparent);
+  background: var(--app-secondary-bg);
+  box-shadow: none;
   color: var(--app-text);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--app-size-caption);
   font-weight: var(--app-weight-semibold);
 }
 
@@ -255,47 +303,6 @@
   justify-self: center;
   margin-top: 12px;
   color: var(--app-muted);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-/* «Черновик удалён · Вернуть» at the top for a few seconds, clear of the sheet. */
-.create-draft-undo {
-  position: fixed;
-  top: calc(12px + var(--app-inset-top, 0px));
-  right: 16px;
-  left: 16px;
-  z-index: 950;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 52px;
-  padding: 0 8px 0 16px;
-  border-radius: 16px;
-  background: var(--app-secondary-bg, #2c2c2e);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  color: var(--app-text);
-  font-size: 15px;
-  animation: create-draft-undo-in 0.3s cubic-bezier(0.2, 0.9, 0.25, 1) both;
-}
-
-.app-shell .create-draft-undo > button,
-.create-draft-undo > button {
-  min-height: 40px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  box-shadow: none;
-  color: var(--app-text);
-  font: inherit;
-  font-weight: var(--app-weight-semibold);
-}
-
-@keyframes create-draft-undo-in {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
 }

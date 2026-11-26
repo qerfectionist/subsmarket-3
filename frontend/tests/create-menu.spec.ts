@@ -25,20 +25,21 @@ async function openCreate(page: import("@playwright/test").Page) {
   await expect(page.getByTestId("create-home")).toBeVisible();
 }
 
-test("«Создать» asks what to create and the options take turns", async ({ page }) => {
+test("«Создать» asks what to create with centered heading", async ({ page }) => {
   await openCreate(page);
-  await expect(page.getByRole("heading", { name: "Что создаём?" })).toBeVisible();
-  const word = page.getByTestId("create-ticker-word");
-  await expect(word).toHaveText("подписку");
-  await expect(word).toHaveText("тариф", { timeout: 6000 });
+  const heading = page.getByRole("heading", { name: "Что создаём?" });
+  await expect(heading).toBeVisible();
+  await expect(page.getByTestId("create-ticker")).toHaveCount(0);
+  const textAlign = await heading.evaluate((el) => getComputedStyle(el).textAlign);
+  expect(textAlign).toBe("center");
 });
 
 test("«Создать» finds anything that can be created", async ({ page }) => {
   await openCreate(page);
   const home = page.getByTestId("create-home");
-  await expect(page.getByTestId("create-kind-subscription")).toContainText("Семейная подписка");
-  await expect(page.getByTestId("create-kind-subscription")).toContainText("Яндекс Плюс, Spotify");
-  await expect(page.getByTestId("create-kind-tariff")).toContainText("Tele2");
+  await expect(page.getByTestId("create-kind-subscription")).toContainText("Подписки");
+  await expect(page.getByTestId("create-kind-subscription")).toContainText("Делить сервис");
+  await expect(page.getByTestId("create-kind-tariff")).toContainText("Тарифы");
 
   // One search across all four kinds; the menu steps aside while it is in use.
   const search = page.getByTestId("create-search");
@@ -101,6 +102,10 @@ test("«Недавние» repeats what was created before with the same terms",
   await expect(row).toContainText("230 ₸ за ГБ");
 
   await row.click();
+  const quickSheet = page.getByTestId("create-quick-repeat-sheet");
+  await expect(quickSheet).toBeVisible();
+  await expect(quickSheet).toContainText("230 ₸");
+  await page.getByTestId("create-quick-repeat-form").click();
   await expect(page.getByTestId("gb-operator-beeline")).toHaveAttribute("aria-checked", "true");
   await expect(page.getByTestId("gb-price-input")).toHaveValue("230");
 });
@@ -139,7 +144,7 @@ test("search results scroll like a feed, with «Наверх» at the end", asyn
   await expect(toTop).toHaveAttribute("data-visible", "false");
 });
 
-test("«Недавние» scrolls like a feed when there is more than fits", async ({ page }) => {
+test("«Повторить» rail scrolls horizontally and filters by category", async ({ page }) => {
   const post = (path: string, data: object) =>
     page.request.post(`${apiUrl}${path}`, {
       headers: { ...ownerHeaders, "Idempotency-Key": crypto.randomUUID() },
@@ -167,37 +172,30 @@ test("«Недавние» scrolls like a feed when there is more than fits", as
   }
 
   await openCreate(page);
-  const list = page.getByTestId("create-recent-list");
-  await expect(list.locator(".create-row")).toHaveCount(7);
-  const toTop = page.locator(".create-feed-to-top");
-  await expect(toTop).toHaveAttribute("data-visible", "false");
+  const rail = page.getByTestId("create-recent-list");
+  await expect(rail.locator(".create-recent-pill")).toHaveCount(7);
+  await expect(page.getByTestId("create-recent-dots")).toHaveClass(/is-windowed/);
 
-  // The rows move inside «Недавние»; the menu above stays put.
-  await list.hover();
-  await page.mouse.wheel(0, 100);
-  await page.waitForTimeout(900);
-  expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-  expect(await page.evaluate(() => document.querySelector(".app-shell")!.scrollTop)).toBe(0);
+  // Rail scrolls horizontally while the categories above stay fixed in viewport.
+  const canScrollX = await rail.evaluate((el) => el.scrollWidth > el.clientWidth);
+  expect(canScrollX).toBe(true);
+  await rail.evaluate((el) => el.scrollTo({ left: 180 }));
+  expect(await rail.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   await expect(page.getByTestId("create-kind-subscription")).toBeInViewport();
 
-  await list.evaluate((element) => element.scrollTo({ top: element.scrollHeight }));
-  await expect(toTop).toHaveAttribute("data-visible", "true");
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: "test-results/create-recent-end.png" });
-  await page.getByTestId("create-recent-list-to-top").click();
-  await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBe(0);
-
-  // The count beside the title follows the filter; empty kinds can't be picked.
+  // Clicking the filter chip cycles through non-empty kinds and updates the count.
   await expect(page.getByTestId("create-recent-count")).toHaveText("7");
   await page.getByTestId("create-recent-filter").click();
-  await expect(page.getByTestId("create-recent-option-subscription")).toBeDisabled();
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: "test-results/create-recent-filter.png" });
-  await page.getByTestId("create-recent-option-gigabytes").click();
+  await expect(page.getByTestId("create-recent-filter")).toContainText("Аккаунты");
+  await expect(page.getByTestId("create-recent-count")).toHaveText("4");
+  await page.getByTestId("create-recent-filter").click();
   await expect(page.getByTestId("create-recent-filter")).toContainText("Гигабайты");
   await expect(page.getByTestId("create-recent-count")).toHaveText("3");
-  await expect(list.locator(".create-row")).toHaveCount(3);
-  await expect(list.getByTestId("create-row-accounts-chatgpt")).toHaveCount(0);
+  await expect(rail.locator(".create-recent-pill")).toHaveCount(3);
+  await expect(rail.getByTestId("create-row-accounts-chatgpt")).toHaveCount(0);
+  await page.getByTestId("create-recent-filter").click();
+  await expect(page.getByTestId("create-recent-filter")).toContainText("Все");
+  await expect(page.getByTestId("create-recent-count")).toHaveText("7");
 });
 
 test("service tiles on step 1 take a vertical swipe", async ({ page }) => {
@@ -373,4 +371,33 @@ test("step 2 shows the Market card and updates it from the price and places", as
   await expect(card).toContainText("1 050 ₸");
   await price.fill("");
   await expect(page.getByTestId("create-family-next")).toBeDisabled();
+});
+
+test("«Повторить» snaps middle cards flush to the left edge without previous-card peeking", async ({ page }) => {
+  for (const [idx, slug] of ["tele2", "activ", "beeline"].entries()) {
+    const res = await page.request.post(`${apiUrl}/api/marketplace/listings`, {
+      headers: { ...ownerHeaders, "Idempotency-Key": `recent-snap-${idx}-${Date.now()}` },
+      data: { operator_slug: slug, price_per_gb_kzt: 150 + idx * 10, max_gb: 5, description: null }
+    });
+    expect(res.ok(), await res.text()).toBeTruthy();
+  }
+  const acc = await page.request.post(`${apiUrl}/api/marketplace/accounts/listings`, {
+    headers: { ...ownerHeaders, "Idempotency-Key": `recent-snap-acc-${Date.now()}` },
+    data: { service_slug: "chatgpt", plan_code: "plus", period_months: 1, delivery: "own_account", price_kzt: 3500 }
+  });
+  expect(acc.ok(), await acc.text()).toBeTruthy();
+
+  await openCreate(page);
+  const pills = page.locator(".create-recent-pill");
+  await expect(pills).toHaveCount(4);
+
+  await page.locator(".create-recent-dot").nth(1).click();
+  await expect.poll(async () =>
+    Math.round(await pills.nth(1).evaluate((el) => el.getBoundingClientRect().left))
+  ).toBe(16);
+
+  await page.locator(".create-recent-dot").last().click();
+  await expect.poll(async () =>
+    Math.round(await pills.last().evaluate((el) => el.getBoundingClientRect().left))
+  ).toBe(16);
 });

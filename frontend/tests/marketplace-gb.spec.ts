@@ -37,8 +37,9 @@ test("seller publishes GB and accepts a buyer request", async ({ page }) => {
   // Tele2 rules come from the operator: 200 ₸ on some tariffs, so 3 GB minimum.
   await expect(page.getByTestId("gb-operator-rules")).toContainText("200 ₸");
   await page.getByTestId("gb-max-input").fill("8");
-  await page.getByLabel("Цена за 1 ГБ, ₸").fill("100");
-  await expect(page.getByTestId("gb-preview")).toContainText("Tele2, до 8 ГБ");
+  await page.getByLabel("Цена за 1 ГБ, ₸").fill("110");
+  await expect(page.getByTestId("gb-preview")).toContainText("Tele2");
+  await expect(page.getByTestId("gb-preview")).toContainText("до 8 ГБ");
   await expect(
     page.getByText("Пока недостаточно объявлений для сравнения цены.")
   ).toBeVisible();
@@ -46,6 +47,15 @@ test("seller publishes GB and accepts a buyer request", async ({ page }) => {
     force: true
   });
   await waitForNetworkQuiet(page);
+  await expect(page.getByTestId("listing-created-screen")).toBeVisible();
+  await expect(page.getByTestId("listing-created-screen").getByText("Tele2", { exact: true })).toBeVisible();
+  await page.getByTestId("listing-created-edit").click({ force: true });
+  await page.getByLabel("Цена за 1 ГБ, ₸").fill("100");
+  await page.getByRole("button", { name: "Сохранить" }).click({ force: true });
+  await waitForNetworkQuiet(page);
+  await expect(page.getByTestId("listing-created-screen")).toBeVisible();
+  await expect(page.getByTestId("created-gb-card")).toContainText("100 ₸");
+  await page.getByTestId("listing-created-done").click({ force: true });
   await expect(page.getByText("Tele2", { exact: true })).toBeVisible();
 
   await page.locator('nav[aria-label="Главная навигация"] button').nth(0).click({ force: true });
@@ -54,16 +64,19 @@ test("seller publishes GB and accepts a buyer request", async ({ page }) => {
   const publicListing = page.getByTestId("gigabytes-listing-card");
   await expect(publicListing).toHaveCount(1);
   await publicListing.click({ force: true });
-  const amountInput = page.getByLabel("Сколько ГБ");
+  const amountInput = page.getByLabel("Количество ГБ", { exact: true });
   await expect(amountInput).toHaveAttribute("inputmode", "numeric");
-  await expect(page.getByRole("button", { name: "3 ГБ" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "5 ГБ" })).toBeVisible();
-  // The seller sells at most 8 GB, so the 10 GB preset is gone.
+  await expect(page.getByRole("button", { name: "3 ГБ" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "5 ГБ" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "10 ГБ" })).toHaveCount(0);
-  await expect(page.getByTestId("gb-detail-max")).toHaveText("до 8 ГБ");
-  await page.getByRole("button", { name: "5 ГБ" }).click({ force: true });
+  await expect(page.getByTestId("gb-detail-max")).toContainText("до 8 ГБ");
+  const decreaseBtn = page.getByTestId("gb-amount-decrease");
+  await expect(decreaseBtn).toBeVisible();
+  await decreaseBtn.click();
+  await expect(amountInput).toHaveValue("4");
+  await page.getByTestId("gb-amount-increase").click();
   await expect(amountInput).toHaveValue("5");
-  await expect(page.getByText("Итого: 500 ₸", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("gb-total-price")).toHaveText("500 ₸");
   const requestResponse = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" &&
@@ -131,6 +144,92 @@ test("seller publishes GB and accepts a buyer request", async ({ page }) => {
     .click({ force: true });
   await page.locator(".product-scope-switch").getByRole("button", { name: "ГБ" }).click({ force: true });
   await expect(page.getByText("Tele2", { exact: true })).toBeVisible();
+});
+
+test("owner sees status, view counter and settings without visibility toggle, Автор or Доступный объём", async ({
+  page
+}) => {
+  await page.goto(appUrl, { waitUntil: "domcontentloaded" });
+  await page.getByRole("navigation", { name: "Главная навигация" })
+    .getByRole("button", { name: "Мои", exact: true })
+    .click({ force: true });
+  await page.locator(".product-scope-switch").getByRole("button", { name: "ГБ" }).click({ force: true });
+  await page.getByTestId("my-gigabytes-create-button").click({ force: true });
+  await page.getByTestId("gb-operator-tele2").click({ force: true });
+  await page.getByTestId("gb-max-input").fill("8");
+  await page.getByLabel("Цена за 1 ГБ, ₸").fill("100");
+  await page.getByRole("button", { name: "Опубликовать на 7 дней" }).click({ force: true });
+  await waitForNetworkQuiet(page);
+
+  await page.locator('nav[aria-label="Главная навигация"] button').nth(0).click({ force: true });
+  await switchDevUser(page, "200002", "Member · @demo_member");
+  await page.getByTestId("market-buy-gigabytes").click({ force: true });
+  await page.getByTestId("gigabytes-listing-card").click({ force: true });
+  await expect(page.getByText("Доступный объём")).toHaveCount(0);
+  await expect(page.getByTestId("gb-detail-max")).toContainText("до 8 ГБ");
+  await expect(page.getByTestId("gigabytes-detail-card").getByText("Продавец")).toBeVisible();
+
+  await page.locator('nav[aria-label="Главная навигация"] button').nth(0).click({ force: true });
+  await switchDevUser(page, "200001", "Owner · @demo_owner");
+  await page.getByRole("navigation", { name: "Главная навигация" })
+    .getByRole("button", { name: "Мои", exact: true })
+    .click({ force: true });
+  await page.locator(".product-scope-switch").getByRole("button", { name: "ГБ" }).click({ force: true });
+  const firstCard = page.getByTestId("my-gigabytes-listing-card").first();
+  await firstCard.click({ force: true });
+  await expect(firstCard).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("Доступный объём")).toHaveCount(0);
+  await expect(page.getByText("Автор")).toHaveCount(0);
+  await expect(page.getByTestId("listing-owner-status")).toHaveText("В поиске");
+  await expect(page.getByTestId("listing-views-count")).toHaveText("1");
+  await expect(page.getByRole("button", { name: "Убрать объявление" })).toBeVisible();
+  await page.getByTestId("listing-settings-toggle").click();
+  await expect(page.getByRole("heading", { name: "Редактировать" })).toBeVisible();
+  await expect(page.getByTestId("gb-operator-tele2")).toHaveCount(0);
+  await page.getByRole("button", { name: "Назад" }).click({ force: true });
+  await expect(page.getByTestId("my-gigabytes-screen")).toBeVisible();
+
+  await page.getByRole("navigation", { name: "Главная навигация" })
+    .getByRole("button", { name: "Маркет", exact: true })
+    .click({ force: true });
+  await page.getByTestId("market-buy-gigabytes").click({ force: true });
+  await page.getByTestId("gigabytes-listing-card").first().click({ force: true });
+  await expect(page.getByTestId("my-gigabytes-screen")).toBeVisible();
+  await expect(page.getByTestId("my-gigabytes-listing-card").first()).toHaveAttribute("aria-expanded", "true");
+});
+
+test("seller publishes a GB bundle (10 GB for 500 KZT) and buyer orders whole bundle", async ({
+  page
+}) => {
+  await page.goto(appUrl, { waitUntil: "domcontentloaded" });
+  await page.getByRole("navigation", { name: "Главная навигация" })
+    .getByRole("button", { name: "Мои", exact: true })
+    .click({ force: true });
+  await page.locator(".product-scope-switch").getByRole("button", { name: "ГБ" }).click({ force: true });
+  await page.getByTestId("my-gigabytes-create-button").click({ force: true });
+  await page.getByTestId("gb-operator-tele2").click({ force: true });
+  await page.getByTestId("gb-mode-bundle").click({ force: true });
+  await page.getByTestId("gb-max-input").fill("10");
+  await page.getByTestId("gb-price-input").fill("500");
+  await page.getByRole("button", { name: "Опубликовать на 7 дней" }).click({ force: true });
+  await waitForNetworkQuiet(page);
+  await expect(page.getByTestId("created-gb-card")).toContainText("Пакетом · 10 ГБ");
+  await expect(page.getByTestId("created-gb-card")).toContainText("500 ₸");
+  await page.getByTestId("listing-created-done").click({ force: true });
+
+  await page.locator('nav[aria-label="Главная навигация"] button').nth(0).click({ force: true });
+  await switchDevUser(page, "200002", "Member · @demo_member");
+  await page.getByTestId("market-buy-gigabytes").click({ force: true });
+  await expect(page.getByTestId("gigabytes-listing-card").first()).toContainText("10 ГБ");
+  await expect(page.getByTestId("gigabytes-listing-card").first()).toContainText("за пакет");
+  await page.getByTestId("gigabytes-listing-card").first().click({ force: true });
+  await expect(page.getByTestId("gb-detail-max")).toContainText("Пакет 10 ГБ · целиком");
+  await expect(page.getByTestId("gb-total-price")).toHaveText("500 ₸");
+  const submitBundle = page.getByTestId("marketplace-submit-request");
+  await expect(submitBundle).toBeVisible();
+  await submitBundle.click();
+  await waitForNetworkQuiet(page);
+  await expect(page.getByText("Заявка отправлена продавцу")).toBeVisible();
 });
 
 async function switchDevUser(page: Page, userId: string, optionName: string) {

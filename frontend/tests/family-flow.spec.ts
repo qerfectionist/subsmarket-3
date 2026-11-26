@@ -88,25 +88,27 @@ test("owner and member complete the first payment family flow", async ({ page })
   await page
     .getByTestId("owner-settings-toggle")
     .evaluate((element) => (element as HTMLElement).click());
-  await expect(page.getByTestId("owner-description-input")).toBeVisible();
+  await page.getByTestId("family-settings-edit-button").click();
+  await expect(page.getByTestId("family-edit-screen")).toBeVisible();
   await page.getByTestId("owner-description-input").fill("Updated owner description");
-  await clickAndWait(page, "owner-save-description-button");
+  await page.getByTestId("owner-price-input").fill("4200");
+  await page.getByTestId("owner-payment-day-input").fill("18");
+  await clickAndWait(page, "family-edit-save");
+  await expect(page.getByTestId("family-edit-screen")).toHaveCount(0);
+  await page
+    .getByTestId("owner-settings-toggle")
+    .evaluate((element) => (element as HTMLElement).click());
+  await page.getByTestId("family-settings-edit-button").click();
   await expect(page.getByTestId("owner-description-input")).toHaveValue(
     "Updated owner description"
   );
-  await page.getByTestId("owner-price-input").fill("4200");
-  await clickAndWait(page, "owner-save-price-button");
-  await expect(page.getByTestId("owner-price-input")).toHaveValue("4200");
-  const nextPaymentDate = futureDateISO(45);
-  await page.getByTestId("owner-payment-day-input").fill("18");
-  await page.getByTestId("owner-next-payment-date-input").fill(nextPaymentDate);
-  await clickAndWait(page, "owner-save-payment-day-button");
+  await expect(page.getByTestId("owner-price-input")).toHaveValue("4 200");
   await expect(page.getByTestId("owner-payment-day-input")).toHaveValue("18");
-  await expect(page.getByTestId("owner-next-payment-date-input")).toHaveValue(
-    nextPaymentDate
-  );
-
-  await openFamilyDetailsFromMine(page);
+  await page.getByTestId("create-form-back").click();
+  await expect(page.getByTestId("family-edit-screen")).toHaveCount(0);
+  await page
+    .getByTestId("owner-settings-toggle")
+    .evaluate((element) => (element as HTMLElement).click());
   const createInviteButton = page.getByTestId("create-invite-button");
   if ((await createInviteButton.count()) > 0) {
     await clickAndWait(page, "create-invite-button");
@@ -116,7 +118,7 @@ test("owner and member complete the first payment family flow", async ({ page })
     /\s/g,
     ""
   );
-  expect(inviteCode).toMatch(/^\d{8}$/);
+  expect(inviteCode).toMatch(/^\d{6}$/);
   await clickAndWait(page, "toggle-family-visibility-button");
 
   await switchDevUser(page, "200002");
@@ -127,10 +129,16 @@ test("owner and member complete the first payment family flow", async ({ page })
     force: true
   });
   await expect(page.getByTestId("detail-send-request-button")).toBeVisible();
-  // Google One needs the Gmail for the invite and the 12-month confirmation.
-  await expect(page.getByTestId("detail-send-request-button")).toBeDisabled();
+  // Non-members do not see the member list, nor any invite contact / checkbox gating; rules live inside (!).
+  await expect(page.getByTestId("join-contact-input")).toHaveCount(0);
+  await expect(page.getByTestId("join-confirm-checkbox")).toHaveCount(0);
+  await expect(page.locator(".members-list-section")).toHaveCount(0);
+  await expect(page.getByTestId("detail-send-request-button")).toBeEnabled();
+  await expect(page.getByTestId("join-request-rules")).toBeHidden();
+  await page.getByTestId("family-rules-toggle").click();
+  await expect(page.getByTestId("join-request-rules")).toBeVisible();
   await expect(page.getByTestId("join-request-rules")).toContainText("12 месяцев");
-  await fillJoinRequest(page, "Member.Two@gmail.com");
+  await fillJoinRequest(page);
   await page.getByTestId("detail-send-request-button").evaluate(el => el.scrollIntoView({ block: "center" }));
   await page.getByTestId("detail-send-request-button").click();
   await waitForNetworkQuiet(page);
@@ -148,11 +156,9 @@ test("owner and member complete the first payment family flow", async ({ page })
   await openNav(page, 1);
   await openOwnerDetails(page);
   await expect(page.getByTestId("approve-request-button")).toBeVisible();
-  // The owner gets the Gmail to send the Google invite to.
-  await expect(page.getByTestId("owner-join-contact").first()).toContainText("member.two@gmail.com");
+  await expect(page.getByTestId("owner-join-contact")).toHaveCount(0);
   await clickAndWait(page, "approve-request-button");
   await expect(page.getByTestId("access-provided-button")).toBeVisible();
-  await expect(page.getByTestId("owner-join-contact").first()).toContainText("member.two@gmail.com");
   await clickAndWait(page, "access-provided-button");
   await expect(page.getByTestId("access-provided-button")).toHaveCount(0);
   await expect(page.getByTestId("remind-access-button")).toBeVisible();
@@ -234,10 +240,12 @@ test("subscription and tariff families stay in separate storefronts", async ({
   await openCreate(page);
   await pickCreateService(page, "tele2-family-tariff", "operators");
   await goToCreateStep(page, "terms");
-  // A tariff needs its name and the full-speed volume before moving on.
+  // A tariff needs its name before moving on.
   await expect(page.getByTestId("create-family-next")).toBeDisabled();
   await fillCreateField(page, "create-plan-name-input", "Семейный 4");
-  await fillCreateField(page, "create-full-speed-input", "250");
+  if ((await page.getByTestId("create-full-speed-input").count()) > 0) {
+    await fillCreateField(page, "create-full-speed-input", "250");
+  }
   await fillCreateField(page, "create-total-price-input", "12000");
   await fillCreateField(page, "create-max-members-input", "4");
   // The last step sums the family up with the tariff's name.

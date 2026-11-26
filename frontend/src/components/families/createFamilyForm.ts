@@ -1,4 +1,5 @@
 import type { FamilyCreate, FamilyService } from "../../types";
+import { getTariffMaxMembers } from "./operatorTariffs";
 
 const PHONE_RE = /^\+?7\d{10}$/;
 // Mirrors the backend limits in FamilyCreate.
@@ -23,6 +24,7 @@ export interface FieldErrors {
   next_payment_date?: string;
   payment_phone?: string;
   payment_recipient_name?: string;
+  payment_proof_id?: string;
 }
 
 const STEP_FIELDS: Record<CreateStep, (keyof FieldErrors)[]> = {
@@ -33,7 +35,8 @@ const STEP_FIELDS: Record<CreateStep, (keyof FieldErrors)[]> = {
     "total_price_kzt",
     "max_members",
     "payment_day",
-    "next_payment_date"
+    "next_payment_date",
+    "payment_proof_id"
   ],
   payout: ["payment_phone", "payment_recipient_name"]
 };
@@ -48,7 +51,8 @@ export const FIELD_NAMES: Record<keyof FieldErrors, string> = {
   payment_day: "день оплаты",
   next_payment_date: "дату оплаты",
   payment_phone: "номер телефона",
-  payment_recipient_name: "имя получателя"
+  payment_recipient_name: "имя получателя",
+  payment_proof_id: "чек оплаты"
 };
 
 /** «Осталось 3 цифры»: how many of the ten digits after +7 are still missing. */
@@ -76,11 +80,13 @@ export function validateCreateForm(
     if (!form.plan_name?.trim()) {
       errors.plan_name = "Укажите название тарифа";
     }
-    const gb = form.full_speed_gb ?? 0;
-    if (!Number.isInteger(gb) || gb < 1) {
-      errors.full_speed_gb = "Сколько ГБ семья получает на полной скорости";
-    } else if (gb > MAX_FULL_SPEED_GB) {
-      errors.full_speed_gb = `Не больше ${MAX_FULL_SPEED_GB} ГБ`;
+    if (form.full_speed_gb != null) {
+      const gb = form.full_speed_gb;
+      if (!Number.isInteger(gb) || gb < 1) {
+        errors.full_speed_gb = "Сколько ГБ семья получает на полной скорости";
+      } else if (gb > MAX_FULL_SPEED_GB) {
+        errors.full_speed_gb = `Не больше ${MAX_FULL_SPEED_GB} ГБ`;
+      }
     }
   }
   if (form.total_price_kzt <= 0) {
@@ -88,8 +94,9 @@ export function validateCreateForm(
   } else if (form.total_price_kzt > MAX_FAMILY_PRICE_KZT) {
     errors.total_price_kzt = "Цена не может быть больше 1 000 000 ₸";
   }
-  if (service && (form.max_members < 2 || form.max_members > service.max_members)) {
-    errors.max_members = `От 2 до ${service.max_members} мест`;
+  const maxMembers = getTariffMaxMembers(service, form.plan_name);
+  if (service && (form.max_members < 2 || form.max_members > maxMembers)) {
+    errors.max_members = `От 2 до ${maxMembers} мест`;
   }
   if (form.payment_day < 1 || form.payment_day > 31) {
     errors.payment_day = "Число от 1 до 31";
@@ -98,6 +105,9 @@ export function validateCreateForm(
     errors.next_payment_date = "Выберите дату";
   } else if (form.next_payment_date < getTodayKz()) {
     errors.next_payment_date = "Дата не может быть в прошлом";
+  }
+  if (form.period === "yearly" && !form.payment_proof_id) {
+    errors.payment_proof_id = "Прикрепите скриншот чека оплаты";
   }
   if (!form.payment_phone.trim()) {
     errors.payment_phone = "Укажите номер телефона";

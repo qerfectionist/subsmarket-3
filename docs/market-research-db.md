@@ -18,36 +18,22 @@ Telegram username и ссылки заменяются на `[phone]`, `[telegra
 ## Как обновить базу
 
 ```powershell
-backend\.venv\Scripts\python.exe tools\build_market_research_db.py
+npm run market:build-db
+# или напрямую: backend\.venv\Scripts\python.exe tools\build_market_research_db.py
 ```
 
 ## Быстрые проверки
 
-Общая статистика:
+Удобные npm-скрипты (или прямой вызов Python):
 
 ```powershell
-backend\.venv\Scripts\python.exe tools\query_market_research_db.py stats
+npm run market:stats
+npm run market:services -- --category subscription
+npm run market:services -- --category mobile_tariff
+npm run market:pains
 ```
 
-Топ подписок:
-
-```powershell
-backend\.venv\Scripts\python.exe tools\query_market_research_db.py services --category subscription
-```
-
-Топ семейных тарифов:
-
-```powershell
-backend\.venv\Scripts\python.exe tools\query_market_research_db.py services --category mobile_tariff
-```
-
-Топ болей:
-
-```powershell
-backend\.venv\Scripts\python.exe tools\query_market_research_db.py pains
-```
-
-Поиск по сообщениям:
+Поиск и примеры напрямую через Python:
 
 ```powershell
 backend\.venv\Scripts\python.exe tools\query_market_research_db.py search "не отвечает" --limit 10

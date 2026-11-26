@@ -1,3 +1,4 @@
+import { BentoLogoStack } from "./BentoLogoStack";
 import { SystemSymbol } from "./SystemSymbol";
 import { triggerTelegramSelection } from "../telegram";
 import type { FamilyType } from "../types";
@@ -13,11 +14,7 @@ interface ItemConfig {
   testId: string;
   title: string;
   subtitle: string;
-  iconName:
-    | "antenna.radiowaves.left.and.right"
-    | "person.2"
-    | "globe"
-    | "key";
+  iconName: "antenna.duotone" | "person.2.duotone" | "globe.duotone" | "key.duotone";
   action: () => void;
 }
 
@@ -28,27 +25,27 @@ export function Ios27CategoryMenu({
 }: Ios27CategoryMenuProps) {
   const items: ItemConfig[] = [
     {
-      id: "tariff",
-      testId: "family-type-tariff",
-      title: "Тарифы",
-      subtitle: "Семейные",
-      iconName: "antenna.radiowaves.left.and.right",
-      action: () => onOpenFamilyCatalog("tariff")
-    },
-    {
       id: "subscription",
       testId: "family-type-subscription",
       title: "Подписки",
-      subtitle: "Семейные",
-      iconName: "person.2",
+      subtitle: "Складчина",
+      iconName: "person.2.duotone",
       action: () => onOpenFamilyCatalog("subscription")
+    },
+    {
+      id: "tariff",
+      testId: "family-type-tariff",
+      title: "Тарифы",
+      subtitle: "На группу",
+      iconName: "antenna.duotone",
+      action: () => onOpenFamilyCatalog("tariff")
     },
     {
       id: "gigabytes",
       testId: "market-buy-gigabytes",
       title: "Гигабайты",
-      subtitle: "Интернет",
-      iconName: "globe",
+      subtitle: "Пакеты ГБ",
+      iconName: "globe.duotone",
       action: () => onOpenGigabytes()
     },
     {
@@ -56,7 +53,7 @@ export function Ios27CategoryMenu({
       testId: "market-buy-accounts",
       title: "Аккаунты",
       subtitle: "Доступы",
-      iconName: "key",
+      iconName: "key.duotone",
       action: () => onOpenAccounts()
     }
   ];
@@ -75,14 +72,17 @@ export function Ios27CategoryMenu({
               item.action();
             }}
           >
+            <span className="sm-ios27-pod-top">
+              <span className="sm-ios27-pod-icon" aria-hidden="true">
+                <SystemSymbol name={item.iconName} size={24} />
+              </span>
+              <BentoLogoStack category={item.id} />
+            </span>
             <span className="sm-ios27-pod-copy">
               <strong className="sm-ios27-pod-title">
                 {item.title}
               </strong>
               <span className="sm-ios27-pod-subtitle">{item.subtitle}</span>
-            </span>
-            <span className="sm-ios27-pod-icon" aria-hidden="true">
-              <SystemSymbol name={item.iconName} size={30} />
             </span>
           </button>
         ))}

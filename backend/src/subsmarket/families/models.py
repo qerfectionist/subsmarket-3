@@ -14,6 +14,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     Text,
     UniqueConstraint,
     text,
@@ -28,6 +29,12 @@ from subsmarket.identity.models import User
 class Family(Base):
     __tablename__ = "families"
     __table_args__ = (
+        CheckConstraint(
+            "status in ("
+            "'pending_review', 'active', 'full', 'closing', 'closed', 'rejected'"
+            ")",
+            name="families_status_check",
+        ),
         CheckConstraint(
             "plan_name is null or (length(trim(plan_name)) between 1 and 120)",
             name="families_plan_name_length_ck",
@@ -70,6 +77,9 @@ class Family(Base):
     closes_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    payment_proof_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow
     )
@@ -83,6 +93,9 @@ class Family(Base):
         back_populates="family", uselist=False
     )
     chat: Mapped[FamilyChat | None] = relationship(
+        back_populates="family", uselist=False
+    )
+    payment_proof: Mapped[FamilyPaymentProof | None] = relationship(
         back_populates="family", uselist=False
     )
 
@@ -129,7 +142,7 @@ class FamilyChat(Base):
 class FamilyInvite(Base):
     __tablename__ = "family_invites"
     __table_args__ = (
-        CheckConstraint("length(code) in (6, 8)", name="family_invite_code_length_ck"),
+        CheckConstraint("length(code) = 6", name="family_invite_code_length_ck"),
         CheckConstraint(
             "status in ('active', 'revoked')",
             name="family_invite_status_ck",
@@ -409,3 +422,55 @@ class FamilyAuditLog(Base):
     target_member: Mapped[FamilyMember | None] = relationship()
     target_request: Mapped[FamilyRequest | None] = relationship()
     target_payment: Mapped[FamilyPayment | None] = relationship()
+
+
+class FamilyPaymentProof(Base):
+    """Payment screenshot required to publish a yearly family after moderation."""
+
+    __tablename__ = "family_payment_proofs"
+    __table_args__ = (
+        CheckConstraint(
+            "status in ('uploaded', 'pending', 'approved', 'rejected')",
+            name="family_payment_proof_status_ck",
+        ),
+        CheckConstraint(
+            "content_type in ('image/png', 'image/jpeg', 'image/webp')",
+            name="family_payment_proof_mime_ck",
+        ),
+        CheckConstraint(
+            "file_size > 0 and file_size <= 5242880",
+            name="family_payment_proof_size_ck",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    family_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("families.id", ondelete="CASCADE"),
+        nullable=True,
+        unique=True,
+    )
+    uploader_user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id"), index=True
+    )
+    content_type: Mapped[str] = mapped_column(Text)
+    file_size: Mapped[int] = mapped_column(Integer)
+    sha256: Mapped[str] = mapped_column(Text)
+    file_data: Mapped[bytes] = mapped_column(LargeBinary)
+    telegram_file_id: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(Text, default="uploaded", index=True)
+    reviewed_by_telegram_id: Mapped[int | None] = mapped_column(
+        BigInteger, nullable=True
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    rejection_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+    family: Mapped[Family | None] = relationship(back_populates="payment_proof")
+    uploader: Mapped[User] = relationship()

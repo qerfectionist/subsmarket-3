@@ -18,7 +18,7 @@
 .create-terms-caption {
   padding-inline: 4px;
   color: var(--app-muted);
-  font-size: var(--app-size-caption, 13px);
+  font-size: var(--app-size-label);
   font-weight: var(--app-weight-semibold);
 }
 
@@ -41,7 +41,7 @@
 
 .create-amount-label {
   color: var(--app-muted);
-  font-size: var(--app-size-caption, 13px);
+  font-size: var(--app-size-label);
   font-weight: var(--app-weight-semibold);
 }
 
@@ -50,7 +50,7 @@
   align-items: baseline;
   gap: 8px;
   max-width: 100%;
-  font-size: 48px;
+  font-size: var(--app-size-hero);
   font-weight: var(--app-weight-bold);
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -58,7 +58,7 @@
 }
 
 /* The :not()s match the specificity of the shared field rule, which this undoes. */
-.app-shell .create-amount-value input:not([type="checkbox"]):not([type="radio"]) {
+:is(.app-shell, .market-shell) .create-amount-value input:not([type="checkbox"]):not([type="radio"]) {
   min-width: 1ch;
   max-width: 9ch;
   min-height: 0;
@@ -82,7 +82,7 @@
 
 .create-amount-currency {
   color: var(--app-muted);
-  font-size: 0.6em;
+  font-size: var(--app-size-screen);
   font-weight: var(--app-weight-semibold);
 }
 
@@ -90,9 +90,13 @@
   color: var(--app-danger, #ff453a);
 }
 
+.create-amount[data-disabled] .create-amount-value {
+  opacity: 0.55;
+}
+
 .create-amount-note {
   color: var(--app-muted);
-  font-size: var(--app-size-caption, 13px);
+  font-size: var(--app-size-label);
 }
 
 .create-amount-note.field-error {
@@ -102,7 +106,36 @@
 /* Tariffs also ask for the plan's name and its full-speed gigabytes. */
 .create-terms-tariff {
   display: grid;
-  gap: 10px;
+  gap: 12px;
+}
+
+.create-terms-tariff .ui-field {
+  gap: 6px;
+}
+
+.create-terms-tariff .ui-field > span {
+  color: var(--app-muted);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  padding-inline: 4px;
+}
+
+.create-terms-tariff .input {
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--app-text) 8%, transparent);
+  border-radius: var(--app-radius-md, 16px);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font: inherit;
+  font-size: var(--app-size-input);
+  box-shadow: none;
+  transition: border-color 0.18s ease;
+}
+
+.create-terms-tariff .input:focus {
+  border-color: color-mix(in srgb, var(--app-accent) 60%, transparent);
+  outline: none;
 }
 
 /* One group of rows, iOS style: a separator inset from the left edge. */
@@ -139,19 +172,19 @@
 }
 
 .create-terms-row-copy strong {
-  font-size: var(--app-size-body, 16px);
+  font-size: var(--app-size-caption);
   font-weight: var(--app-weight-medium);
 }
 
 .create-terms-row-hint {
   color: var(--app-muted);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
 }
 
 .create-terms-row-error {
   color: var(--app-danger, #ff453a);
-  font-size: var(--app-size-caption, 13px);
+  font-size: var(--app-size-label);
 }
 
 /* − 6 +: one capsule; the ends are its own buttons, the number sits between. */
@@ -165,7 +198,7 @@
   background: var(--app-secondary-bg, #2c2c2e);
 }
 
-.app-shell .create-mini-stepper button {
+:is(.app-shell, .market-shell) .create-mini-stepper button {
   display: grid;
   place-items: center;
   width: 32px;
@@ -180,17 +213,17 @@
   transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
-.app-shell .create-mini-stepper button:active:not(:disabled) {
+:is(.app-shell, .market-shell) .create-mini-stepper button:active:not(:disabled) {
   background: color-mix(in srgb, var(--app-text) 12%, transparent);
 }
 
 /* At a limit the end fades back, but stays in place so the number does not jump. */
-.app-shell .create-mini-stepper button:disabled {
+:is(.app-shell, .market-shell) .create-mini-stepper button:disabled {
   color: var(--app-muted);
   opacity: 0.35;
 }
 
-.app-shell .create-mini-stepper input:not([type="checkbox"]):not([type="radio"]) {
+:is(.app-shell, .market-shell) .create-mini-stepper input:not([type="checkbox"]):not([type="radio"]) {
   width: 34px;
   min-height: 0;
   padding: 0;
@@ -200,7 +233,7 @@
   box-shadow: none;
   color: var(--app-text);
   font: inherit;
-  font-size: 17px;
+  font-size: var(--app-size-card);
   font-weight: var(--app-weight-semibold);
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -211,4 +244,141 @@
 .create-mini-stepper input::-webkit-outer-spin-button {
   margin: 0;
   -webkit-appearance: none;
+}
+
+/* Period segmented control (inherits Bank glass style via .create-segment) */
+.create-period-picker {
+  width: 100%;
+}
+
+.create-period-glider {
+  transform: translate3d(calc(var(--period-pos, 0) * 100%), 0, 0);
+}
+
+.create-period-picker[data-scrubbing="true"] .create-period-glider {
+  transition: transform 40ms linear;
+}
+
+.create-period-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.create-period-chip.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.create-period-lock-badge {
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-medium);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--app-muted);
+}
+
+:root.tma-light .create-period-lock-badge {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Date input (specificity matches .app-shell input:not(...) so width stays compact on the right) */
+:is(.app-shell, .market-shell) input.create-terms-date-input:not([type="checkbox"]):not([type="radio"]),
+.create-terms-date-input {
+  width: auto;
+  flex: none;
+  min-width: 0;
+  min-height: 36px;
+  height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--app-text) 8%, transparent);
+  background: var(--app-surface-inset, #131315);
+  color: var(--app-text, #ffffff);
+  font-size: var(--app-size-input);
+  font-variant-numeric: tabular-nums;
+}
+
+:root.tma-light :is(.app-shell, .market-shell) input.create-terms-date-input:not([type="checkbox"]):not([type="radio"]),
+:root.tma-light .create-terms-date-input {
+  background: var(--app-secondary-bg, #e5e5ea);
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+/* Proof uploader */
+.create-proof-uploader {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.create-proof-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--app-secondary-bg, #2c2c2e);
+  color: var(--app-text, #ffffff);
+  border: 0;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.create-proof-btn:disabled {
+  opacity: 0.6;
+}
+
+.create-proof-attached {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(48, 209, 88, 0.12);
+  color: var(--app-success, #30d158);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+}
+
+.create-proof-remove {
+  background: transparent;
+  border: 0;
+  color: var(--app-muted, #8e8e93);
+  font-size: var(--app-size-label);
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0 4px;
+}
+
+/* Edit family screen description row & date pill */
+.create-terms-row-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.app-shell input.family-edit-description-input:not([type="checkbox"]):not([type="radio"]) {
+  width: 100%;
+  min-height: 40px;
+  height: 40px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--app-text) 8%, transparent);
+  border-radius: 12px;
+  background: var(--app-surface-inset, #131315);
+  color: var(--app-text);
+  font-size: var(--app-size-input);
+  box-shadow: none;
+}
+
+:root.tma-light .app-shell input.family-edit-description-input:not([type="checkbox"]):not([type="radio"]) {
+  background: var(--app-secondary-bg, #e5e5ea);
+  border-color: rgba(0, 0, 0, 0.06);
 }

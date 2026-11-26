@@ -23,10 +23,16 @@ export function getListingPresence(name: string): ListingPresence | undefined {
   return checksum % 2 === 0 ? "online" : "offline";
 }
 
-export function ListingAuthor({ owner, className = "", isOwner = false }: {
+export function ListingAuthor({
+  owner,
+  className = "",
+  isOwner = false,
+  ownerLabel = "Вы организатор"
+}: {
   owner: ListingAuthorOwner;
   className?: string;
   isOwner?: boolean;
+  ownerLabel?: string;
 }) {
   const presence = getListingPresence(owner.avatar_name);
   return (
@@ -40,7 +46,7 @@ export function ListingAuthor({ owner, className = "", isOwner = false }: {
       />
       <span className="sm-market-family-avatar-name">
         <span className="sm-market-family-avatar-label">
-          {isOwner ? "Вы организатор" : owner.avatar_name}
+          {isOwner ? ownerLabel : owner.avatar_name}
         </span>
       </span>
     </span>

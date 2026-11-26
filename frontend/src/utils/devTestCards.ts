@@ -121,6 +121,8 @@ export function createRandomDevCandidate(options?: DevCardCandidateOptions): { f
     },
     is_search_visible: true,
     service_variant: null,
+    payment_proof_verified_at: null,
+    payment_verified: false,
     created_at: options?.createdAt ?? new Date().toISOString()
   };
 

@@ -1,5 +1,5 @@
 .family-overview-facts div + div {
-  border-left: 1px solid var(--app-border);
+  border-left: none;
 }
 
 .family-overview-facts dt,
@@ -12,14 +12,14 @@
 
 .family-overview-facts dt {
   color: var(--app-muted);
-  font-size: 10px;
-  font-weight: 650;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
 }
 
 .family-overview-facts dd {
   color: var(--app-text);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
   margin-top: 2px;
 }
 
@@ -31,7 +31,7 @@
 .family-overview-copy p {
   color: var(--app-muted);
   display: -webkit-box;
-  font-size: 12px;
+  font-size: var(--app-size-label);
   line-height: 1.35;
   margin: 0;
   overflow: hidden;
@@ -50,7 +50,7 @@
 .family-detail-status-section .status-block {
   align-items: center;
   background: var(--app-surface);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-lg);
   box-shadow: none;
   display: grid;
@@ -59,18 +59,18 @@
 }
 
 .family-detail-status-section .status-block strong {
-  font-size: 14px;
+  font-size: var(--app-size-caption);
 }
 
 .family-detail-status-section .status-block p {
   color: var(--app-muted);
-  font-size: 11px;
+  font-size: var(--app-size-micro);
   line-height: 1.25;
 }
 
 .family-flow-compact {
   background: var(--app-surface);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-lg);
   padding: 8px;
 }
@@ -98,8 +98,8 @@
   border-radius: 50%;
   color: var(--app-muted);
   display: inline-flex;
-  font-size: 10px;
-  font-weight: 750;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
   height: 22px;
   justify-content: center;
   width: 22px;
@@ -107,8 +107,8 @@
 
 .family-flow-compact .flow-step strong {
   color: var(--app-muted);
-  font-size: 10px;
-  font-weight: 650;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -187,18 +187,18 @@
 }
 
 .market-home .market-hero-card span {
-  font-size: 10px;
+  font-size: var(--app-size-micro);
   line-height: 1.2;
 }
 
 .market-home .market-hero-card strong {
-  font-size: 17px;
+  font-size: var(--app-size-card);
   line-height: 1.12;
 }
 
 .market-home .market-hero-card p {
   display: -webkit-box;
-  font-size: 13px;
+  font-size: var(--app-size-label);
   line-height: 18px;
   max-width: none;
   overflow: hidden;
@@ -211,7 +211,7 @@
 }
 
 .market-home .market-hero-action {
-  font-size: 12px;
+  font-size: var(--app-size-label);
   min-height: 28px;
   padding: 5px 11px;
 }
@@ -239,12 +239,12 @@
 }
 
 .market-home .market-fast-copy strong {
-  font-size: 14px;
+  font-size: var(--app-size-caption);
   line-height: 1.12;
 }
 
 .market-home .market-fast-copy small {
-  font-size: 11px;
+  font-size: var(--app-size-micro);
   line-height: 15px;
 }
 
@@ -289,15 +289,15 @@
 
 .action-summary span {
   color: var(--app-muted);
-  font-size: 11px;
+  font-size: var(--app-size-micro);
   font-weight: 600;
   line-height: 1.15;
 }
 
 .action-summary strong {
   color: var(--app-text);
-  font-size: 22px;
-  font-weight: 700;
+  font-size: var(--app-size-section);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.04em;
   line-height: 1;
 }
@@ -366,16 +366,16 @@
   border-radius: 50%;
   display: inline-flex;
   flex: 0 0 auto;
-  font-size: 11px;
-  font-weight: 750;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
   height: 22px;
   justify-content: center;
   width: 22px;
 }
 
 .wizard-step-label {
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -439,14 +439,14 @@
 }
 
 .market-section-summary strong {
-  font-size: 15px;
-  font-weight: 780;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
 }
 
 .market-section-summary span {
   color: var(--app-muted);
-  font-size: 12px;
-  font-weight: 620;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
 }
 
 .market-section-summary button {
@@ -455,8 +455,8 @@
   border-radius: var(--app-radius-md);
   color: var(--app-accent);
   flex: 0 0 auto;
-  font-size: 13px;
-  font-weight: 780;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
   min-height: 40px;
   padding: 0 15px;
 }

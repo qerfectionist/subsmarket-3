@@ -43,6 +43,9 @@ from subsmarket.marketplace.account_models import (
 from subsmarket.marketplace.account_service import (
     accept_account_request,
     create_account_request,
+    get_account_listing_view,
+    pause_account_listing,
+    resume_account_listing,
 )
 from subsmarket.marketplace.models import (
     MarketplaceListing,
@@ -59,8 +62,11 @@ from subsmarket.marketplace.service import (
     close_marketplace_request,
     create_marketplace_listing,
     create_marketplace_request,
+    get_listing_view,
     get_marketplace_price_insight,
+    pause_marketplace_listing,
     reject_marketplace_request,
+    resume_marketplace_listing,
 )
 from subsmarket.notifications.models import NotificationJob
 
@@ -1512,3 +1518,134 @@ def _cleanup_owner_case(
         db.execute(delete(User).where(User.id == owner_id))
         db.execute(delete(FamilyService).where(FamilyService.id == service_id))
         db.commit()
+
+
+def test_marketplace_owner_locks_and_unique_views_on_postgres() -> None:
+    assert POSTGRES_TEST_DATABASE_URL is not None
+    engine = create_engine(POSTGRES_TEST_DATABASE_URL, pool_size=2, max_overflow=0)
+    session_factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    suffix = uuid.uuid4().hex[:10]
+    seller_id: uuid.UUID | None = None
+    buyer_id: uuid.UUID | None = None
+    operator_id: uuid.UUID | None = None
+    service_id: uuid.UUID | None = None
+    gb_listing_id: uuid.UUID | None = None
+    acc_listing_id: uuid.UUID | None = None
+
+    try:
+        with session_factory() as db:
+            base_tg = 980000000 + int(suffix[:6], 16)
+            seller = User(
+                telegram_user_id=base_tg,
+                username=f"pg_seller_{suffix}",
+                first_name="Seller",
+            )
+            buyer = User(
+                telegram_user_id=base_tg + 1,
+                username=f"pg_buyer_{suffix}",
+                first_name="Buyer",
+            )
+            operator = MarketplaceOperator(
+                slug=f"pg-op-{suffix}",
+                name="PG Operator",
+                is_active=True,
+                min_lot_gb=Decimal("1.00"),
+                max_lot_gb=Decimal("50.00"),
+                amount_step_gb=Decimal("1.00"),
+                validity_days=7,
+            )
+            service = MarketplaceAccountService(
+                slug=f"pg-acc-{suffix}",
+                name="PG Service",
+                is_active=True,
+            )
+            db.add_all([seller, buyer, operator, service])
+            db.flush()
+            seller_id = seller.id
+            buyer_id = buyer.id
+            operator_id = operator.id
+            service_id = service.id
+
+            gb_listing = MarketplaceListing(
+                seller_user_id=seller.id,
+                listing_type="mobile_data",
+                operator_id=operator.id,
+                price_per_gb_kzt=150,
+                status="active",
+                expires_at=utcnow() + timedelta(days=7),
+                published_at=utcnow(),
+            )
+            acc_listing = MarketplaceAccountListing(
+                seller_user_id=seller.id,
+                service_id=service.id,
+                title="PG Test Plan · 1 месяц",
+                price_kzt=3000,
+                period_months=1,
+                delivery="own_account",
+                status="active",
+                expires_at=utcnow() + timedelta(days=30),
+                published_at=utcnow(),
+            )
+            db.add_all([gb_listing, acc_listing])
+            db.flush()
+            gb_listing_id = gb_listing.id
+            acc_listing_id = acc_listing.id
+            db.commit()
+
+        # Verify buyer view deduplication on PostgreSQL ON CONFLICT DO NOTHING.
+        assert gb_listing_id is not None and acc_listing_id is not None
+        assert seller_id is not None and buyer_id is not None
+        for _ in range(2):
+            with session_factory() as db:
+                buyer_obj = db.get(User, buyer_id)
+                assert buyer_obj is not None
+                get_listing_view(db, buyer_obj, gb_listing_id)
+                get_account_listing_view(db, buyer_obj, acc_listing_id)
+                db.commit()
+
+        # Verify owner pause/resume with FOR UPDATE works on PostgreSQL.
+        with session_factory() as db:
+            seller_obj = db.get(User, seller_id)
+            assert seller_obj is not None
+            paused_gb = pause_marketplace_listing(db, seller_obj, gb_listing_id)
+            paused_acc = pause_account_listing(db, seller_obj, acc_listing_id)
+            assert paused_gb.status == "paused"
+            assert paused_gb.views_count == 1
+            assert paused_acc.status == "paused"
+            assert paused_acc.views_count == 1
+            resumed_gb = resume_marketplace_listing(db, seller_obj, gb_listing_id)
+            resumed_acc = resume_account_listing(db, seller_obj, acc_listing_id)
+            assert resumed_gb.status == "active"
+            assert resumed_acc.status == "active"
+            db.commit()
+    finally:
+        with session_factory() as db:
+            if gb_listing_id is not None:
+                db.execute(
+                    delete(MarketplaceListing).where(
+                        MarketplaceListing.id == gb_listing_id
+                    )
+                )
+            if acc_listing_id is not None:
+                db.execute(
+                    delete(MarketplaceAccountListing).where(
+                        MarketplaceAccountListing.id == acc_listing_id
+                    )
+                )
+            if operator_id is not None:
+                db.execute(
+                    delete(MarketplaceOperator).where(
+                        MarketplaceOperator.id == operator_id
+                    )
+                )
+            if service_id is not None:
+                db.execute(
+                    delete(MarketplaceAccountService).where(
+                        MarketplaceAccountService.id == service_id
+                    )
+                )
+            user_cleanup = [uid for uid in (seller_id, buyer_id) if uid is not None]
+            if user_cleanup:
+                db.execute(delete(User).where(User.id.in_(user_cleanup)))
+            db.commit()
+        engine.dispose()

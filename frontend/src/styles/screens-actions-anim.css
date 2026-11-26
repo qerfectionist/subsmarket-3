@@ -3,7 +3,7 @@
   0% {
     opacity: 1;
     transform: translateY(0) scale(1);
-    border-color: var(--app-border, rgba(255, 255, 255, 0.08));
+    border-color: transparent;
     box-shadow: none;
     max-height: 220px;
     margin-bottom: 0;
@@ -11,7 +11,7 @@
   20% {
     opacity: 0.95;
     transform: translateY(0) scale(1);
-    border-color: rgba(255, 69, 58, 0.35);
+    border-color: transparent;
     box-shadow: 0 0 10px rgba(255, 69, 58, 0.12);
   }
   50% {
@@ -95,7 +95,7 @@
   border: none;
   padding: 0;
   color: var(--app-muted);
-  font-size: 13px;
+  font-size: var(--app-size-label);
   font-weight: 400;
   cursor: pointer;
   white-space: nowrap;
@@ -126,8 +126,8 @@
 }
 
 .my-trade-request-footer-actions-divider {
-  color: var(--app-divider, rgba(255, 255, 255, 0.15));
-  font-size: 13px;
+  color: color-mix(in srgb, var(--app-border) 65%, transparent);
+  font-size: var(--app-size-label);
   line-height: 1;
   user-select: none;
 }
@@ -141,7 +141,7 @@
   border: none;
   padding: 0;
   color: var(--app-text);
-  font-size: 13px;
+  font-size: var(--app-size-label);
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -165,7 +165,7 @@
   padding: 9px 16px;
   min-height: 40px;
   background: var(--app-surface-inset);
-  font-size: 13px;
+  font-size: var(--app-size-label);
   color: var(--app-muted);
   min-width: 0;
   box-sizing: border-box;
@@ -188,7 +188,7 @@
   border-radius: 50%;
   background: var(--app-secondary-bg);
   color: var(--app-text);
-  font-size: 11px;
+  font-size: var(--app-size-micro);
   font-weight: 600;
   line-height: 1;
 }
@@ -214,7 +214,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--app-text);
-  font-size: 13px;
+  font-size: var(--app-size-label);
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -258,7 +258,7 @@
   gap: 6px;
 }
 .timer-context-label {
-  font-size: 12px;
+  font-size: var(--app-size-label);
   color: var(--app-muted);
   white-space: nowrap;
 }
@@ -267,7 +267,7 @@
   align-items: center;
   gap: 4px;
   color: #f59e0b;
-  font-size: 12px;
+  font-size: var(--app-size-label);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -286,13 +286,13 @@
   padding: 10px 12px;
   background: rgba(255, 255, 255, 0.04);
   border-radius: var(--app-radius-sm, 12px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: none;
 }
 .actions-dev-prototype-title {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: var(--app-size-micro);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -305,12 +305,12 @@
 }
 .actions-dev-proto-btn {
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: var(--app-size-label);
   font-weight: 500;
   border-radius: 8px;
   background: var(--app-surface-inset);
   color: var(--app-muted);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   cursor: pointer;
   text-align: center;
   white-space: nowrap;
@@ -322,7 +322,7 @@
 .actions-dev-proto-btn.is-active {
   background: var(--app-control-material, rgba(255, 255, 255, 0.16));
   color: #fff;
-  border-color: var(--app-accent, #38bdf8);
+  border-color: transparent;
   font-weight: 600;
 }
 .app-shell .my-trade-request-actions button,
@@ -333,11 +333,12 @@
   gap: 6px;
   padding: 8px 14px;
   min-height: 38px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 11%), inset 0 -1px 0 rgb(0 0 0 / 26%), 0 2px 6px rgb(0 0 0 / 24%);
   border-radius: var(--app-radius-pill, 9999px);
   background: var(--app-control-material, rgba(255, 255, 255, 0.08));
-  border: 1px solid var(--app-control-border, rgba(255, 255, 255, 0.12));
+  border: none;
   color: var(--app-text);
-  font-size: 13px;
+  font-size: var(--app-size-label);
   font-weight: 500;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent !important;
@@ -346,14 +347,8 @@
   touch-action: manipulation;
   transition: transform var(--app-duration-press, 120ms) ease, opacity var(--app-duration-press, 120ms) ease;
 }
-.app-shell .my-trade-request-actions button[data-testid="trade-request-accept-btn"],
-.app-shell .my-trade-request-actions button[data-testid="trade-request-reject-btn"],
-.app-shell .my-trade-request-actions button[data-testid="trade-request-cancel-btn"],
-.app-shell .my-trade-request-actions button[data-testid="trade-request-remind-btn"],
-.my-trade-request-actions button[data-testid="trade-request-accept-btn"],
-.my-trade-request-actions button[data-testid="trade-request-reject-btn"],
-.my-trade-request-actions button[data-testid="trade-request-cancel-btn"],
-.my-trade-request-actions button[data-testid="trade-request-remind-btn"] {
+.app-shell .my-trade-request-actions > button,
+.my-trade-request-actions > button {
   flex: 1 1 0;
   min-width: 110px;
 }
@@ -381,25 +376,25 @@
 .app-shell .my-trade-request-actions button.is-countdown.is-reject,
 .my-trade-request-actions button.is-countdown.is-reject {
   background: rgba(239, 68, 68, 0.16) !important;
-  border-color: rgba(239, 68, 68, 0.35) !important;
+  border-color: transparent!important;
   color: #f87171 !important;
 }
 .app-shell .my-trade-request-actions button.is-countdown.is-accept,
 .my-trade-request-actions button.is-countdown.is-accept {
   background: rgba(34, 197, 94, 0.16) !important;
-  border-color: rgba(34, 197, 94, 0.35) !important;
+  border-color: transparent!important;
   color: #4ade80 !important;
 }
 [data-theme="light"] .app-shell .my-trade-request-actions button.is-countdown.is-reject,
 [data-theme="light"] .my-trade-request-actions button.is-countdown.is-reject {
   background: rgba(239, 68, 68, 0.12) !important;
-  border-color: rgba(239, 68, 68, 0.3) !important;
+  border-color: transparent!important;
   color: #dc2626 !important;
 }
 [data-theme="light"] .app-shell .my-trade-request-actions button.is-countdown.is-accept,
 [data-theme="light"] .my-trade-request-actions button.is-countdown.is-accept {
   background: rgba(34, 197, 94, 0.12) !important;
-  border-color: rgba(34, 197, 94, 0.3) !important;
+  border-color: transparent!important;
   color: #16a34a !important;
 }
 .action-countdown-svg {

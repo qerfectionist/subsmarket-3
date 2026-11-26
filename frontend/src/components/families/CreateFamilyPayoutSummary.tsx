@@ -23,7 +23,7 @@ export function CreateFamilyVisibility({
         </span>
         <span className="create-switch-text">
           <span id="create-visibility-label">Показывать в Маркете</span>
-          <small>{visible ? "Публичная — увидят все в Маркете" : "Приватная — только по коду или ссылке для своих"}</small>
+          <small>{visible ? "Видна всем в Маркете" : "Только по коду и ссылке"}</small>
         </span>
         <button
           type="button"

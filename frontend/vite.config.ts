@@ -20,22 +20,22 @@ export default defineConfig(({ mode }) => {
   return {
     plugins,
     server: {
-      port: 5173,
-      strictPort: false,
+      port: 5180,
+      strictPort: true,
       // On a phone (start-phone.bat) the page host is the PC's address, not 127.0.0.1.
-      hmr: process.env.SUBS_LAN === "1" ? undefined : { host: "127.0.0.1", clientPort: 5173 },
+      hmr: process.env.SUBS_LAN === "1" ? undefined : { host: "127.0.0.1", clientPort: 5180 },
       allowedHosts: true,
       proxy: {
         "/api": {
-          target: "http://127.0.0.1:8002",
+          target: "http://127.0.0.1:8003",
           changeOrigin: true
         },
         "/health": {
-          target: "http://127.0.0.1:8002",
+          target: "http://127.0.0.1:8003",
           changeOrigin: true
         },
         "/ready": {
-          target: "http://127.0.0.1:8002",
+          target: "http://127.0.0.1:8003",
           changeOrigin: true
         }
       }

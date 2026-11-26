@@ -1,0 +1,723 @@
+/**
+ * screens-family-settings.css
+ * SubsMarket 3.0 — Family & Listing Settings Bottom Sheet Drawer
+ * Quiet monochrome craft, deep inset grouped rows, tactile graphite capsules
+ */
+
+@keyframes familySettingsOverlayFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes familySettingsSheetSlideUp {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.family-settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(0, 0, 0, 0.54);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  opacity: 1;
+  animation: familySettingsOverlayFadeIn 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity;
+}
+
+.family-settings-overlay.is-closing {
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+  transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.family-settings-sheet {
+  background: var(--app-surface);
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
+  padding: 6px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+  height: max(66vh, 636px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transform: translate3d(0, 0, 0);
+  animation: familySettingsSheetSlideUp 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--app-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Compact sheets (e.g. ListingSettingsDrawer) hug their rows instead of forcing 66vh blank space. */
+.family-settings-sheet.listing-settings-sheet {
+  height: auto;
+}
+
+.family-settings-sheet.listing-settings-sheet .family-settings-body {
+  flex: 0 1 auto;
+}
+
+.family-settings-sheet.listing-settings-sheet .family-settings-danger-zone {
+  margin-top: 4px;
+}
+
+.family-settings-overlay.is-closing .family-settings-sheet {
+  animation: none;
+  transform: translate3d(0, 100%, 0);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.family-settings-sheet *:not(input):not(textarea) {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.family-settings-sheet input,
+.family-settings-sheet textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.family-settings-sheet::-webkit-scrollbar,
+.family-settings-body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.family-settings-top-zone {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: grab;
+  touch-action: none;
+  padding: 6px 0 2px;
+}
+
+.family-settings-top-zone:active {
+  cursor: grabbing;
+}
+
+.family-settings-handle {
+  width: 32px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--app-border, rgba(255, 255, 255, 0.22));
+  margin: 0 auto 6px;
+  flex-shrink: 0;
+}
+
+.family-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0 4px;
+}
+
+.family-settings-title-wrap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.family-settings-title {
+  margin: 0;
+  font-size: var(--app-size-section);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+  line-height: var(--app-leading-section);
+  letter-spacing: -0.02em;
+}
+
+.family-settings-subtitle {
+  margin: 0;
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+  line-height: var(--app-leading-label);
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+button.family-settings-close-btn,
+.app-shell button.family-settings-close-btn {
+  position: relative;
+  z-index: 5;
+  width: 32px;
+  height: 32px;
+  min-height: 32px !important;
+  flex: 0 0 32px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--app-secondary-bg);
+  border: 0;
+  box-shadow: none;
+  color: var(--app-text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+button.family-settings-close-btn:active:not(:disabled),
+.app-shell button.family-settings-close-btn:active:not(:disabled) {
+  transform: scale(0.92);
+  opacity: 0.75;
+}
+
+.family-settings-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  touch-action: pan-y;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Deep inset grouped surface: R_outer = 22px, edge padding = 12px, R_inner = 10px, R_glider = 8px (strict concentric) */
+.family-settings-group {
+  background: var(--app-surface-inset, #131315);
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.family-settings-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px 8px 14px;
+  min-height: 46px;
+  box-sizing: border-box;
+}
+
+.family-settings-row:first-child {
+  padding-top: 12px;
+}
+
+.family-settings-row:last-child {
+  padding-bottom: 12px;
+}
+
+.family-settings-row + .family-settings-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 12px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.family-settings-row-copy {
+  min-width: 0;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.family-settings-row-label,
+.family-settings-row-copy strong {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-regular);
+  color: var(--app-muted);
+  line-height: var(--app-leading-label);
+  white-space: nowrap;
+}
+
+.family-settings-row-copy span:not(.family-settings-row-label) {
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+  line-height: var(--app-leading-label);
+}
+
+.family-settings-row-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  justify-content: flex-end;
+}
+
+/* Segmented visibility switcher inside settings sheet (R_control = 10px, R_glider = 8px) */
+.family-settings-sheet .family-visibility-segmented {
+  width: 148px;
+  height: 30px;
+  padding: 2px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.075);
+}
+
+.family-settings-sheet .family-seg-glider {
+  border-radius: 8px;
+}
+
+/* Shared tactile capsule geometry for all right-side controls (R_inner = 10px) */
+.family-settings-code-pill,
+.family-settings-price-field,
+.family-settings-day-pill,
+.family-settings-date-pill,
+.family-settings-text-field {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  min-height: 30px !important;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid transparent;
+  color: var(--app-text);
+  box-sizing: border-box;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.family-settings-price-field:focus-within,
+.family-settings-day-pill:focus-within,
+.family-settings-date-pill:focus-within,
+.family-settings-text-field:focus-within {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Invite Code capsule */
+.family-settings-code-pill {
+  gap: 7px;
+  cursor: pointer;
+}
+
+.family-settings-code-pill:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.family-settings-code-pill:active {
+  transform: scale(0.96);
+}
+
+.family-settings-code-pill.is-copied {
+  background: rgba(48, 209, 88, 0.16);
+  color: #30d158;
+}
+
+.family-settings-code-text {
+  font-family: var(--app-font-mono);
+  font-weight: var(--app-weight-semibold);
+  font-size: var(--app-size-label);
+  letter-spacing: 0.4px;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+}
+
+.family-settings-code-pill svg {
+  color: var(--app-muted);
+}
+
+.family-settings-code-pill.is-copied svg {
+  color: #30d158;
+}
+
+/* Reset global .app-shell input styles inside settings sheet */
+.app-shell .family-settings-sheet input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: 28px !important;
+  max-height: 28px !important;
+  height: 28px !important;
+  line-height: 28px !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+
+.family-settings-sheet input:focus,
+.family-settings-sheet input:focus-visible,
+.family-settings-sheet button:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.family-settings-num-input::-webkit-outer-spin-button,
+.family-settings-num-input::-webkit-inner-spin-button,
+.family-settings-day-input::-webkit-outer-spin-button,
+.family-settings-day-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.family-settings-num-input,
+.family-settings-day-input {
+  -moz-appearance: textfield;
+}
+
+/* Price field */
+.family-settings-price-field {
+  gap: 4px;
+  cursor: text;
+}
+
+.app-shell .family-settings-sheet input.family-settings-num-input {
+  min-width: 1ch;
+  max-width: 8ch;
+  text-align: right;
+  color: var(--app-text);
+  font-size: var(--app-size-label) !important;
+  font-weight: var(--app-weight-semibold) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.family-settings-unit {
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+  font-weight: var(--app-weight-medium);
+}
+
+/* Payment day capsule: "Каждого 15-го числа" */
+.family-settings-day-pill {
+  gap: 1px;
+  cursor: text;
+}
+
+.family-settings-day-prefix,
+.family-settings-day-suffix {
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+  font-weight: var(--app-weight-regular);
+}
+
+.family-settings-day-prefix {
+  margin-right: 3px;
+}
+
+.app-shell .family-settings-sheet input.family-settings-day-input {
+  min-width: 1ch;
+  max-width: 3ch;
+  text-align: center;
+  color: var(--app-text);
+  font-size: var(--app-size-label) !important;
+  font-weight: var(--app-weight-semibold) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Next payment date capsule */
+.family-settings-date-pill {
+  position: relative;
+  gap: 6px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.family-settings-date-text {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--app-text);
+  line-height: 1;
+}
+
+.family-settings-calendar-icon {
+  color: var(--app-muted);
+  flex-shrink: 0;
+}
+
+.app-shell .family-settings-sheet input.family-settings-date-native {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  cursor: pointer;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 2;
+}
+
+/* Description text capsule */
+.family-settings-text-field {
+  flex: 0 1 168px;
+  min-width: 0;
+  max-width: 196px;
+  transition: flex-basis 0.16s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.family-settings-text-field:focus-within {
+  flex-basis: 196px;
+}
+
+.app-shell .family-settings-sheet input.family-settings-text-input {
+  width: 100% !important;
+  color: var(--app-text);
+  font-size: var(--app-size-label) !important;
+  font-weight: var(--app-weight-medium) !important;
+  text-align: right;
+}
+
+.app-shell .family-settings-sheet input.family-settings-text-input::placeholder {
+  color: var(--app-muted);
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.app-shell .family-settings-sheet input.family-settings-text-input:focus {
+  text-align: left;
+}
+
+/* Save & action mini buttons (R_inner = 10px) */
+button.family-settings-mini-btn,
+.app-shell button.family-settings-mini-btn {
+  height: 30px;
+  min-height: 30px !important;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--app-text);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, opacity 0.14s ease, background-color 0.14s ease;
+}
+
+button.family-settings-mini-btn:active:not(:disabled),
+.app-shell button.family-settings-mini-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+button.family-settings-mini-btn.is-accent,
+.app-shell button.family-settings-mini-btn.is-accent {
+  background: var(--app-accent, #f5f5f7) !important;
+  color: var(--app-accent-text, #1c1c1e) !important;
+}
+
+button.family-settings-mini-btn:disabled,
+.app-shell button.family-settings-mini-btn:disabled {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--app-muted) !important;
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* Owner Payment Requisites Card (3-row inset group: R_outer = 22px, edge padding = 12px, R_inner = 10px) */
+.family-settings-requisite-card {
+  background: var(--app-surface-inset, #131315);
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.family-settings-requisite-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px 8px 14px;
+  min-height: 46px;
+  box-sizing: border-box;
+}
+
+.family-settings-requisite-row:first-child {
+  padding-top: 12px;
+}
+
+.family-settings-requisite-row:last-child {
+  padding-bottom: 12px;
+}
+
+.family-settings-requisite-row + .family-settings-requisite-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 12px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.family-settings-requisite-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.family-settings-requisite-bank,
+button.family-settings-requisite-bank,
+.app-shell button.family-settings-requisite-bank {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  min-height: 24px !important;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--app-text);
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: 0;
+}
+
+button.family-settings-requisite-bank.is-interactive,
+.app-shell button.family-settings-requisite-bank.is-interactive {
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.family-settings-requisite-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.family-settings-code-pill.is-icon-only {
+  width: 30px;
+  padding: 0;
+  justify-content: center;
+}
+
+.family-settings-requisite-phone {
+  font-family: var(--app-font-mono);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.family-settings-requisite-recipient-value {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+  color: var(--app-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.family-settings-requisite-field {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  width: 176px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-sizing: border-box;
+}
+
+.family-settings-requisite-field:focus-within {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.app-shell .family-settings-sheet input.family-settings-requisite-input,
+.family-settings-sheet input.family-settings-requisite-input {
+  width: 100% !important;
+  color: var(--app-text);
+  font-size: var(--app-size-label) !important;
+  font-weight: var(--app-weight-medium) !important;
+  text-align: right;
+}
+
+.app-shell .family-settings-sheet input.family-settings-requisite-input:focus,
+.family-settings-sheet input.family-settings-requisite-input:focus {
+  text-align: left;
+}
+
+.app-shell .family-settings-sheet input.family-settings-requisite-input.is-mono,
+.family-settings-sheet input.family-settings-requisite-input.is-mono {
+  font-family: var(--app-font-mono);
+  font-weight: var(--app-weight-semibold) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Danger zone */
+.family-settings-danger-zone {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell button.family-owner-btn-destructive,
+button.family-owner-btn-destructive {
+  height: 46px;
+  min-height: 46px !important;
+  width: 100%;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: rgba(255, 69, 58, 0.1) !important;
+  border: 1px solid rgba(255, 69, 58, 0.14);
+  color: var(--app-danger, #ff453a) !important;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: none;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.app-shell button.family-owner-btn-destructive:active:not(:disabled),
+button.family-owner-btn-destructive:active:not(:disabled) {
+  transform: scale(0.985);
+  background: rgba(255, 69, 58, 0.18) !important;
+}
+
+.family-settings-danger-zone .family-edit-card {
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--app-surface-inset, #131315);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .family-settings-overlay,
+  .family-settings-overlay.is-closing,
+  .family-settings-sheet,
+  .family-settings-overlay.is-closing .family-settings-sheet {
+    transition: none !important;
+  }
+}

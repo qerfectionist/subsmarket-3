@@ -13,7 +13,7 @@ from subsmarket.families.models import (
     FamilyRequest,
     FamilyRequestRestriction,
 )
-from subsmarket.identity.models import User
+from subsmarket.identity.models import User, UserRating
 from subsmarket.marketplace.account_catalog import (
     catalog_service,
     find_plan,
@@ -21,12 +21,14 @@ from subsmarket.marketplace.account_catalog import (
 )
 from subsmarket.marketplace.account_models import (
     MarketplaceAccountListing,
+    MarketplaceAccountListingView,
     MarketplaceAccountRequest,
     MarketplaceAccountService,
 )
 from subsmarket.marketplace.models import (
     MarketplaceListing,
     MarketplaceListingRequest,
+    MarketplaceListingView,
 )
 from subsmarket.notifications.models import NotificationJob
 
@@ -63,6 +65,11 @@ def cleanup_demo_data(db: Session) -> dict[str, int]:
     db.execute(delete(MarketplaceListingRequest).where(marketplace_request_filter))
     if marketplace_listing_ids:
         db.execute(
+            delete(MarketplaceListingView).where(
+                MarketplaceListingView.listing_id.in_(marketplace_listing_ids)
+            )
+        )
+        db.execute(
             delete(MarketplaceListing).where(
                 MarketplaceListing.id.in_(marketplace_listing_ids)
             )
@@ -81,6 +88,11 @@ def cleanup_demo_data(db: Session) -> dict[str, int]:
         )
     db.execute(delete(MarketplaceAccountRequest).where(account_request_filter))
     if account_listing_ids:
+        db.execute(
+            delete(MarketplaceAccountListingView).where(
+                MarketplaceAccountListingView.listing_id.in_(account_listing_ids)
+            )
+        )
         db.execute(
             delete(MarketplaceAccountListing).where(
                 MarketplaceAccountListing.id.in_(account_listing_ids)
@@ -105,6 +117,12 @@ def cleanup_demo_data(db: Session) -> dict[str, int]:
         )
         db.execute(delete(Family).where(Family.id.in_(family_ids)))
 
+    db.execute(
+        delete(UserRating).where(
+            UserRating.rater_user_id.in_(demo_user_ids)
+            | UserRating.ratee_user_id.in_(demo_user_ids)
+        )
+    )
     db.execute(
         delete(NotificationJob).where(
             NotificationJob.recipient_user_id.in_(demo_user_ids)

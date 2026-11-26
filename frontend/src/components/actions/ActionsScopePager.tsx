@@ -5,6 +5,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from "react";
+import { animatePositionPeek, useSwipePeekSchedule } from "../../hooks/useSwipePeekHint";
 import { triggerTelegramImpact } from "../../telegram";
 
 export const actionsTabOrder = ["inbox", "outbox"] as const;
@@ -29,6 +30,7 @@ export interface ActionsScopePagerProps {
   onDragPositionChange?: (position: number, isDragging: boolean) => void;
   ariaLabel?: string;
   testId?: string;
+  enablePeekHint?: boolean;
 }
 
 export function ActionsScopePager({
@@ -37,7 +39,8 @@ export function ActionsScopePager({
   renderPane,
   onDragPositionChange,
   ariaLabel = "Разделы заявок",
-  testId = "actions-scope-swipe-viewport"
+  testId = "actions-scope-swipe-viewport",
+  enablePeekHint = true
 }: ActionsScopePagerProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -137,6 +140,33 @@ export function ActionsScopePager({
     animationFrameRef.current = requestAnimationFrame(step);
   }
 
+  const { cancelPeek, markUsed } = useSwipePeekSchedule({
+    key: "actions-scope-pager",
+    enabled: enablePeekHint && scopeCount > 1,
+    elementRef: viewportRef,
+    delayMs: 2800,
+    onPeek: () => {
+      if (pointerRef.current || animationFrameRef.current !== null) return false;
+      const base = activeIndexRef.current;
+      const width = viewportRef.current?.clientWidth || 360;
+      const peak = 22 / (width + SWIPE_GAP);
+      const direction: 1 | -1 = base < scopeCount - 1 ? 1 : -1;
+      return animatePositionPeek({
+        peak,
+        direction,
+        onProgress: (delta) => {
+          const nextPos = base + delta;
+          setPosition(nextPos);
+          onDragPositionChangeRef.current?.(nextPos, true);
+        },
+        onDone: () => {
+          setPosition(activeIndexRef.current);
+          onDragPositionChangeRef.current?.(activeIndexRef.current, false);
+        }
+      });
+    }
+  });
+
   function cleanupPointer() {
     const pointer = pointerRef.current;
     if (pointer && viewportRef.current) {
@@ -180,6 +210,7 @@ export function ActionsScopePager({
     target = Math.min(Math.max(target, 0), scopeCount - 1);
     animateTo(target, -pointer.velocityX / stepSize, "gesture");
     if (target !== currentActive) {
+      markUsed();
       triggerTelegramImpact("light");
       onChangeRef.current(actionsTabOrder[target]);
     }
@@ -187,6 +218,7 @@ export function ActionsScopePager({
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    cancelPeek();
     stopAnimation();
     animationTargetRef.current = null;
     wasSwipedRef.current = false;
@@ -251,6 +283,7 @@ export function ActionsScopePager({
   }
 
   useLayoutEffect(() => {
+    cancelPeek();
     if (pointerRef.current && !pointerRef.current.isDragging) {
       pointerRef.current = null;
     }

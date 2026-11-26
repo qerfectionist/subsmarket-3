@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   Button as AppButton,
   Typography
@@ -153,11 +153,21 @@ export function OwnerDetails({
     details.requests.length > 0 ? "requests" : "members"
   );
 
+  const ownerTabItems = ["requests", "members", "payments"] as const;
+  const tabsNodeRef = useRef<HTMLDivElement | null>(null);
   const switchSwipe = useSegmentSwitchSwipe<"requests" | "members" | "payments">({
-    items: (["requests", "members", "payments"] as const),
+    items: ownerTabItems,
     value: ownerTab,
-    onChange: setOwnerTab
+    onChange: setOwnerTab,
+    onPositionChange: (pos, dragging) => {
+      const node = tabsNodeRef.current;
+      if (!node) return;
+      node.style.setProperty("--owner-tab-pos", String(pos));
+      if (dragging) node.dataset.scrubbing = "true";
+      else delete node.dataset.scrubbing;
+    }
   });
+  const ownerTabIndex = Math.max(0, ownerTabItems.indexOf(ownerTab));
 
   useEffect(() => {
     if (details.requests.length === 0 && ownerTab === "requests") {
@@ -168,14 +178,17 @@ export function OwnerDetails({
   return (
     <div className="owner-details">
       <div
-        ref={node => {
+        ref={(node) => {
+          tabsNodeRef.current = node;
           switchSwipe.switchRef.current = node;
         }}
         className="owner-tabs segmented-control segmented-control-3"
         role="tablist"
         aria-label="Управление семьёй"
+        style={{ "--owner-tab-pos": ownerTabIndex } as CSSProperties}
         {...switchSwipe.handlers}
       >
+        <span className="owner-tabs-glider" aria-hidden="true" />
         <AppButton
           type="button"
           role="tab"
@@ -204,7 +217,7 @@ export function OwnerDetails({
           }
           onClick={() => setOwnerTab("members")}
         >
-          Участники · {details.members.length}
+          Участники · {nonOwnerMembers.length}
         </AppButton>
         <AppButton
           type="button"

@@ -109,7 +109,7 @@ export function ActionsArchiveCard({
             onClick={() => onReapply?.(item)}
             data-testid="actions-archive-reapply-btn"
           >
-            <SystemSymbol name="arrow.clockwise" size={15} />
+            <SystemSymbol name="repeat" size={15} />
             <span>{reapplyingId === item.id ? "Отправка..." : "Подать повторно"}</span>
           </button>
         </div>

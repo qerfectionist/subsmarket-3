@@ -1,4 +1,4 @@
-import type { CSSProperties, MouseEvent, RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from "react";
 import { triggerTelegramImpact } from "../telegram";
 
 export interface ScrollToTopButtonProps {
@@ -10,7 +10,12 @@ export interface ScrollToTopButtonProps {
   /** Kept in the DOM but faded out and out of the tab order, so it can animate in. */
   hidden?: boolean;
   style?: CSSProperties;
+  /** Optional card/row selector when automatically calculating list end reach */
+  rowSelector?: string;
 }
+
+const DEFAULT_ROW_SELECTOR =
+  ".create-row, .sm-listing, .my-expandable-card, .my-family-preview, .my-trade-request, .actions-archive-card, .my-account-listing-preview, .my-gb-listing-preview";
 
 export function ScrollToTopButton({
   onClick,
@@ -19,8 +24,90 @@ export function ScrollToTopButton({
   testId = "scroll-to-top-btn",
   className = "",
   hidden,
-  style
+  style,
+  rowSelector = DEFAULT_ROW_SELECTOR
 }: ScrollToTopButtonProps) {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const [autoReached, setAutoReached] = useState(false);
+  const [autoOffset, setAutoOffset] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (hidden !== undefined) return;
+
+    const findContainer = (): HTMLElement | null => {
+      if (containerRef?.current) return containerRef.current;
+      const wrap = wrapRef.current;
+      if (!wrap) return null;
+      return (
+        wrap.parentElement?.querySelector<HTMLElement>(
+          ".my-feed-scroll, .actions-tab-content, .sm-market-home-feed-scroll, .sm-market-catalog-swipe-pane, .actions-archive-content"
+        ) ??
+        wrap.closest<HTMLElement>(
+          ".my-feed-scroll, .actions-tab-content, .sm-market-home-feed-scroll, .sm-market-catalog-swipe-pane, .actions-archive-content, .subs-screen-scroll, .app-shell"
+        ) ??
+        (wrap.previousElementSibling instanceof HTMLElement ? wrap.previousElementSibling : null) ??
+        wrap.parentElement
+      );
+    };
+
+    const container = findContainer();
+    if (!container) return;
+
+    const check = () => {
+      const rows = Array.from(container.querySelectorAll<HTMLElement>(rowSelector));
+      if (rows.length < 3 || container.scrollTop <= 0) {
+        setAutoReached(false);
+        return;
+      }
+      const box = container.getBoundingClientRect();
+      const first = rows.findIndex((row) => row.getBoundingClientRect().bottom > box.top + 8);
+      const dock = document.querySelector(".subs-dock");
+      const visibleBottom = Math.min(box.bottom, dock ? dock.getBoundingClientRect().top : Infinity);
+      const lastBottom = rows[rows.length - 1].getBoundingClientRect().bottom;
+      // 40px button with at least 12px clear above and below it.
+      const roomForButton = visibleBottom - lastBottom >= 64;
+      const atScrollBottom =
+        container.scrollHeight - container.clientHeight - container.scrollTop <= 48;
+      const atEnd =
+        (first >= rows.length - 2 || (atScrollBottom && first >= rows.length - 3)) &&
+        roomForButton;
+      setAutoReached(atEnd);
+      if (!atEnd) return;
+      const centre = (lastBottom + visibleBottom) / 2;
+      const wrapBottom = (
+        wrapRef.current?.parentElement ??
+        container.parentElement ??
+        container
+      ).getBoundingClientRect().bottom;
+      setAutoOffset(Math.round(wrapBottom - centre - 20));
+    };
+
+    check();
+    container.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    const observer = new MutationObserver(check);
+    observer.observe(container, { childList: true, subtree: true });
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(check) : null;
+    resizeObserver?.observe(container);
+    if (container.firstElementChild) {
+      resizeObserver?.observe(container.firstElementChild);
+    }
+
+    return () => {
+      container.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+      observer.disconnect();
+      resizeObserver?.disconnect();
+    };
+  }, [hidden, containerRef, rowSelector]);
+
+  const isHidden = hidden !== undefined ? hidden : !autoReached;
+  const computedStyle: CSSProperties = {
+    ...style,
+    ...(hidden === undefined && autoOffset !== null ? { bottom: `${autoOffset}px` } : {})
+  };
+
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
     triggerTelegramImpact("light");
     if (onClick) {
@@ -63,13 +150,14 @@ export function ScrollToTopButton({
 
   return (
     <div
+      ref={wrapRef}
       className={`scroll-to-top-wrap ${className}`.trim()}
-      style={style}
-      data-visible={hidden === undefined ? undefined : String(!hidden)}
-      aria-hidden={hidden ? true : undefined}
+      style={computedStyle}
+      data-visible={String(!isHidden)}
+      aria-hidden={isHidden ? true : undefined}
     >
       <button
-        tabIndex={hidden ? -1 : undefined}
+        tabIndex={isHidden ? -1 : undefined}
         type="button"
         className="scroll-to-top-btn actions-scroll-to-top-btn"
         data-testid={testId}

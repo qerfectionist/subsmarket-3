@@ -58,7 +58,7 @@ export function FamilyTradeRequestCard({
               <span>в месяц</span>
             </>
           ) : (
-            <span style={{ fontSize: 12, color: "var(--app-muted)", whiteSpace: "nowrap" }}>
+            <span style={{ fontSize: "var(--app-size-label)", color: "var(--app-muted)", whiteSpace: "nowrap" }}>
               {formatDate(request.created_at)}
             </span>
           )}
@@ -126,7 +126,7 @@ export function FamilyTradeRequestCard({
               }
             >
               <SystemSymbol name="message" size={17} />
-              <span>Написать владельцу</span>
+              <span>Написать</span>
             </button>
           ) : null}
         </div>
@@ -184,7 +184,7 @@ export function FamilyCandidateRequestCard({
               <span>в месяц</span>
             </>
           ) : (
-            <span style={{ fontSize: 12, color: "var(--app-muted)", whiteSpace: "nowrap" }}>
+            <span style={{ fontSize: "var(--app-size-label)", color: "var(--app-muted)", whiteSpace: "nowrap" }}>
               {formatDate(request.created_at)}
             </span>
           )}

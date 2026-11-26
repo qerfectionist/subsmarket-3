@@ -227,32 +227,35 @@ test("verify tariffs with 4 cards: can swipe up and minimum 3 cards remain on sc
   await page.screenshot({ path: `${outDir}/verify_tariff_4cards_scrolled.png` });
 });
 
-test("verify sort menu: shows 'Все' and does not contain 'Дороже'", async ({ page }) => {
+test("verify sort menu: shows По умолчанию, Новое, Дешевле and does not contain Дороже or Быстро", async ({ page }) => {
   await page.goto(appUrl, { waitUntil: "networkidle" });
   await page.getByTestId("family-type-tariff").click({ force: true });
   await page.waitForTimeout(400);
 
   const sortButton = page.getByTestId("market-price-sort-button");
   await expect(sortButton).toBeVisible();
+  await expect(page.getByTestId("market-price-sort-label")).toHaveText("По умолчанию");
   await sortButton.click();
   await page.waitForTimeout(200);
 
   const menu = page.getByRole("menu", { name: "Порядок объявлений" });
   await expect(menu).toBeVisible();
 
-  await expect(page.getByTestId("market-price-option-fast")).toBeVisible();
-  await expect(page.getByTestId("market-price-option-asc")).toBeVisible();
   await expect(page.getByTestId("market-price-option-all")).toBeVisible();
+  await expect(page.getByTestId("market-price-option-recent")).toBeVisible();
+  await expect(page.getByTestId("market-price-option-asc")).toBeVisible();
   await expect(page.getByTestId("market-price-option-desc")).toHaveCount(0);
-  await expect(menu).toContainText("Все");
+  await expect(menu).toContainText("По умолчанию");
+  await expect(menu).toContainText("Новое");
+  await expect(menu).toContainText("Дешевле");
   await expect(menu).not.toContainText("Дороже");
+  await expect(menu).not.toContainText("Быстро");
 
   await page.screenshot({ path: `${outDir}/verify_sort_menu_vse.png` });
 
-  // Select "Все" and check chip label updates
-  await page.getByTestId("market-price-option-all").click();
+  await page.getByTestId("market-price-option-recent").click();
   await page.waitForTimeout(300);
-  await expect(page.getByTestId("market-price-sort-label")).toHaveText("Все");
+  await expect(page.getByTestId("market-price-sort-label")).toHaveText("Новое");
   await page.screenshot({ path: `${outDir}/verify_sort_chip_vse.png` });
 });
 

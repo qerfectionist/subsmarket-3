@@ -37,7 +37,7 @@ test("renders all statuses with appropriate color and icon", async ({ page }) =>
   await page.waitForTimeout(1000);
 
   // Wait for any toast to disappear
-  await page.locator(".toast-item, .sm-toast").waitFor({ state: "detached", timeout: 6000 }).catch(() => {});
+  await page.locator("[data-sileo-toast]").waitFor({ state: "detached", timeout: 8000 }).catch(() => {});
 
   // Take screenshot of active cards in Outbox
   await page.screenshot({

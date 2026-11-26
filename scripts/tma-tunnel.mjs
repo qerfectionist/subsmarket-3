@@ -13,7 +13,7 @@ try {
   QRCode = null;
 }
 
-const targetPort = process.env.PORT || "5173";
+const targetPort = process.env.PORT || "5180";
 const targetHost = process.env.HOST || "127.0.0.1";
 const localTarget = `http://${targetHost}:${targetPort}`;
 

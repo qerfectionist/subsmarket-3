@@ -9,7 +9,7 @@ export type Offer =
   | { kind: "account"; item: AccountListing };
 
 export type MarketFilter = "all" | "families" | "gigabytes" | "accounts";
-export type PriceSort = "fast" | "asc" | "all" | "recent";
+export type PriceSort = "all" | "recent" | "asc";
 export type SubscriptionCategoryFilter = "all" | "video" | "ai" | "music" | "other";
 export type TariffOperatorFilter = "all" | "tele2" | "activ" | "beeline" | "altel" | "other";
 export type CatalogFilter = SubscriptionCategoryFilter | TariffOperatorFilter;
@@ -84,9 +84,9 @@ export const marketFilterOptions: { value: MarketFilter; label: string }[] = [
 ];
 
 export const priceSortOptions: { value: PriceSort; label: string }[] = [
-  { value: "fast", label: "Быстро" },
-  { value: "asc", label: "Дешевле" },
-  { value: "all", label: "Все" }
+  { value: "all", label: "По умолчанию" },
+  { value: "recent", label: "Новое" },
+  { value: "asc", label: "Дешевле" }
 ];
 
 export const subscriptionCategoryOptions: { value: SubscriptionCategoryFilter; label: string }[] = [

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { FamilyType } from "../../types";
+import { snapFeedToNearestCard, updateMarketFeedPadding } from "../../utils/feedSnapHelpers";
 
 export function useFeedCardSnap({
   isCatalog,
@@ -18,79 +19,24 @@ export function useFeedCardSnap({
   const feedTouchStartX = useRef<number | null>(null);
 
   const updateFeedPadding = useCallback(() => {
-    const updateElementPadding = (container: HTMLElement | null) => {
-      if (!container) return;
-      const cards = container.querySelectorAll<HTMLElement>(".sm-listing");
-      if (cards.length === 0) {
-        container.style.paddingBottom = "";
-        return;
-      }
-      const firstCard = cards[0];
-      const lastCard = cards[cards.length - 1];
-      const totalContentHeight = (lastCard.offsetTop + lastCard.offsetHeight) - firstCard.offsetTop;
-      if (totalContentHeight <= container.clientHeight - 76) {
-        container.style.paddingBottom = "76px";
-        return;
-      }
-      // Keep at least the last 2 cards visible when scrolled to the end of the feed
-      const referenceCard = cards.length >= 2 ? cards[cards.length - 2] : cards[0];
-      const tailHeight = (lastCard.offsetTop + lastCard.offsetHeight) - referenceCard.offsetTop;
-      const diff = container.clientHeight - tailHeight;
-      const targetPadding = Math.max(76, diff);
-      container.style.paddingBottom = `${Math.round(targetPadding)}px`;
-    };
-
+    const paddingOptions = { tailCount: 3 as const, minClearance: 104 };
     if (isCatalog) {
       const panes = document.querySelectorAll<HTMLElement>(".sm-market-catalog-swipe-pane");
       if (panes.length > 0) {
-        panes.forEach(pane => updateElementPadding(pane));
+        panes.forEach(pane => updateMarketFeedPadding(pane, paddingOptions));
       } else {
-        updateElementPadding(scrollRef.current);
+        updateMarketFeedPadding(scrollRef.current, paddingOptions);
       }
     } else {
-      updateElementPadding(scrollRef.current);
+      updateMarketFeedPadding(scrollRef.current, paddingOptions);
     }
   }, [isCatalog, scrollRef]);
 
   const snapToNearestCard = useCallback(() => {
     const container = scrollRef.current;
     if (!container || isFeedDraggingRef.current) return;
-
-    updateFeedPadding();
-
-    const maxScrollTop = Math.max(0, container.scrollHeight - container.clientHeight);
-    if (maxScrollTop <= 1) return;
-
-    const currentScrollTop = container.scrollTop;
-    if (currentScrollTop > 0 && currentScrollTop < 35) {
-      container.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
-    const containerRect = container.getBoundingClientRect();
-    const cards = container.querySelectorAll<HTMLElement>(".sm-listing");
-    if (!cards.length) return;
-
-    let closestTargetScrollTop = currentScrollTop;
-    let minDistance = Infinity;
-
-    cards.forEach((card) => {
-      const cardRect = card.getBoundingClientRect();
-      const distance = cardRect.top - containerRect.top;
-      const targetScroll = currentScrollTop + distance;
-      if (targetScroll < -10 || targetScroll > maxScrollTop + 10) return;
-
-      if (Math.abs(distance) < Math.abs(minDistance)) {
-        minDistance = distance;
-        closestTargetScrollTop = targetScroll;
-      }
-    });
-
-    if (Math.abs(minDistance) >= 2 && Math.abs(minDistance) < 140) {
-      const target = Math.min(maxScrollTop, Math.max(0, Math.round(closestTargetScrollTop)));
-      container.scrollTo({ top: target, behavior: "smooth" });
-    }
-  }, [scrollRef, updateFeedPadding]);
+    snapFeedToNearestCard(container, { tailCount: 3, minClearance: 104 });
+  }, [scrollRef]);
 
   useEffect(() => {
     return () => {
@@ -106,12 +52,26 @@ export function useFeedCardSnap({
     const frame = requestAnimationFrame(() => {
       updateFeedPadding();
     });
+    const observer =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateFeedPadding) : null;
+    if (isCatalog) {
+      document.querySelectorAll<HTMLElement>(".sm-market-catalog-swipe-pane").forEach((pane) => {
+        observer?.observe(pane);
+        if (pane.firstElementChild) observer?.observe(pane.firstElementChild);
+      });
+    } else if (scrollRef.current) {
+      observer?.observe(scrollRef.current);
+      if (scrollRef.current.firstElementChild) {
+        observer?.observe(scrollRef.current.firstElementChild);
+      }
+    }
     window.addEventListener("resize", updateFeedPadding);
     return () => {
       cancelAnimationFrame(frame);
+      observer?.disconnect();
       window.removeEventListener("resize", updateFeedPadding);
     };
-  }, [displayedLength, familyType, updateFeedPadding]);
+  }, [displayedLength, familyType, isCatalog, scrollRef, updateFeedPadding]);
 
   const handleFeedTouchStart = (e: React.TouchEvent) => {
     isFeedDraggingRef.current = true;

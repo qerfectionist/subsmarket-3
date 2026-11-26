@@ -35,6 +35,7 @@ from subsmarket.families.schemas import (
     OwnerFamilyRequestOut,
     OwnerFamilyRequestPageOut,
     PaymentConfirmationResult,
+    PaymentProofOut,
     PaymentRequisiteOut,
 )
 
@@ -120,6 +121,24 @@ _add(
 
 _add(
     "post",
+    "/payment-proofs",
+    management.post_payment_proof,
+    response_model=PaymentProofOut,
+    status_code=201,
+)
+_add(
+    "get",
+    "/{family_id}/payment-proof",
+    management.get_family_payment_proof,
+)
+_add(
+    "post",
+    "/{family_id}/moderation",
+    management.post_family_moderation,
+    response_model=FamilyOut,
+)
+_add(
+    "post",
     "",
     management.post_family,
     response_model=FamilyCreateResult,
@@ -160,6 +179,12 @@ _add(
     "/{family_id}/visibility",
     management.patch_family_visibility,
     response_model=FamilyOut,
+)
+_add(
+    "patch",
+    "/{family_id}/payment-requisite",
+    management.patch_family_payment_requisite,
+    response_model=PaymentRequisiteOut,
 )
 _add(
     "post",

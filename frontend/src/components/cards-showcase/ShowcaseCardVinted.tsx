@@ -86,7 +86,7 @@ export function ShowcaseCardVinted() {
         ) : (
           <>
             <span>Вступить в семью · 900 ₸</span>
-            <SystemSymbol name="arrow.clockwise" size="xs" />
+            <SystemSymbol name="chevron.forward" size="xs" />
           </>
         )}
       </button>

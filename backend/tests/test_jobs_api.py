@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from subsmarket.core.config import settings
-from subsmarket.core.database import Base, get_db, utcnow
+from subsmarket.core.database import Base, get_auth_db, get_db, utcnow
 from subsmarket.identity.models import User
 from subsmarket.jobs.schemas import RunDueJobError, RunDueJobsResult
 from subsmarket.main import app
@@ -37,6 +37,7 @@ def db() -> Iterator[Session]:
 @pytest.fixture()
 def client(db: Session) -> Iterator[TestClient]:
     app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_auth_db] = lambda: db
     try:
         with TestClient(app) as test_client:
             yield test_client

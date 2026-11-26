@@ -1,3 +1,12 @@
+/* Prevent HTML5 ghost-image dragging across swipeable cards and rails */
+.service-logo,
+.service-logo-image,
+.sm-listing img {
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: none;
+}
+
 /* Monochrome / negative logo contrast handling */
 [data-monochrome="true"] img,
 [data-monochrome-source="dark"] img {
@@ -13,14 +22,16 @@
   filter: brightness(0);
 }
 @media (max-width: 360px) {
-  .app-shell .gb-header h1 { font-size: 1.5rem; }
+  .app-shell .gb-header h1 { font-size: var(--app-size-section); }
   .gb-detail-card, .gb-form, .gb-buy-box { padding: 20px; }
   .app-shell .gb-nav button { padding-inline: 8px; font-size: var(--app-size-label); }
 }
 @media (prefers-reduced-motion: reduce) {
   .my-calendar-disclosure,
   .my-calendar-disclosure + .stack,
+  .my-calendar-disclosure.is-open ~ .my-feed-wrap,
   .my-calendar-disclosure.is-open ~ .my-feed-scroll,
+  .my-feed-wrap,
   .my-feed-scroll,
   .my-history-disclosure,
   .my-history-disclosure-content,
@@ -209,7 +220,7 @@ body, #root {
   font-size: var(--app-size-screen);
   line-height: var(--app-leading-screen);
   font-weight: var(--app-weight-semibold);
-  letter-spacing: -.018em;
+  letter-spacing: 0;
 }
 
 .app-shell .family-detail-heading h1,
@@ -400,7 +411,7 @@ body, #root {
   grid-template-rows: var(--app-leading-label) 22px;
   flex: 0 0 auto;
   gap: 0;
-  width: 82px;
+  width: max-content;
   min-width: 82px;
   text-align: right;
 }
@@ -415,10 +426,10 @@ body, #root {
 .my-payment-calendar-hero .my-payment-calendar-total > strong {
   overflow: hidden;
   color: var(--app-text);
-  font-size: 18px;
+  font-size: var(--app-size-card);
   font-weight: var(--app-weight-semibold);
   line-height: 22px;
-  letter-spacing: -.018em;
+  letter-spacing: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -488,7 +499,7 @@ body, #root {
   min-width: 0;
   padding: 0 0 4px;
   color: var(--app-muted);
-  font-size: 11px;
+  font-size: var(--app-size-micro);
   font-weight: var(--app-weight-medium);
   line-height: 16px;
   text-align: center;
@@ -510,16 +521,17 @@ body, #root {
   row-gap: 8px;
   align-content: space-between;
   justify-items: center;
-  border: 1px solid transparent;
+  border: none;
   border-radius: 12px;
   background: color-mix(in srgb, var(--app-surface) 76%, var(--app-secondary-bg) 24%);
   color: var(--app-muted);
   font-family: var(--app-font-family);
-  font-size: 12px;
+  font-size: var(--app-size-label);
   font-variant-numeric: tabular-nums;
   line-height: 14px;
   transition: background-color 180ms ease, box-shadow 180ms ease, transform 160ms cubic-bezier(.22, 1, .36, 1);
 }
+
 
 .my-payment-calendar-hero .calendar__cell.has-event {
   background: var(--app-secondary-bg);
@@ -537,11 +549,11 @@ body, #root {
   border-color: transparent;
   background: var(--app-nav-active);
   color: var(--app-text);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+  box-shadow: none;
 }
 
 .my-payment-calendar-hero .calendar__cell[data-today="true"] {
-  border-color: var(--app-border-strong);
+  border-color: transparent;
   background: color-mix(in srgb, var(--app-surface) 76%, var(--app-secondary-bg) 24%);
 }
 
@@ -592,8 +604,8 @@ body, #root {
   border-radius: 50%;
   background: #e11d48;
   color: #ffffff;
-  font-size: 9.5px;
-  font-weight: 800;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -608,9 +620,30 @@ body, #root {
   justify-self: end;
   margin-inline-end: 4px;
   color: inherit;
-  font-size: 12px;
+  font-size: var(--app-size-label);
   font-variant-numeric: tabular-nums;
   line-height: 14px;
+}
+
+/* Stageshow Craft: Monospace tabular numbers for prices, dates, times and counters */
+:is(
+  .sm-listing-price,
+  .sm-listing-price strong,
+  .family-sub-hero-price strong,
+  .family-fact-value,
+  .family-fact-capacity-text,
+  .sm-capacity small,
+  .mini-timeline-step,
+  .timer-context-badge,
+  .timer-badge,
+  .time-remaining,
+  .my-payment-calendar-day-number,
+  .actions-archive-price,
+  .actions-archive-date,
+  [data-tabular-nums="true"],
+  .tabular-nums
+) {
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -18,9 +18,9 @@ test("capture visual prototypes for trade card timer", async ({ page }) => {
     if (!root) return;
 
     root.innerHTML = `
-      <div style="padding: 16px; display: flex; flex-direction: column; gap: 20px; background: var(--app-bg, #000); min-height: 100vh; color: var(--app-text, #fff); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+      <div style="padding: 16px; display: flex; flex-direction: column; gap: 20px; background: var(--app-bg, #000); min-height: 100vh; color: var(--app-text, #fff); font-family: var(--app-font-family, -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'SF Pro', system-ui, sans-serif);">
         <header style="margin-bottom: 4px;">
-          <h1 style="font-size: 1.25rem; font-weight: 700; margin: 0 0 4px 0;">Варианты таймера и цены</h1>
+          <h1 style="font-size: 1.375rem; font-weight: 600; margin: 0 0 4px 0;">Варианты таймера и цены</h1>
           <p style="font-size: 13px; color: var(--app-muted, #8e8e93); margin: 0;">Сравнение 4 компоновок на реальной карточке 10 ГБ</p>
         </header>
 
@@ -32,7 +32,7 @@ test("capture visual prototypes for trade card timer", async ({ page }) => {
           </div>
           <article class="sm-listing my-trade-request" style="margin: 0;">
             <div class="sm-listing-main">
-              <div class="service-logo" style="width: 40px; height: 40px; border-radius: 12px; background: #ffcc00; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #000; font-size: 14px;">
+              <div class="service-logo" style="width: 40px; height: 40px; border-radius: 12px; background: #ffcc00; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #000; font-size: 15px;">
                 <div style="width: 28px; height: 28px; border-radius: 50%; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 4px; box-sizing: border-box;">
                   <div style="width: 100%; height: 4px; background: #ffcc00; border-radius: 2px;"></div>
                   <div style="width: 100%; height: 4px; background: #ffcc00; border-radius: 2px;"></div>

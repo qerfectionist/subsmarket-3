@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "../components/ui";
 import {
   getFamilyMemberPayments,
@@ -54,55 +55,65 @@ export type MutationOutcome = "success" | "cancelled" | "error";
 export type MutationConfirmation = () => Promise<boolean>;
 
 export function useFamilyActionHandlers() {
+  const queryClient = useQueryClient();
   const { toast } = useToast();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ownerDetails, setOwnerDetails] = useState<Record<string, OwnerFamilyDetails>>({});
   const [requisites, setRequisites] = useState<Record<string, PaymentRequisite>>({});
 
-  const toastMessage = useCallback((label: string): string => {
-    const messages: Record<string, string> = {
-      "create-family": "Семья создана",
-      "create-request": "Заявка отправлена",
-      "cancel-request": "Заявка отменена",
-      "approve-request": "Заявка принята",
-      "reject-request": "Заявка отклонена",
-      "close-family": "Семья закрывается",
-      "leave-family": "Вы вышли из семьи",
-      "remove-member": "Участник удалён",
-      "confirm-access": "Доступ подтверждён",
-      "report-access-issue": "Владелец получил уведомление",
-      "confirm-payment": "Оплата подтверждена",
-      "report-paid": "Оплата отмечена",
-      "cancel-report": "Отметка отменена",
-      "not-received": "Отмечено: не получено",
-      "create-prepayment": "Предоплата создана",
-      "record-prepayment": "Предоплата отмечена",
-      "create-invite": "Приглашение создано",
-      "rotate-invite": "Код обновлён",
-      "disable-invite": "Приглашение отключено",
-      "update-description": "Описание обновлено",
-      "update-price": "Цена обновлена",
-      "update-payment-day": "День оплаты обновлён",
-      "update-visibility": "Видимость обновлена",
-      "confirm-availability": "Доступность подтверждена",
-      "ack-closing": "Закрытие подтверждено",
-      "access-provided": "Доступ выдан",
-      "remind-access": "Напоминание отправлено",
-      "cancel-before-access": "Вступление отменено",
-      "import-catalog": "Каталог импортирован",
-      "refresh-profile": "Профиль обновлён",
-      "get-requisite": "Реквизиты загружены",
-      "owner-details": "Детали загружены"
+  const toastMessage = useCallback((label: string): { title: string; description?: string } => {
+    const messages: Record<string, { title: string; description?: string }> = {
+      "create-family": { title: "Семья создана" },
+      "create-request": { title: "Заявка отправлена" },
+      "cancel-request": { title: "Заявка отменена" },
+      "approve-request": { title: "Заявка принята" },
+      "reject-request": { title: "Заявка отклонена" },
+      "close-family": { title: "Семья закрывается" },
+      "leave-family": { title: "Вы вышли из семьи" },
+      "remove-member": { title: "Участник удалён" },
+      "confirm-access": { title: "Доступ подтверждён" },
+      "report-access-issue": { title: "Владелец получил уведомление" },
+      "confirm-payment": { title: "Оплата подтверждена" },
+      "report-paid": { title: "Оплата отмечена" },
+      "cancel-report": { title: "Отметка отменена" },
+      "not-received": { title: "Отмечено: не получено" },
+      "create-prepayment": { title: "Предоплата создана" },
+      "record-prepayment": { title: "Предоплата отмечена" },
+      "create-invite": { title: "Приглашение создано" },
+      "rotate-invite": { title: "Код обновлён" },
+      "disable-invite": { title: "Приглашение отключено" },
+      "update-description": { title: "Описание обновлено" },
+      "update-price": { title: "Цена обновлена" },
+      "update-payment-day": { title: "День оплаты обновлён" },
+      "update-visibility": { title: "Видимость обновлена" },
+      "visibility-visible": {
+        title: "Семья видна в поиске",
+        description: "Опубликована в Маркете. Новые участники могут найти её и подать заявку."
+      },
+      "visibility-hidden": {
+        title: "Семья скрыта из поиска",
+        description: "Убрана из Маркета. Вступить можно только по инвайт-коду."
+      },
+      "confirm-availability": { title: "Доступность подтверждена" },
+      "ack-closing": { title: "Закрытие подтверждено" },
+      "access-provided": { title: "Доступ выдан" },
+      "remind-access": { title: "Напоминание отправлено" },
+      "cancel-before-access": { title: "Вступление отменено" },
+      "import-catalog": { title: "Каталог импортирован" },
+      "refresh-profile": { title: "Профиль обновлён" },
+      "get-requisite": { title: "Реквизиты загружены" },
+      "owner-details": { title: "Детали загружены" }
     };
-    return messages[label] ?? "Готово";
+    return messages[label] ?? { title: "Готово" };
   }, []);
 
   const runMutation = useCallback(
     async (
       label: string,
       mutation: () => Promise<unknown>,
-      confirm?: MutationConfirmation
+      confirm?: MutationConfirmation,
+      customToast?: { title: string; description?: string }
     ): Promise<MutationOutcome> => {
       try {
         setBusy(label);
@@ -113,7 +124,7 @@ export function useFamilyActionHandlers() {
         setError(null);
         await mutation();
         triggerTelegramNotification("success");
-        toast.success({ title: toastMessage(label) });
+        toast.success(customToast ?? toastMessage(label));
         return "success";
       } catch (err) {
         triggerTelegramNotification("error");
@@ -126,31 +137,41 @@ export function useFamilyActionHandlers() {
     [toast, toastMessage]
   );
 
-  const loadOwnerDetails = useCallback(async (familyId: string) => {
-    try {
-      setBusy("owner-details");
-      setError(null);
-      const [requests, members, memberPayments] = await Promise.all([
-        getOwnerFamilyRequests(familyId),
-        getFamilyMembers(familyId),
-        getFamilyMemberPayments(familyId)
-      ]);
-      setOwnerDetails((current) => ({
-        ...current,
-        [familyId]: {
-          requests,
-          members,
-          paymentsByMemberId: Object.fromEntries(
-            memberPayments.map((item) => [item.member_id, item.payments])
-          )
-        }
-      }));
-    } catch (err) {
-      setError(formatError(err));
-    } finally {
-      setBusy(null);
-    }
-  }, []);
+  const loadOwnerDetails = useCallback(
+    async (familyId: string) => {
+      try {
+        setBusy("owner-details");
+        setError(null);
+        const details = await queryClient.fetchQuery({
+          queryKey: ["familyOwnerDetails", familyId],
+          queryFn: async (): Promise<OwnerFamilyDetails> => {
+            const [requests, members, memberPayments] = await Promise.all([
+              getOwnerFamilyRequests(familyId),
+              getFamilyMembers(familyId),
+              getFamilyMemberPayments(familyId)
+            ]);
+            return {
+              requests,
+              members,
+              paymentsByMemberId: Object.fromEntries(
+                memberPayments.map((item) => [item.member_id, item.payments])
+              )
+            };
+          },
+          staleTime: 30_000
+        });
+        setOwnerDetails((current) => ({
+          ...current,
+          [familyId]: details
+        }));
+      } catch (err) {
+        setError(formatError(err));
+      } finally {
+        setBusy(null);
+      }
+    },
+    [queryClient]
+  );
 
   const updateDescriptionMutation = useUpdateFamilyDescription();
   const updatePriceMutation = useUpdateFamilyPrice();
@@ -208,6 +229,7 @@ export function useFamilyActionHandlers() {
     onConfirmAccess: (memberId: string) =>
       void runMutation("confirm-access", async () => {
         const result = await confirmAccessMutation.mutateAsync(memberId);
+        queryClient.setQueryData(["paymentRequisite", memberId], result.payment_requisite);
         setRequisites((current) => ({
           ...current,
           [memberId]: result.payment_requisite
@@ -215,7 +237,11 @@ export function useFamilyActionHandlers() {
       }),
     onGetRequisite: (memberId: string) =>
       void runMutation("get-requisite", async () => {
-        const requisite = await getRequisiteMutation.mutateAsync(memberId);
+        const requisite = await queryClient.fetchQuery({
+          queryKey: ["paymentRequisite", memberId],
+          queryFn: () => getRequisiteMutation.mutateAsync(memberId),
+          staleTime: 60_000
+        });
         setRequisites((current) => ({
           ...current,
           [memberId]: requisite

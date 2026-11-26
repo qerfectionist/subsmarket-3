@@ -12,12 +12,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--app-size-label);
   color: var(--app-muted);
 }
 .actions-archive-card .actions-archive-price {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   font-variant-numeric: tabular-nums;
   color: var(--app-text);
   white-space: nowrap;
@@ -40,9 +40,9 @@
   min-width: 0;
 }
 .actions-archive-card .sm-listing-price .my-trade-request-status {
-  font-size: 12px;
+  font-size: var(--app-size-label);
   line-height: 1.2;
-  font-weight: 500;
+  font-weight: var(--app-weight-medium);
   gap: 5px;
   white-space: nowrap;
 }
@@ -61,12 +61,13 @@
   color: var(--app-warning, #ff9f0a) !important;
 }
 .actions-archive-card .actions-archive-rejection-text {
-  font-size: 12px;
+  font-size: var(--app-size-label);
   color: var(--app-danger, #ff453a);
   margin-top: 1px;
 }
 .actions-archive-card .actions-archive-date {
-  font-size: 12px;
+  font-size: var(--app-size-label);
+  font-variant-numeric: tabular-nums;
   color: var(--app-muted);
   flex-shrink: 0;
 }
@@ -95,21 +96,21 @@
   gap: 6px;
   padding: 8px 14px;
   background: var(--app-secondary-bg, rgba(255, 255, 255, 0.08));
-  border: 1px solid var(--app-border, rgba(255, 255, 255, 0.12));
+  border: none;
   border-radius: var(--app-radius-sm, 12px);
   color: var(--app-text, #ffffff);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
   cursor: pointer;
   transition: all 150ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 .actions-archive-card .actions-archive-reapply-btn:hover {
-  background: var(--app-card-bg-active, rgba(255, 255, 255, 0.12));
+  background: color-mix(in srgb, var(--app-text) 12%, var(--app-surface));
 }
 .actions-archive-card .actions-archive-reapply-btn:active:not(:disabled) {
   transform: scale(0.98);
-  background: var(--app-card-bg-active, rgba(255, 255, 255, 0.14));
+  background: color-mix(in srgb, var(--app-text) 14%, var(--app-surface));
 }
 .actions-archive-card .actions-archive-reapply-btn:disabled {
   opacity: 0.5;
@@ -200,13 +201,13 @@
   color: var(--app-text);
 }
 .actions-archive-day-name {
-  font-size: 11px;
-  font-weight: 500;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-medium);
   line-height: 1;
 }
 .actions-archive-day-number {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
@@ -215,12 +216,12 @@
 .actions-archive-list-wrap {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 20px;
 }
 .actions-archive-date-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .actions-archive-date-header {
   font-size: var(--app-size-label);
@@ -236,7 +237,7 @@
   padding: 8px 12px;
   border-radius: var(--app-radius-md, 12px);
   background: rgba(255, 69, 58, 0.08);
-  font-size: 13px;
+  font-size: var(--app-size-label);
   color: var(--app-danger, #ff453a);
   margin-bottom: 2px;
 }
@@ -306,7 +307,7 @@
 .actions-empty-state-text {
   color: var(--app-muted);
   display: block;
-  font-size: var(--app-size-caption, 14px);
+  font-size: var(--app-size-caption);
   line-height: 1.45;
   text-wrap: balance;
   text-align: center;
@@ -388,52 +389,67 @@
 .wizard-nav { padding-top: 16px; border: 0; }
 
 .gb-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   position: relative;
-  min-height: 44px;
+  min-height: 48px;
+  padding: 0;
 }
 .gb-header-title-wrap {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
-  flex: 1;
+  text-align: center;
 }
 .gb-header-eyebrow {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: 0.04em;
   color: var(--app-muted);
   text-transform: uppercase;
 }
-.gb-header h1 {
+.gb-header h1,
+.app-shell .gb-header h1,
+.market-shell .gb-header h1 {
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: var(--app-size-screen);
+  font-weight: var(--app-weight-semibold);
+  line-height: var(--app-leading-screen);
   color: var(--app-text);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.018em;
+  text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  max-width: 100%;
 }
-.app-shell button.gb-back {
+.gb-back,
+.app-shell button.gb-back,
+.market-shell button.gb-back {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
+  min-width: 44px;
+  min-height: 44px !important;
   flex: 0 0 44px;
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 50%;
+  border-radius: 50% !important;
   background: var(--app-surface);
   color: var(--app-text);
   box-shadow: var(--app-shadow-sm);
+  cursor: pointer;
   transition: transform 140ms ease, background-color 140ms ease;
 }
-.app-shell button.gb-back:active { transform: scale(0.92); }
+.gb-back:active,
+.app-shell button.gb-back:active,
+.market-shell button.gb-back:active { transform: scale(0.92); }
 
 .gb-nav { display: grid; grid-template-columns: 1fr 1fr 1fr; }
 .gb-role-switch {
@@ -445,7 +461,7 @@
   gap: var(--app-segment-gap);
   box-shadow: var(--app-control-shadow);
 }
-.app-shell .gb-role-switch button {
+:is(.app-shell, .market-shell) .gb-role-switch button {
   min-height: 40px;
   border: 0;
   border-radius: var(--app-radius-pill);
@@ -455,7 +471,7 @@
   font-weight: 600;
   transition: all 160ms ease;
 }
-.app-shell .gb-role-switch button.active {
+:is(.app-shell, .market-shell) .gb-role-switch button.active {
   background: var(--app-nav-active);
   color: var(--app-text);
   box-shadow: var(--app-nav-active-shadow);
@@ -470,8 +486,9 @@
   border-radius: 9px;
   background: var(--app-accent);
   color: var(--app-accent-text);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
@@ -494,7 +511,7 @@
   flex: 1;
 }
 .gb-chip-row::-webkit-scrollbar { display: none; }
-.app-shell .gb-chip-row button {
+:is(.app-shell, .market-shell) .gb-chip-row button {
   flex: 0 0 auto;
   padding: 8px 14px;
   min-height: 36px;
@@ -506,8 +523,8 @@
   font-weight: 500;
   transition: all 160ms ease;
 }
-.app-shell .gb-chip-row button:active { transform: scale(0.96); }
-.app-shell .gb-chip-row button.active {
+:is(.app-shell, .market-shell) .gb-chip-row button:active { transform: scale(0.96); }
+:is(.app-shell, .market-shell) .gb-chip-row button.active {
   background: var(--app-nav-active);
   color: var(--app-text);
   font-weight: 600;
@@ -519,7 +536,6 @@
   flex: 0 0 auto;
 }
 
-.gb-notice { padding: 16px; background: var(--app-success-soft); color: var(--app-success); border-radius: var(--app-radius-md); }
 .gb-detail-card, .gb-info-card, .gb-form, .gb-buy-box {
   padding: 20px;
   border-radius: 20px;
@@ -543,19 +559,19 @@
 }
 .gb-detail-title-block h2 {
   margin: 0;
-  font-size: 19px;
-  font-weight: 700;
+  font-size: var(--app-size-card);
+  font-weight: var(--app-weight-semibold);
   color: var(--app-text);
-  line-height: 1.3;
+  line-height: var(--app-leading-card);
 }
 .gb-detail-service-name {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
   color: var(--app-muted);
 }
 .gb-detail-price {
-  font-size: 22px;
-  font-weight: 700;
+  font-size: var(--app-size-section);
+  font-weight: var(--app-weight-semibold);
   color: var(--app-text);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
@@ -565,15 +581,15 @@
   border-radius: 14px;
   background: var(--app-surface-inset);
   color: var(--app-text);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--app-size-caption);
+  line-height: var(--app-leading-caption);
 }
 .gb-detail-description p { margin: 0; }
 .gb-detail-meta-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 13px;
+  font-size: var(--app-size-label);
   color: var(--app-muted);
 }
 .gb-detail-meta-item {
@@ -588,31 +604,31 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13.5px;
+  font-size: var(--app-size-label);
   color: var(--app-text);
-  font-weight: 500;
+  font-weight: var(--app-weight-medium);
 }
 .gb-info-note {
   padding-top: 8px;
-  border-top: 1px solid var(--app-border);
-  font-size: 13px;
+  border-top: none;
+  font-size: var(--app-size-label);
   color: var(--app-muted);
-  line-height: 1.4;
+  line-height: var(--app-leading-label);
 }
 .gb-info-note p { margin: 0; }
 
-.app-shell .gb-primary-button { min-height: 50px; padding: 12px 20px; border: 0; border-radius: var(--app-radius-pill); font-size: var(--app-size-caption); font-weight: 600; }
+:is(.app-shell, .market-shell) .gb-primary-button { min-height: 50px; padding: 12px 20px; border: 0; border-radius: var(--app-radius-pill); font-size: var(--app-size-caption); font-weight: 600; }
 .gb-owner-actions, .gb-request-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.app-shell .gb-amount-presets button, .app-shell .gb-owner-actions button, .app-shell .gb-request-actions button {
+:is(.app-shell, .market-shell) :is(.gb-amount-presets button, .gb-owner-actions button, .gb-request-actions button) {
   padding: 10px 14px; min-height: 44px; border: 0; border-radius: var(--app-radius-pill); background: var(--app-secondary-bg); color: var(--app-text); font-size: var(--app-size-caption);
   transition: all 160ms ease;
 }
-.app-shell .gb-amount-presets button:active, .app-shell .gb-owner-actions button:active, .app-shell .gb-request-actions button:active { transform: scale(0.96); }
-.app-shell .gb-amount-presets button.active {
+:is(.app-shell, .market-shell) :is(.gb-amount-presets button, .gb-owner-actions button, .gb-request-actions button):active { transform: scale(0.96); }
+:is(.app-shell, .market-shell) .gb-amount-presets button.active {
   background: var(--app-nav-active);
   color: var(--app-text);
   box-shadow: var(--app-nav-active-shadow);
@@ -620,11 +636,11 @@
 .gb-amount-presets { display: flex; gap: 8px; }
 .gb-amount-presets button { flex: 1; font-weight: 600; }
 .gb-total-price {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--app-size-card);
+  font-weight: var(--app-weight-semibold);
   color: var(--app-text);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 
 .gb-price-insight {
@@ -635,20 +651,20 @@
   border-radius: 14px;
   background: var(--app-surface-inset);
   color: var(--app-muted);
-  font-size: 13px;
+  font-size: var(--app-size-label);
 }
 .gb-price-insight strong {
   color: var(--app-text);
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
 }
 .gb-operator-hint {
   padding: 12px 14px;
   border-radius: 14px;
   background: var(--app-surface-inset);
   color: var(--app-muted);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
 }
 .gb-request-list { display: grid; gap: 10px; background: transparent; border: 0; overflow: visible; }
 .gb-request-list > * { border-bottom: 0 !important; }

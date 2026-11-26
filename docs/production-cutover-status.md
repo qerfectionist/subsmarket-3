@@ -1,6 +1,6 @@
 # Production Cutover Status
 
-Last checked: 2026-07-21.
+Last external production audit snapshot: 2026-07-21. Current repository Alembic head: `20261125_0044` (re-run live checks before deploy).
 
 ## Public URLs
 
@@ -121,9 +121,9 @@ These launch guardrails are intentional. SubsMarket should not be considered
 ready for public traffic without shared rate limiting and backend error
 visibility.
 
-## Latest Full Local Check
+## Latest Full Local Check Snapshot (Historical: 2026-07-21)
 
-Checked on 2026-07-21:
+Checked on 2026-07-21 against revision `20260720_0030` (current repository head is `20261125_0044`; re-run `npm run check` before deploy):
 
 ```powershell
 npm run check
@@ -222,7 +222,7 @@ Verified in code on 2026-07-20:
 4. **Restore drill: production logical backup verified.** On 2026-07-21 the
    automated drill dumped the production Supabase `public` schema, restored it
    into disposable PostgreSQL 17, and completed the read-only smoke in 33
-   seconds. Migration `20260720_0030` matched the repository head, 31 catalog
+   seconds. Migration `20260720_0030` matched the repository head at that time (current head is `20261125_0044`), 31 catalog
    services and two users were readable, all orphan counters were zero, and no
    smoke problems were reported. Production currently has no encrypted payment
    requisites, so there were no ciphertext rows to decrypt in this drill. The

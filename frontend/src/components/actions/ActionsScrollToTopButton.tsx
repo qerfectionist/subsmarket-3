@@ -1,18 +1,24 @@
-import type { RefObject } from "react";
+import type { CSSProperties, RefObject } from "react";
 import { ScrollToTopButton } from "../ScrollToTopButton";
 
 export interface ActionsScrollToTopButtonProps {
   onClick?: () => void;
-  containerRef?: RefObject<HTMLDivElement | null>;
+  containerRef?: RefObject<HTMLElement | null>;
   label?: string;
   testId?: string;
+  hidden?: boolean;
+  style?: CSSProperties;
+  rowSelector?: string;
 }
 
 export function ActionsScrollToTopButton({
   onClick,
   containerRef,
   label = "Наверх",
-  testId = "actions-scroll-to-top-btn"
+  testId = "actions-scroll-to-top-btn",
+  hidden,
+  style,
+  rowSelector
 }: ActionsScrollToTopButtonProps) {
   return (
     <ScrollToTopButton
@@ -21,6 +27,9 @@ export function ActionsScrollToTopButton({
       label={label}
       testId={testId}
       className="actions-scroll-to-top-wrap"
+      hidden={hidden}
+      style={style}
+      rowSelector={rowSelector}
     />
   );
 }

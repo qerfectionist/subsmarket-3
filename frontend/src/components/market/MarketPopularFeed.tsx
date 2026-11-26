@@ -1,6 +1,6 @@
 import type { Offer } from "./index";
+import type { FamilyType } from "../../types";
 import { AccountListingCard, FamilyListingCard, GigabytesListingCard } from "../ListingCard";
-import { ScrollToTopButton } from "../ScrollToTopButton";
 import { SystemSymbol } from "../SystemSymbol";
 
 export type MarketPopularFeedProps = {
@@ -15,6 +15,7 @@ export type MarketPopularFeedProps = {
   onSearchTermChange: (term: string) => void;
   onLoadMoreFamilies?: () => void;
   onOpenFamily: (id: string) => void;
+  onOpenFamilyInCatalog?: (id: string, type: FamilyType) => void;
   onOpenGigabytes: (id?: string) => void;
   onOpenAccounts: (id?: string) => void;
 };
@@ -31,6 +32,7 @@ export function MarketPopularFeed({
   onSearchTermChange,
   onLoadMoreFamilies,
   onOpenFamily,
+  onOpenFamilyInCatalog,
   onOpenGigabytes,
   onOpenAccounts
 }: MarketPopularFeedProps) {
@@ -81,9 +83,10 @@ export function MarketPopularFeed({
         {displayed.map(offer => {
           if (offer.kind === "family") {
             const f = offer.item;
+            const isJoined = joined.has(f.id);
             const status = pending.has(f.id)
               ? "Заявка отправлена"
-              : joined.has(f.id)
+              : isJoined
               ? "Вы в семье"
               : f.free_slots <= 0
               ? "Мест нет"
@@ -93,7 +96,15 @@ export function MarketPopularFeed({
                 key={f.id}
                 family={f}
                 status={status}
-                onClick={() => onOpenFamily(f.id)}
+                onClick={() => {
+                  if (isJoined) {
+                    onOpenFamily(f.id);
+                  } else if (onOpenFamilyInCatalog) {
+                    onOpenFamilyInCatalog(f.id, f.family_type);
+                  } else {
+                    onOpenFamily(f.id);
+                  }
+                }}
               />
             );
           }
@@ -127,9 +138,6 @@ export function MarketPopularFeed({
           {isLoadingMoreFamilies ? "Загружаем…" : "Показать ещё"}
         </button>
       ) : null}
-      {displayed.length > 0 && (
-        <ScrollToTopButton testId="market-popular-scroll-to-top-btn" />
-      )}
     </>
   );
 }

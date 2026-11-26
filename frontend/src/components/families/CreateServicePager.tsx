@@ -6,6 +6,7 @@ import {
   type ReactNode,
   type UIEvent
 } from "react";
+import { animatePositionPeek, useSwipePeekSchedule } from "../../hooks/useSwipePeekHint";
 import { triggerTelegramImpact } from "../../telegram";
 
 const GAP = 16;
@@ -119,8 +120,29 @@ export function CreateServicePager({
 
   useEffect(() => () => stop(), []);
 
+  const { cancelPeek, markUsed } = useSwipePeekSchedule({
+    key: "create-service-pager",
+    enabled: count > 1,
+    elementRef: viewportRef,
+    delayMs: 2600,
+    onPeek: () => {
+      if (dragRef.current || frameRef.current !== null) return false;
+      const base = Math.round(posRef.current);
+      const width = viewportRef.current?.clientWidth || 360;
+      const peak = 22 / (width + GAP);
+      const direction: 1 | -1 = base < count - 1 ? 1 : -1;
+      return animatePositionPeek({
+        peak,
+        direction,
+        onProgress: (delta) => place(base + delta),
+        onDone: () => place(reportedRef.current)
+      });
+    }
+  });
+
   // A tab tap: slide to that page.
   useEffect(() => {
+    cancelPeek();
     if (index === reportedRef.current) return;
     reportedRef.current = index;
     animateTo(clamp(index));
@@ -129,6 +151,7 @@ export function CreateServicePager({
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    cancelPeek();
     stop();
     swipedRef.current = false;
     dragRef.current = {
@@ -193,7 +216,10 @@ export function CreateServicePager({
       if (fast || far) target = base + ((fast ? drag.velocityX : dx) < 0 ? 1 : -1);
     }
     target = clamp(target);
-    if (target !== base) triggerTelegramImpact("light");
+    if (target !== base) {
+      markUsed();
+      triggerTelegramImpact("light");
+    }
     animateTo(target, -drag.velocityX / (width + GAP));
     report(target);
   }

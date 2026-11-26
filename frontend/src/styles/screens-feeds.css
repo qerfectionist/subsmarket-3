@@ -23,7 +23,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  gap: 10px;
+  gap: 16px;
 }
 .my-screen-filters,
 .actions-screen-filters,
@@ -33,16 +33,19 @@
   margin-bottom: 0;
   flex-shrink: 0;
 }
-.app-shell:has(> :is(.my-screen, .actions-screen)) {
-  overflow-y: hidden;
-  padding-bottom: 0;
+.app-shell:has(:is(.my-screen, .actions-screen)),
+.app-shell:has(.nav-push-underlay),
+.app-shell:has(.family-nav-push-layer) {
+  overflow: hidden;
+  padding: 0;
 }
 .my-screen .app-panel-body {
-  gap: 10px;
+  gap: 16px;
 }
 
 /* ── Feed scroll containers & grouped feeds for My and Actions screens ── */
-.my-feed-wrap {
+.my-feed-wrap,
+.actions-tab-content-wrap {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
@@ -62,15 +65,6 @@
   scrollbar-width: none;
   padding-bottom: calc(var(--app-nav-clearance, 76px) + 24px);
 }
-.my-feed-scroll {
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 240ms ease,
-              transform 320ms cubic-bezier(.22, 1, .36, 1),
-              flex 320ms cubic-bezier(.22, 1, .36, 1),
-              max-height 320ms cubic-bezier(.22, 1, .36, 1),
-              margin-top 320ms cubic-bezier(.22, 1, .36, 1);
-}
 .my-feed-scroll::-webkit-scrollbar,
 .actions-tab-content::-webkit-scrollbar {
   display: none;
@@ -84,7 +78,7 @@
   flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
-  gap: 10px;
+  gap: 4px;
 }
 .my-family-filter-row {
   display: flex;
@@ -141,58 +135,138 @@
 .my-calendar-disclosure {
   display: grid;
   grid-template-rows: 0fr;
+  flex: 0 0 auto;
   min-width: 0;
+  max-height: calc(100% - 64px);
+  margin-top: -4px;
+  margin-bottom: 0;
   opacity: 0;
-  margin-top: -10px;
   pointer-events: none;
-  transition: grid-template-rows 320ms cubic-bezier(.22, 1, .36, 1),
-              opacity 240ms ease,
-              margin-top 320ms cubic-bezier(.22, 1, .36, 1);
+  transition: grid-template-rows 340ms cubic-bezier(0.32, 0.72, 0, 1),
+              margin-top 340ms cubic-bezier(0.32, 0.72, 0, 1),
+              margin-bottom 340ms cubic-bezier(0.32, 0.72, 0, 1),
+              opacity 220ms ease;
 }
 .my-calendar-disclosure.is-open {
   grid-template-rows: 1fr;
+  margin-top: 0;
+  margin-bottom: 8px;
   opacity: 1;
-  margin-top: 0;
   pointer-events: auto;
-  flex: 1 1 0;
-  min-height: 0;
-}
-.my-calendar-disclosure.is-open ~ .my-feed-scroll {
-  opacity: 0;
-  transform: translateY(8px);
-  pointer-events: none;
-  flex: 0 0 0px;
-  max-height: 0;
-  overflow: hidden;
-  padding-top: 0;
-  padding-bottom: 0;
-  margin-top: -10px;
-}
-.my-calendar-disclosure + .stack {
-  margin-top: 0;
-  transition: margin-top 320ms cubic-bezier(.22, 1, .36, 1);
-}
-.my-calendar-disclosure:not(.is-open) + .stack {
-  margin-top: -10px;
+  transition: grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1),
+              margin-top 420ms cubic-bezier(0.22, 1, 0.36, 1),
+              margin-bottom 420ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 260ms ease;
 }
 .my-calendar-disclosure-content {
   min-height: 0;
   overflow: hidden;
   padding-bottom: 0;
-  transition: padding-bottom 320ms cubic-bezier(.22, 1, .36, 1);
 }
 .my-calendar-disclosure.is-open .my-calendar-disclosure-content {
   overflow-y: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: calc(var(--app-nav-clearance, 76px) + 16px);
 }
 .my-calendar-disclosure.is-open .my-calendar-disclosure-content::-webkit-scrollbar {
   display: none;
 }
+.my-calendar-disclosure:not(.is-open) .my-payment-calendar {
+  transform: translate3d(0, -14px, 0) scale(0.985);
+  opacity: 0.4;
+  will-change: transform, opacity;
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1),
+              opacity 200ms ease;
+}
+.my-calendar-disclosure.is-open .my-payment-calendar {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 260ms ease;
+}
+.my-calendar-disclosure ~ .my-feed-wrap {
+  transform-origin: 50% 0%;
+  opacity: 1;
+  filter: blur(0px);
+  transform: scale(1);
+  will-change: transform, opacity, filter;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+              filter 340ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.my-calendar-disclosure.is-open ~ .my-feed-wrap {
+  opacity: 0.34;
+  filter: blur(4px);
+  transform: scale(0.982);
+  cursor: pointer;
+  overflow: hidden;
+}
+.my-calendar-disclosure.is-open ~ .my-feed-wrap > * {
+  pointer-events: none;
+}
+.my-calendar-disclosure:not(.is-open) .my-payment-calendar-calendar-header {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition: opacity 160ms ease, transform 180ms ease;
+}
+.my-calendar-disclosure.is-open .my-payment-calendar-calendar-header {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 240ms ease 40ms, transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 30ms;
+}
+.my-calendar-disclosure:not(.is-open) .my-payment-calendar:not(.is-week-mode) .calendar__grid-body > tr {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  transition-delay: 0ms;
+}
+.my-calendar-disclosure.is-open .my-payment-calendar:not(.is-week-mode) .calendar__grid-body > tr:nth-child(1) { transition-delay: 40ms; }
+.my-calendar-disclosure.is-open .my-payment-calendar:not(.is-week-mode) .calendar__grid-body > tr:nth-child(2) { transition-delay: 70ms; }
+.my-calendar-disclosure.is-open .my-payment-calendar:not(.is-week-mode) .calendar__grid-body > tr:nth-child(3) { transition-delay: 100ms; }
+.my-calendar-disclosure.is-open .my-payment-calendar:not(.is-week-mode) .calendar__grid-body > tr:nth-child(4) { transition-delay: 130ms; }
+.my-calendar-disclosure.is-open .my-payment-calendar:not(.is-week-mode) .calendar__grid-body > tr:nth-child(5) { transition-delay: 160ms; }
+.my-calendar-disclosure.is-open .my-payment-calendar:not(.is-week-mode) .calendar__grid-body > tr:nth-child(6) { transition-delay: 190ms; }
+@media (prefers-reduced-motion: reduce) {
+  .my-calendar-disclosure,
+  .my-calendar-disclosure .my-payment-calendar,
+  .my-calendar-disclosure ~ .my-feed-wrap,
+  .my-calendar-disclosure .my-payment-calendar-calendar-header,
+  .my-calendar-disclosure .my-payment-calendar .calendar__grid-body > tr {
+    transition: none !important;
+    filter: none !important;
+    transition-delay: 0ms !important;
+  }
+}
 .my-calendar-month-viewport {
   overflow: hidden;
+  /* Breathing room for badge bleed (top/left -3px on Monday & first-row cells). */
+  margin-inline: -6px;
+  margin-top: -4px;
+  padding-top: 4px;
+  box-sizing: content-box;
+  transition: height 240ms cubic-bezier(.22, 1, .36, 1);
   touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.my-calendar-month-track {
+  --cal-gap: 12px;
+  display: flex;
+  align-items: flex-start;
+  width: calc(300% + 2 * var(--cal-gap));
+  gap: var(--cal-gap);
+  transform: translate3d(calc(-1 * ((100% + var(--cal-gap)) / 3)), 0, 0);
+  will-change: transform;
+}
+.my-calendar-month-pane {
+  flex: 0 0 calc((100% - 2 * var(--cal-gap)) / 3);
+  width: calc((100% - 2 * var(--cal-gap)) / 3);
+  min-width: 0;
+  box-sizing: border-box;
+  padding-inline: 6px;
+}
+.my-payment-calendar.is-week-mode .my-calendar-month-pane[aria-hidden="true"] {
+  max-height: 0;
+  overflow: hidden;
 }
 .my-payment-calendar {
   display: grid;
@@ -203,6 +277,9 @@
   border-radius: var(--app-radius-lg);
   background: var(--app-surface);
   color: var(--app-text);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .my-payment-calendar-selection-wrap {
   display: grid;

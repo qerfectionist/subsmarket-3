@@ -7,7 +7,7 @@
     "build:analyze": "npm --prefix frontend run build:analyze",
     "test:ui": "npm --prefix frontend run test:ui",
     "dev": "node scripts/dev.mjs",
-    "tunnel": "cloudflared tunnel --url http://localhost:5173",
+    "tunnel": "cloudflared tunnel --url http://localhost:5180",
     "tma:tunnel": "node scripts/tma-tunnel.mjs",
     "mcp:tunnel": "node scripts/mcp-tunnel.mjs",
     "browser:live": "node scripts/live-browser.mjs",

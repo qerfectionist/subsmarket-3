@@ -161,6 +161,7 @@ export function useUpdateFamilyVisibility() {
       updateFamilyVisibility(familyId, isSearchVisible),
     onSuccess: (_data, { familyId }) => {
       qc.invalidateQueries({ queryKey: queryKeys.families() });
+      qc.invalidateQueries({ queryKey: queryKeys.myFamilies });
       qc.invalidateQueries({ queryKey: queryKeys.familyView(familyId) });
     }
   });

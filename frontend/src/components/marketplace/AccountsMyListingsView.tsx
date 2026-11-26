@@ -6,6 +6,7 @@ import type { AccountListing } from "../../types";
 
 export function AccountsMyListingsView({
   listings,
+  loading = false,
   loadingMore,
   hasMore,
   onCreate,
@@ -13,6 +14,7 @@ export function AccountsMyListingsView({
   onLoadMore
 }: {
   listings: AccountListing[];
+  loading?: boolean;
   loadingMore: boolean;
   hasMore: boolean;
   onCreate: () => void;
@@ -25,7 +27,17 @@ export function AccountsMyListingsView({
         <SystemSymbol name="plus" size={18} />
         Продать аккаунт
       </AppButton>
-      {listings.length === 0 ? (
+      {loading ? (
+        <div className="sm-market-family-list" aria-label="Загружаем" role="status">
+          {[0, 1].map((n) => (
+            <div key={n} className="sm-listing-skeleton" aria-hidden>
+              <span />
+              <div />
+              <span />
+            </div>
+          ))}
+        </div>
+      ) : listings.length === 0 ? (
         <div className="gb-empty sm-market-empty">
           <SystemSymbol name="clipboard.list" size={28} />
           <h3>Объявлений пока нет</h3>

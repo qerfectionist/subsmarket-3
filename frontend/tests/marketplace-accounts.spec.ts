@@ -35,37 +35,47 @@ test("seller publishes an account offer and accepts a buyer", async ({ page }) =
   await page.getByTestId("my-account-create-button").click({ force: true });
   await expect(page.getByTestId("accounts-screen")).toBeVisible();
   await expect(page.getByTestId("account-listing-form")).toBeVisible();
-  // Search by a Russian word, then pick the plan from the official list.
+  // Search by a Russian word, then pick a service on step 1 and configure plan on step 2.
   await page.getByTestId("account-service-search").fill("чат");
   await expect(page.getByTestId("account-service-chatgpt")).toBeVisible();
   await expect(page.getByTestId("account-service-canva")).toHaveCount(0);
   await page.getByTestId("account-service-search").fill("");
+  await page.getByTestId("account-service-search").press("Enter");
   await page.getByTestId("account-service-claude").click({ force: true });
-  await page.getByTestId("account-plan-row").click({ force: true });
-  await page.getByTestId("account-plan-pro").click({ force: true });
-  await page.getByTestId("account-period-12").click({ force: true });
-  await page.getByTestId("account-plan-done").click({ force: true });
+  await expect(page.getByTestId("account-wizard-next")).toBeEnabled();
+  await page.getByTestId("account-wizard-next").click({ force: true });
+  await expect(page.getByTestId("account-plan-pro")).toHaveText("Pro");
+  await page.getByTestId("account-period-increase").click({ force: true });
   await expect(page.getByTestId("account-preview-title")).toHaveText("Claude Pro · 1 год, на аккаунт покупателя");
+  await page.getByTestId("create-form-back").click({ force: true });
   await page.getByTestId("account-service-chatgpt").click({ force: true });
-  await page.getByTestId("account-plan-row").click({ force: true });
-  await expect(page.getByTestId("account-period-12")).toHaveCount(0);
-  await page.getByTestId("account-plan-plus").click({ force: true });
-  await page.getByTestId("account-plan-done").click({ force: true });
-  await expect(page.getByTestId("account-plan-sheet")).toHaveCount(0);
+  await expect(page.getByTestId("account-wizard-next")).toBeEnabled();
+  await page.getByTestId("account-wizard-next").click({ force: true });
+  await expect(page.getByTestId("account-period-1")).toHaveText("1 мес");
+  await expect(page.getByTestId("account-plan-plus")).toHaveText("Plus");
   await page.getByLabel("Цена, ₸").fill("3990");
   await expect(page.getByTestId("account-preview-title")).toHaveText(title);
   await page.getByRole("button", { name: "Опубликовать на 30 дней" }).click({
     force: true
   });
   await waitForNetworkQuiet(page);
+  await expect(page.getByTestId("listing-created-screen")).toBeVisible();
+  await expect(page.getByTestId("listing-created-screen").getByText(title, { exact: true })).toBeVisible();
+  await page.getByTestId("listing-created-edit").click({ force: true });
+  await page.getByLabel("Цена, ₸").fill("4490");
+  await page.getByRole("button", { name: "Сохранить" }).click({ force: true });
+  await waitForNetworkQuiet(page);
+  await expect(page.getByTestId("listing-created-screen")).toBeVisible();
+  await expect(page.getByTestId("created-account-card")).toContainText("4 490 ₸");
+  await page.getByTestId("listing-created-done").click({ force: true });
   await expect(page.getByText(title, { exact: true })).toBeVisible();
 
   await page.locator('nav[aria-label="Главная навигация"] button').nth(0).click({ force: true });
   await switchDevUser(page, "200002", "Member · @demo_member");
   await page.getByTestId("market-buy-accounts").click({ force: true });
-  await page.getByText(title, { exact: true }).click({ force: true });
+  await page.getByTestId("accounts-screen").getByText(title, { exact: true }).click({ force: true });
   await expect(page.getByTestId("account-detail-delivery")).toHaveText("Подписку оформят на ваш аккаунт");
-  await page.getByTestId("account-submit-request").click({ force: true });
+  await page.getByTestId("account-submit-request").click();
   await waitForNetworkQuiet(page);
   await expect(page.getByText("Запрос отправлен продавцу", { exact: true })).toBeVisible();
 
@@ -93,6 +103,54 @@ test("seller publishes an account offer and accepts a buyer", async ({ page }) =
     .click({ force: true });
   await page.locator(".product-scope-switch").getByRole("button", { name: "Аккаунты" }).click({ force: true });
   await expect(page.getByText(title, { exact: true })).toBeVisible();
+});
+
+test("owner sees status, view counter and owner delivery wording without Автор", async ({
+  page
+}) => {
+  const title = "ChatGPT Plus · 1 месяц, на аккаунт покупателя";
+  await page.goto(appUrl, { waitUntil: "domcontentloaded" });
+  await page.getByRole("navigation", { name: "Главная навигация" })
+    .getByRole("button", { name: "Мои", exact: true })
+    .click({ force: true });
+  await page.locator(".product-scope-switch").getByRole("button", { name: "Аккаунты" }).click({ force: true });
+  await page.getByTestId("my-account-create-button").click({ force: true });
+  await page.getByTestId("account-service-chatgpt").click({ force: true });
+  await page.getByTestId("account-wizard-next").click({ force: true });
+  await expect(page.getByTestId("account-plan-plus")).toHaveText("Plus");
+  await page.getByLabel("Цена, ₸").fill("3990");
+  await page.getByRole("button", { name: "Опубликовать на 30 дней" }).click({ force: true });
+  await waitForNetworkQuiet(page);
+
+  await page.locator('nav[aria-label="Главная навигация"] button').nth(0).click({ force: true });
+  await switchDevUser(page, "200002", "Member · @demo_member");
+  await page.getByTestId("market-buy-accounts").click({ force: true });
+  await page.getByTestId("accounts-screen").getByText(title, { exact: true }).click({ force: true });
+  await expect(page.getByTestId("account-detail-delivery")).toHaveText("Подписку оформят на ваш аккаунт");
+  await expect(page.getByTestId("account-detail-card").getByText("Продавец")).toBeVisible();
+
+  await page.locator('nav[aria-label="Главная навигация"] button').nth(0).click({ force: true });
+  await switchDevUser(page, "200001", "Owner · @demo_owner");
+  await page.getByRole("navigation", { name: "Главная навигация" })
+    .getByRole("button", { name: "Мои", exact: true })
+    .click({ force: true });
+  await page.locator(".product-scope-switch").getByRole("button", { name: "Аккаунты" }).click({ force: true });
+  const myCard = page.getByTestId("my-account-listing-card").filter({ hasText: title }).first();
+  await myCard.click({ force: true });
+  await expect(myCard).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("account-detail-delivery")).toHaveText("На аккаунт покупателя");
+  await expect(page.getByText("Автор")).toHaveCount(0);
+  await expect(page.getByTestId("listing-owner-status")).toHaveText("В поиске");
+  await expect(page.getByTestId("listing-views-count")).toHaveText("1");
+  await expect(page.getByRole("button", { name: "Убрать объявление" })).toBeVisible();
+
+  await page.getByRole("navigation", { name: "Главная навигация" })
+    .getByRole("button", { name: "Маркет", exact: true })
+    .click({ force: true });
+  await page.getByTestId("market-buy-accounts").click({ force: true });
+  await page.getByTestId("accounts-screen").getByText(title, { exact: true }).click({ force: true });
+  await expect(page.getByTestId("my-accounts-screen")).toBeVisible();
+  await expect(myCard).toHaveAttribute("aria-expanded", "true");
 });
 
 async function switchDevUser(page: Page, userId: string, optionName: string) {

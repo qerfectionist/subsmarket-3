@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, type ReactNode } from "react";
 
 export type CategoryTabsHandle = {
   /** Moves the line under the tabs to a page position, 1.5 being halfway between the second and third. */
@@ -12,8 +12,14 @@ export type CategoryTabsHandle = {
  */
 export const CreateCategoryTabs = forwardRef<
   CategoryTabsHandle,
-  { items: { id: string; title: string }[]; index: number; onSelect: (index: number) => void }
->(function CreateCategoryTabs({ items, index, onSelect }, ref) {
+  {
+    items: { id: string; title: string; icon?: ReactNode }[];
+    index: number;
+    onSelect: (index: number) => void;
+    ariaLabel?: string;
+    className?: string;
+  }
+>(function CreateCategoryTabs({ items, index, onSelect, ariaLabel = "Категории", className }, ref) {
   const rowRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const lineRef = useRef<HTMLSpanElement | null>(null);
@@ -38,12 +44,17 @@ export const CreateCategoryTabs = forwardRef<
 
   useImperativeHandle(ref, () => ({ move }));
 
-  // The line starts under the chosen tab, and finds it again once fonts load.
+  // The line starts under the chosen tab, and stays aligned on font load or resize.
   useLayoutEffect(() => {
     move(positionRef.current);
     void document.fonts?.ready.then(() => move(positionRef.current));
+    const row = rowRef.current;
+    if (!row || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => move(positionRef.current));
+    observer.observe(row);
+    return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items.length]);
+  }, [items.length, className]);
 
   // The chosen tab comes first in view when the row is wider than the screen.
   useEffect(() => {
@@ -54,7 +65,12 @@ export const CreateCategoryTabs = forwardRef<
   }, [index]);
 
   return (
-    <div ref={rowRef} className="create-service-chips create-category-tabs" role="tablist" aria-label="Категории">
+    <div
+      ref={rowRef}
+      className={className ? `create-service-chips create-category-tabs ${className}` : "create-service-chips create-category-tabs"}
+      role="tablist"
+      aria-label={ariaLabel}
+    >
       {items.map((item, i) => (
         <button
           key={item.id}
@@ -68,7 +84,8 @@ export const CreateCategoryTabs = forwardRef<
           aria-selected={i === index}
           onClick={() => onSelect(i)}
         >
-          {item.title}
+          {item.icon ?? null}
+          <span>{item.title}</span>
         </button>
       ))}
       <span ref={lineRef} className="create-category-tabs-line" aria-hidden="true" />

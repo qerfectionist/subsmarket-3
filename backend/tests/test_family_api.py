@@ -554,7 +554,8 @@ def test_family_invite_lifecycle_and_hidden_discovery(
         json={"closes_on": closes_on.isoformat()},
     )
     assert past_close_response.status_code == 422
-    assert past_close_response.json()["detail"] == "FAMILY_CLOSE_DATE_IN_PAST"
+    past_errors = past_close_response.json()["detail"]
+    assert any("CLOSES_ON_IN_PAST" in str(e) for e in past_errors)
     assert close_response.status_code == 200
     assert close_response.json()["is_search_visible"] is False
     assert close_response.json()["closes_at"].startswith(closes_on.isoformat())

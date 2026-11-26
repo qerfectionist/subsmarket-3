@@ -94,6 +94,19 @@ def test_verify_init_data_rejects_expired_payload() -> None:
     assert exc.value.detail == "TELEGRAM_INIT_DATA_EXPIRED"
 
 
+def test_verify_init_data_rejects_future_timestamp() -> None:
+    bot_token = "123456:secret"
+    init_data = make_init_data(
+        bot_token, auth_date=datetime.now(UTC) + timedelta(minutes=10)
+    )
+
+    with pytest.raises(HTTPException) as exc:
+        _verify_init_data(init_data, bot_token)
+
+    assert exc.value.status_code == 401
+    assert exc.value.detail == "TELEGRAM_INIT_DATA_AUTH_DATE_FUTURE"
+
+
 def test_verified_telegram_user_id_requires_valid_signature(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

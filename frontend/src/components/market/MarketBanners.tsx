@@ -7,6 +7,7 @@ import {
 } from "react";
 import { ServiceLogo } from "../branding";
 import { SystemSymbol } from "../SystemSymbol";
+import { animatePositionPeek, useSwipePeekSchedule } from "../../hooks/useSwipePeekHint";
 import { BannerIcon } from "./MarketTiles";
 import type { BannerPointerState, MarketBanner } from "./types";
 
@@ -132,6 +133,28 @@ export function MarketBannerCarousel({
     [bannerItems.length, setBannerPosition, stopBannerAnimation]
   );
 
+  const { cancelPeek: cancelBannerPeek, markUsed: markBannerSwipeUsed } = useSwipePeekSchedule({
+    key: "market-banners",
+    enabled: bannerItems.length > 1,
+    elementRef: bannerViewportRef,
+    delayMs: 3000,
+    onPeek: () => {
+      if (bannerPointerRef.current || bannerAnimationFrame.current !== null || bannerItems.length < 2) {
+        return false;
+      }
+      const base = Math.round(bannerPositionRef.current);
+      const width = bannerViewportRef.current?.clientWidth || 360;
+      const peak = 24 / width;
+      const direction: 1 | -1 = base < bannerItems.length - 1 ? 1 : -1;
+      return animatePositionPeek({
+        peak,
+        direction,
+        onProgress: (delta) => setBannerPosition(base + delta),
+        onDone: () => setBannerPosition(Math.round(bannerPositionRef.current))
+      });
+    }
+  });
+
   useEffect(() => {
     const previousBannerItems = previousBannerItemsRef.current;
     previousBannerItemsRef.current = bannerItems;
@@ -194,6 +217,7 @@ export function MarketBannerCarousel({
 
   useEffect(() => {
     if (resetToken !== undefined) {
+      cancelBannerPeek();
       stopBannerAnimation();
       bannerPointerRef.current = null;
       bannerWasSwiped.current = false;
@@ -201,10 +225,11 @@ export function MarketBannerCarousel({
       setActiveBannerIndex(0);
       setBannerPosition(0);
     }
-  }, [resetToken, setBannerPosition, stopBannerAnimation]);
+  }, [cancelBannerPeek, resetToken, setBannerPosition, stopBannerAnimation]);
 
   function handleBannerPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
     if (bannerItems.length < 2 || (event.pointerType === "mouse" && event.button !== 0)) return;
+    cancelBannerPeek();
     stopBannerAnimation();
     bannerWasSwiped.current = false;
     bannerPointerRef.current = {
@@ -286,6 +311,9 @@ export function MarketBannerCarousel({
       target = Math.round(pointer.originPosition) + direction;
     }
     target = Math.min(Math.max(target, 0), bannerItems.length - 1);
+    if (target !== Math.round(pointer.originPosition)) {
+      markBannerSwipeUsed();
+    }
     animateBannerTo(target, -pointer.velocityX / width, "gesture");
   }
 

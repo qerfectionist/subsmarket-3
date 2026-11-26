@@ -3,16 +3,19 @@ import type { ReactNode } from "react";
 import { ListingAuthor } from "./ListingAuthor";
 import { SystemSymbol } from "./SystemSymbol";
 import { ServiceLogo } from "./branding";
+import { formatAccountCardHeader } from "./marketplace/accountPlans";
 import { familyTitle } from "../format";
 import type { AccountListing, Family, MarketplaceListing, PublicOwner } from "../types";
 
 type Author = Pick<PublicOwner, "avatar_name"> & { photo_url?: string | null };
 
 export function ListingCard({
-  title, subtitle, price, unit, serviceSlug, serviceName, owner, detail,
-  onClick, testId, familyId, familyType, label, isOwner
+  title, displayTitle, titleTestId, subtitle, price, unit, serviceSlug, serviceName, owner, detail,
+  onClick, testId, familyId, familyType, label, isOwner, ownerLabel
 }: {
   title: string;
+  displayTitle?: ReactNode;
+  titleTestId?: string;
   subtitle?: string;
   price: number;
   unit?: string;
@@ -26,6 +29,7 @@ export function ListingCard({
   familyType?: string;
   label?: string;
   isOwner?: boolean;
+  ownerLabel?: string;
 }) {
   return (
     <button
@@ -40,7 +44,7 @@ export function ListingCard({
       <span className="sm-listing-main">
         <ServiceLogo serviceSlug={serviceSlug} serviceName={serviceName} size={40} />
         <span className="sm-listing-copy">
-          <strong title={title}>{title}</strong>
+          <strong title={title} data-testid={titleTestId}>{displayTitle ?? title}</strong>
           {subtitle ? <span>{subtitle}</span> : null}
         </span>
         <span className="sm-listing-price">
@@ -49,7 +53,7 @@ export function ListingCard({
         </span>
       </span>
       <span className={`sm-listing-footer${isOwner ? " is-owner" : ""}`}>
-        <ListingAuthor owner={owner} isOwner={isOwner} />
+        <ListingAuthor owner={owner} isOwner={isOwner} ownerLabel={ownerLabel} />
         {detail ? (
           <span className="sm-listing-detail" title={typeof detail === "string" ? detail : undefined}>
             {detail}
@@ -131,29 +135,52 @@ export function AccountListingCard({
   listing,
   onClick,
   showStatus = false,
+  isOwner,
   testId = "account-listing-card",
+  titleTestId,
   formatLabel = "Готовый аккаунт"
 }: {
   listing: AccountListing;
   onClick: () => void;
   showStatus?: boolean;
+  isOwner?: boolean;
   testId?: string;
+  titleTestId?: string;
   formatLabel?: string;
 }) {
   const description = listing.description?.trim().toLocaleLowerCase();
-  const detectedFormat = description === "на личный аккаунт"
-    ? "На личный аккаунт"
-    : description === "готовый аккаунт"
-      ? "Готовый аккаунт"
-      : formatLabel;
+  const detectedFormat =
+    listing.delivery === "own_account"
+      ? "На свой аккаунт"
+      : listing.delivery === "ready_account"
+        ? "Готовый аккаунт"
+        : description === "на личный аккаунт"
+          ? "На личный аккаунт"
+          : description === "готовый аккаунт"
+            ? "Готовый аккаунт"
+            : formatLabel;
+  const ownerFlag = isOwner ?? showStatus;
+  const { visibleTitle, hiddenSuffix, subtitle } = formatAccountCardHeader(listing);
+  const displayTitle = hiddenSuffix ? (
+    <>
+      {visibleTitle}
+      <span className="visually-hidden">{hiddenSuffix}</span>
+    </>
+  ) : (
+    visibleTitle
+  );
   return (
     <ListingCard
       title={listing.title}
-      subtitle="Подписка"
+      displayTitle={displayTitle}
+      titleTestId={titleTestId}
+      subtitle={subtitle}
       serviceName={listing.service.name}
       serviceSlug={listing.service.slug}
       price={listing.price_kzt}
       owner={listing.owner}
+      isOwner={ownerFlag}
+      ownerLabel="Ваше объявление"
       onClick={onClick}
       testId={testId}
       detail={showStatus ? listingStatus[listing.status] : detectedFormat}
@@ -165,26 +192,39 @@ export function GigabytesListingCard({
   listing,
   onClick,
   showStatus = false,
+  isOwner,
   testId = "gigabytes-listing-card"
 }: {
   listing: MarketplaceListing;
   onClick: () => void;
   showStatus?: boolean;
+  isOwner?: boolean;
   testId?: string;
 }) {
   const days = listing.operator.validity_days;
   const validity = days
     ? `${days} ${days % 10 === 1 && days % 100 !== 11 ? "день" : days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 12 || days % 100 > 14) ? "дня" : "дней"}`
     : undefined;
+  const ownerFlag = isOwner ?? showStatus;
+  const isBundle = listing.sale_mode === "bundle" && Boolean(listing.bundle_price_kzt);
+  const subtitle = isBundle
+    ? listing.max_gb
+      ? `${listing.max_gb} ГБ`
+      : "Гигабайты"
+    : listing.max_gb
+      ? `до ${listing.max_gb} ГБ`
+      : "Гигабайты";
   return (
     <ListingCard
       title={listing.operator.name}
-      subtitle={listing.max_gb ? `до ${listing.max_gb} ГБ` : "Гигабайты"}
+      subtitle={subtitle}
       serviceSlug={`${listing.operator.slug}-family-tariff`}
       serviceName={listing.operator.name}
-      price={listing.price_per_gb_kzt}
-      unit="за 1 ГБ"
+      price={isBundle ? listing.bundle_price_kzt! : listing.price_per_gb_kzt}
+      unit={isBundle ? "за пакет" : "за 1 ГБ"}
       owner={listing.owner}
+      isOwner={ownerFlag}
+      ownerLabel="Ваше объявление"
       detail={showStatus ? listingStatus[listing.status] : validity ? `Действует ${validity}` : undefined}
       onClick={onClick}
       testId={testId}

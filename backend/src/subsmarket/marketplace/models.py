@@ -14,6 +14,7 @@ from sqlalchemy import (
     Integer,
     Numeric,
     Text,
+    UniqueConstraint,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -84,12 +85,23 @@ class MarketplaceListing(Base):
             "price_per_gb_kzt > 0", name="marketplace_listing_unit_price_ck"
         ),
         CheckConstraint(
+            "sale_mode in ('per_gb', 'bundle')",
+            name="marketplace_listing_sale_mode_ck",
+        ),
+        CheckConstraint(
+            "(sale_mode = 'per_gb' and bundle_price_kzt is null) or "
+            "(sale_mode = 'bundle' and bundle_price_kzt is not null and "
+            "bundle_price_kzt > 0 and max_gb is not null and max_gb >= 1)",
+            name="marketplace_listing_bundle_ck",
+        ),
+        CheckConstraint(
             "max_gb is null or max_gb >= 1", name="marketplace_listing_max_gb_ck"
         ),
         CheckConstraint(
             "description is null or length(description) <= 300",
             name="marketplace_listing_description_length_ck",
         ),
+        CheckConstraint("views_count >= 0", name="marketplace_listing_views_ck"),
         Index(
             "marketplace_listing_catalog_idx",
             "listing_type",
@@ -130,11 +142,18 @@ class MarketplaceListing(Base):
     operator_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("marketplace_operators.id", ondelete="RESTRICT")
     )
+    sale_mode: Mapped[str] = mapped_column(
+        Text, default="per_gb", server_default="per_gb"
+    )
     price_per_gb_kzt: Mapped[int] = mapped_column(Integer)
-    # Most GB the seller can sell; the buyer picks an amount up to it.
+    bundle_price_kzt: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Most GB the seller can sell (or exact bundle size when sale_mode == "bundle").
     max_gb: Mapped[int | None] = mapped_column(Integer, nullable=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(Text, default="active")
+    views_count: Mapped[int] = mapped_column(
+        Integer, default=0, server_default="0"
+    )
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     published_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow
@@ -240,3 +259,26 @@ class MarketplaceListingRequest(Base):
 
     listing: Mapped[MarketplaceListing] = relationship()
     buyer: Mapped[User] = relationship()
+
+
+class MarketplaceListingView(Base):
+    __tablename__ = "marketplace_listing_views"
+    __table_args__ = (
+        UniqueConstraint(
+            "listing_id",
+            "viewer_user_id",
+            name="marketplace_listing_view_uq",
+        ),
+        Index("marketplace_listing_view_listing_idx", "listing_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    listing_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("marketplace_listings.id", ondelete="CASCADE")
+    )
+    viewer_user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow
+    )

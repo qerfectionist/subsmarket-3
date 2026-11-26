@@ -1,0 +1,240 @@
+/* Progressive fold transitions & ready indicators on Step 3 «Выплата» */
+
+.create-payout-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    margin-top 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.create-payout-fold[data-folded="true"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.create-payout-fold + * {
+  transition: margin-top 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.create-payout-fold[data-folded="true"] + * {
+  margin-top: -20px;
+}
+
+.create-payout-fold-clip {
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  gap: 20px;
+}
+
+.create-payout-fold[data-folded="true"] .create-payout-fold-clip {
+  visibility: hidden;
+}
+
+/* Folded Bank row (44px) & unified summary card (56px): clean borderless Apple surface */
+:is(.app-shell, .market-shell) button.create-payout-summary-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px !important;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--app-radius-md, 16px);
+  background: var(--app-surface);
+  color: var(--app-text);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 7%, transparent),
+    0 1px 2px rgba(0, 0, 0, 0.16);
+  font: inherit;
+  font-weight: var(--app-weight-medium);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 180ms ease;
+  animation: payout-summary-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-theme="light"] :is(.app-shell, .market-shell) button.create-payout-summary-card {
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+:is(.app-shell, .market-shell) button.create-payout-summary-card.is-compact {
+  min-height: 44px !important;
+  padding: 8px 14px 8px 10px;
+}
+
+:is(.app-shell, .market-shell) button.create-payout-summary-card:active {
+  transform: scale(0.985);
+}
+
+.create-payout-summary-lead {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.create-payout-bank-tile {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--app-secondary-bg, #2c2c2e);
+}
+
+.create-payout-bank-tile.is-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.create-payout-bank-tile img {
+  border-radius: 5px;
+  object-fit: contain;
+}
+
+.create-payout-summary-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.create-payout-summary-title {
+  font-size: var(--app-size-caption);
+  line-height: var(--app-leading-caption);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:is(.app-shell, .market-shell) button.create-payout-summary-card.is-compact .create-payout-summary-title {
+  font-size: var(--app-size-caption);
+  line-height: var(--app-leading-caption);
+}
+
+.create-payout-summary-sub {
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  font-weight: var(--app-weight-regular);
+  color: var(--app-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.create-payout-summary-name {
+  font-weight: 400;
+  color: var(--app-muted);
+}
+
+.create-payout-summary-action {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--app-secondary-bg, #2c2c2e);
+  color: var(--app-muted);
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  font-weight: var(--app-weight-semibold);
+}
+
+/* Subtle ready dot next to Телефон label + gentle one-shot pulse (no permanent green border) */
+.create-payout-field[data-ready="true"]:not([data-invalid]) > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.create-payout-field[data-ready="true"]:not([data-invalid]) > label::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--app-success, #30d158);
+}
+
+.create-payout-field[data-pulse="true"]:not([data-invalid]) {
+  animation: payout-ready-pulse 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Inline «Готово» pill inside the Name row so mobile users can finish name in 1 tap */
+.create-payout-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.create-payout-field-head > label {
+  color: var(--app-muted);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-regular);
+}
+
+.create-payout-field[data-invalid] .create-payout-field-head > label {
+  color: var(--app-danger, #ff453a);
+}
+
+:is(.app-shell, .market-shell) button.create-payout-inline-done {
+  flex: none;
+  min-height: 22px !important;
+  height: 22px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-success, #30d158) 16%, transparent);
+  color: var(--app-success, #30d158);
+  box-shadow: none;
+  font: inherit;
+  font-size: var(--app-size-micro);
+  line-height: 1;
+  font-weight: var(--app-weight-semibold);
+  cursor: pointer;
+}
+
+@keyframes payout-summary-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes payout-ready-pulse {
+  0% {
+    box-shadow:
+      inset 0 0 0 1.5px color-mix(in srgb, var(--app-success, #30d158) 65%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--app-success, #30d158) 28%, transparent);
+  }
+  70% {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--app-success, #30d158) 20%, transparent),
+      0 0 0 6px transparent;
+  }
+  100% {
+    box-shadow: inset 0 0 0 1.5px transparent, 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .create-payout-fold,
+  :is(.app-shell, .market-shell) button.create-payout-summary-card,
+  .create-payout-field[data-pulse="true"] {
+    transition: none;
+    animation: none;
+  }
+}

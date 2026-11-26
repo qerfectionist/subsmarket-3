@@ -8,9 +8,13 @@ These are intentional limitations for the first Family Engine release.
 - SubsMarket does not accept money.
 - SubsMarket does not verify bank transfers.
 - Payment happens directly between participant and owner.
-- Receipts and disputes are not included in this release.
-- Public rating and reviews are not included.
-- Admin panel is not included.
+- Member payment receipts and arbitration disputes are not included in this
+  release (owner yearly `FamilyPaymentProof` screenshots and Telegram bot
+  moderation ARE implemented).
+- Full complaints/reviews are not included (public profiles `public_name`/`bio`,
+  completed deals count, and 1–5 deal ratings `UserRating` ARE implemented).
+- Web admin panel is not included (admin bot commands `/verify`, `/unverify`,
+  and yearly family moderation buttons ARE implemented).
 - Account sales are a bulletin board: SubsMarket does not verify payment,
   credentials, delivery, or ownership of an account.
 - Mobile-data sales are a bulletin board: SubsMarket does not verify stock,
@@ -50,14 +54,14 @@ These are intentional limitations for the first Family Engine release.
 
 - Current production uses Render/Vercel plus Supabase/Postgres.
 - Redis rate limiting is connected through Upstash.
-- UptimeRobot checks `/health`.
-- GitHub Actions also has a fallback uptime workflow.
+- Healthchecks.io checks heartbeat pings from `ops/cloudflare-jobs-scheduler`
+  and uptime monitoring covers `/health`.
+- GitHub Actions also has a fallback jobs and uptime workflow.
 - Free infrastructure can have cold starts or slower `/ready` checks.
 - Paid Render/Supabase plans are recommended before a large public launch.
 
 ## Later Modules
 
-- Receipts.
-- Disputes.
-- Public reputation.
-- Admin moderation tools.
+- Member monthly payment receipts (if needed beyond yearly proofs).
+- Disputes & arbitration.
+- Complaints/penalties and web admin panel.

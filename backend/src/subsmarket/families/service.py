@@ -50,6 +50,14 @@ from subsmarket.families.members import (  # noqa: F401
     remind_access_confirmation,
     remove_member,
 )
+from subsmarket.families.moderation import (  # noqa: F401
+    attach_payment_proof_to_family,
+    get_family_payment_proof_for_viewer,
+    moderate_yearly_family,
+    notify_admins_for_yearly_family,
+    parse_admin_telegram_ids,
+    upload_payment_proof,
+)
 from subsmarket.families.payments import (  # noqa: F401
     cancel_payment_report,
     cancel_pending_payment_notifications,
@@ -61,6 +69,7 @@ from subsmarket.families.payments import (  # noqa: F401
     mark_payment_not_received,
     record_owner_prepaid_periods,
     report_payment_paid,
+    update_family_payment_requisite,
 )
 from subsmarket.families.queries import (  # noqa: F401
     get_family_by_id,

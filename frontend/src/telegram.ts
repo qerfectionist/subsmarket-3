@@ -312,22 +312,66 @@ export function initTelegramShell() {
 
   const handleTheme = () => applyTelegramTheme();
   const handleViewport = () => applyTelegramViewport();
+  let baselineHeight = Math.max(app?.viewportStableHeight || 0, window.innerHeight);
+  const scrollTimers: number[] = [];
+  const clearScrollTimers = () => {
+    while (scrollTimers.length > 0) {
+      const id = scrollTimers.pop();
+      if (id !== undefined) window.clearTimeout(id);
+    }
+  };
+  const focusableSelector =
+    "input:not([type=checkbox]):not([type=radio]), textarea, [contenteditable=true]";
+  const revealFocusedInput = (el: HTMLElement) => {
+    const target = el.closest<HTMLElement>(".create-payout-field, .field") ?? el;
+    target.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" });
+  };
   const handleKeyboard = () => {
     const viewport = window.visualViewport;
     const focused = document.activeElement;
-    const editing = focused instanceof HTMLElement &&
-      focused.matches("input:not([type=checkbox]):not([type=radio]), textarea, [contenteditable=true]");
-    const visibleHeight = Math.min(app?.viewportHeight || window.innerHeight, viewport?.height || window.innerHeight);
-    const stableHeight = app?.viewportStableHeight || window.innerHeight;
-    const open = editing && (viewport?.scale ?? 1) === 1 && stableHeight - visibleHeight > 120;
+    const editing = focused instanceof HTMLElement && focused.matches(focusableSelector);
+    const viewportHeight = viewport?.height || window.innerHeight;
+    const visibleHeight = Math.round(Math.min(app?.viewportHeight || window.innerHeight, viewportHeight));
+    const offsetTop = Math.max(0, Math.round(viewport?.offsetTop ?? 0));
+    if (!editing) {
+      baselineHeight = Math.max(baselineHeight, app?.viewportStableHeight || 0, window.innerHeight);
+    }
+    const stableHeight = Math.max(baselineHeight, app?.viewportStableHeight || 0, window.innerHeight);
+    const unzoomed = Math.abs((viewport?.scale ?? 1) - 1) < 0.08;
+    const open = editing && unzoomed && stableHeight - visibleHeight > 120;
     document.documentElement.toggleAttribute("data-keyboard-open", open);
     if (open) {
       setCssVar("--app-keyboard-height", visibleHeight);
-      focused.scrollIntoView({ block: "nearest" });
+      setCssVar("--app-keyboard-offset", offsetTop);
+      revealFocusedInput(focused);
+    } else {
+      document.documentElement.style.removeProperty("--app-keyboard-height");
+      document.documentElement.style.removeProperty("--app-keyboard-offset");
     }
+    return open ? focused : null;
   };
-  const handleFocus = () => requestAnimationFrame(handleKeyboard);
+  const handleFocus = (event: FocusEvent) => {
+    clearScrollTimers();
+    requestAnimationFrame(() => {
+      const focused = handleKeyboard();
+      if (event.type === "focusin" && focused) {
+        revealFocusedInput(focused);
+        for (const delay of [160, 320]) {
+          scrollTimers.push(
+            window.setTimeout(() => {
+              const active = document.activeElement;
+              if (active instanceof HTMLElement && active.matches(focusableSelector)) {
+                handleKeyboard();
+                revealFocusedInput(active);
+              }
+            }, delay)
+          );
+        }
+      }
+    });
+  };
   window.visualViewport?.addEventListener("resize", handleKeyboard);
+  window.visualViewport?.addEventListener("scroll", handleKeyboard);
   document.addEventListener("focusin", handleFocus);
   document.addEventListener("focusout", handleFocus);
   app?.onEvent?.("viewportChanged", handleKeyboard);
@@ -337,11 +381,15 @@ export function initTelegramShell() {
   app?.onEvent?.("contentSafeAreaChanged", handleViewport);
 
   return () => {
+    clearScrollTimers();
     window.visualViewport?.removeEventListener("resize", handleKeyboard);
+    window.visualViewport?.removeEventListener("scroll", handleKeyboard);
     document.removeEventListener("focusin", handleFocus);
     document.removeEventListener("focusout", handleFocus);
     app?.offEvent?.("viewportChanged", handleKeyboard);
     document.documentElement.removeAttribute("data-keyboard-open");
+    document.documentElement.style.removeProperty("--app-keyboard-height");
+    document.documentElement.style.removeProperty("--app-keyboard-offset");
     app?.offEvent?.("themeChanged", handleTheme);
     app?.offEvent?.("viewportChanged", handleViewport);
     app?.offEvent?.("safeAreaChanged", handleViewport);
@@ -411,23 +459,8 @@ export function triggerTelegramImpact(
 }
 
 export function openTelegramUser(username: string, text?: string) {
-  const normalized = username.trim().replace(/^@/, "");
-  if (!normalized) {
-    return;
-  }
-  if (typeof window !== "undefined" && window.navigator?.webdriver) {
-    return;
-  }
-  const encodedUsername = encodeURIComponent(normalized);
-  const message = text?.trim();
-  const url = message
-    ? `https://t.me/${encodedUsername}?text=${encodeURIComponent(message)}`
-    : `https://t.me/${encodedUsername}`;
-  if (webApp()?.openTelegramLink) {
-    webApp()?.openTelegramLink?.(url);
-    return;
-  }
-  window.open(url, "_blank", "noopener,noreferrer");
+  // [DEV-TEST] Временно отключен переход в Telegram для тестирования
+  console.info("[Dev Test Mode] openTelegramUser suppressed:", { username, text });
 }
 
 /** Opens a t.me link inside Telegram, or a new tab in the browser. */

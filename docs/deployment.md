@@ -117,13 +117,15 @@ The bot's Main Mini App URL in BotFather must also point to
 `https://subsmarket.xyz`. This setting is separate from the webhook
 and may override the default chat menu button configured through Bot API.
 
-Current bot behavior is intentionally thin:
+Current bot behavior handles focused product flows while keeping state inside
+FastAPI:
 
-- `/start` in a private chat sends a short SubsMarket intro;
-- the message includes an inline button that opens the Mini App when
-  `TELEGRAM_MINI_APP_URL` is configured;
-- group chat updates are ignored;
-- product state remains inside the Mini App and FastAPI Family Engine.
+- `/start` in a private chat sends a short SubsMarket intro and Mini App button;
+- group `/start <connect_token>` and `migrate_to_chat_id` bind/migrate
+  `FamilyChat`;
+- inline callbacks `mod_approve:<family_id>` / `mod_reject:<family_id>`
+  moderate yearly families for `TELEGRAM_ADMIN_IDS`;
+- admin commands `/verify` and `/unverify` toggle `User.is_trusted_organizer`.
 
 ## Health and readiness
 
@@ -436,10 +438,10 @@ Do not create a universal entity that mixes family subscriptions and listings.
 
 Keep the module boundaries:
 
-- `Identity` - Telegram user, mandatory username, profile safety;
-- `Catalog` - service catalogs for each engine;
-- `Families` - family subscriptions and family tariffs;
-- `Marketplace` - account listings and mobile-data listings;
+- `Identity` - Telegram user, mandatory username, public profiles and deal ratings (`UserRating`);
+- `Catalog` - `FamilyService` catalog (subscriptions & operator tariffs);
+- `Families` - family subscriptions, family tariffs, invites, chats, yearly proofs;
+- `Marketplace` - operator/account catalogs, account listings, and mobile-data listings;
 - `Notifications` - Telegram notifications for all engines;
 - `Audit` - critical history, first for Families, later for Marketplace.
 
@@ -474,14 +476,17 @@ DB_POOL_TIMEOUT_SECONDS=30
 DB_POOL_RECYCLE_SECONDS=1800
 DB_CONNECT_TIMEOUT_SECONDS=10
 TELEGRAM_BOT_TOKEN=...
+TELEGRAM_BOT_USERNAME=subscription_market_bot
 TELEGRAM_MINI_APP_URL=https://<vercel-mini-app-domain>
 TELEGRAM_WEBHOOK_URL=https://<backend-domain>/api/telegram/webhook
 TELEGRAM_WEBHOOK_SECRET=...
 TELEGRAM_WEBHOOK_DROP_PENDING_UPDATES=false
+TELEGRAM_ADMIN_IDS=
 PAYMENT_REQUISITE_SECRET=...
 PAYMENT_REQUISITE_PREVIOUS_SECRETS=
 INTERNAL_JOB_TOKEN=...
 RATE_LIMIT_REDIS_URL=rediss://...
+RATE_LIMIT_TRUSTED_PROXY_HOPS=1
 SENTRY_DSN=
 SENTRY_TRACES_SAMPLE_RATE=0
 SENTRY_SEND_DEFAULT_PII=false
@@ -490,10 +495,20 @@ CORS_ALLOWED_ORIGINS=https://<vercel-mini-app-domain>
 NOTIFICATION_MAX_ATTEMPTS=5
 NOTIFICATION_RETRY_BASE_SECONDS=60
 NOTIFICATION_RETRY_MAX_SECONDS=3600
+NOTIFICATION_DISPATCH_BATCH_SIZE=100
+NOTIFICATION_DISPATCH_MAX_BATCHES=5
 ACCESS_REMINDER_COOLDOWN_SECONDS=600
 JOB_BATCH_SIZE=200
 JOB_MAX_BATCHES_PER_STEP=5
 IDEMPOTENCY_RETENTION_DAYS=30
+MARKETPLACE_GB_ENABLED=false
+MARKETPLACE_ACCOUNTS_ENABLED=false
+MARKETPLACE_LISTING_DAYS=7
+MARKETPLACE_LISTING_EXPIRY_REMINDER_DAYS=1
+MARKETPLACE_ACCOUNT_LISTING_DAYS=30
+MARKETPLACE_ACCOUNT_MAX_ACTIVE_LISTINGS_PER_SELLER=10
+MARKETPLACE_REQUEST_REMINDER_DELAY_SECONDS=3600
+MARKETPLACE_REQUEST_REMINDER_COOLDOWN_SECONDS=3600
 DEMO_ACTIVATE_CATALOG=true
 ```
 

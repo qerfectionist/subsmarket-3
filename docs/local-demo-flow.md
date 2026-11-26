@@ -9,12 +9,15 @@ uses Telegram `initData`.
 The frontend shows a `Dev mode` switch when:
 
 - the app runs through Vite dev mode;
-- Telegram `initData` is not present.
+- Telegram `initData` is not present;
+- and either `navigator.webdriver` is active (Playwright) or `?dev_user=1` is in
+  the query string (`?dev_user=0` hides it).
 
 Available users:
 
 - `Owner` -> `@demo_owner`
 - `Member` -> `@demo_member`
+- `Newbie` -> `@demo_newbie`
 
 The switch is intentionally frontend-only and dev-only. It must not become a
 product feature.
@@ -94,8 +97,8 @@ npm run test:ui
 Playwright starts its own test backend on `127.0.0.1:8001` and its own Vite
 frontend on `127.0.0.1:5174`. The test backend uses a temporary SQLite database
 under `.tmp`, so UI e2e does not require Docker or a running local Postgres.
-Manual development still uses the normal `127.0.0.1:8000` and
-`127.0.0.1:5173` servers.
+Manual development (`npm run dev`) uses `127.0.0.1:8003` (backend) and
+`127.0.0.1:5180` (frontend).
 
 Playwright runs with one worker because the UI tests share one isolated e2e
 database.

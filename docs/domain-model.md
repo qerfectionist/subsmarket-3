@@ -3,19 +3,17 @@
 Этот документ переводит продуктовые правила MVP в инженерную модель. Он не
 заменяет [mvp-spec.md](mvp-spec.md), а делает из нее рабочий каркас для кода.
 
-## Модули первого этапа
+## Модули
 
-Первый этап использует только эти модули:
-
-- `identity` - Telegram-вход, обязательный username и минимальный профиль;
-- `catalog` - проверенный каталог семейных цифровых сервисов;
-- `families` - семьи, заявки, участники, доступ, платежи и закрытие;
+- `identity` - Telegram-вход, обязательный username, публичный профиль (`public_name`, `bio`) и оценки по сделкам (`UserRating`);
+- `catalog` - проверенный каталог семейных подписок и тарифов операторов (`FamilyService`);
+- `families` - семьи, чаты, инвайты, годовые чеки, заявки, участники, доступ, платежи и закрытие;
 - `notifications` - Telegram-уведомления и deep links в Mini App;
 - `audit` - история критичных действий Family Engine.
 
-Marketplace, рейтинги, споры и админка не должны попадать в доменную модель
-семьи подписки. Продажа гигабайтов и аккаунтов реализована отдельным модулем
-`marketplace` и не использует сущности Family Engine.
+Споры, жалобы и веб-админка не попадают в доменную модель `Family`. Продажа
+гигабайтов и аккаунтов реализована отдельным модулем `marketplace` и не
+использует сущности Family Engine.
 
 ## Identity
 
@@ -31,8 +29,14 @@ Marketplace, рейтинги, споры и админка не должны п
 - `first_name`;
 - `last_name`;
 - `photo_url`;
+- `public_name`;
+- `bio` (`<= 140` символов);
+- `is_trusted_organizer`;
+- `status` (`active`, `restricted`);
 - `created_at`;
 - `updated_at`.
+
+Также в модуле живёт `UserRating` (`rater_user_id`, `ratee_user_id`, `deal_kind`, `deal_id`, `score` `1..5`).
 
 Правила:
 
@@ -44,17 +48,23 @@ Marketplace, рейтинги, споры и админка не должны п
 
 ### FamilyService
 
-`FamilyService` - сервис из проверенного каталога семейных подписок.
+`FamilyService` - сервис или оператор тарифа из проверенного каталога Family Engine.
 
 Поля домена:
 
 - `id`;
 - `slug`;
 - `name`;
+- `variant`;
+- `family_type` (`subscription` | `tariff`);
 - `category`;
+- `subcategory`;
 - `max_members`;
 - `supported_periods`;
-- `status`.
+- `status`;
+- `service_metadata` (JSON: `join_contact`, `rules`, `join_confirm`, `tariff_hints`, `aliases` и др.);
+- `created_at`;
+- `updated_at`.
 
 Правила:
 
@@ -76,10 +86,12 @@ Marketplace, рейтинги, споры и админка не должны п
 - `owner_user_id`;
 - `family_type`;
 - `plan_name` - конкретное название плана только для семьи тарифа;
+- `full_speed_gb` - порог полной скорости (только тариф);
 - `status`;
 - `period`;
 - `max_members`;
 - `active_members_count`;
+- `has_been_full`;
 - `total_price_kzt`;
 - `member_share_kzt`;
 - `rounding_delta_kzt`;
@@ -87,6 +99,11 @@ Marketplace, рейтинги, споры и админка не должны п
 - `next_payment_date`;
 - `description`;
 - `owner_rules`;
+- `is_search_visible`;
+- `availability_confirmed_at`;
+- `availability_expires_at`;
+- `price_updated_at`;
+- `payment_proof_verified_at`;
 - `created_at`;
 - `updated_at`;
 - `closing_started_at`;
@@ -94,10 +111,12 @@ Marketplace, рейтинги, споры и админка не должны п
 
 Статусы:
 
+- `pending_review` - ожидает проверки скриншота чека модератором в Telegram-боте;
 - `active` - семья принимает заявки, если есть свободные места;
 - `full` - семья заполнена и скрыта из поиска;
 - `closing` - владелец запустил закрытие, новые заявки не принимаются;
-- `closed` - семья закрыта.
+- `closed` - семья закрыта;
+- `rejected` - отклонена модератором при проверке чека.
 
 Инварианты:
 
@@ -106,13 +125,44 @@ Marketplace, рейтинги, споры и админка не должны п
 - `max_members <= min(service.max_members, 8)`;
 - `member_share_kzt = ceil_to_50(total_price_kzt / max_members)`;
 - `rounding_delta_kzt = member_share_kzt * max_members - total_price_kzt`;
+- создавать годовую семью могут только проверенные организаторы (`is_trusted_organizer`);
+- годовая семья требует загрузки подтверждения оплаты и стартует со статусом `pending_review`;
+- для годовой семьи, ставшей полной (`has_been_full = true`), набор закрывается навсегда;
+- дату оплаты годовой семьи менять нельзя;
+- предоплата годовой семьи ограничена максимум 1 периодом;
 - сервис, вместимость, период и правила владельца не меняются после создания;
 - описание можно менять без ограничения;
-- дату оплаты можно менять только пока семья ни разу не была заполнена;
+- дату оплаты месячной семьи можно менять только пока семья ни разу не была заполнена;
 - цену можно менять не чаще одного раза в календарный месяц и только на будущий
   период;
 - заполненная семья скрыта из поиска, но доступна участникам в `Мои семьи`;
 - после отказа владельца семья скрывается из поиска для конкретного кандидата.
+
+### FamilyPaymentProof
+
+`FamilyPaymentProof` - загруженный и валидированный скриншот чека оплаты годовой семьи.
+
+Поля домена:
+
+- `id`;
+- `family_id`;
+- `uploader_user_id`;
+- `content_type` (`image/png`, `image/jpeg`, `image/webp`);
+- `file_size` (до 5 МБ);
+- `sha256`;
+- `file_data` (бинарные байты);
+- `status` (`uploaded`, `pending`, `approved`, `rejected`);
+- `reviewed_by_telegram_id`;
+- `reviewed_at`;
+- `rejection_reason`;
+- `telegram_file_id`;
+- `created_at`;
+- `updated_at`.
+
+### FamilyChat и FamilyInvite
+
+- `FamilyChat`: опциональный групповой чат семьи (`kind = telegram | whatsapp`, `status = pending | connected`, `connect_token`, `telegram_chat_id`, `encrypted_invite_url`, `connected_at`). Если чат создан, одобрение и выдача доступа требуют `status = connected`.
+- `FamilyInvite`: одноразово-активный 6-значный код приглашения (`code`, `status = active | revoked`, `revoked_reason`, `revoked_at`). Создаётся автоматически при создании семьи, может перевыпускаться и отключаться.
 
 ### FamilyMember
 
@@ -127,10 +177,17 @@ Marketplace, рейтинги, споры и админка не должны п
 - `status`;
 - `joined_at`;
 - `access_provided_at`;
+- `join_contact_kind`;
+- `encrypted_join_contact`;
+- `access_issue_reported_at`;
 - `access_confirmed_at`;
 - `left_at`;
 - `removed_at`;
-- `removal_reason`.
+- `removal_reason`;
+- `cancelled_at`;
+- `closing_acknowledged_at`;
+- `created_at`;
+- `updated_at`.
 
 Роли:
 
@@ -179,10 +236,13 @@ Marketplace, рейтинги, споры и админка не должны п
 - `user_id`;
 - `status`;
 - `cancel_reason`;
+- `join_contact_kind`;
+- `encrypted_join_contact`;
 - `created_at`;
 - `expires_at`;
 - `decided_at`;
-- `cancelled_at`.
+- `cancelled_at`;
+- `expired_at`.
 
 Статусы:
 
@@ -204,7 +264,7 @@ Marketplace, рейтинги, споры и админка не должны п
 - одновременно может существовать только одна `pending`-заявка пользователя в
   одну семью;
 - одновременно может существовать максимум три `pending`-заявки пользователя на
-  один сервис;
+  один сервис и максимум 10 `pending`-заявок суммарно (`TOTAL_ACTIVE_REQUESTS_LIMIT_REACHED`);
 - четвертая активная заявка блокируется текстом:
   `У вас уже 3 активные заявки на {service}. Дождитесь ответа или отмените одну заявку.`;
 - владелец видит заявки старые сверху;
@@ -218,7 +278,7 @@ Marketplace, рейтинги, споры и админка не должны п
 - владелец получает уведомление `{name} отменил заявку.`;
 - после самостоятельной отмены можно сразу подать повторно, но максимум две
   такие заявки в одну семью;
-- `pending` живет 24 часа, затем становится `expired`;
+- `pending` живет 2 часа, затем становится `expired`;
 - `expired` не считается отказом и не расходует лимит самостоятельных отмен;
 - при `expired` уведомления получают кандидат и владелец;
 - если семья заполнилась, остальные `pending` переходят в `cancelled` с причиной
@@ -302,9 +362,7 @@ Marketplace, рейтинги, споры и админка не должны п
 - `Не получил оплату`;
 - просрочка;
 - выход;
-- запуск удаления;
-- отмена удаления владельцем;
-- удаление;
+- удаление владельцем;
 - запуск закрытия;
 - подтверждение предупреждения о закрытии;
 - закрытие семьи.

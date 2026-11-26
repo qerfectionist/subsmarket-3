@@ -10,7 +10,7 @@
   width: 100%;
   max-width: var(--app-page-width);
   bottom: 0 !important;
-  padding: 24px 0 0 0 !important;
+  padding: 42px 0 0 0 !important;
   display: flex !important;
   flex-direction: column !important;
   grid-template-columns: none !important;
@@ -21,10 +21,10 @@
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(18, 18, 18, 0.40) 18%,
-    rgba(18, 18, 18, 0.88) 45%,
-    rgba(18, 18, 18, 0.98) 72%,
-    #121212 100%
+    color-mix(in srgb, var(--app-bg, #08080a) 25%, transparent) 20%,
+    color-mix(in srgb, var(--app-bg, #08080a) 70%, transparent) 50%,
+    color-mix(in srgb, var(--app-bg, #08080a) 92%, transparent) 78%,
+    var(--app-bg, #08080a) 100%
   ) !important;
   padding-bottom: calc(max(var(--app-safe-area-bottom), env(safe-area-inset-bottom, 0px)) + 16px) !important;
 }
@@ -47,7 +47,33 @@
   display: none !important;
 }
 
-.subs-dock--spotify::before,
+.subs-dock--spotify::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.2) 20%,
+    rgba(0, 0, 0, 0.75) 55%,
+    #000000 85%,
+    #000000 100%
+  ) !important;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.2) 20%,
+    rgba(0, 0, 0, 0.75) 55%,
+    #000000 85%,
+    #000000 100%
+  ) !important;
+}
+
 .subs-dock--spotify::after {
   display: none !important;
 }
@@ -126,10 +152,10 @@
   overflow: visible !important;
   clip: auto !important;
   white-space: nowrap !important;
-  font-size: 11px !important;
-  font-weight: 500 !important;
-  letter-spacing: -0.01em !important;
-  line-height: 1.15 !important;
+  font-size: var(--app-size-micro) !important;
+  font-weight: var(--app-weight-medium) !important;
+  letter-spacing: 0 !important;
+  line-height: var(--app-leading-micro) !important;
   color: inherit !important;
   display: block !important;
   text-align: center !important;
@@ -164,8 +190,10 @@
   min-width: 16px !important;
   height: 16px !important;
   padding: 0 4px !important;
-  font-size: 10px !important;
-  font-weight: 700 !important;
+  font-size: var(--app-size-micro) !important;
+  font-weight: var(--app-weight-semibold) !important;
+  font-variant-numeric: tabular-nums !important;
+  line-height: 1 !important;
   border-radius: 8px !important;
   background: var(--app-raspberry, #ff3b30) !important;
   color: #ffffff !important;

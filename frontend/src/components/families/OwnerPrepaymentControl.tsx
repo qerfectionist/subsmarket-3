@@ -17,7 +17,7 @@ export function OwnerPrepaymentControl({
   onRecord: (member: FamilyMember, periods: number) => Promise<unknown>;
 }) {
   const [periods, setPeriods] = useState(1);
-  const options = family.period === "yearly" ? [1, 2, 3] : [1, 2, 3, 6, 12];
+  const options = family.period === "yearly" ? [1] : [1, 2, 3, 6, 12];
 
   return (
     <div className="owner-prepayment-control">

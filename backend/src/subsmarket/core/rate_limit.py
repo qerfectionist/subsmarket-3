@@ -3,12 +3,9 @@ from __future__ import annotations
 import hashlib
 import inspect
 import logging
-import re
 import time
 from collections import defaultdict, deque
 from collections.abc import Awaitable, Callable, Iterable
-from dataclasses import dataclass
-from re import Pattern
 
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
@@ -18,6 +15,10 @@ from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp
 
 from subsmarket.core.config import settings
+from subsmarket.core.rate_limit_rules import (
+    DEFAULT_RATE_LIMIT_RULES,
+    RateLimitRule,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -32,186 +33,6 @@ if count == 1 then
 end
 return count
 """
-
-
-@dataclass(frozen=True)
-class RateLimitRule:
-    name: str
-    method: str
-    path_pattern: Pattern[str]
-    max_requests: int
-    window_seconds: int
-    key_by_telegram_user: bool = False
-
-    def matches(self, request: Request) -> bool:
-        return request.method == self.method and bool(
-            self.path_pattern.fullmatch(request.url.path)
-        )
-
-
-DEFAULT_RATE_LIMIT_RULES = (
-    RateLimitRule(
-        "me_get",
-        "GET",
-        re.compile(r"/api/me"),
-        120,
-        60,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "me_refresh",
-        "PATCH",
-        re.compile(r"/api/me/refresh-telegram-profile"),
-        30,
-        60,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "family_create",
-        "POST",
-        re.compile(r"/api/families"),
-        10,
-        600,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "join_request",
-        "POST",
-        re.compile(r"/api/families/[0-9a-fA-F-]{36}/requests"),
-        20,
-        60,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "marketplace_listing_create",
-        "POST",
-        re.compile(r"/api/marketplace/listings"),
-        10,
-        3600,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "marketplace_listing_update",
-        "PATCH",
-        re.compile(r"/api/marketplace/listings/[0-9a-fA-F-]{36}"),
-        30,
-        60,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "marketplace_listing_action",
-        "POST",
-        re.compile(
-            r"/api/marketplace/listings/[0-9a-fA-F-]{36}/"
-            r"(?:pause|resume|renew|archive)"
-        ),
-        30,
-        60,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "marketplace_request_create",
-        "POST",
-        re.compile(r"/api/marketplace/listings/[0-9a-fA-F-]{36}/requests"),
-        20,
-        3600,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "marketplace_request_remind",
-        "POST",
-        re.compile(r"/api/marketplace/requests/[0-9a-fA-F-]{36}/remind"),
-        10,
-        3600,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "marketplace_request_action",
-        "POST",
-        re.compile(
-            r"/api/marketplace/requests/[0-9a-fA-F-]{36}/"
-            r"(?:accept|reject|cancel|close)"
-        ),
-        60,
-        60,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "account_listing_create",
-        "POST",
-        re.compile(r"/api/marketplace/accounts/listings"),
-        10,
-        3600,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "account_listing_update",
-        "PATCH",
-        re.compile(r"/api/marketplace/accounts/listings/[0-9a-fA-F-]{36}"),
-        30,
-        60,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "account_listing_action",
-        "POST",
-        re.compile(
-            r"/api/marketplace/accounts/listings/[0-9a-fA-F-]{36}/"
-            r"(?:pause|resume|renew|archive)"
-        ),
-        30,
-        60,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "account_request_create",
-        "POST",
-        re.compile(r"/api/marketplace/accounts/listings/[0-9a-fA-F-]{36}/requests"),
-        20,
-        3600,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "account_request_remind",
-        "POST",
-        re.compile(r"/api/marketplace/accounts/requests/[0-9a-fA-F-]{36}/remind"),
-        10,
-        3600,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "account_request_action",
-        "POST",
-        re.compile(
-            r"/api/marketplace/accounts/requests/[0-9a-fA-F-]{36}/"
-            r"(?:accept|reject|cancel|close)"
-        ),
-        60,
-        60,
-        key_by_telegram_user=True,
-    ),
-    RateLimitRule(
-        "family_invite_lookup",
-        "GET",
-        re.compile(r"/api/families/invites/[^/]{1,64}"),
-        10,
-        600,
-    ),
-    RateLimitRule(
-        "telegram_webhook",
-        "POST",
-        re.compile(r"/api/telegram/webhook"),
-        120,
-        60,
-    ),
-    RateLimitRule(
-        "internal_jobs",
-        "POST",
-        re.compile(r"/api/internal/jobs/(run-due|dispatch-notifications)"),
-        30,
-        60,
-    ),
-)
 
 
 class InMemoryRateLimiter:
@@ -376,6 +197,13 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
+        if (
+            settings.is_development
+            and settings.dev_auth_enabled
+            and request.headers.get("x-dev-pro-mode") == "1"
+        ):
+            return await call_next(request)
+
         rule = self.limiter.matching_rule(request)
         if rule is None:
             return await call_next(request)

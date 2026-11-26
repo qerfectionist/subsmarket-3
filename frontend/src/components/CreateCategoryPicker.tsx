@@ -15,15 +15,20 @@ export function CreateShell({
   title,
   onBack,
   testId,
+  className,
   children
 }: {
   title: string;
   onBack: () => void;
   testId?: string;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="create-screen create-form-screen" data-testid={testId}>
+    <div
+      className={["create-screen", "create-form-screen", className ?? ""].filter(Boolean).join(" ")}
+      data-testid={testId}
+    >
       <header className="gb-header create-form-header">
         <button
           type="button"
@@ -35,8 +40,9 @@ export function CreateShell({
           <SystemSymbol name="chevron.backward" size={20} />
         </button>
         <div className="gb-header-title-wrap">
-          <h1>{title}</h1>
+          <h1 data-long={title.length > 14 || undefined}>{title}</h1>
         </div>
+        <span aria-hidden="true" />
       </header>
       {children}
     </div>

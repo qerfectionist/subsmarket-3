@@ -6,6 +6,14 @@ export type User = Schema["UserOut"];
 
 export type MeResponse = Schema["MeResponse"];
 
+export type PublicProfile = Schema["PublicProfileOut"];
+export type ProfileBioUpdate = Schema["ProfileBioUpdate"];
+export type ProfileRatingCreate = Schema["ProfileRatingCreate"];
+export type PendingRatingDeal = Schema["PendingRatingDealOut"];
+export type ProfileFamilyOffer = Schema["ProfileFamilyOfferOut"];
+export type ProfileGigabytesOffer = Schema["ProfileGigabytesOfferOut"];
+export type ProfileAccountOffer = Schema["ProfileAccountOfferOut"];
+
 export type FamilyType = "subscription" | "tariff";
 
 export type FamilyPeriod = "monthly" | "yearly";
@@ -34,6 +42,7 @@ export type FamilyService = Omit<Schema["FamilyServiceOut"], "family_type" | "su
 export type Family = Omit<Schema["FamilyOut"], "family_type" | "period"> & {
   family_type: FamilyType;
   period: FamilyPeriod;
+  price_updated_at?: string | null;
 };
 
 export type FamilyCreate = Schema["FamilyCreate"];
@@ -46,6 +55,9 @@ export type FamilyCreateResult = {
 export type FamilyInvite = Omit<Schema["FamilyInviteOut"], "status"> & {
   status: "active" | "revoked";
 };
+
+export type PaymentProof = Schema["PaymentProofOut"];
+export type PaymentProofUploadCreate = Schema["PaymentProofUploadCreate"];
 
 export type RequestUser = Schema["RequestUserOut"];
 

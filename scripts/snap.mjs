@@ -34,13 +34,13 @@ const SCREEN_ALIASES = {
   actions: { tab: 2, name: "actions" },
   requests: { tab: 2, name: "actions" },
   create: { tab: 3, name: "create" },
-  cards: { tab: null, name: "cards", route: "/?screen=cards&dev_user=1" },
-  showcase: { tab: null, name: "cards", route: "/?screen=cards&dev_user=1" }
+  cards: { tab: null, name: "cards", route: "/?screen=cards&dev_user=0" },
+  showcase: { tab: null, name: "cards", route: "/?screen=cards&dev_user=0" }
 };
 
 let tabIndex = null;
 let name = "screen";
-let route = "/?dev_user=1";
+let route = "/?dev_user=0";
 
 if (SCREEN_ALIASES[firstArg.toLowerCase()]) {
   const alias = SCREEN_ALIASES[firstArg.toLowerCase()];
@@ -57,15 +57,21 @@ if (SCREEN_ALIASES[firstArg.toLowerCase()]) {
   name = firstArg.replace(/[^a-zA-Z0-9_-]/g, "_");
 }
 
+const nameArg = args.find((a) => a.startsWith("--name="));
+if (nameArg) {
+  name = nameArg.split("=")[1].replace(/[^a-zA-Z0-9_-]/g, "_");
+}
+
 const tabArg = args.find((a) => a.startsWith("--tab="));
 if (tabArg) {
   tabIndex = Number(tabArg.split("=")[1]);
 }
 
-const clickArg = args.find((a) => a.startsWith("--click="));
-const clickSelector = clickArg ? clickArg.slice("--click=".length) : null;
+const clickSelectors = args
+  .filter((a) => a.startsWith("--click="))
+  .map((a) => a.slice("--click=".length));
 
-const port = process.env.VITE_PORT || "5173";
+const port = process.env.VITE_PORT || "5180";
 // Use 127.0.0.1 on Windows to prevent IPv6 [::1] connection delays
 const targetUrl = route.startsWith("http") ? route : `http://127.0.0.1:${port}${route}`;
 const targetBase = path.join(tmpDir, `snap-${name}`);
@@ -83,21 +89,23 @@ async function main() {
 
     // Fast and reliable load without networkidle hanging on HMR websocket
     await page.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: 8000 });
+    await page.waitForSelector(".market-shell, .app-shell", { timeout: 8000 }).catch(() => {});
+    await page.locator(".sm-boot-skel").waitFor({ state: "detached", timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(600);
 
     if (tabIndex !== null && !isNaN(tabIndex)) {
-      const tabButton = page.locator(".tab-nav-item, button.tab-nav-item, nav button, footer button").nth(tabIndex);
+      const tabButton = page.locator(".subs-dock-item, .tab-nav-item, button.tab-nav-item, nav button, footer button").nth(tabIndex);
       if (await tabButton.count()) {
         await tabButton.click();
         await page.waitForTimeout(600);
       }
     }
 
-    if (clickSelector) {
-      const target = page.locator(clickSelector).first();
+    for (const sel of clickSelectors) {
+      const target = page.locator(sel).first();
       if (await target.count()) {
         await target.click({ force: true });
-        await page.waitForTimeout(400);
+        await page.waitForTimeout(1000);
       }
     }
 

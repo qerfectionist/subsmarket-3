@@ -5,6 +5,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from "react";
+import { animatePositionPeek, useSwipePeekSchedule } from "../../hooks/useSwipePeekHint";
 import { triggerTelegramImpact } from "../../telegram";
 
 export type MyProductScope = "families" | "accounts" | "gigabytes";
@@ -138,6 +139,33 @@ export function MyProductScopePager({
     animationFrameRef.current = requestAnimationFrame(step);
   }
 
+  const { cancelPeek, markUsed } = useSwipePeekSchedule({
+    key: "my-scope-pager",
+    enabled: scopeCount > 1,
+    elementRef: viewportRef,
+    delayMs: 2800,
+    onPeek: () => {
+      if (pointerRef.current || animationFrameRef.current !== null) return false;
+      const base = activeIndexRef.current;
+      const width = viewportRef.current?.clientWidth || 360;
+      const peak = 22 / (width + SWIPE_GAP);
+      const direction: 1 | -1 = base < scopeCount - 1 ? 1 : -1;
+      return animatePositionPeek({
+        peak,
+        direction,
+        onProgress: (delta) => {
+          const nextPos = base + delta;
+          setPosition(nextPos);
+          onDragPositionChangeRef.current?.(nextPos, true);
+        },
+        onDone: () => {
+          setPosition(activeIndexRef.current);
+          onDragPositionChangeRef.current?.(activeIndexRef.current, false);
+        }
+      });
+    }
+  });
+
   function cleanupPointer() {
     const pointer = pointerRef.current;
     if (pointer && viewportRef.current) {
@@ -181,6 +209,7 @@ export function MyProductScopePager({
     target = Math.min(Math.max(target, 0), scopeCount - 1);
     animateTo(target, -pointer.velocityX / stepSize, "gesture");
     if (target !== currentActive) {
+      markUsed();
       triggerTelegramImpact("light");
       onChangeRef.current(myProductScopeOrder[target]);
     }
@@ -188,6 +217,8 @@ export function MyProductScopePager({
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    if ((event.target as HTMLElement | null)?.closest(".my-payment-calendar")) return;
+    cancelPeek();
     stopAnimation();
     animationTargetRef.current = null;
     wasSwipedRef.current = false;
@@ -252,6 +283,7 @@ export function MyProductScopePager({
   }
 
   useLayoutEffect(() => {
+    cancelPeek();
     if (pointerRef.current && !pointerRef.current.isDragging) {
       pointerRef.current = null;
     }

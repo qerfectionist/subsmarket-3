@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Button } from "./ui";
+import { Spinner } from "./Spinner";
 
 type QueryState = {
   isLoading: boolean;
@@ -11,7 +12,12 @@ export function AsyncContent({
   query, children, label = "Загружаем..."
 }: { query: QueryState; children: ReactNode; label?: string }) {
   if (query.isLoading) {
-    return <div className="ui-feedback" role="status"><span className="ui-loading-dot" aria-hidden />{label}</div>;
+    return (
+      <div className="ui-feedback" role="status">
+        <Spinner size="sm" />
+        <span>{label}</span>
+      </div>
+    );
   }
   if (query.isError) {
     return (

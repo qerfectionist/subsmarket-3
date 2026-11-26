@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { formatAccountTitle, familyTitle } from "../src/format";
+import { formatAccountCardHeader } from "../src/components/marketplace/accountPlans";
 
 test.describe("formatAccountTitle", () => {
   test("formats Canva Pro stripping годовая подписка", () => {
@@ -41,20 +42,21 @@ test.describe("formatAccountTitle", () => {
 });
 
 test.describe("familyTitle", () => {
-  test("formats family subscriptions with default variants when null", () => {
+  test("formats family subscriptions omitting redundant Family suffix", () => {
     expect(familyTitle({ service_name: "Netflix", service_variant: null, family_type: "subscription" })).toBe("Netflix Premium");
     expect(familyTitle({ service_name: "Google One", service_variant: null, family_type: "subscription" })).toBe("Google One 2 ТБ");
-    expect(familyTitle({ service_name: "Spotify", service_variant: null, family_type: "subscription" })).toBe("Spotify Family");
-    expect(familyTitle({ service_name: "Apple Music", service_variant: null, family_type: "subscription" })).toBe("Apple Music Family");
-    expect(familyTitle({ service_name: "Apple One", service_variant: null, family_type: "subscription" })).toBe("Apple One Family");
-    expect(familyTitle({ service_name: "YouTube Premium", service_variant: null, family_type: "subscription" })).toBe("YouTube Premium Family");
+    expect(familyTitle({ service_name: "Spotify", service_variant: null, family_type: "subscription" })).toBe("Spotify");
+    expect(familyTitle({ service_name: "Apple Music", service_variant: null, family_type: "subscription" })).toBe("Apple Music");
+    expect(familyTitle({ service_name: "Apple One", service_variant: null, family_type: "subscription" })).toBe("Apple One");
+    expect(familyTitle({ service_name: "YouTube Premium", service_variant: null, family_type: "subscription" })).toBe("YouTube Premium");
     expect(familyTitle({ service_name: "Яндекс Плюс", service_variant: null, family_type: "subscription" })).toBe("Яндекс Плюс Мульти");
   });
 
   test("formats family subscriptions with explicit variants", () => {
     expect(familyTitle({ service_name: "Netflix", service_variant: "Premium", family_type: "subscription" })).toBe("Netflix Premium");
-    expect(familyTitle({ service_name: "Spotify", service_variant: "Family", family_type: "subscription" })).toBe("Spotify Family");
-    expect(familyTitle({ service_name: "Spotify", service_variant: "Spotify Family", family_type: "subscription" })).toBe("Spotify Family");
+    expect(familyTitle({ service_name: "Spotify", service_variant: "Family", family_type: "subscription" })).toBe("Spotify");
+    expect(familyTitle({ service_name: "Spotify", service_variant: "Spotify Family", family_type: "subscription" })).toBe("Spotify");
+    expect(familyTitle({ service_name: "YouTube Premium Family", service_variant: null, family_type: "subscription" })).toBe("YouTube Premium");
     expect(familyTitle({ service_name: "Duolingo", service_variant: "Super", family_type: "subscription" })).toBe("Duolingo Super");
   });
 
@@ -68,5 +70,31 @@ test.describe("familyTitle", () => {
     expect(familyTitle({ service_name: "" })).toBe("Заявка в семью");
     expect(familyTitle({})).toBe("Заявка в семью");
     expect(familyTitle({ service_name: "CustomService", service_variant: null, family_type: "subscription" })).toBe("CustomService");
+  });
+});
+
+test.describe("formatAccountCardHeader", () => {
+  test("moves period out of card title into subtitle alongside Подписка", () => {
+    expect(
+      formatAccountCardHeader({
+        title: "Netflix Premium 4K · 1 месяц, на аккаунт покупателя",
+        period_months: 1
+      })
+    ).toEqual({
+      visibleTitle: "Netflix Premium 4K",
+      hiddenSuffix: " · 1 месяц, на аккаунт покупателя",
+      subtitle: "Подписка на 1 месяц"
+    });
+
+    expect(
+      formatAccountCardHeader({
+        title: "Telegram Premium · 1 год",
+        period_months: 12
+      })
+    ).toEqual({
+      visibleTitle: "Telegram Premium",
+      hiddenSuffix: " · 1 год",
+      subtitle: "Подписка на 1 год"
+    });
   });
 });

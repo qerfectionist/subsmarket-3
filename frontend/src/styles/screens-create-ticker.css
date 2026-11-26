@@ -27,7 +27,7 @@
   justify-items: center;
   overflow: hidden;
   height: 34px;
-  border: 1px solid color-mix(in srgb, var(--app-text) 45%, transparent);
+  border: none;
   border-radius: 999px;
   background: transparent;
 }

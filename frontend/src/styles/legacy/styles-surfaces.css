@@ -40,8 +40,8 @@
   border-radius: 0;
   box-shadow: none;
   color: var(--app-text);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   min-height: 38px;
   padding: 0;
 }
@@ -87,24 +87,24 @@
 
 .market-hero-card span {
   color: var(--app-muted);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 
 .market-hero-card strong {
   color: var(--app-text);
-  font-size: 20px;
-  font-weight: 820;
+  font-size: var(--app-size-section);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.04em;
   line-height: 1.05;
 }
 
 .market-hero-card p {
   color: var(--app-muted);
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
   line-height: 1.3;
   margin: 0;
   max-width: 240px;
@@ -156,8 +156,8 @@
   border: 0;
   border-radius: var(--app-radius-pill);
   color: var(--app-accent);
-  font-size: 13px;
-  font-weight: 820;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
   justify-self: start;
   min-height: 32px;
   padding: 7px 13px;
@@ -272,16 +272,16 @@
 
 .market-fast-copy strong {
   color: var(--app-text);
-  font-size: 15px;
-  font-weight: 780;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.02em;
   line-height: 1.12;
 }
 
 .market-fast-copy small {
   color: var(--app-muted);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
   line-height: 1.18;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -312,8 +312,8 @@
   border-radius: var(--app-radius-pill);
   box-shadow: 0 1px 2px rgba(28, 28, 30, 0.04);
   color: var(--app-text);
-  font-size: 13px;
-  font-weight: 780;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
   grid-column: 1 / -1;
   justify-self: start;
   min-height: 36px;
@@ -334,8 +334,8 @@
 
 .market-section-top p {
   color: var(--app-muted);
-  font-size: 11px;
-  font-weight: 850;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: 0.04em;
   line-height: 1.1;
   text-transform: uppercase;
@@ -343,8 +343,8 @@
 
 .market-section-top h1 {
   color: var(--app-text);
-  font-size: 25px;
-  font-weight: 860;
+  font-size: var(--app-size-screen);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.05em;
   line-height: 1.04;
   margin-top: 4px;
@@ -353,8 +353,8 @@
 .market-section-top span:not(.market-fast-icon) {
   color: var(--app-muted);
   display: block;
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   line-height: 1.25;
   margin-top: 6px;
 }
@@ -384,16 +384,16 @@
 }
 
 .market-section-actions strong {
-  font-size: 15px;
-  font-weight: 820;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.025em;
   line-height: 1.12;
 }
 
 .market-section-actions span {
   color: var(--app-muted);
-  font-size: 12px;
-  font-weight: 680;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
   line-height: 1.18;
 }
 
@@ -417,8 +417,8 @@
 
 .market-section-soon strong {
   color: var(--app-text);
-  font-size: 17px;
-  font-weight: 820;
+  font-size: var(--app-size-card);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.025em;
   line-height: 1.15;
 }
@@ -426,8 +426,8 @@
 .market-section-soon p {
   color: var(--app-muted);
   display: block;
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   line-height: 1.35;
   margin: 5px 0 0;
 }
@@ -444,8 +444,8 @@
   box-shadow: 0 1px 2px rgba(28, 28, 30, 0.04);
   color: var(--app-muted);
   display: flex;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   justify-content: space-between;
   min-height: 64px;
   padding: 0 16px;
@@ -462,8 +462,8 @@
 .market-empty-row strong {
   color: var(--app-accent);
   flex: 0 0 auto;
-  font-size: 15px;
-  font-weight: 760;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   margin-left: 12px;
 }
 
@@ -477,7 +477,7 @@
 }
 
 .wallet-list-group > *:not(:last-child) {
-  border-bottom: 1px solid var(--app-border);
+  border-bottom: none;
 }
 
 .family-list-item {

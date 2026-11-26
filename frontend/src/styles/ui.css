@@ -59,6 +59,37 @@
   color: var(--app-text);
 }
 
+.ui-button-tactile,
+.btn-tactile {
+  background: linear-gradient(180deg, #252528 0%, #1d1d1f 100%);
+  color: #ececef;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), inset 0 -1px 0 rgb(0 0 0 / 28%), 0 2px 6px rgb(0 0 0 / 24%);
+}
+
+.app-shell button.ui-button-tactile:active:not(:disabled),
+.app-shell button.btn-tactile:active:not(:disabled),
+.ui-button-tactile:active:not(:disabled),
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.98);
+  background: #1a1a1c;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 34%);
+}
+
+[data-theme="light"] .ui-button-tactile,
+[data-theme="light"] .btn-tactile {
+  background: linear-gradient(180deg, #f0f0f3 0%, #e5e5e9 100%);
+  color: #0f0f10;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 75%), inset 0 -1px 0 rgb(0 0 0 / 7%), 0 1px 4px rgb(0 0 0 / 7%);
+}
+
+[data-theme="light"] .app-shell button.ui-button-tactile:active:not(:disabled),
+[data-theme="light"] .app-shell button.btn-tactile:active:not(:disabled),
+[data-theme="light"] .ui-button-tactile:active:not(:disabled),
+[data-theme="light"] .btn-tactile:active:not(:disabled) {
+  background: #e5e7eb;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 12%);
+}
+
 .app-shell button.ui-button-tertiary:hover:not(:disabled) {
   background: var(--app-secondary-bg);
 }
@@ -69,6 +100,39 @@
   opacity: 0.62;
 }
 
+/* UI Scrim (Fade) — Gradient fade overlay that softly darkens content before docks/edges */
+.ui-scrim,
+.ui-scrim-bottom,
+.dock-scrim {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--app-nav-fade-height, 140px);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--app-bg, #08080a) 28%, transparent) 32%,
+    color-mix(in srgb, var(--app-bg, #08080a) 90%, transparent) 72%,
+    var(--app-bg, #08080a) 100%
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+
+.ui-scrim-top {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 48px;
+  background: linear-gradient(
+    to top,
+    transparent 0%,
+    var(--app-bg, #08080a) 100%
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+
 .ui-field {
   display: grid;
   gap: 7px;
@@ -77,8 +141,9 @@
 
 .ui-field > span {
   color: var(--app-text);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  font-weight: var(--app-weight-semibold);
 }
 
 .ui-field input.input,
@@ -98,23 +163,71 @@ select.select {
 
 .ui-typography-heading {
   color: var(--app-text);
+  font-size: var(--app-size-section);
+  line-height: var(--app-leading-section);
   font-weight: var(--app-weight-semibold);
-  letter-spacing: -0.01em;
+}
+
+.ui-typography-heading.ui-typography-level-4 {
+  font-size: var(--app-size-screen);
+  line-height: var(--app-leading-screen);
+  letter-spacing: -0.018em;
+}
+
+.ui-typography-heading.ui-typography-level-3 {
+  font-size: var(--app-size-section);
+  line-height: var(--app-leading-section);
+}
+
+.ui-typography-heading.ui-typography-level-2 {
+  font-size: var(--app-size-card);
+  line-height: var(--app-leading-card);
 }
 
 .ui-typography-subtitle {
   color: var(--app-text);
+  font-size: var(--app-size-card);
+  line-height: var(--app-leading-card);
   font-weight: var(--app-weight-semibold);
+}
+
+.ui-typography-subtitle.ui-typography-level-2 {
+  font-size: var(--app-size-section);
+  line-height: var(--app-leading-section);
+}
+
+.ui-typography-subtitle.ui-typography-level-3 {
+  font-size: var(--app-size-card);
+  line-height: var(--app-leading-card);
+}
+
+.ui-typography-subtitle.ui-typography-level-4 {
+  font-size: var(--app-size-caption);
+  line-height: var(--app-leading-caption);
 }
 
 .ui-typography-label {
   color: var(--app-text);
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
   font-weight: var(--app-weight-medium);
+}
+
+.ui-typography-label.ui-typography-level-4 {
+  font-size: var(--app-size-micro);
+  line-height: var(--app-leading-micro);
 }
 
 .ui-typography-body {
   color: var(--app-text);
+  font-size: var(--app-size-body);
+  line-height: var(--app-leading-body);
   font-weight: var(--app-weight-regular);
+}
+
+.ui-typography-body.ui-typography-level-4 {
+  font-size: var(--app-size-caption);
+  line-height: var(--app-leading-caption);
 }
 
 .ui-list-item {
@@ -146,7 +259,7 @@ select.select {
 }
 
 .ui-list-item-label {
-  font-weight: 700;
+  font-weight: var(--app-weight-semibold);
 }
 
 .ui-list-item-description {
@@ -182,89 +295,6 @@ select.select {
   width: 100%;
 }
 
-.ui-toast {
-  position: fixed;
-  top: calc(12px + var(--app-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9999;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 40px;
-  max-width: min(358px, calc(100vw - 32px));
-  width: max-content;
-  padding: 6px 16px 6px 9px;
-  border-radius: var(--app-radius-pill);
-  corner-shape: round;
-  background: var(--app-glass);
-  border: 1px solid var(--app-control-border);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  color: var(--app-text);
-  font-family: var(--app-font-family);
-  font-size: var(--app-size-label);
-  font-weight: var(--app-weight-medium);
-  line-height: var(--app-leading-label);
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  user-select: none;
-}
-
-.ui-toast:active {
-  opacity: 0.88;
-}
-
-.ui-toast-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.ui-toast-label {
-  display: inline-block;
-  line-height: 1.35;
-}
-
-.ui-toast-success .ui-toast-badge {
-  background: var(--app-success-soft);
-  color: var(--app-success);
-}
-
-.ui-toast-warning .ui-toast-badge {
-  background: var(--app-warning-soft);
-  color: var(--app-warning);
-}
-
-.ui-toast-error .ui-toast-badge {
-  background: var(--app-danger-soft);
-  color: var(--app-danger);
-}
-
-.ui-toast-info .ui-toast-badge {
-  background: var(--app-info-soft);
-  color: var(--app-info);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ui-toast {
-    animation: none;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .ui-toast {
-    background: var(--app-surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-
 .ui-feedback {
   display: grid;
   justify-items: start;
@@ -286,38 +316,67 @@ select.select {
   .ui-button { transition: none; transform: none !important; }
 }
 
-/* ─── Scroll to Top Button (Refined Apple Glass Capsule) ─── */
+/* ─── Scroll to Top Button (Canonical Stageshow Floating Glass Capsule) ─── */
 .scroll-to-top-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--app-nav-height, 64px) + 16px + var(--app-inset-bottom, 0px) + 12px);
+  z-index: 10;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 20px 0 16px;
-  width: 100%;
+  width: auto;
+  padding: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(14px) scale(0.9);
+  filter: blur(4px);
+  transition:
+    opacity 220ms ease-out,
+    transform 420ms cubic-bezier(0.32, 0.72, 0, 1),
+    filter 260ms ease-out;
 }
 
-.scroll-to-top-btn {
+.scroll-to-top-wrap[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity 260ms ease-out,
+    transform 520ms cubic-bezier(0.34, 1.36, 0.64, 1),
+    filter 260ms ease-out;
+}
+
+.scroll-to-top-wrap[data-visible="true"] .scroll-to-top-btn {
+  pointer-events: auto;
+}
+
+.scroll-to-top-btn,
+.scroll-to-top-btn:hover,
+[data-theme="light"] .scroll-to-top-btn,
+[data-theme="light"] .scroll-to-top-btn:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 16px 0 13px;
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--app-muted, #98989f);
-  background: color-mix(in srgb, var(--app-surface, #1c1c1e) 82%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: none;
-  outline: none;
+  gap: 7px;
+  height: 40px;
+  padding: 0 18px 0 15px;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: 0;
+  color: var(--app-text);
+  background: var(--app-control-material);
+  border: 1px solid var(--app-control-border);
+  box-shadow: var(--app-control-shadow);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
   border-radius: var(--app-radius-pill, 9999px);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  box-shadow: none;
   transition: transform var(--app-duration-press, 140ms) cubic-bezier(0.2, 0.8, 0.2, 1),
               background-color 0.18s ease,
               color 0.18s ease;
@@ -325,44 +384,31 @@ select.select {
 
 .scroll-to-top-icon {
   flex-shrink: 0;
-  opacity: 0.78;
+  opacity: 1;
   transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
-.scroll-to-top-btn:hover {
-  color: var(--app-text, #f5f5f7);
-  background: color-mix(in srgb, var(--app-surface, #1c1c1e) 95%, transparent);
-}
-
 .scroll-to-top-btn:hover .scroll-to-top-icon {
-  opacity: 1;
   transform: translateY(-1px);
 }
 
-.scroll-to-top-btn:active {
-  transform: scale(0.95);
-  color: #ffffff;
-  background: var(--app-secondary-bg, #2c2c2e);
-  box-shadow: none;
+.scroll-to-top-btn:active,
+[data-theme="light"] .scroll-to-top-btn:active {
+  transform: scale(0.94);
+  color: var(--app-text);
+  background: var(--app-control-material);
+  box-shadow: var(--app-control-shadow);
 }
 
 .scroll-to-top-btn:active .scroll-to-top-icon {
-  opacity: 1;
   transform: translateY(-1.5px);
 }
 
-[data-theme="light"] .scroll-to-top-btn {
-  background: color-mix(in srgb, var(--app-surface, #ffffff) 88%, transparent);
-  color: rgba(0, 0, 0, 0.55);
-  box-shadow: none;
-}
-
-[data-theme="light"] .scroll-to-top-btn:hover {
-  color: rgba(0, 0, 0, 0.85);
-}
-
-[data-theme="light"] .scroll-to-top-btn:active {
-  background: rgba(0, 0, 0, 0.08);
-  color: #000000;
-  box-shadow: none;
+@media (prefers-reduced-motion: reduce) {
+  .scroll-to-top-wrap,
+  .scroll-to-top-wrap[data-visible="true"] {
+    transform: none;
+    filter: none;
+    transition: opacity 160ms linear;
+  }
 }

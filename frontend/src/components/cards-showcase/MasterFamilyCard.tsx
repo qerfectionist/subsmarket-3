@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { ServiceLogo } from "../branding";
 import { SystemSymbol } from "../SystemSymbol";
 import { useToast } from "../ui";
+import { useSegmentSwitchSwipe } from "../../hooks/useSegmentSwitchSwipe";
 import { triggerTelegramImpact, triggerTelegramSelection } from "../../telegram";
 import "../../styles/master-family-card.css";
 
@@ -12,6 +13,19 @@ interface MasterFamilyCardProps {
 export function MasterFamilyCard({ onBack }: MasterFamilyCardProps) {
   const { toast } = useToast();
   const [viewMode, setViewMode] = useState<"owner" | "member">("owner");
+  const modeRef = useRef<HTMLDivElement | null>(null);
+  const modeSwipe = useSegmentSwitchSwipe<"owner" | "member">({
+    items: ["owner", "member"],
+    value: viewMode,
+    onChange: setViewMode,
+    onPositionChange: (pos, dragging) => {
+      const node = modeRef.current;
+      if (!node) return;
+      node.style.setProperty("--mfc-mode-pos", String(pos));
+      if (dragging) node.dataset.scrubbing = "true";
+      else delete node.dataset.scrubbing;
+    }
+  });
   const [accessGiven, setAccessGiven] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
 
@@ -69,9 +83,22 @@ export function MasterFamilyCard({ onBack }: MasterFamilyCardProps) {
       </div>
 
       {/* Perspective Toggle: Owner vs Member */}
-      <div className="mfc-mode-switcher" role="tablist">
+      <div
+        ref={(node) => {
+          modeRef.current = node;
+          modeSwipe.switchRef.current = node;
+        }}
+        className="mfc-mode-switcher"
+        role="tablist"
+        aria-label="Режим просмотра"
+        style={{ "--mfc-mode-pos": viewMode === "member" ? 1 : 0 } as CSSProperties}
+        {...modeSwipe.handlers}
+      >
+        <span className="mfc-mode-glider" aria-hidden="true" />
         <button
           type="button"
+          role="tab"
+          aria-selected={viewMode === "owner"}
           className={`mfc-mode-tab${viewMode === "owner" ? " is-active" : ""}`}
           onClick={() => {
             triggerTelegramSelection();
@@ -82,6 +109,8 @@ export function MasterFamilyCard({ onBack }: MasterFamilyCardProps) {
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={viewMode === "member"}
           className={`mfc-mode-tab${viewMode === "member" ? " is-active" : ""}`}
           onClick={() => {
             triggerTelegramSelection();

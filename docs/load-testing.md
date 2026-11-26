@@ -75,9 +75,12 @@ $env:WRITE_LOAD_CONCURRENCY='50'
 For the HTTP smoke test, start a local development backend first and run:
 
 ```powershell
-$env:HTTP_LOAD_BASE_URL='http://127.0.0.1:8002'
+$env:HTTP_LOAD_BASE_URL='http://127.0.0.1:8003'
 $env:HTTP_LOAD_FAMILIES='50'
 $env:HTTP_LOAD_CONCURRENCY='10'
 cd backend
 .\.venv\Scripts\python.exe -m subsmarket.ops.http_load_smoke
 ```
+
+Note: standalone `http_load_smoke.py` defaults to `http://127.0.0.1:8000` if
+`HTTP_LOAD_BASE_URL` is omitted; `npm run dev` runs backend on `127.0.0.1:8003`.

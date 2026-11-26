@@ -20,7 +20,7 @@
 }
 
 .request-card-heading strong {
-  font-size: 17px;
+  font-size: var(--app-size-card);
 }
 
 .member-block,
@@ -32,7 +32,7 @@
 .owner-prepayment-control {
   align-items: end;
   background: var(--app-secondary-bg);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-md);
   display: grid;
   gap: 8px;
@@ -42,7 +42,7 @@
 .owner-prepayment-control label {
   color: var(--app-muted);
   display: grid;
-  font-size: 12px;
+  font-size: var(--app-size-label);
   gap: 6px;
 }
 
@@ -96,7 +96,7 @@
 
 .skeleton-card {
   background: var(--app-surface);
-  border: 1px solid var(--app-border);
+  border: none;
   border-radius: var(--app-radius-lg);
   display: grid;
   gap: 12px;
@@ -173,7 +173,7 @@ body {
   background: rgba(255, 255, 255, 0.88);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
   color: var(--app-accent);
-  font-size: 13px;
+  font-size: var(--app-size-label);
   height: 48px;
   width: 48px;
 }
@@ -201,7 +201,7 @@ body {
 }
 
 .app-panel-head h1 {
-  font-size: 28px;
+  font-size: var(--app-size-screen);
   letter-spacing: -0.055em;
   line-height: 1.02;
   margin: 0;
@@ -209,7 +209,7 @@ body {
 
 .app-panel-head p {
   color: var(--app-muted);
-  font-size: 14px;
+  font-size: var(--app-size-caption);
   line-height: 1.35;
   margin: 7px 0 0;
 }
@@ -236,14 +236,14 @@ body {
 .payment-row,
 .owner-details {
   background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  border: none;
   border-radius: var(--app-radius-xl);
   box-shadow: var(--app-shadow);
 }
 
 .family-type-switch {
   background: var(--app-secondary-bg);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  border: none;
   border-radius: var(--app-radius-lg);
   display: grid;
   gap: 6px;
@@ -298,7 +298,7 @@ body {
 }
 
 .family-card-title {
-  font-size: 19px;
+  font-size: var(--app-size-section);
   letter-spacing: -0.04em;
   line-height: 1.08;
   margin: 0;
@@ -325,20 +325,20 @@ body {
 
 .family-card-offer span {
   color: var(--app-muted);
-  font-size: 11px;
-  font-weight: 750;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
 }
 
 .family-card-offer strong {
   color: var(--app-text);
-  font-size: 18px;
+  font-size: var(--app-size-section);
   letter-spacing: -0.04em;
 }
 
 .family-card-subtitle,
 .family-card-rules {
   color: var(--app-muted);
-  font-size: 13px;
+  font-size: var(--app-size-label);
   line-height: 1.4;
   margin: 0;
 }
@@ -352,9 +352,9 @@ body {
 
 .family-card .card-footer {
   background: transparent;
-  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  border-top: none;
   color: var(--app-muted);
-  font-size: 12px;
+  font-size: var(--app-size-label);
   padding-top: 10px;
 }
 
@@ -372,7 +372,7 @@ body {
 /* Navigation reset: Market / My / Create */
 .product-scope-switch {
   background: var(--app-surface);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  border: none;
   border-radius: var(--app-radius-lg);
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
   display: grid;
@@ -393,8 +393,8 @@ body {
 
 .section-inline-title > span {
   color: var(--app-text);
-  font-size: 16px;
-  font-weight: 760;
+  font-size: var(--app-size-section);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.02em;
 }
 
@@ -433,12 +433,12 @@ body {
 
 .app-user-avatar {
   color: var(--app-text);
-  font-size: 15px;
+  font-size: var(--app-size-caption);
 }
 
 .app-user-status {
   background: var(--app-accent);
-  border-color: var(--app-bg);
+  border-color: transparent;
 }
 
 .app-panel {
@@ -450,14 +450,14 @@ body {
 }
 
 .app-panel-head h1 {
-  font-size: 28px;
-  font-weight: 760;
+  font-size: var(--app-size-screen);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: -0.04em;
 }
 
 .app-panel-head p {
   color: var(--app-muted);
-  font-size: 15px;
+  font-size: var(--app-size-caption);
   margin-top: 3px;
 }
 
@@ -477,7 +477,7 @@ body {
 .product-scope-switch button,
 .family-type-switch button {
   border-radius: var(--app-radius-md);
-  font-weight: 720;
+  font-weight: var(--app-weight-semibold);
   min-height: 38px;
 }
 

@@ -823,15 +823,14 @@ test("My accounts history renders orders list without horizontal overflow", asyn
   await expect(notifyBtn).toBeVisible();
 
   await notifyBtn.click();
-  const toast = page.locator(".ui-toast");
+  const toast = page.locator("[data-sileo-toast]");
   await expect(toast).toBeVisible();
   await expect(toast).toContainText("Повторить можно через 1 час");
 
   await page.waitForTimeout(300);
   await page.screenshot({ path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/toast_at_top.png" });
 
-  await toast.click();
-  await expect(toast).toHaveCount(0);
+  await expect(toast).toHaveCount(0, { timeout: 8000 });
 
   await page.waitForTimeout(200);
   await page.screenshot({ path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/history_with_3_orders.png" });

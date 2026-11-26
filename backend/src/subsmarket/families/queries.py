@@ -87,6 +87,9 @@ def to_family_out(
         is_search_visible=family.is_search_visible,
         closing_started_at=family.closing_started_at,
         closes_at=family.closes_at,
+        payment_proof_verified_at=family.payment_proof_verified_at,
+        payment_verified=family.payment_proof_verified_at is not None,
+        price_updated_at=family.price_updated_at,
         created_at=family.created_at,
     )
 
@@ -690,6 +693,8 @@ def family_visible_to_user(
     Outsiders need the current invite code: knowing the family id from an old,
     rotated or disabled invite is not enough.
     """
+    if family.status in {"pending_review", "rejected"}:
+        return family.owner_user_id == user.id
     if family.is_search_visible or family.owner_user_id == user.id:
         return True
     if active_invite_matches(db, family.id, invite_code):

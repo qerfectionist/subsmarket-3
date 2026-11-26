@@ -146,6 +146,12 @@ class Settings(BaseSettings):
         le=365,
         alias="MARKETPLACE_ACCOUNT_LISTING_DAYS",
     )
+    marketplace_account_max_active_listings_per_seller: int = Field(
+        default=10,
+        ge=1,
+        le=100,
+        alias="MARKETPLACE_ACCOUNT_MAX_ACTIVE_LISTINGS_PER_SELLER",
+    )
     marketplace_listing_days: int = Field(
         default=7,
         ge=1,

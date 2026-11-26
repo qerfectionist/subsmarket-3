@@ -96,7 +96,24 @@ def make_family(
     period: str = "monthly",
     next_payment_date: date | None = None,
 ) -> Family:
-    return create_family(
+    proof_id = None
+    if period == "yearly":
+        owner.is_trusted_organizer = True
+        db.flush()
+        from subsmarket.families.moderation import upload_payment_proof
+
+        proof = upload_payment_proof(
+            db,
+            owner,
+            content_base64=(
+                "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAY"
+                "AAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+            ),
+            content_type="image/png",
+        )
+        proof_id = proof.id
+
+    family = create_family(
         db,
         owner,
         FamilyCreate(
@@ -109,8 +126,14 @@ def make_family(
             description="Jobs test family",
             payment_bank="kaspi",
             payment_phone="+77001234567",
+            payment_proof_id=proof_id,
         ),
     )
+    if period == "yearly":
+        from subsmarket.families.moderation import moderate_yearly_family
+
+        family = moderate_yearly_family(db, family.id, decision="approve")
+    return family
 
 
 def add_member(

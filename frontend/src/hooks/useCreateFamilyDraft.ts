@@ -107,15 +107,5 @@ export function useCreateFamilyDrafts({
     setDrafts(next);
   }
 
-  /** Undo of a delete: the draft comes back in its place by date. */
-  function restore(draft: CreateFamilyDraft) {
-    if (!userId) return;
-    const next = [draft, ...readDrafts(userId).filter((item) => item.id !== draft.id)]
-      .sort((a, b) => b.savedAt - a.savedAt)
-      .slice(0, MAX_DRAFTS);
-    writeDrafts(userId, next);
-    setDrafts(next);
-  }
-
-  return { drafts, remove, restore };
+  return { drafts, remove };
 }

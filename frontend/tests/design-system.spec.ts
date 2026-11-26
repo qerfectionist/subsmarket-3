@@ -229,7 +229,8 @@ test("market cards; mobile search opens the selected offer", async ({ page }, in
   await marketSearchInput.fill("ChatGPT");
   await expect(page.locator(".sm-listing")).toHaveCount(1);
   await page.getByTestId("market-popular-account").click();
-  await expect(page.locator(".gb-detail-card h2")).toHaveText(accountTitle);
+  await expect(page.getByTestId("account-detail-card")).toBeVisible();
+  await expect(page.getByTestId("accounts-screen").getByText(accountTitle)).toBeVisible();
   await expect(page.getByTestId("account-submit-request")).toBeVisible();
   await assertNoOverflow(page);
   await page.screenshot({ path: info.outputPath("account-detail.png") });
@@ -245,7 +246,7 @@ test("market cards; mobile search opens the selected offer", async ({ page }, in
   const catalogPriceButton = page.getByTestId("market-price-sort-button");
   const catalogPriceLabel = page.getByTestId("market-price-sort-label");
   await expect(catalogFilterLabel).toHaveText("Все");
-  await expect(catalogPriceLabel).toHaveText("Быстро");
+  await expect(catalogPriceLabel).toHaveText("По умолчанию");
   await catalogFilterButton.click();
   await expect(page.getByRole("menu", { name: "Категория сервиса" })).toBeVisible();
   await expect(page.getByTestId("market-category-option-video")).toContainText("Видео");
@@ -260,8 +261,8 @@ test("market cards; mobile search opens the selected offer", async ({ page }, in
   await page.getByTestId("market-price-option-asc").click();
   await expect(catalogPriceLabel).toHaveText("Дешевле");
   await catalogPriceButton.click();
-  await page.getByTestId("market-price-option-fast").click();
-  await expect(catalogPriceLabel).toHaveText("Быстро");
+  await page.getByTestId("market-price-option-all").click();
+  await expect(catalogPriceLabel).toHaveText("По умолчанию");
   await page.getByTestId("family-card").click();
   await expect(page.getByTestId("detail-send-request-button")).toBeVisible();
   await page.screenshot({ path: info.outputPath("family-detail.png") });
@@ -311,7 +312,7 @@ test("navigation and creation share tokens in both themes", async ({ page }, inf
     await page.screenshot({ path: info.outputPath("create-family-" + theme + ".png") });
     await page.getByTestId("create-form-back").click();
     await page.getByTestId("create-kind-accounts").click();
-    await expect(page.getByTestId("account-plan-row")).toBeVisible();
+    await expect(page.getByTestId("account-listing-form")).toHaveAttribute("data-step", "service");
     await page.getByTestId("account-service-search").fill("чат");
     await assertNoOverflow(page);
     await page.screenshot({ path: info.outputPath("create-account-" + theme + ".png") });
@@ -399,6 +400,8 @@ test("keyboard viewport keeps fields visible and hides the dock", async ({ page 
   await expect(page.locator("html")).not.toHaveAttribute("data-keyboard-open");
   await page.locator(".subs-dock-create").getByRole("button", { name: "Создать", exact: true }).click();
   await page.getByTestId("create-kind-accounts").click();
+  await page.getByTestId("account-service-chatgpt").click();
+  await page.getByTestId("account-wizard-next").click();
   await page.getByTestId("account-price-input").focus();
   await page.evaluate(() => (window as any).__setKeyboard(420));
   await expect(page.locator(".subs-dock")).toBeHidden();

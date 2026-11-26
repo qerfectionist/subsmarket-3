@@ -1,7 +1,7 @@
 import { Button as AppButton } from "../ui";
 import { EmptyState } from "../layout";
 import { SystemSymbol } from "../SystemSymbol";
-import { FamilyListSkeleton } from "../skeleton";
+import { FamilyListSkeleton, SubscriptionCardSkeleton } from "../skeleton";
 import { MyRequestsSection } from "../families";
 import {
   AccountTradeRequestCard,
@@ -118,13 +118,20 @@ export function ActionsFeedPane({
 }: ActionsFeedPanesProps) {
   if (scope === "inbox") {
     return (
-      <div
-        className="actions-tab-content my-feed-scroll"
-        ref={inboxFeedSnap.containerRef}
-        {...inboxFeedSnap.scrollHandlers}
-        data-testid="actions-inbox-pane"
-      >
-        {inboxTotalCount === 0 ? (
+      <div className="actions-tab-content-wrap">
+        <div
+          className="actions-tab-content my-feed-scroll"
+          ref={inboxFeedSnap.containerRef}
+          {...inboxFeedSnap.scrollHandlers}
+          data-testid="actions-inbox-pane"
+        >
+        {requestsLoading && inboxTotalCount === 0 ? (
+          <div className="sm-market-family-list">
+            {[0, 1, 2].map((idx) => (
+              <SubscriptionCardSkeleton key={idx} />
+            ))}
+          </div>
+        ) : inboxTotalCount === 0 ? (
           <EmptyState
             icon={<SystemSymbol name="checklist" size={32} />}
             title="Нет входящих заявок"
@@ -222,24 +229,34 @@ export function ActionsFeedPane({
               </section>
             )}
 
-            <ActionsScrollToTopButton
-              containerRef={inboxFeedSnap.containerRef}
-              testId="actions-inbox-scroll-to-top-btn"
-            />
-          </div>
+            </div>
+          )}
+        </div>
+        {inboxTotalCount > 0 && (
+          <ActionsScrollToTopButton
+            containerRef={inboxFeedSnap.containerRef}
+            testId="actions-inbox-scroll-to-top-btn"
+          />
         )}
       </div>
     );
   }
 
   return (
-    <div
-      className="actions-tab-content my-feed-scroll"
-      ref={outboxFeedSnap.containerRef}
-      {...outboxFeedSnap.scrollHandlers}
-      data-testid="actions-outbox-pane"
-    >
-      {outboxTotalCount === 0 ? (
+    <div className="actions-tab-content-wrap">
+      <div
+        className="actions-tab-content my-feed-scroll"
+        ref={outboxFeedSnap.containerRef}
+        {...outboxFeedSnap.scrollHandlers}
+        data-testid="actions-outbox-pane"
+      >
+      {requestsLoading && outboxTotalCount === 0 ? (
+        <div className="sm-market-family-list">
+          {[0, 1, 2].map((idx) => (
+            <SubscriptionCardSkeleton key={idx} />
+          ))}
+        </div>
+      ) : outboxTotalCount === 0 ? (
         <EmptyState
           icon={<SystemSymbol name="paperplane" size={32} />}
           title="Нет активных заявок"
@@ -346,12 +363,15 @@ export function ActionsFeedPane({
             </section>
           )}
 
-          <ActionsScrollToTopButton
-            containerRef={outboxFeedSnap.containerRef}
-            testId="actions-outbox-scroll-to-top-btn"
-          />
         </div>
       )}
     </div>
-  );
+    {outboxTotalCount > 0 && (
+      <ActionsScrollToTopButton
+        containerRef={outboxFeedSnap.containerRef}
+        testId="actions-outbox-scroll-to-top-btn"
+      />
+    )}
+  </div>
+);
 }

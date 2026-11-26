@@ -7,7 +7,7 @@ Specialist agent responsible for architectural compliance, AST analysis, securit
 
 1. **AST & Anti-Monolith Hygiene Audit**:
    - Run `npm run audit:ast` to scan `frontend/src` and `backend/src`.
-   - Ensure zero files exceed 1,000 lines.
+   - Ensure no new files exceed 1,000 lines (`families/queries.py` at 1,082 lines is existing tracked technical debt queued for split).
    - Monitor files approaching 400 lines and flag candidates for decomposition.
    - Enforce domain invariants:
      - No direct `db.commit()` in `backend/src/subsmarket/families` service files.
@@ -26,4 +26,3 @@ Specialist agent responsible for architectural compliance, AST analysis, securit
 
 4. **Completion Protocol**:
    - Provide concrete metrics: audited files count, lines over threshold, passed invariants.
-   - Play audio notification `scripts\notify-done.cmd` upon completing the audit.

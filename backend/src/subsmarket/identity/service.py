@@ -33,7 +33,9 @@ def assign_public_name(db: Session, user: User) -> str:
         .limit(1)
     )
     if pool_entry is None:
-        raise PublicNamePoolExhausted("PUBLIC_NAME_POOL_EXHAUSTED")
+        user.public_name = f"Участник #{user.telegram_user_id}"
+        db.flush()
+        return user.public_name
 
     pool_entry.assigned_user_id = user.id
     pool_entry.assigned_at = utcnow()
@@ -99,6 +101,20 @@ def _ensure_development_pool(db: Session) -> None:
 
 
 def upsert_user(db: Session, telegram_user: TelegramUserData) -> User:
+    # Fast path: check without row lock if user already exists and data has not changed.
+    existing = db.scalar(
+        select(User).where(User.telegram_user_id == telegram_user.telegram_user_id)
+    )
+    if existing is not None and existing.public_name:
+        expected_username = telegram_user.username or existing.username
+        if (
+            existing.username == expected_username
+            and existing.first_name == telegram_user.first_name
+            and existing.last_name == telegram_user.last_name
+            and existing.photo_url == telegram_user.photo_url
+        ):
+            return existing
+
     existing = db.scalar(
         select(User)
         .where(User.telegram_user_id == telegram_user.telegram_user_id)

@@ -29,6 +29,10 @@ from subsmarket.families.models import (
     FamilyMember,
     FamilyPaymentRequisite,
 )
+from subsmarket.families.moderation import (
+    attach_payment_proof_to_family,
+    notify_admins_for_yearly_family,
+)
 from subsmarket.families.queries import get_family_by_id
 from subsmarket.families.schemas import (
     FamilyCreate,
@@ -46,6 +50,7 @@ def create_family(
     data: FamilyCreate,
     *,
     idempotency_key: str | None = None,
+    bypass_owner_limit: bool = False,
 ) -> Family:
     if not user.username:
         raise HTTPException(status_code=409, detail="TELEGRAM_USERNAME_REQUIRED")
@@ -83,6 +88,14 @@ def create_family(
         raise HTTPException(status_code=400, detail="PLAN_NAME_ONLY_FOR_TARIFF")
     if service.family_type != "tariff" and data.full_speed_gb is not None:
         raise HTTPException(status_code=400, detail="FULL_SPEED_ONLY_FOR_TARIFF")
+    if data.period == "yearly" and not user.is_trusted_organizer:
+        raise HTTPException(status_code=403, detail="TRUSTED_ORGANIZER_REQUIRED")
+    if data.period == "yearly" and data.payment_proof_id is None:
+        raise HTTPException(status_code=400, detail="YEARLY_PAYMENT_PROOF_REQUIRED")
+    if data.period != "yearly" and data.payment_proof_id is not None:
+        raise HTTPException(
+            status_code=400, detail="PAYMENT_PROOF_ONLY_FOR_YEARLY_FAMILY"
+        )
 
     payment_phone = normalize_payment_phone(data.payment_phone)
     member_share, rounding_delta = calculate_member_share(
@@ -93,29 +106,36 @@ def create_family(
     if locked_user is None:
         raise RuntimeError("Family owner disappeared during creation")
 
-    active_owned_count = db.scalar(
-        select(func.count(Family.id))
-        .where(Family.owner_user_id == user_id)
-        .where(Family.status.in_(ACTIVE_OWNER_FAMILY_STATUSES))
-    )
-    if active_owned_count and active_owned_count >= OWNER_ACTIVE_FAMILY_LIMIT:
-        raise HTTPException(status_code=409, detail="OWNER_ACTIVE_FAMILY_LIMIT_REACHED")
+    if not bypass_owner_limit:
+        active_owned_count = db.scalar(
+            select(func.count(Family.id))
+            .where(Family.owner_user_id == user_id)
+            .where(Family.status.in_(ACTIVE_OWNER_FAMILY_STATUSES))
+        )
+        if active_owned_count and active_owned_count >= OWNER_ACTIVE_FAMILY_LIMIT:
+            raise HTTPException(
+                status_code=409, detail="OWNER_ACTIVE_FAMILY_LIMIT_REACHED"
+            )
 
     now = utcnow()
+    payment_day = (
+        data.next_payment_date.day if data.period == "yearly" else data.payment_day
+    )
+    initial_status = "pending_review" if data.period == "yearly" else "active"
     family = Family(
         service_id=service.id,
         owner_user_id=user_id,
         family_type=service.family_type,
         plan_name=plan_name,
         full_speed_gb=data.full_speed_gb,
-        status="active",
+        status=initial_status,
         period=data.period,
         max_members=data.max_members,
         active_members_count=1,
         total_price_kzt=data.total_price_kzt,
         member_share_kzt=member_share,
         rounding_delta_kzt=rounding_delta,
-        payment_day=data.payment_day,
+        payment_day=payment_day,
         next_payment_date=data.next_payment_date,
         description=data.description,
         owner_rules=data.owner_rules,
@@ -125,6 +145,12 @@ def create_family(
     )
     db.add(family)
     db.flush()
+
+    attached_proof = None
+    if data.period == "yearly" and data.payment_proof_id is not None:
+        attached_proof = attach_payment_proof_to_family(
+            db, user, family, data.payment_proof_id
+        )
 
     db.add(
         FamilyPaymentRequisite(
@@ -179,6 +205,8 @@ def create_family(
     loaded = get_family_by_id(db, family.id)
     if loaded is None:
         raise RuntimeError("Created family was not found")
+    if attached_proof is not None:
+        notify_admins_for_yearly_family(db, loaded, attached_proof)
     return loaded
 
 
@@ -269,7 +297,9 @@ def update_family_payment_day(
     db: Session, user: User, family_id: UUID, data: FamilyPaymentDayUpdate
 ) -> Family:
     family = _get_owned_family_for_update(db, user, family_id)
-    if family.has_been_full:
+    if family.period == "yearly":
+        raise HTTPException(status_code=409, detail="YEARLY_PAYMENT_DAY_LOCKED")
+    if family.has_been_full or family.active_members_count > 1:
         raise HTTPException(status_code=409, detail="FAMILY_PAYMENT_DAY_LOCKED")
     if family.status not in {"active", "full"}:
         raise HTTPException(status_code=409, detail="FAMILY_PAYMENT_DAY_NOT_EDITABLE")

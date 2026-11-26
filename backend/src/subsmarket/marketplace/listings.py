@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -50,13 +51,29 @@ def create_marketplace_listing(
 
     operator = _get_active_operator(db, data.operator_slug)
     _ensure_no_managed_listing(db, user.id, operator.id)
-    _check_max_gb(operator, data.max_gb)
+    is_bundle = data.sale_mode == "bundle"
+    _check_max_gb(operator, data.max_gb, is_bundle=is_bundle)
+    if is_bundle:
+        if data.bundle_price_kzt is None or data.max_gb is None:
+            raise HTTPException(
+                status_code=422, detail="MARKETPLACE_BUNDLE_PRICE_REQUIRED"
+            )
+        bundle_price_kzt: int | None = data.bundle_price_kzt
+        price_per_gb_kzt = _effective_bundle_unit_price(bundle_price_kzt, data.max_gb)
+    else:
+        if data.price_per_gb_kzt is None:
+            raise HTTPException(status_code=422, detail="MARKETPLACE_PRICE_REQUIRED")
+        bundle_price_kzt = None
+        price_per_gb_kzt = data.price_per_gb_kzt
+
     now = utcnow()
     listing = MarketplaceListing(
         seller_user_id=user.id,
         listing_type="mobile_data",
         operator_id=operator.id,
-        price_per_gb_kzt=data.price_per_gb_kzt,
+        sale_mode=data.sale_mode,
+        price_per_gb_kzt=price_per_gb_kzt,
+        bundle_price_kzt=bundle_price_kzt,
         max_gb=data.max_gb,
         description=_normalize_description(data.description),
         status="active",
@@ -119,18 +136,74 @@ def update_marketplace_listing(
     else:
         operator = listing.operator
 
-    if "price_per_gb_kzt" in data.model_fields_set:
-        if data.price_per_gb_kzt is None:
-            raise HTTPException(status_code=422, detail="MARKETPLACE_PRICE_REQUIRED")
+    if "sale_mode" in data.model_fields_set and data.sale_mode != listing.sale_mode:
+        raise HTTPException(
+            status_code=409, detail="MARKETPLACE_LISTING_SALE_MODE_IMMUTABLE"
+        )
+
+    is_bundle = listing.sale_mode == "bundle"
+    if is_bundle:
+        if "max_gb" in data.model_fields_set and data.max_gb != listing.max_gb:
+            raise HTTPException(
+                status_code=409, detail="MARKETPLACE_BUNDLE_AMOUNT_IMMUTABLE"
+            )
+        if "bundle_price_kzt" in data.model_fields_set:
+            if data.bundle_price_kzt is None:
+                raise HTTPException(
+                    status_code=422, detail="MARKETPLACE_BUNDLE_PRICE_REQUIRED"
+                )
+        elif (
+            "price_per_gb_kzt" in data.model_fields_set
+            and data.price_per_gb_kzt != listing.price_per_gb_kzt
+        ):
+            raise HTTPException(
+                status_code=422, detail="MARKETPLACE_BUNDLE_PRICE_REQUIRED"
+            )
+    else:
+        if (
+            "bundle_price_kzt" in data.model_fields_set
+            and data.bundle_price_kzt is not None
+        ):
+            raise HTTPException(
+                status_code=422, detail="MARKETPLACE_BUNDLE_PRICE_FORBIDDEN"
+            )
+        if "price_per_gb_kzt" in data.model_fields_set:
+            if data.price_per_gb_kzt is None:
+                raise HTTPException(
+                    status_code=422, detail="MARKETPLACE_PRICE_REQUIRED"
+                )
+        if "max_gb" in data.model_fields_set:
+            if listing.max_gb is not None and (
+                data.max_gb is None or data.max_gb > listing.max_gb
+            ):
+                raise HTTPException(
+                    status_code=409, detail="MARKETPLACE_MAX_GB_INCREASE_FORBIDDEN"
+                )
+            _check_max_gb(operator, data.max_gb)
+
     try:
         with db.begin_nested():
             listing.operator_id = operator.id
             listing.operator = operator
-            if "price_per_gb_kzt" in data.model_fields_set:
-                listing.price_per_gb_kzt = data.price_per_gb_kzt
-            if "max_gb" in data.model_fields_set:
-                _check_max_gb(operator, data.max_gb)
-                listing.max_gb = data.max_gb
+            if is_bundle:
+                if (
+                    "bundle_price_kzt" in data.model_fields_set
+                    and data.bundle_price_kzt is not None
+                    and listing.max_gb is not None
+                ):
+                    listing.bundle_price_kzt = data.bundle_price_kzt
+                    listing.price_per_gb_kzt = _effective_bundle_unit_price(
+                        data.bundle_price_kzt,
+                        listing.max_gb,
+                    )
+            else:
+                if (
+                    "price_per_gb_kzt" in data.model_fields_set
+                    and data.price_per_gb_kzt is not None
+                ):
+                    listing.price_per_gb_kzt = data.price_per_gb_kzt
+                if "max_gb" in data.model_fields_set:
+                    listing.max_gb = data.max_gb
             if "description" in data.model_fields_set:
                 listing.description = _normalize_description(data.description)
             now = utcnow()
@@ -330,7 +403,7 @@ def _get_owned_listing_for_update(
         select(MarketplaceListing)
         .options(
             selectinload(MarketplaceListing.operator),
-            joinedload(MarketplaceListing.seller),
+            selectinload(MarketplaceListing.seller),
         )
         .where(MarketplaceListing.id == listing_id)
         .with_for_update()
@@ -372,14 +445,44 @@ def _ensure_no_managed_listing(
         )
 
 
-def _check_max_gb(operator: MarketplaceOperator, max_gb: int | None) -> None:
+def _effective_bundle_unit_price(bundle_price_kzt: int, max_gb: int) -> int:
+    """Compute rounded per-GB price for sorting and market price insight."""
+    unit = (Decimal(bundle_price_kzt) / Decimal(max_gb)).quantize(
+        Decimal("1"),
+        rounding=ROUND_HALF_UP,
+    )
+    return max(1, int(unit))
+
+
+def _check_max_gb(
+    operator: MarketplaceOperator,
+    max_gb: int | None,
+    *,
+    is_bundle: bool = False,
+) -> None:
     """The seller's maximum must fit at least one order the operator allows."""
+    if is_bundle and max_gb is None:
+        raise HTTPException(
+            status_code=422, detail="MARKETPLACE_BUNDLE_AMOUNT_REQUIRED"
+        )
     if max_gb is None:
         return
     if operator.min_lot_gb is not None and max_gb < operator.min_lot_gb:
         raise HTTPException(
             status_code=422, detail="MARKETPLACE_MAX_BELOW_OPERATOR_MINIMUM"
         )
+    if is_bundle:
+        if operator.max_lot_gb is not None and max_gb > operator.max_lot_gb:
+            raise HTTPException(
+                status_code=422, detail="MARKETPLACE_AMOUNT_ABOVE_MAXIMUM"
+            )
+        if (
+            operator.amount_step_gb is not None
+            and max_gb % operator.amount_step_gb != 0
+        ):
+            raise HTTPException(
+                status_code=422, detail="MARKETPLACE_AMOUNT_INVALID_STEP"
+            )
 
 
 def _normalize_description(value: str | None) -> str | None:

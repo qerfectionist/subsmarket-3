@@ -18,6 +18,7 @@ function ChevronRightIcon() {
 
 import { ServiceLogo } from "../branding";
 import { SystemSymbol } from "../SystemSymbol";
+import { peekTransformTrack, useSwipePeekSchedule } from "../../hooks/useSwipePeekHint";
 import { triggerTelegramImpact, triggerTelegramSelection } from "../../telegram";
 import {
   parseCalendarDate,
@@ -68,15 +69,18 @@ export function ActionsArchiveCalendar({
   items,
   selectedDateKey,
   onSelectDate,
-  mode = "inbox"
+  mode = "inbox",
+  isOpen = true
 }: {
   items: ActionsArchiveItem[];
   selectedDateKey: string | null;
   onSelectDate: (dateKey: string | null) => void;
   mode?: "inbox" | "outbox";
+  isOpen?: boolean;
 }) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const peekAnimRef = useRef<Animation | null>(null);
   const isAnimatingRef = useRef(false);
   const dragRef = useRef<{
     id: number;
@@ -205,6 +209,29 @@ export function ActionsArchiveCalendar({
     return width + PAGE_GAP;
   }, []);
 
+  const { cancelPeek, markUsed } = useSwipePeekSchedule({
+    key: "archive-calendar",
+    enabled: isOpen,
+    elementRef: viewportRef,
+    delayMs: 2800,
+    onPeek: () => {
+      const track = trackRef.current;
+      const step = getStep();
+      if (!track || step <= 0 || isAnimatingRef.current || dragRef.current) return false;
+      track.style.transition = "none";
+      const anim = peekTransformTrack(
+        track,
+        `translate3d(${-step}px, 0, 0)`,
+        `translate3d(${-step - 20}px, 0, 0)`
+      );
+      peekAnimRef.current = anim;
+      return () => {
+        anim.cancel();
+        if (peekAnimRef.current === anim) peekAnimRef.current = null;
+      };
+    }
+  });
+
   // Sync track position on mount and resize
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -224,6 +251,8 @@ export function ActionsArchiveCalendar({
 
   // Smooth slide to week with continuous transform and snap reset
   const slideToWeek = useCallback((direction: 1 | -1 | 0) => {
+    cancelPeek();
+    peekAnimRef.current?.cancel();
     const track = trackRef.current;
     if (!track) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -308,6 +337,8 @@ export function ActionsArchiveCalendar({
   }
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    cancelPeek();
+    peekAnimRef.current?.cancel();
     if (!event.isPrimary || event.button !== 0 || isAnimatingRef.current) return;
     suppressClickRef.current = false;
     dragRef.current = {
@@ -364,8 +395,10 @@ export function ActionsArchiveCalendar({
     const threshold = Math.min(width * 0.22, 50);
 
     if (drag.dx <= -threshold || velocity <= -0.3) {
+      markUsed();
       slideToWeek(1);
     } else if (drag.dx >= threshold || velocity >= 0.3) {
+      markUsed();
       slideToWeek(-1);
     } else {
       slideToWeek(0);
@@ -401,15 +434,12 @@ export function ActionsArchiveCalendar({
               onClick={handleResetToday}
             >
               <span className="my-payment-calendar-month-name">{monthName}</span>
-              <span className="my-payment-calendar-year">
-                {year}
-                <SystemSymbol name="arrow.clockwise" size={12} />
-              </span>
+              <span className="my-payment-calendar-year">{year}</span>
             </button>
           </div>
 
           <div className={`my-payment-calendar-total${monthStats.count ? "" : " is-empty"}`}>
-            <span>{mode === "inbox" ? "Выручка" : "Покупки"}</span>
+            <span>{mode === "inbox" ? "Получено" : "Покупки"}</span>
             <strong>
               {monthStats.turnover > 0
                 ? `${mode === "inbox" ? "+" : ""}${monthStats.turnover.toLocaleString("ru-KZ")} ₸`

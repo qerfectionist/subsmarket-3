@@ -72,6 +72,58 @@ export interface paths {
         patch: operations["refresh_telegram_profile_api_me_refresh_telegram_profile_patch"];
         trace?: never;
     };
+    "/api/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get My Profile Endpoint */
+        get: operations["get_my_profile_endpoint_api_me_profile_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch My Profile Endpoint */
+        patch: operations["patch_my_profile_endpoint_api_me_profile_patch"];
+        trace?: never;
+    };
+    "/api/profiles/{public_name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Public Profile Endpoint */
+        get: operations["get_public_profile_endpoint_api_profiles__public_name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles/{public_name}/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Profile Rating Endpoint */
+        post: operations["post_profile_rating_endpoint_api_profiles__public_name__ratings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalog/family-services": {
         parameters: {
             query?: never;
@@ -346,6 +398,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/families/payment-proofs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Payment Proof */
+        post: operations["post_payment_proof_api_families_payment_proofs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/families/{family_id}/payment-proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Family Payment Proof */
+        get: operations["get_family_payment_proof_api_families__family_id__payment_proof_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/families/{family_id}/moderation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Family Moderation */
+        post: operations["post_family_moderation_api_families__family_id__moderation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/families/{family_id}/description": {
         parameters: {
             query?: never;
@@ -446,6 +549,23 @@ export interface paths {
         head?: never;
         /** Patch Family Visibility */
         patch: operations["patch_family_visibility_api_families__family_id__visibility_patch"];
+        trace?: never;
+    };
+    "/api/families/{family_id}/payment-requisite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Family Payment Requisite */
+        patch: operations["patch_family_payment_requisite_api_families__family_id__payment_requisite_patch"];
         trace?: never;
     };
     "/api/families/{family_id}/confirm-availability": {
@@ -1575,6 +1695,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dev/reset-demo-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset Demo Data */
+        post: operations["reset_demo_data_api_dev_reset_demo_data_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dev/seed-account-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Seed Account Orders */
+        post: operations["seed_account_orders_api_dev_seed_account_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dev/clear-archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clear Archive Endpoint */
+        post: operations["clear_archive_endpoint_api_dev_clear_archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dev/clean-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clean All Endpoint */
+        post: operations["clean_all_endpoint_api_dev_clean_all_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dev/purge-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Purge All Endpoint */
+        post: operations["purge_all_endpoint_api_dev_purge_all_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dev/reset-and-seed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset And Seed Endpoint */
+        post: operations["reset_and_seed_endpoint_api_dev_reset_and_seed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dev/families/{family_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Family Dev Endpoint */
+        delete: operations["delete_family_dev_endpoint_api_dev_families__family_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dev/families/delete-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete All Families Dev Endpoint */
+        post: operations["delete_all_families_dev_endpoint_api_dev_families_delete_all_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1634,6 +1890,11 @@ export interface components {
             status: "active" | "paused" | "expired" | "archived";
             /** Is Owner */
             is_owner: boolean;
+            /**
+             * Views Count
+             * @default 0
+             */
+            views_count: number;
             /** Can Renew */
             can_renew: boolean;
             /** Renew Available At */
@@ -1973,10 +2234,13 @@ export interface components {
              * @default true
              */
             is_search_visible: boolean;
+            /** Payment Proof Id */
+            payment_proof_id?: string | null;
         };
         /** FamilyCreateResult */
         FamilyCreateResult: {
             family: components["schemas"]["FamilyOut"];
+            invite?: components["schemas"]["FamilyInviteOut"] | null;
         };
         /** FamilyDescriptionUpdate */
         FamilyDescriptionUpdate: {
@@ -2078,6 +2342,16 @@ export interface components {
              */
             reason: "no_payment" | "no_response" | "access_issue" | "mutual_agreement" | "other";
         };
+        /** FamilyModerationCreate */
+        FamilyModerationCreate: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject";
+            /** Reason */
+            reason?: string | null;
+        };
         /** FamilyOut */
         FamilyOut: {
             /**
@@ -2140,6 +2414,15 @@ export interface components {
             closing_started_at?: string | null;
             /** Closes At */
             closes_at?: string | null;
+            /** Payment Proof Verified At */
+            payment_proof_verified_at?: string | null;
+            /**
+             * Payment Verified
+             * @default false
+             */
+            payment_verified: boolean;
+            /** Price Updated At */
+            price_updated_at?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -2222,6 +2505,15 @@ export interface components {
             items: components["schemas"]["FamilyPaymentOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** FamilyPaymentRequisiteUpdate */
+        FamilyPaymentRequisiteUpdate: {
+            /** Bank */
+            bank?: ("kaspi" | "halyk" | "freedom" | "jusan") | null;
+            /** Phone */
+            phone: string;
+            /** Recipient Name */
+            recipient_name?: string | null;
         };
         /** FamilyPriceUpdate */
         FamilyPriceUpdate: {
@@ -2406,8 +2698,16 @@ export interface components {
         MarketplaceListingCreate: {
             /** Operator Slug */
             operator_slug: string;
+            /**
+             * Sale Mode
+             * @default per_gb
+             * @enum {string}
+             */
+            sale_mode: "per_gb" | "bundle";
             /** Price Per Gb Kzt */
-            price_per_gb_kzt: number;
+            price_per_gb_kzt?: number | null;
+            /** Bundle Price Kzt */
+            bundle_price_kzt?: number | null;
             /** Max Gb */
             max_gb?: number | null;
             /** Description */
@@ -2427,8 +2727,16 @@ export interface components {
             listing_type: "mobile_data";
             operator: components["schemas"]["MarketplaceOperatorOut"];
             owner: components["schemas"]["MarketplaceListingOwner"];
+            /**
+             * Sale Mode
+             * @default per_gb
+             * @enum {string}
+             */
+            sale_mode: "per_gb" | "bundle";
             /** Price Per Gb Kzt */
             price_per_gb_kzt: number;
+            /** Bundle Price Kzt */
+            bundle_price_kzt?: number | null;
             /** Max Gb */
             max_gb?: number | null;
             /** Description */
@@ -2440,6 +2748,11 @@ export interface components {
             status: "active" | "paused" | "expired" | "archived";
             /** Is Owner */
             is_owner: boolean;
+            /**
+             * Views Count
+             * @default 0
+             */
+            views_count: number;
             /** Can Renew */
             can_renew: boolean;
             /** Renew Available At */
@@ -2553,8 +2866,12 @@ export interface components {
         MarketplaceListingUpdate: {
             /** Operator Slug */
             operator_slug?: string | null;
+            /** Sale Mode */
+            sale_mode?: ("per_gb" | "bundle") | null;
             /** Price Per Gb Kzt */
             price_per_gb_kzt?: number | null;
+            /** Bundle Price Kzt */
+            bundle_price_kzt?: number | null;
             /** Max Gb */
             max_gb?: number | null;
             /** Description */
@@ -2760,6 +3077,37 @@ export interface components {
             member: components["schemas"]["FamilyMemberOut"];
             payment: components["schemas"]["FamilyPaymentOut"];
         };
+        /** PaymentProofOut */
+        PaymentProofOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Family Id */
+            family_id?: string | null;
+            /** Content Type */
+            content_type: string;
+            /** File Size */
+            file_size: number;
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** PaymentProofUploadCreate */
+        PaymentProofUploadCreate: {
+            /** Content Base64 */
+            content_base64: string;
+            /**
+             * Content Type
+             * @enum {string}
+             */
+            content_type: "image/png" | "image/jpeg" | "image/webp";
+        };
         /** PaymentRequisiteOut */
         PaymentRequisiteOut: {
             /**
@@ -2772,10 +3120,132 @@ export interface components {
             /** Recipient Name */
             recipient_name?: string | null;
         };
+        /** PendingRatingDealOut */
+        PendingRatingDealOut: {
+            /**
+             * Deal Kind
+             * @enum {string}
+             */
+            deal_kind: "family_member" | "marketplace_gb" | "marketplace_account";
+            /**
+             * Deal Id
+             * Format: uuid
+             */
+            deal_id: string;
+            /** Title */
+            title: string;
+            /** Service Slug */
+            service_slug: string;
+            /** Family Type */
+            family_type?: ("subscription" | "tariff") | null;
+            /** My Score */
+            my_score?: number | null;
+        };
         /** PrepaymentPeriodsCreate */
         PrepaymentPeriodsCreate: {
             /** Periods */
             periods: number;
+        };
+        /** ProfileAccountOfferOut */
+        ProfileAccountOfferOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Service Slug */
+            service_slug: string;
+            /** Service Name */
+            service_name: string;
+            /** Title */
+            title: string;
+            /** Plan Name */
+            plan_name?: string | null;
+            /** Period Months */
+            period_months?: number | null;
+            /** Delivery */
+            delivery?: string | null;
+            /** Price Kzt */
+            price_kzt: number;
+        };
+        /** ProfileBioUpdate */
+        ProfileBioUpdate: {
+            /** Bio */
+            bio?: string | null;
+        };
+        /** ProfileFamilyOfferOut */
+        ProfileFamilyOfferOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Family Type
+             * @enum {string}
+             */
+            family_type: "subscription" | "tariff";
+            /** Service Slug */
+            service_slug: string;
+            /** Service Name */
+            service_name: string;
+            /** Service Variant */
+            service_variant?: string | null;
+            /** Plan Name */
+            plan_name?: string | null;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "monthly" | "yearly";
+            /** Member Share Kzt */
+            member_share_kzt: number;
+            /** Max Members */
+            max_members: number;
+            /** Free Slots */
+            free_slots: number;
+            /** Payment Verified */
+            payment_verified: boolean;
+        };
+        /** ProfileGigabytesOfferOut */
+        ProfileGigabytesOfferOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Operator Slug */
+            operator_slug: string;
+            /** Operator Name */
+            operator_name: string;
+            /**
+             * Sale Mode
+             * @enum {string}
+             */
+            sale_mode: "per_gb" | "bundle";
+            /** Price Per Gb Kzt */
+            price_per_gb_kzt: number;
+            /** Bundle Price Kzt */
+            bundle_price_kzt?: number | null;
+            /** Max Gb */
+            max_gb?: number | null;
+            /** Validity Days */
+            validity_days?: number | null;
+        };
+        /** ProfileRatingCreate */
+        ProfileRatingCreate: {
+            /**
+             * Deal Kind
+             * @enum {string}
+             */
+            deal_kind: "family_member" | "marketplace_gb" | "marketplace_account";
+            /**
+             * Deal Id
+             * Format: uuid
+             */
+            deal_id: string;
+            /** Score */
+            score: number;
         };
         /** PublicOwner */
         PublicOwner: {
@@ -2785,6 +3255,38 @@ export interface components {
             first_name: string;
             /** Photo Url */
             photo_url: string | null;
+        };
+        /** PublicProfileOut */
+        PublicProfileOut: {
+            /** Public Name */
+            public_name: string;
+            /** Is Trusted Organizer */
+            is_trusted_organizer: boolean;
+            /**
+             * Member Since
+             * Format: date-time
+             */
+            member_since: string;
+            /** Bio */
+            bio?: string | null;
+            /** Rating Avg */
+            rating_avg?: number | null;
+            /** Ratings Count */
+            ratings_count: number;
+            /** Completed Deals Count */
+            completed_deals_count: number;
+            /** Recent Brand Slugs */
+            recent_brand_slugs: string[];
+            /** Family Offers */
+            family_offers: components["schemas"]["ProfileFamilyOfferOut"][];
+            /** Gigabytes Offers */
+            gigabytes_offers: components["schemas"]["ProfileGigabytesOfferOut"][];
+            /** Account Offers */
+            account_offers: components["schemas"]["ProfileAccountOfferOut"][];
+            /** Rateable Deals */
+            rateable_deals: components["schemas"]["PendingRatingDealOut"][];
+            /** Is Self */
+            is_self: boolean;
         };
         /** RequestUserOut */
         RequestUserOut: {
@@ -2859,8 +3361,19 @@ export interface components {
             last_name: string | null;
             /** Photo Url */
             photo_url: string | null;
+            /** Public Name */
+            public_name?: string | null;
+            /** Bio */
+            bio?: string | null;
             /** Status */
             status: string;
+            /**
+             * Is Trusted Organizer
+             * @default false
+             */
+            is_trusted_organizer: boolean;
+            /** Created At */
+            created_at?: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -2996,6 +3509,154 @@ export interface operations {
             };
         };
     };
+    get_my_profile_endpoint_api_me_profile_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_my_profile_endpoint_api_me_profile_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileBioUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_public_profile_endpoint_api_profiles__public_name__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
+            path: {
+                public_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_profile_rating_endpoint_api_profiles__public_name__ratings_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
+            path: {
+                public_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileRatingCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_family_services_api_catalog_family_services_get: {
         parameters: {
             query?: {
@@ -3103,6 +3764,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "X-Dev-Pro-Mode"?: string | null;
                 "x-telegram-init-data"?: string | null;
                 "x-dev-telegram-user-id"?: number | null;
                 "x-dev-telegram-username"?: string | null;
@@ -3662,6 +4324,121 @@ export interface operations {
             };
         };
     };
+    post_payment_proof_api_families_payment_proofs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentProofUploadCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentProofOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_family_payment_proof_api_families__family_id__payment_proof_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
+            path: {
+                family_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_family_moderation_api_families__family_id__moderation_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-internal-job-token"?: string | null;
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
+            path: {
+                family_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyModerationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     patch_family_description_api_families__family_id__description_patch: {
         parameters: {
             query?: never;
@@ -3889,6 +4666,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FamilyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_family_payment_requisite_api_families__family_id__payment_requisite_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
+            path: {
+                family_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyPaymentRequisiteUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentRequisiteOut"];
                 };
             };
             /** @description Validation Error */
@@ -6539,6 +7356,193 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_demo_data_api_dev_reset_demo_data_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+        };
+    };
+    seed_account_orders_api_dev_seed_account_orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+        };
+    };
+    clear_archive_endpoint_api_dev_clear_archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+        };
+    };
+    clean_all_endpoint_api_dev_clean_all_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+        };
+    };
+    purge_all_endpoint_api_dev_purge_all_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+        };
+    };
+    reset_and_seed_endpoint_api_dev_reset_and_seed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+        };
+    };
+    delete_family_dev_endpoint_api_dev_families__family_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                family_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_all_families_dev_endpoint_api_dev_families_delete_all_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
                 };
             };
         };

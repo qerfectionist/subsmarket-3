@@ -24,7 +24,9 @@ import {
   RANDOM_GB
 } from "../../utils/devTestCards";
 import { triggerTelegramImpact, triggerTelegramSelection } from "../../telegram";
+import { SystemSymbol } from "../SystemSymbol";
 import { useToast } from "../ui";
+import { DevProModeBar } from "./DevProModeBar";
 import "../../styles/dev-constructor-modal.css";
 
 export interface DevCardsConstructorModalProps {
@@ -221,9 +223,11 @@ export function DevCardsConstructorModal({
             aria-label="Закрыть"
             title="Закрыть (Esc)"
           >
-            ✕
+            <SystemSymbol name="xmark" size={16} />
           </button>
         </div>
+
+        <DevProModeBar />
 
         <div style={{ padding: "10px 18px 0" }}>
           <button
@@ -235,7 +239,7 @@ export function DevCardsConstructorModal({
               border: "1px solid rgba(52, 199, 89, 0.45)",
               borderRadius: "12px",
               color: "var(--app-text, #fff)",
-              fontSize: "13px",
+              fontSize: "var(--app-size-label)",
               fontWeight: 600,
               cursor: "pointer",
               display: "flex",
@@ -264,7 +268,7 @@ export function DevCardsConstructorModal({
                 border: "1px solid rgba(100, 210, 255, 0.35)",
                 borderRadius: "12px",
                 color: "var(--app-text, #fff)",
-                fontSize: "13px",
+                fontSize: "var(--app-size-label)",
                 fontWeight: 600,
                 cursor: "pointer",
                 display: "flex",

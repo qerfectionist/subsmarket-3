@@ -1,0 +1,957 @@
+/**
+ * screens-my-expandable.css - Inline Expandable Listing Cards in «Мои»
+ * Native SubsMarket obsidian tactile pill & circular controls.
+ */
+
+@keyframes myScreenFocusedEnter {
+  from {
+    opacity: 0.2;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.my-screen--focused-entry {
+  animation: myScreenFocusedEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-screen--focused-entry {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+.my-expandable-card {
+  width: 100%;
+  min-width: 0;
+  border-radius: 20px;
+  corner-shape: round;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-sm);
+  overflow: hidden;
+  scroll-snap-align: start;
+  transform-origin: 50% 56px;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.my-expandable-card:has(.my-expandable-card-trigger:active) {
+  will-change: transform;
+  transform: scale(0.985);
+  filter: brightness(0.95);
+  transition:
+    transform 80ms cubic-bezier(0.2, 0, 0, 1),
+    filter 80ms ease,
+    box-shadow 180ms ease;
+}
+
+.my-expandable-card.is-expanded:has(.my-expandable-card-trigger:active) {
+  transform: scale(0.992);
+  filter: brightness(0.97);
+}
+
+.my-expandable-card:has(.my-expandable-card-trigger:focus-visible) {
+  outline: 2px solid var(--app-text);
+  outline-offset: 3px;
+}
+
+.my-expandable-card.is-expanded {
+  position: relative;
+  z-index: 2;
+  box-shadow:
+    0 10px 28px rgb(0 0 0 / 30%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+
+/* Calendar-style focus spotlight: blur and dim sibling cards while an expandable card is open. */
+.sm-market-family-list:has(> .my-expandable-card.is-expanded) > .my-expandable-card:not(.is-expanded),
+.sm-market-family-list:has(> .my-expandable-card.is-expanded) > .my-expandable-card:not(.is-expanded):has(.sm-family-expandable-hitarea:active),
+.sm-market-screen .sm-market-family-list:has(> .my-expandable-card.is-expanded) > .my-expandable-card:not(.is-expanded):has(.sm-family-expandable-hitarea:active),
+.sm-market-catalog-feed-scroll:has(.my-expandable-card.is-expanded) > button {
+  opacity: 0.34;
+  filter: blur(4px);
+  transform: scale(0.982);
+  will-change: transform, opacity, filter;
+  cursor: pointer;
+}
+
+.sm-market-family-list:has(> .my-expandable-card.is-expanded) > .my-expandable-card:not(.is-expanded) .sm-profile-author-trigger,
+.sm-market-family-list:has(> .my-expandable-card.is-expanded) > .my-expandable-card:not(.is-expanded) .family-card-rules-trigger {
+  pointer-events: none;
+}
+
+.my-expandable-card-trigger,
+.app-shell button.my-expandable-card-trigger {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0 !important;
+  padding: 0;
+  border: 0;
+  border-radius: 0 !important;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--app-text);
+  font-family: var(--app-font-family);
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: none;
+  transition: none;
+}
+
+.my-expandable-card-trigger:active,
+.app-shell button.my-expandable-card-trigger:active {
+  transform: none;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.my-expandable-card-trigger:focus-visible,
+.app-shell button.my-expandable-card-trigger:focus-visible {
+  outline: none;
+}
+
+.my-expandable-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--app-muted);
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+
+.my-expandable-card.is-expanded .my-expandable-card-status {
+  color: color-mix(in srgb, var(--app-text) 82%, transparent);
+}
+
+.my-expandable-card-chevron {
+  flex: 0 0 auto;
+  color: var(--app-muted);
+  opacity: 0.68;
+  transition:
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 200ms ease,
+    color 200ms ease;
+}
+
+.my-expandable-card.is-expanded .my-expandable-card-chevron {
+  transform: rotate(180deg);
+  opacity: 1;
+  color: var(--app-text);
+}
+
+/* Smooth Asymmetric CSS Grid Fold (gentle close, silky exponential ease-out open) */
+.my-expandable-card-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  background: var(--app-surface-inset);
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease-out,
+    visibility 0s linear 280ms;
+}
+
+.my-expandable-card-panel[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  will-change: grid-template-rows, opacity;
+  transition:
+    grid-template-rows 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 240ms cubic-bezier(0.16, 1, 0.3, 1) 25ms,
+    visibility 0s linear 0s;
+}
+
+.my-expandable-card-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.my-expandable-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid transparent;
+  transition: border-top-color 220ms ease;
+}
+
+.my-expandable-card-panel[data-open] .my-expandable-card-body {
+  border-top-color: rgba(255, 255, 255, 0.06);
+}
+
+.my-expandable-card.has-footer-action .my-expandable-card-body {
+  padding-bottom: 12px;
+}
+
+.my-expandable-card-footer-action {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 2px 16px 14px;
+  background: var(--app-surface-inset);
+}
+
+/* Choreographed content entrance (micro-stagger: facts first, then action bar) */
+.my-expandable-facts,
+.my-expandable-comment {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition:
+    opacity 120ms ease-out,
+    transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.my-expandable-card-panel[data-open] .my-expandable-facts,
+.my-expandable-card-panel[data-open] .my-expandable-comment {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 240ms cubic-bezier(0.16, 1, 0.3, 1) 25ms,
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1) 15ms;
+}
+
+.my-expandable-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0) scale(0.988);
+  transition:
+    opacity 110ms ease-out,
+    transform 150ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.my-expandable-card-panel[data-open] .my-expandable-actions {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 240ms cubic-bezier(0.16, 1, 0.3, 1) 55ms,
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1) 45ms;
+}
+
+/* Compact Facts inside Expanded Card */
+.my-expandable-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.my-expandable-fact-row,
+.my-expandable-facts .family-sub-fact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+}
+
+.my-expandable-fact-label,
+.my-expandable-facts .family-fact-label {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-regular);
+  color: var(--app-muted);
+  flex-shrink: 0;
+}
+
+.my-expandable-fact-value,
+.my-expandable-facts .family-fact-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+  color: var(--app-text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+
+.my-expandable-fact-trigger,
+.app-shell button.my-expandable-fact-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0 !important;
+  padding: 3px 7px;
+  margin: -3px -7px -3px 0;
+  border: 0;
+  border-radius: 8px !important;
+  background: transparent;
+  color: var(--app-text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 180ms ease, transform 120ms ease;
+}
+
+.my-expandable-fact-trigger svg {
+  color: var(--app-muted);
+  flex-shrink: 0;
+  transition: color 180ms ease;
+}
+
+.my-expandable-fact-trigger:hover svg,
+.my-expandable-fact-trigger.is-active svg {
+  color: var(--app-text);
+}
+
+.my-expandable-fact-trigger.is-active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.my-expandable-fact-trigger:active {
+  transform: scale(0.96);
+}
+
+.my-expandable-comment {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  color: color-mix(in srgb, var(--app-text) 82%, transparent);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Smooth Asymmetric Operator Rules Fold (zero space when collapsed) */
+.my-expandable-rules-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  margin-top: -12px;
+  transition:
+    grid-template-rows 210ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 120ms ease-out,
+    margin-top 210ms cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s linear 210ms;
+}
+
+.my-expandable-rules-fold[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  margin-top: 0;
+  will-change: grid-template-rows, opacity;
+  transition:
+    grid-template-rows 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1) 25ms,
+    margin-top 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
+}
+
+.my-expandable-rules-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+  opacity: 0;
+  filter: blur(3px);
+  transform: translate3d(0, -4px, 0) scale(0.988);
+  transition:
+    opacity 140ms ease-out,
+    filter 140ms ease-out,
+    transform 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.my-expandable-rules-fold[data-open] .my-expandable-rules-text {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1) 30ms,
+    filter 260ms ease 30ms,
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1) 20ms;
+}
+
+.my-expandable-rules-text strong {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+  line-height: 1.3;
+}
+
+.my-expandable-rules-text p {
+  margin: 0;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  color: color-mix(in srgb, var(--app-text) 74%, transparent);
+}
+
+/* Signature SubsMarket Pill + Circle Action Bar */
+.my-expandable-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.my-expandable-pill-btn,
+.app-shell button.my-expandable-pill-btn,
+.sm-market-screen button.my-expandable-pill-btn,
+.sm-profile-screen button.my-expandable-pill-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  min-height: 40px !important;
+  padding: 0 18px;
+  border: 0 !important;
+  outline: none !important;
+  border-radius: 9999px !important;
+  background-color: #212124 !important;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 5%) 0%, transparent 100%) !important;
+  color: #ececef !important;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+  letter-spacing: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 9%),
+    inset 0 -1px 0 rgb(0 0 0 / 28%),
+    0 2px 6px rgb(0 0 0 / 24%) !important;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    opacity 200ms ease;
+}
+
+.my-expandable-pill-btn:active:not(:disabled),
+.app-shell button.my-expandable-pill-btn:active:not(:disabled),
+.sm-market-screen button.my-expandable-pill-btn:active:not(:disabled),
+.sm-profile-screen button.my-expandable-pill-btn:active:not(:disabled) {
+  transform: scale(0.972);
+  background-color: #19191b !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 4%),
+    inset 0 1px 3px rgb(0 0 0 / 34%),
+    0 1px 2px rgb(0 0 0 / 20%) !important;
+  transition-duration: 85ms;
+}
+
+.my-expandable-pill-btn--primary,
+.app-shell button.my-expandable-pill-btn--primary,
+.sm-market-screen button.my-expandable-pill-btn--primary,
+.sm-profile-screen button.my-expandable-pill-btn--primary {
+  width: 100%;
+  background-color: var(--app-text) !important;
+  background-image: none !important;
+  color: var(--app-bg, #08080a) !important;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 24%) !important;
+}
+
+.my-expandable-pill-btn--primary:active:not(:disabled),
+.app-shell button.my-expandable-pill-btn--primary:active:not(:disabled),
+.sm-market-screen button.my-expandable-pill-btn--primary:active:not(:disabled),
+.sm-profile-screen button.my-expandable-pill-btn--primary:active:not(:disabled) {
+  transform: scale(0.976);
+  opacity: 0.88;
+  transition-duration: 85ms;
+}
+
+.my-expandable-circle-btn,
+.app-shell button.my-expandable-circle-btn {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px !important;
+  padding: 0;
+  border: 0 !important;
+  outline: none !important;
+  border-radius: 50% !important;
+  background-color: #212124 !important;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 5%) 0%, transparent 100%) !important;
+  color: var(--app-muted) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 9%),
+    inset 0 -1px 0 rgb(0 0 0 / 28%),
+    0 2px 6px rgb(0 0 0 / 24%) !important;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    color 200ms ease;
+}
+
+.my-expandable-circle-btn:hover:not(:disabled),
+.app-shell button.my-expandable-circle-btn:hover:not(:disabled) {
+  color: var(--app-text) !important;
+}
+
+.my-expandable-circle-btn.is-active,
+.app-shell button.my-expandable-circle-btn.is-active {
+  background-color: #2e2e32 !important;
+  color: var(--app-text) !important;
+}
+
+.my-expandable-circle-btn:active:not(:disabled),
+.app-shell button.my-expandable-circle-btn:active:not(:disabled) {
+  transform: scale(0.95);
+  background-color: #19191b !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 4%),
+    inset 0 1px 3px rgb(0 0 0 / 34%),
+    0 1px 2px rgb(0 0 0 / 20%) !important;
+  transition-duration: 85ms;
+}
+
+.my-expandable-circle-btn--danger,
+.app-shell button.my-expandable-circle-btn--danger {
+  color: var(--app-danger, #ff453a) !important;
+}
+
+.my-expandable-circle-btn--danger:hover:not(:disabled),
+.app-shell button.my-expandable-circle-btn--danger:hover:not(:disabled) {
+  background-color: rgba(255, 69, 58, 0.14) !important;
+  color: var(--app-danger, #ff453a) !important;
+}
+
+.my-expandable-circle-btn--danger:active:not(:disabled),
+.app-shell button.my-expandable-circle-btn--danger:active:not(:disabled) {
+  transform: scale(0.95);
+  background-color: rgba(255, 69, 58, 0.2) !important;
+  transition-duration: 85ms;
+}
+
+.my-expandable-circle-btn--primary,
+.app-shell button.my-expandable-circle-btn--primary,
+.my-expandable-circle-btn--primary:hover:not(:disabled),
+.app-shell button.my-expandable-circle-btn--primary:hover:not(:disabled) {
+  background-color: var(--app-text) !important;
+  background-image: none !important;
+  color: var(--app-bg, #08080a) !important;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 24%) !important;
+}
+
+.my-expandable-circle-btn--primary:active:not(:disabled),
+.app-shell button.my-expandable-circle-btn--primary:active:not(:disabled) {
+  transform: scale(0.95);
+  background-color: var(--app-text) !important;
+  opacity: 0.88;
+  transition-duration: 85ms;
+}
+
+@keyframes smRulesTriggerIn {
+  from {
+    opacity: 0;
+    transform: scale(0.78);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes smExpandableActionReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 3px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-screen--focused-entry,
+  .sm-expandable-title-row .family-card-rules-trigger,
+  .my-expandable-actions > .my-expandable-actions-row,
+  .my-expandable-actions > .my-expandable-pill-btn {
+    animation: none !important;
+  }
+  .my-expandable-card,
+  .sm-market-family-list:has(> .my-expandable-card.is-expanded) > .my-expandable-card:not(.is-expanded),
+  .sm-market-catalog-feed-scroll:has(.my-expandable-card.is-expanded) > button,
+  .my-expandable-card-panel,
+  .my-expandable-card-panel:has(.gb-detail-card)[data-open],
+  .my-expandable-card-chevron,
+  .my-expandable-facts,
+  .my-expandable-actions,
+  .my-expandable-card-panel[data-open] .gb-expandable-buy,
+  .my-expandable-rules-fold,
+  .my-expandable-rules-text {
+    transition-duration: 120ms !important;
+    transition-delay: 0ms !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* Public expandable family card (Market & Profile feeds) */
+.sm-family-expandable-card,
+.sm-market-screen .sm-family-expandable-card,
+.sm-profile-screen .sm-family-expandable-card {
+  cursor: default;
+}
+
+.sm-family-expandable-card:active,
+.sm-market-screen .sm-family-expandable-card:active,
+.sm-profile-screen .sm-family-expandable-card:active {
+  transform: none;
+  filter: none;
+}
+
+.sm-family-expandable-card:has(.sm-family-expandable-hitarea:active),
+.sm-market-screen .sm-family-expandable-card:has(.sm-family-expandable-hitarea:active) {
+  transform: scale(0.985);
+  filter: brightness(0.95);
+  transition:
+    transform 80ms cubic-bezier(0.2, 0, 0, 1),
+    filter 80ms ease,
+    box-shadow 180ms ease;
+}
+
+.sm-family-expandable-card.is-expanded:has(.sm-family-expandable-hitarea:active),
+.sm-market-screen .sm-family-expandable-card.is-expanded:has(.sm-family-expandable-hitarea:active) {
+  transform: scale(0.992);
+  filter: brightness(0.97);
+}
+
+.sm-family-expandable-header {
+  position: relative;
+}
+
+.sm-family-expandable-hitarea,
+.app-shell button.sm-family-expandable-hitarea,
+.sm-market-screen button.sm-family-expandable-hitarea {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0 !important;
+  padding: 0;
+  border: 0;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+.sm-family-expandable-header .sm-listing-main,
+.sm-family-expandable-header .sm-listing-footer {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sm-expandable-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.sm-expandable-title-row strong {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.sm-expandable-title-row .family-card-rules-trigger {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  pointer-events: auto;
+  animation: smRulesTriggerIn 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.sm-family-expandable-footer-right {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.sm-family-expandable-card .my-expandable-facts .sm-profile-author-trigger {
+  pointer-events: auto;
+}
+
+.sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill,
+.sm-market-screen .sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill,
+.sm-profile-screen .sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  min-height: 28px !important;
+  padding: 4px 10px 4px 5px;
+  margin: -2px 0;
+  border: 0 !important;
+  border-radius: var(--app-radius-pill, 9999px) !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: var(--app-text) !important;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+  line-height: 1.2;
+  transition: background-color 160ms ease, transform 120ms ease;
+}
+
+.sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill::after {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
+}
+
+@media (hover: hover) {
+  .sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill:hover {
+    background-color: rgba(255, 255, 255, 0.13) !important;
+  }
+}
+
+.sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill:active {
+  transform: scale(0.96);
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+.sm-expandable-helper {
+  display: block;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  color: var(--app-muted);
+  text-align: center;
+}
+
+.sm-expandable-helper--loading {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.my-expandable-actions > .my-expandable-actions-row,
+.my-expandable-actions > .my-expandable-pill-btn {
+  animation: smExpandableActionReveal 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+:root.tma-light .my-expandable-card-panel .my-expandable-card-body,
+[data-theme="light"] .my-expandable-card-panel .my-expandable-card-body {
+  border-top-color: rgb(0 0 0 / 6%);
+}
+
+:root.tma-light .my-expandable-rules-text,
+[data-theme="light"] .my-expandable-rules-text,
+:root.tma-light .my-expandable-comment,
+[data-theme="light"] .my-expandable-comment {
+  background: var(--app-surface);
+}
+
+:root.tma-light .sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill,
+[data-theme="light"] .sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill {
+  background-color: rgba(0, 0, 0, 0.055) !important;
+}
+
+@media (hover: hover) {
+  :root.tma-light .sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill:hover,
+  [data-theme="light"] .sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill:hover {
+    background-color: rgba(0, 0, 0, 0.09) !important;
+  }
+}
+
+:root.tma-light .sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill:active,
+[data-theme="light"] .sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill:active {
+  background-color: rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Inline GB purchase bar inside ExpandablePublicGigabytesCard */
+.gb-detail-card,
+.gb-detail-card .my-expandable-rules-text,
+.gb-detail-card .my-expandable-comment {
+  text-align: left;
+}
+
+.my-expandable-card-panel:has(.gb-detail-card)[data-open] {
+  transition:
+    grid-template-rows 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 160ms cubic-bezier(0.16, 1, 0.3, 1) 15ms,
+    visibility 0s linear 0s;
+}
+
+.gb-expandable-buy {
+  gap: 10px;
+  padding-top: 10px;
+  margin-top: 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+:root.tma-light .gb-expandable-buy,
+[data-theme="light"] .gb-expandable-buy {
+  border-top-color: rgba(0, 0, 0, 0.06);
+}
+
+.my-expandable-card-panel[data-open] .gb-expandable-buy {
+  transition:
+    opacity 180ms cubic-bezier(0.16, 1, 0.3, 1) 45ms,
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1) 40ms;
+}
+
+.gb-expandable-amount-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gb-expandable-amount-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.gb-expandable-amount-copy label {
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+  line-height: var(--app-leading-caption);
+  color: var(--app-text);
+}
+
+.gb-expandable-amount-limit {
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.gb-expandable-amount-limit[data-invalid] {
+  color: var(--app-danger, #ff453a);
+}
+
+.gb-expandable-stepper {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 36px;
+  padding: 2px;
+  border-radius: 9999px;
+  background: var(--app-secondary-bg, #2c2c2e);
+  box-sizing: border-box;
+}
+
+.gb-expandable-stepper-btn,
+.sm-market-screen button.gb-expandable-stepper-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 32px !important;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--app-text) !important;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, opacity 140ms ease, transform 100ms ease;
+}
+
+.gb-expandable-stepper-btn:active:not(:disabled),
+.sm-market-screen button.gb-expandable-stepper-btn:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12) !important;
+  transform: scale(0.92);
+}
+
+.gb-expandable-stepper-btn:disabled,
+.sm-market-screen button.gb-expandable-stepper-btn:disabled {
+  color: var(--app-muted) !important;
+  opacity: 0.35;
+  cursor: default;
+}
+
+.gb-expandable-stepper input {
+  width: 36px;
+  height: 32px;
+  min-height: 0 !important;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--app-text);
+  font-family: var(--app-font-family);
+  font-size: var(--app-size-card);
+  font-weight: var(--app-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+}
+
+.gb-expandable-total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.gb-expandable-total-label {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-regular);
+  color: var(--app-muted);
+}
+
+.gb-expandable-total-value {
+  font-size: var(--app-size-card);
+  font-weight: var(--app-weight-semibold);
+  line-height: var(--app-leading-card);
+  color: var(--app-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.gb-expandable-buy .my-expandable-pill-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+:root.tma-light .gb-expandable-stepper,
+[data-theme="light"] .gb-expandable-stepper {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+:root.tma-light .gb-expandable-stepper-btn:active:not(:disabled),
+[data-theme="light"] .gb-expandable-stepper-btn:active:not(:disabled),
+:root.tma-light .sm-market-screen button.gb-expandable-stepper-btn:active:not(:disabled),
+[data-theme="light"] .sm-market-screen button.gb-expandable-stepper-btn:active:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08) !important;
+}

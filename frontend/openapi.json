@@ -249,6 +249,430 @@
         }
       }
     },
+    "/api/me/profile": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Get My Profile Endpoint",
+        "operationId": "get_my_profile_endpoint_api_me_profile_get",
+        "parameters": [
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Patch My Profile Endpoint",
+        "operationId": "patch_my_profile_endpoint_api_me_profile_patch",
+        "parameters": [
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileBioUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles/{public_name}": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Get Public Profile Endpoint",
+        "operationId": "get_public_profile_endpoint_api_profiles__public_name__get",
+        "parameters": [
+          {
+            "name": "public_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Name"
+            }
+          },
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles/{public_name}/ratings": {
+      "post": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Post Profile Rating Endpoint",
+        "operationId": "post_profile_rating_endpoint_api_profiles__public_name__ratings_post",
+        "parameters": [
+          {
+            "name": "public_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Name"
+            }
+          },
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileRatingCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/catalog/family-services": {
       "get": {
         "tags": [
@@ -545,6 +969,22 @@
                 }
               ],
               "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "X-Dev-Pro-Mode",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Pro-Mode"
             }
           },
           {
@@ -2400,6 +2840,351 @@
         }
       }
     },
+    "/api/families/payment-proofs": {
+      "post": {
+        "tags": [
+          "families"
+        ],
+        "summary": "Post Payment Proof",
+        "operationId": "post_payment_proof_api_families_payment_proofs_post",
+        "parameters": [
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentProofUploadCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentProofOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/families/{family_id}/payment-proof": {
+      "get": {
+        "tags": [
+          "families"
+        ],
+        "summary": "Get Family Payment Proof",
+        "operationId": "get_family_payment_proof_api_families__family_id__payment_proof_get",
+        "parameters": [
+          {
+            "name": "family_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Family Id"
+            }
+          },
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/families/{family_id}/moderation": {
+      "post": {
+        "tags": [
+          "families"
+        ],
+        "summary": "Post Family Moderation",
+        "operationId": "post_family_moderation_api_families__family_id__moderation_post",
+        "parameters": [
+          {
+            "name": "family_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Family Id"
+            }
+          },
+          {
+            "name": "x-internal-job-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Job-Token"
+            }
+          },
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyModerationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/families/{family_id}/description": {
       "patch": {
         "tags": [
@@ -3085,6 +3870,123 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FamilyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/families/{family_id}/payment-requisite": {
+      "patch": {
+        "tags": [
+          "families"
+        ],
+        "summary": "Patch Family Payment Requisite",
+        "operationId": "patch_family_payment_requisite_api_families__family_id__payment_requisite_patch",
+        "parameters": [
+          {
+            "name": "family_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Family Id"
+            }
+          },
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyPaymentRequisiteUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequisiteOut"
                 }
               }
             }
@@ -11320,6 +12222,228 @@
           }
         }
       }
+    },
+    "/api/dev/reset-demo-data": {
+      "post": {
+        "tags": [
+          "dev"
+        ],
+        "summary": "Reset Demo Data",
+        "operationId": "reset_demo_data_api_dev_reset_demo_data_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object",
+                  "title": "Response Reset Demo Data Api Dev Reset Demo Data Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dev/seed-account-orders": {
+      "post": {
+        "tags": [
+          "dev"
+        ],
+        "summary": "Seed Account Orders",
+        "operationId": "seed_account_orders_api_dev_seed_account_orders_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object",
+                  "title": "Response Seed Account Orders Api Dev Seed Account Orders Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dev/clear-archive": {
+      "post": {
+        "tags": [
+          "dev"
+        ],
+        "summary": "Clear Archive Endpoint",
+        "operationId": "clear_archive_endpoint_api_dev_clear_archive_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object",
+                  "title": "Response Clear Archive Endpoint Api Dev Clear Archive Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dev/clean-all": {
+      "post": {
+        "tags": [
+          "dev"
+        ],
+        "summary": "Clean All Endpoint",
+        "operationId": "clean_all_endpoint_api_dev_clean_all_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object",
+                  "title": "Response Clean All Endpoint Api Dev Clean All Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dev/purge-all": {
+      "post": {
+        "tags": [
+          "dev"
+        ],
+        "summary": "Purge All Endpoint",
+        "operationId": "purge_all_endpoint_api_dev_purge_all_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object",
+                  "title": "Response Purge All Endpoint Api Dev Purge All Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dev/reset-and-seed": {
+      "post": {
+        "tags": [
+          "dev"
+        ],
+        "summary": "Reset And Seed Endpoint",
+        "operationId": "reset_and_seed_endpoint_api_dev_reset_and_seed_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object",
+                  "title": "Response Reset And Seed Endpoint Api Dev Reset And Seed Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dev/families/{family_id}": {
+      "delete": {
+        "tags": [
+          "dev"
+        ],
+        "summary": "Delete Family Dev Endpoint",
+        "operationId": "delete_family_dev_endpoint_api_dev_families__family_id__delete",
+        "parameters": [
+          {
+            "name": "family_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Family Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Response Delete Family Dev Endpoint Api Dev Families  Family Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dev/families/delete-all": {
+      "post": {
+        "tags": [
+          "dev"
+        ],
+        "summary": "Delete All Families Dev Endpoint",
+        "operationId": "delete_all_families_dev_endpoint_api_dev_families_delete_all_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object",
+                  "title": "Response Delete All Families Dev Endpoint Api Dev Families Delete All Post"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11486,6 +12610,12 @@
           "is_owner": {
             "type": "boolean",
             "title": "Is Owner"
+          },
+          "views_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Views Count",
+            "default": 0
           },
           "can_renew": {
             "type": "boolean",
@@ -11676,6 +12806,7 @@
             "title": "Reason"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "AccountRequestAction"
       },
@@ -11702,6 +12833,7 @@
             "title": "Reason"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "outcome"
@@ -12261,6 +13393,7 @@
             "title": "Kind"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "kind"
@@ -12324,6 +13457,7 @@
             "title": "Url"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "url"
@@ -12338,6 +13472,7 @@
             "title": "Closes On"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "closes_on"
@@ -12479,8 +13614,21 @@
             "type": "boolean",
             "title": "Is Search Visible",
             "default": true
+          },
+          "payment_proof_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Proof Id"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "service_id",
@@ -12497,6 +13645,16 @@
         "properties": {
           "family": {
             "$ref": "#/components/schemas/FamilyOut"
+          },
+          "invite": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FamilyInviteOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -12520,6 +13678,7 @@
             "title": "Description"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "FamilyDescriptionUpdate"
       },
@@ -12818,11 +13977,42 @@
             "title": "Reason"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "reason"
         ],
         "title": "FamilyMemberRemovalCreate"
+      },
+      "FamilyModerationCreate": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "FamilyModerationCreate"
       },
       "FamilyOut": {
         "properties": {
@@ -12999,6 +14189,35 @@
             ],
             "title": "Closes At"
           },
+          "payment_proof_verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Proof Verified At"
+          },
+          "payment_verified": {
+            "type": "boolean",
+            "title": "Payment Verified",
+            "default": false
+          },
+          "price_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Updated At"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -13073,6 +14292,7 @@
             "title": "Next Payment Date"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "payment_day",
@@ -13248,6 +14468,51 @@
         ],
         "title": "FamilyPaymentPageOut"
       },
+      "FamilyPaymentRequisiteUpdate": {
+        "properties": {
+          "bank": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "kaspi",
+                  "halyk",
+                  "freedom",
+                  "jusan"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 6,
+            "title": "Phone"
+          },
+          "recipient_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "phone"
+        ],
+        "title": "FamilyPaymentRequisiteUpdate"
+      },
       "FamilyPriceUpdate": {
         "properties": {
           "total_price_kzt": {
@@ -13257,6 +14522,7 @@
             "title": "Total Price Kzt"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "total_price_kzt"
@@ -13283,6 +14549,7 @@
             "default": false
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "FamilyRequestCreate"
       },
@@ -13654,6 +14921,7 @@
             "title": "Is Search Visible"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "is_search_visible"
@@ -13767,11 +15035,40 @@
             "pattern": "^[a-z0-9-]+$",
             "title": "Operator Slug"
           },
+          "sale_mode": {
+            "type": "string",
+            "enum": [
+              "per_gb",
+              "bundle"
+            ],
+            "title": "Sale Mode",
+            "default": "per_gb"
+          },
           "price_per_gb_kzt": {
-            "type": "integer",
-            "maximum": 1000000.0,
-            "minimum": 1.0,
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Price Per Gb Kzt"
+          },
+          "bundle_price_kzt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bundle Price Kzt"
           },
           "max_gb": {
             "anyOf": [
@@ -13802,8 +15099,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "operator_slug",
-          "price_per_gb_kzt"
+          "operator_slug"
         ],
         "title": "MarketplaceListingCreate"
       },
@@ -13825,9 +15121,29 @@
           "owner": {
             "$ref": "#/components/schemas/MarketplaceListingOwner"
           },
+          "sale_mode": {
+            "type": "string",
+            "enum": [
+              "per_gb",
+              "bundle"
+            ],
+            "title": "Sale Mode",
+            "default": "per_gb"
+          },
           "price_per_gb_kzt": {
             "type": "integer",
             "title": "Price Per Gb Kzt"
+          },
+          "bundle_price_kzt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bundle Price Kzt"
           },
           "max_gb": {
             "anyOf": [
@@ -13864,6 +15180,12 @@
           "is_owner": {
             "type": "boolean",
             "title": "Is Owner"
+          },
+          "views_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Views Count",
+            "default": 0
           },
           "can_renew": {
             "type": "boolean",
@@ -14204,6 +15526,21 @@
             ],
             "title": "Operator Slug"
           },
+          "sale_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "per_gb",
+                  "bundle"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sale Mode"
+          },
           "price_per_gb_kzt": {
             "anyOf": [
               {
@@ -14216,6 +15553,19 @@
               }
             ],
             "title": "Price Per Gb Kzt"
+          },
+          "bundle_price_kzt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bundle Price Kzt"
           },
           "max_gb": {
             "anyOf": [
@@ -14441,6 +15791,7 @@
             "title": "Reason"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "MarketplaceRequestAction"
       },
@@ -14467,6 +15818,7 @@
             "title": "Reason"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "outcome"
@@ -14491,6 +15843,7 @@
             "title": "Amount Gb"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "amount_gb"
@@ -14968,6 +16321,79 @@
         ],
         "title": "PaymentConfirmationResult"
       },
+      "PaymentProofOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "family_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Id"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          },
+          "file_size": {
+            "type": "integer",
+            "title": "File Size"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "content_type",
+          "file_size",
+          "status",
+          "created_at"
+        ],
+        "title": "PaymentProofOut"
+      },
+      "PaymentProofUploadCreate": {
+        "properties": {
+          "content_base64": {
+            "type": "string",
+            "maxLength": 7500000,
+            "minLength": 16,
+            "title": "Content Base64"
+          },
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ],
+            "title": "Content Type"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content_base64",
+          "content_type"
+        ],
+        "title": "PaymentProofUploadCreate"
+      },
       "PaymentRequisiteOut": {
         "properties": {
           "bank": {
@@ -15003,6 +16429,66 @@
         ],
         "title": "PaymentRequisiteOut"
       },
+      "PendingRatingDealOut": {
+        "properties": {
+          "deal_kind": {
+            "type": "string",
+            "enum": [
+              "family_member",
+              "marketplace_gb",
+              "marketplace_account"
+            ],
+            "title": "Deal Kind"
+          },
+          "deal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Deal Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "service_slug": {
+            "type": "string",
+            "title": "Service Slug"
+          },
+          "family_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "subscription",
+                  "tariff"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Type"
+          },
+          "my_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "deal_kind",
+          "deal_id",
+          "title",
+          "service_slug"
+        ],
+        "title": "PendingRatingDealOut"
+      },
       "PrepaymentPeriodsCreate": {
         "properties": {
           "periods": {
@@ -15012,11 +16498,285 @@
             "title": "Periods"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "periods"
         ],
         "title": "PrepaymentPeriodsCreate"
+      },
+      "ProfileAccountOfferOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "service_slug": {
+            "type": "string",
+            "title": "Service Slug"
+          },
+          "service_name": {
+            "type": "string",
+            "title": "Service Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "plan_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Name"
+          },
+          "period_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Months"
+          },
+          "delivery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery"
+          },
+          "price_kzt": {
+            "type": "integer",
+            "title": "Price Kzt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "service_slug",
+          "service_name",
+          "title",
+          "price_kzt"
+        ],
+        "title": "ProfileAccountOfferOut"
+      },
+      "ProfileBioUpdate": {
+        "properties": {
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 140
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ProfileBioUpdate"
+      },
+      "ProfileFamilyOfferOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "family_type": {
+            "type": "string",
+            "enum": [
+              "subscription",
+              "tariff"
+            ],
+            "title": "Family Type"
+          },
+          "service_slug": {
+            "type": "string",
+            "title": "Service Slug"
+          },
+          "service_name": {
+            "type": "string",
+            "title": "Service Name"
+          },
+          "service_variant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Variant"
+          },
+          "plan_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Name"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "monthly",
+              "yearly"
+            ],
+            "title": "Period"
+          },
+          "member_share_kzt": {
+            "type": "integer",
+            "title": "Member Share Kzt"
+          },
+          "max_members": {
+            "type": "integer",
+            "title": "Max Members"
+          },
+          "free_slots": {
+            "type": "integer",
+            "title": "Free Slots"
+          },
+          "payment_verified": {
+            "type": "boolean",
+            "title": "Payment Verified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "family_type",
+          "service_slug",
+          "service_name",
+          "period",
+          "member_share_kzt",
+          "max_members",
+          "free_slots",
+          "payment_verified"
+        ],
+        "title": "ProfileFamilyOfferOut"
+      },
+      "ProfileGigabytesOfferOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "operator_slug": {
+            "type": "string",
+            "title": "Operator Slug"
+          },
+          "operator_name": {
+            "type": "string",
+            "title": "Operator Name"
+          },
+          "sale_mode": {
+            "type": "string",
+            "enum": [
+              "per_gb",
+              "bundle"
+            ],
+            "title": "Sale Mode"
+          },
+          "price_per_gb_kzt": {
+            "type": "integer",
+            "title": "Price Per Gb Kzt"
+          },
+          "bundle_price_kzt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bundle Price Kzt"
+          },
+          "max_gb": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Gb"
+          },
+          "validity_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validity Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "operator_slug",
+          "operator_name",
+          "sale_mode",
+          "price_per_gb_kzt"
+        ],
+        "title": "ProfileGigabytesOfferOut"
+      },
+      "ProfileRatingCreate": {
+        "properties": {
+          "deal_kind": {
+            "type": "string",
+            "enum": [
+              "family_member",
+              "marketplace_gb",
+              "marketplace_account"
+            ],
+            "title": "Deal Kind"
+          },
+          "deal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Deal Id"
+          },
+          "score": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Score"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "deal_kind",
+          "deal_id",
+          "score"
+        ],
+        "title": "ProfileRatingCreate"
       },
       "PublicOwner": {
         "properties": {
@@ -15047,6 +16807,109 @@
           "photo_url"
         ],
         "title": "PublicOwner"
+      },
+      "PublicProfileOut": {
+        "properties": {
+          "public_name": {
+            "type": "string",
+            "title": "Public Name"
+          },
+          "is_trusted_organizer": {
+            "type": "boolean",
+            "title": "Is Trusted Organizer"
+          },
+          "member_since": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Member Since"
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
+          "rating_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Avg"
+          },
+          "ratings_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ratings Count"
+          },
+          "completed_deals_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Completed Deals Count"
+          },
+          "recent_brand_slugs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Recent Brand Slugs"
+          },
+          "family_offers": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileFamilyOfferOut"
+            },
+            "type": "array",
+            "title": "Family Offers"
+          },
+          "gigabytes_offers": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileGigabytesOfferOut"
+            },
+            "type": "array",
+            "title": "Gigabytes Offers"
+          },
+          "account_offers": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileAccountOfferOut"
+            },
+            "type": "array",
+            "title": "Account Offers"
+          },
+          "rateable_deals": {
+            "items": {
+              "$ref": "#/components/schemas/PendingRatingDealOut"
+            },
+            "type": "array",
+            "title": "Rateable Deals"
+          },
+          "is_self": {
+            "type": "boolean",
+            "title": "Is Self"
+          }
+        },
+        "type": "object",
+        "required": [
+          "public_name",
+          "is_trusted_organizer",
+          "member_since",
+          "ratings_count",
+          "completed_deals_count",
+          "recent_brand_slugs",
+          "family_offers",
+          "gigabytes_offers",
+          "account_offers",
+          "rateable_deals",
+          "is_self"
+        ],
+        "title": "PublicProfileOut"
       },
       "RequestUserOut": {
         "properties": {
@@ -15233,9 +17096,48 @@
             ],
             "title": "Photo Url"
           },
+          "public_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Name"
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
           "status": {
             "type": "string",
             "title": "Status"
+          },
+          "is_trusted_organizer": {
+            "type": "boolean",
+            "title": "Is Trusted Organizer",
+            "default": false
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
           }
         },
         "type": "object",

@@ -239,10 +239,12 @@ export function ActionsArchiveDrawer({
               selectedDateKey={selectedArchiveDayISO}
               onSelectDate={setSelectedArchiveDayISO}
               mode={actionsTab}
+              isOpen={isArchiveOpen}
             />
 
             <ActionsScopePager
               value={actionsTab}
+              enablePeekHint={isArchiveOpen}
               onChange={(nextTab) => {
                 onUserSelectTab();
                 setActionsTab(nextTab);

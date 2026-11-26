@@ -1,0 +1,270 @@
+/**
+ * screens-family-onboarding.css
+ * SubsMarket 3.0 — Onboarding Tracker (Member view)
+ * Canonical quiet HIG styling
+ */
+
+.onboarding-tracker-section {
+  background: var(--app-surface);
+  border: none;
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: var(--app-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.onboarding-tracker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.onboarding-tracker-tag-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.onboarding-tracker-tag {
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-medium);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 159, 10, 0.15);
+  color: var(--app-warning);
+}
+
+.onboarding-step-counter {
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-success);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper-nodes-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 0;
+}
+
+.stepper-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.stepper-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  transition: all 0.2s ease;
+}
+
+.stepper-circle.is-done {
+  background: rgba(48, 209, 88, 0.15);
+  color: var(--app-success);
+  border: none;
+}
+
+.stepper-circle.is-active {
+  background: var(--app-accent);
+  color: var(--app-accent-text);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+}
+
+.stepper-circle.is-pending {
+  background: var(--app-secondary-bg);
+  color: var(--app-muted);
+  border: none;
+}
+
+.stepper-connector {
+  height: 2px;
+  flex: 1;
+  background: var(--app-secondary-bg);
+  margin: 0 4px;
+  position: relative;
+  top: -10px;
+}
+
+.stepper-connector.is-done {
+  background: var(--app-success);
+}
+
+.stepper-label {
+  font-size: var(--app-size-micro);
+  margin-top: 6px;
+  font-weight: var(--app-weight-medium);
+  color: var(--app-muted);
+}
+
+.stepper-label.is-active {
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.stepper-content-box {
+  background: var(--app-surface-inset);
+  border: none;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stepper-content-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.step-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--app-success);
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.step-title-text {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+  line-height: 1.2;
+}
+
+.step-desc-text {
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+  line-height: var(--app-leading-label);
+  margin-top: 4px;
+}
+
+.step-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.step-confirm-btn {
+  flex: 1;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-accent);
+  color: var(--app-accent-text);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.step-confirm-btn:active {
+  transform: scale(0.98);
+}
+
+.step-issue-btn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-secondary-bg);
+  border: none;
+  color: var(--app-danger);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.step-issue-btn:active {
+  transform: scale(0.98);
+}
+
+.step-chat-btn {
+  height: 38px;
+  width: 38px;
+  border-radius: 50%;
+  background: rgba(36, 161, 222, 0.15);
+  border: none;
+  color: #24a1de;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.step-chat-btn:active {
+  transform: scale(0.96);
+}
+
+.onboarding-done-banner {
+  background: var(--app-surface);
+  border: none;
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: var(--app-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.onboarding-done-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.onboarding-done-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.onboarding-done-title {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+}
+
+.onboarding-done-status {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+  color: var(--app-success);
+}
+
+.onboarding-done-desc {
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+  line-height: var(--app-leading-label);
+}
+
+.onboarding-tracker-kicker {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-muted);
+}
+
+.stepper-step-group {
+  display: contents;
+}

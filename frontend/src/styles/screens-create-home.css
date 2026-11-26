@@ -2,75 +2,161 @@
 
 .create-kinds {
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.create-kind-subscription { --category-accent: var(--app-category-subscription, #bf5af2); }
-.create-kind-tariff { --category-accent: var(--app-category-tariff, #64d2ff); }
-.create-kind-accounts { --category-accent: var(--app-category-accounts, #ff9f0a); }
-.create-kind-gigabytes { --category-accent: var(--app-category-gigabytes, #30d158); }
+.create-kind-tariff {
+  --category-accent: #7cb9f8;
+}
+
+.create-kind-subscription {
+  --category-accent: #b6a1f2;
+}
+
+.create-kind-gigabytes {
+  --category-accent: #64cd86;
+}
+
+.create-kind-accounts {
+  --category-accent: #e4b26f;
+}
+
+:root.tma-light .create-kind-tariff,
+[data-theme="light"] .create-kind-tariff {
+  --category-accent: #1c6fd5;
+}
 
 :root.tma-light .create-kind-subscription,
-[data-theme="light"] .create-kind-subscription { --category-accent: var(--app-category-subscription, #af52de); }
-:root.tma-light .create-kind-tariff,
-[data-theme="light"] .create-kind-tariff { --category-accent: var(--app-category-tariff, #007aff); }
-:root.tma-light .create-kind-accounts,
-[data-theme="light"] .create-kind-accounts { --category-accent: var(--app-category-accounts, #c93400); }
-:root.tma-light .create-kind-gigabytes,
-[data-theme="light"] .create-kind-gigabytes { --category-accent: var(--app-category-gigabytes, #248a3d); }
+[data-theme="light"] .create-kind-subscription {
+  --category-accent: #6f4cc2;
+}
 
+:root.tma-light .create-kind-gigabytes,
+[data-theme="light"] .create-kind-gigabytes {
+  --category-accent: #248a3d;
+}
+
+:root.tma-light .create-kind-accounts,
+[data-theme="light"] .create-kind-accounts {
+  --category-accent: #b86416;
+}
+
+/* 2×2 Bento Tile: roomy vertical proportions with top-left icon, mini brand stack, and bottom copy */
 .app-shell .create-kind {
+  position: relative;
+  overflow: hidden;
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
   width: 100%;
-  min-height: 76px;
-  padding: 14px 16px;
+  min-height: 92px;
+  padding: 13px 14px;
   border: 0;
-  border-radius: var(--app-radius-md);
-  background: var(--app-surface);
-  color: var(--app-muted);
+  border-radius: 18px;
+  background-color: #161619;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E"),
+    linear-gradient(145deg, #18181b 0%, #141416 100%);
+  color: var(--app-text);
   font: inherit;
   text-align: left;
-  box-shadow: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.024),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.012),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.18);
+  box-sizing: border-box;
+  touch-action: manipulation;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 120ms ease;
+}
+
+.app-shell .create-kind:active {
+  transform: scale(0.975);
+  background-color: #121214;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.015);
+}
+
+:root.tma-light .app-shell .create-kind,
+[data-theme="light"] .app-shell .create-kind {
+  background-color: #e8e8ec;
+  background-image:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.5) 0%, transparent 75%),
+    linear-gradient(180deg, #f4f4f7 0%, #e5e5e9 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.04),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.07),
+    0 2px 7px rgba(0, 0, 0, 0.07);
+}
+
+:root.tma-light .app-shell .create-kind:active,
+[data-theme="light"] .app-shell .create-kind:active {
+  background-color: #dbdbe0;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .create-kind-icon {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  color: var(--category-accent);
+  width: 26px;
+  height: 26px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--category-accent, var(--app-text));
+  box-sizing: border-box;
+}
+
+.create-kind-icon svg {
+  width: 24px;
+  height: 24px;
 }
 
 .create-kind-copy {
-  display: grid;
-  flex: 1 1 auto;
-  gap: 3px;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
   min-width: 0;
 }
 
-.create-kind-copy strong {
-  color: var(--app-text);
-  font-size: var(--app-size-card);
-  font-weight: var(--app-weight-semibold);
-  line-height: var(--app-leading-card);
+.create-kind-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
-.create-kind-copy span {
+.create-kind-title-row strong {
+  color: var(--app-text);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  line-height: var(--app-leading-caption);
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.create-kind-subtitle {
   overflow: hidden;
   color: var(--app-muted);
   font-size: var(--app-size-label);
+  letter-spacing: 0;
   line-height: var(--app-leading-label);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/*
- * The menu stays put: the shell does not scroll, search results scroll inside
- * their own feed, as on «Заявки» and «Мои».
- */
+/* Fixed menu shell: only search results & «Недавние» scroll internally. */
 .app-shell:has(> .create-home) {
   overflow-y: hidden;
   padding-bottom: 0;
@@ -87,11 +173,16 @@
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
+  gap: var(--app-space-3, 12px);
   min-height: 0;
 }
 
 .create-home .app-panel-head {
   flex-shrink: 0;
+}
+
+.create-home .app-panel-head h1 {
+  margin: 0;
 }
 
 .create-home .app-panel-body {
@@ -138,14 +229,6 @@
   position: relative;
   z-index: 5;
   flex-shrink: 0;
-}
-
-/* The filter menu opens upward, over the menu rows: below there is only the
-   short «Недавние» list and then the bottom menu. */
-.create-recent .sm-market-filter-menu {
-  top: auto;
-  bottom: calc(100% + 8px);
-  transform-origin: bottom right;
 }
 
 /* .app-shell leaves the browser's heading margins on h2; the market screen has none. */
@@ -196,33 +279,34 @@
   line-height: var(--app-leading-label);
 }
 
-/* Short phones: the four rows become a 2 × 2 grid, so «Недавние» keeps its room. */
+.create-row-action-icon {
+  flex-shrink: 0;
+  color: var(--app-muted);
+  opacity: 0.86;
+}
+
+.create-row-action-icon path:not([fill="none"]) {
+  stroke: currentColor;
+  stroke-width: 0.85px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+
+.create-row-action-icon path[fill="none"] {
+  stroke-width: 2.2px;
+}
+
+/* Short phones: slightly tighter tile height so «Повторить» and «Черновики» keep room. */
 @media (max-height: 740px) {
-  .create-home .create-kinds {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .app-shell .create-home .create-kind {
-    gap: 10px;
-    min-height: 60px;
-    padding: 10px 12px;
-  }
-
-  .create-home .create-kind-copy strong {
-    font-size: var(--app-size-caption);
-    line-height: var(--app-leading-caption);
-  }
-
-  .create-home .create-kind-copy span,
-  .create-home .create-kind > svg:last-child {
-    display: none;
+    gap: 6px;
+    min-height: 74px;
+    padding: 10px 13px;
   }
 }
 
-/*
- * The market's search field on «Создать». Here it sits inside .app-shell, whose
- * input rule would draw a second field inside it; the market lives in its own shell.
- */
+/* Override .app-shell input/button defaults inside the Market search field. */
 .app-shell .sm-market-search input:not([type="checkbox"]):not([type="radio"]) {
   min-height: 0;
   padding: 14px 0;
@@ -242,11 +326,29 @@
   outline: none;
 }
 
-/*
- * The fade over the results shows only while the list moves and then goes away,
- * as on «Заявки» (.actions-scope-swipe-pane): the shared .my-feed-wrap rule would
- * keep it on for as long as the list is scrolled.
- */
+.app-shell button.sm-market-search-clear {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  min-height: 36px !important;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--app-muted);
+  box-shadow: none;
+  transition: transform 120ms ease, color 140ms ease;
+}
+
+.app-shell button.sm-market-search-clear:active {
+  transform: scale(0.88);
+  color: var(--app-text);
+}
+
+/* Show top fade only during active scroll (overrides shared .my-feed-wrap stay-on rule). */
 .my-feed-wrap.create-feed-wrap::before {
   opacity: 0;
   transition: opacity 550ms cubic-bezier(0.25, 1, 0.5, 1);
@@ -263,8 +365,7 @@
   transition: opacity 550ms cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-/* «Наверх»: a floating glass capsule that rises in once the end of the results
-   is reached, centred between the last row and the bottom menu. */
+/* «Наверх»: floating capsule centred between the last row and the bottom menu. */
 .create-feed-wrap .scroll-to-top-wrap.create-feed-to-top {
   position: absolute;
   left: 0;
@@ -277,20 +378,14 @@
   opacity: 0;
   transform: translateY(14px) scale(0.9);
   filter: blur(4px);
-  transition:
-    opacity 220ms ease-out,
-    transform 420ms cubic-bezier(0.32, 0.72, 0, 1),
-    filter 260ms ease-out;
+  transition: opacity 220ms ease-out, transform 420ms cubic-bezier(0.32, 0.72, 0, 1), filter 260ms ease-out;
 }
 
 .create-feed-wrap .scroll-to-top-wrap.create-feed-to-top[data-visible="true"] {
   opacity: 1;
   transform: none;
   filter: none;
-  transition:
-    opacity 260ms ease-out,
-    transform 520ms cubic-bezier(0.34, 1.36, 0.64, 1),
-    filter 260ms ease-out;
+  transition: opacity 260ms ease-out, transform 520ms cubic-bezier(0.34, 1.36, 0.64, 1), filter 260ms ease-out;
 }
 
 .create-feed-wrap .scroll-to-top-wrap.create-feed-to-top[data-visible="true"] .scroll-to-top-btn {
@@ -305,9 +400,9 @@
   padding: 0 18px 0 15px;
   gap: 7px;
   color: var(--app-text);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: 0;
   background: var(--app-control-material);
   border: 1px solid var(--app-control-border);
   box-shadow: var(--app-control-shadow);

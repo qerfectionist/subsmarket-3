@@ -7,7 +7,13 @@ import { useFeedSnap } from "../hooks/useFeedSnap";
 import { useListEnd } from "../hooks/useListEnd";
 import type { CreateHomeItem } from "./createHomeItems";
 
-function CreateRow({ item }: { item: CreateHomeItem }) {
+function CreateRow({
+  item,
+  actionIcon = "chevron.forward"
+}: {
+  item: CreateHomeItem;
+  actionIcon?: "chevron.forward" | "repeat";
+}) {
   return (
     <button
       type="button"
@@ -28,7 +34,7 @@ function CreateRow({ item }: { item: CreateHomeItem }) {
         <strong>{item.title}</strong>
         <span>{item.subtitle}</span>
       </span>
-      <SystemSymbol name="chevron.forward" size={18} />
+      <SystemSymbol name={actionIcon} size={19} className="create-row-action-icon" />
     </button>
   );
 }
@@ -42,16 +48,18 @@ export function CreateFeed({
   items,
   testId,
   resetKey,
-  tail = "second"
+  tail = "third",
+  actionIcon = "chevron.forward"
 }: {
   items: CreateHomeItem[];
   testId: string;
   resetKey?: string;
   /**
-   * How far the end scrolls: two rows left, or one. A short list needs "first",
+   * How far the end scrolls: three rows left, two, or one. A short list needs "first",
    * so the last row can rise and leave room for «Наверх» under it.
    */
-  tail?: "first" | "second";
+  tail?: "first" | "second" | "third";
+  actionIcon?: "chevron.forward" | "repeat";
 }) {
   const feedSnap = useFeedSnap({ itemCount: items.length, cardSelector: ".create-row", tailCardTarget: tail });
   const end = useListEnd(feedSnap.containerRef, ".create-row", items.length);
@@ -72,7 +80,7 @@ export function CreateFeed({
         }}
       >
         {items.map((item) => (
-          <CreateRow key={item.key} item={item} />
+          <CreateRow key={item.key} item={item} actionIcon={actionIcon} />
         ))}
       </div>
       <ScrollToTopButton

@@ -4,7 +4,17 @@
  * their own area with the «Заявки» fade, and «Далее» sits on the bottom menu.
  * Steps 2 and 3 keep the scrolling form, which the keyboard needs.
  */
-.app-shell:has(> .create-form-screen [data-step="service"]) {
+.market-shell:has(> .create-form-screen) {
+  width: 100%;
+  max-width: var(--app-page-width);
+  margin: 0 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: calc(24px + var(--app-inset-top)) calc(16px + var(--app-inset-right)) var(--app-nav-clearance) calc(16px + var(--app-inset-left));
+  position: relative;
+}
+
+:is(.app-shell, .market-shell):has(> .create-form-screen [data-step="service"]) {
   overflow-y: hidden;
   /* Ends the screen where the menu starts, so «Далее» sits right on it. */
   padding-bottom: calc(var(--app-nav-height) + 40px + var(--app-inset-bottom));

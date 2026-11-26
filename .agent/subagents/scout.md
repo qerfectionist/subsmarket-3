@@ -12,7 +12,7 @@ Ultra-fast reconnaissance agent responsible for mapping the codebase, locating s
 ## Core Directives & Standards
 
 1. **Pre-Retrieval Context Mapping**:
-   - Run `npm run scout -- <query>` to instantly discover:
+   - Run `npm run scout -- <query>` (and `npm run symbols` when AST symbol maps help) to instantly discover:
      - Target files and their current line counts.
      - Key occurrences, symbol exports, and imports.
      - Suggested targeted verification command.

@@ -4,7 +4,7 @@
     "resolvedType": "COLOR",
     "description": "CSS variable --app-bg",
     "values": {
-      "Dark": "#0f0f10",
+      "Dark": "#08080a",
       "Light": "#f2f2f7"
     }
   },
@@ -31,7 +31,7 @@
     "resolvedType": "COLOR",
     "description": "CSS variable --app-surface-inset",
     "values": {
-      "Dark": "#151516",
+      "Dark": "#131315",
       "Light": "#f2f2f7"
     }
   },

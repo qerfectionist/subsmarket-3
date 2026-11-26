@@ -9,7 +9,7 @@ Specialist agent responsible for automated testing, test-driven development (TDD
    - Run only tests relevant to modified code during active iterations:
      - Python backend: `node scripts/run-python.mjs -m pytest backend/tests -k "<filter>"`
      - Playwright E2E: `npx --prefix frontend playwright test tests/tma-smoke.spec.ts -g "<grep>"`
-     - Fast check (<3s): `npm run verify:fast`
+     - Fast check (<3s): `npm run verify:agent`
    - Full regression (`npm run check`) is executed strictly every 10th change per `AGENTS.md`.
 
 2. **E2E & Mobile Mini App Invariants**:

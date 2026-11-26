@@ -1,0 +1,83 @@
+/* -------------------------------------------------------------------------- */
+/* Sileo Toast - Native Apple Dynamic Island Styling                          */
+/* -------------------------------------------------------------------------- */
+
+[data-sileo-viewport] {
+  z-index: 99999 !important;
+  font-family: var(--app-font-family) !important;
+  pointer-events: none !important;
+}
+
+[data-sileo-toast] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  outline: none !important;
+  color: #ffffff !important;
+  font-family: inherit !important;
+  cursor: pointer !important;
+  /* Dynamic Island Elevation: deep elevation shadow separating toast from cards */
+  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.95))
+          drop-shadow(0 2px 8px rgba(0, 0, 0, 0.8)) !important;
+}
+
+/* Dynamic Island Liquid Gooey Shapes: Elevated dark surface without border */
+[data-sileo-canvas] {
+  filter: none !important;
+}
+
+[data-sileo-canvas] svg rect,
+[data-sileo-pill],
+[data-sileo-body] {
+  fill: #222226 !important;
+}
+
+/* Badge icon styling per Sileo state */
+[data-sileo-badge] {
+  background-color: rgba(48, 209, 88, 0.22) !important;
+  border: none !important;
+  color: #30d158 !important;
+  border-radius: 9999px !important;
+}
+
+[data-sileo-badge][data-state="error"] {
+  background-color: rgba(255, 69, 58, 0.22) !important;
+  color: #ff453a !important;
+}
+
+[data-sileo-badge][data-state="warning"] {
+  background-color: rgba(255, 159, 10, 0.22) !important;
+  color: #ff9f0a !important;
+}
+
+[data-sileo-badge][data-state="info"] {
+  background-color: rgba(10, 132, 255, 0.22) !important;
+  color: #64d2ff !important;
+}
+
+[data-sileo-badge] svg {
+  stroke: currentColor !important;
+}
+
+/* Title */
+[data-sileo-title] {
+  color: #ffffff !important;
+  font-size: var(--app-size-label) !important;
+  font-weight: var(--app-weight-semibold) !important;
+  letter-spacing: 0 !important;
+  line-height: 1.25 !important;
+  text-transform: none !important;
+}
+
+/* Description (high-contrast, crisp readable secondary text) */
+[data-sileo-description] {
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-size: var(--app-size-label) !important;
+  font-weight: var(--app-weight-regular) !important;
+  letter-spacing: 0 !important;
+  line-height: var(--app-leading-label) !important;
+  font-variant-numeric: normal !important;
+  font-family: inherit !important;
+  text-transform: none !important;
+  padding: 0.45rem 1rem 0.75rem 1rem !important;
+}
