@@ -1,7 +1,8 @@
+import { useEffect, useMemo, useState } from "react";
 import { Button as AppButton } from "../ui";
-import { EmptyState } from "../layout";
+import { EditorialEmptyState, EmptyState } from "../layout";
 import { SystemSymbol } from "../SystemSymbol";
-import { FamilyListSkeleton, SubscriptionCardSkeleton } from "../skeleton";
+import { ActionRequestListSkeleton } from "../skeleton";
 import { MyRequestsSection } from "../families";
 import {
   AccountTradeRequestCard,
@@ -27,6 +28,7 @@ import { ActionsScrollToTopButton } from "./ActionsScrollToTopButton";
 
 export interface ActionsFeedPanesProps {
   scope: ActionsTab;
+  filterKey?: string;
   tradeBusyId: string | null;
   cancellingIds: Set<string>;
   timerPrototype: 1 | 2 | 3 | 4;
@@ -76,6 +78,7 @@ export interface ActionsFeedPanesProps {
 
 export function ActionsFeedPane({
   scope,
+  filterKey,
   tradeBusyId,
   cancellingIds,
   timerPrototype,
@@ -116,6 +119,47 @@ export function ActionsFeedPane({
   filteredMemberActionFamilies,
   familyWorkspaceListProps
 }: ActionsFeedPanesProps) {
+  const [expandedRequestId, setExpandedRequestId] = useState<string | null>(null);
+
+  const visibleRequestIds = useMemo(() => {
+    const ids = new Set<string>();
+    if (scope === "inbox") {
+      for (const item of filteredSellerGbRequests) ids.add(`gb:${item.id}`);
+      for (const item of filteredSellerAccountRequests) ids.add(`acc:${item.id}`);
+      for (const { request } of filteredOwnerCandidateRequests) ids.add(`cand:${request.id}`);
+    } else {
+      for (const item of filteredBuyerGbRequests) ids.add(`gb:${item.id}`);
+      for (const item of filteredBuyerAccountRequests) ids.add(`acc:${item.id}`);
+      for (const item of filteredFamilyRequests) ids.add(`fam:${item.id}`);
+    }
+    return ids;
+  }, [
+    scope,
+    filteredSellerGbRequests,
+    filteredSellerAccountRequests,
+    filteredOwnerCandidateRequests,
+    filteredBuyerGbRequests,
+    filteredBuyerAccountRequests,
+    filteredFamilyRequests
+  ]);
+
+  useEffect(() => {
+    setExpandedRequestId(null);
+  }, [scope, filterKey]);
+
+  useEffect(() => {
+    if (expandedRequestId && !visibleRequestIds.has(expandedRequestId)) {
+      setExpandedRequestId(null);
+    }
+  }, [expandedRequestId, visibleRequestIds]);
+
+  const handleToggleRequest = (key: string) => {
+    setExpandedRequestId((prev) => {
+      if (prev === key) return null;
+      if (prev !== null) return null;
+      return key;
+    });
+  };
   if (scope === "inbox") {
     return (
       <div className="actions-tab-content-wrap">
@@ -126,23 +170,17 @@ export function ActionsFeedPane({
           data-testid="actions-inbox-pane"
         >
         {requestsLoading && inboxTotalCount === 0 ? (
-          <div className="sm-market-family-list">
-            {[0, 1, 2].map((idx) => (
-              <SubscriptionCardSkeleton key={idx} />
-            ))}
-          </div>
+          <ActionRequestListSkeleton count={3} label="Загружаем входящие заявки" />
         ) : inboxTotalCount === 0 ? (
-          <EmptyState
-            icon={<SystemSymbol name="checklist" size={32} />}
-            title="Нет входящих заявок"
-          >
-            {inboxArchiveCount > 0 ? (
-              <>
-                <span className="actions-empty-state-text">
-                  Завершённые сделки и&nbsp;запросы
-                  <br />
-                  сохранены в&nbsp;архиве
-                </span>
+          <EditorialEmptyState
+            lead="Нет входящих заявок."
+            body={
+              inboxArchiveCount > 0
+                ? "Старые сделки лежат в архиве."
+                : "Новые запросы появятся здесь."
+            }
+            action={
+              inboxArchiveCount > 0 ? (
                 <AppButton
                   type="button"
                   size="sm"
@@ -154,15 +192,9 @@ export function ActionsFeedPane({
                 >
                   Открыть архив ({inboxArchiveCount})
                 </AppButton>
-              </>
-            ) : (
-              <span className="actions-empty-state-text">
-                Новые запросы от&nbsp;покупателей
-                <br />
-                и&nbsp;участников появятся здесь
-              </span>
-            )}
-          </EmptyState>
+              ) : undefined
+            }
+          />
         ) : visibleInboxCount === 0 ? (
           <EmptyState
             icon={<SystemSymbol name="checklist" size={32} />}
@@ -176,55 +208,73 @@ export function ActionsFeedPane({
           <div className="sm-market-family-list">
             {filteredSellerGbRequests.length > 0 && (
               <section className="actions-feed-group" data-testid="marketplace-actions-card">
-                {filteredSellerGbRequests.map((item) => (
-                  <GigabytesTradeRequestCard
-                    key={item.id}
-                    request={item}
-                    busy={tradeBusyId === item.id}
-                    isArchiving={cancellingIds.has(item.id)}
-                    timerPrototype={timerPrototype}
-                    onAccept={(id) => void onAcceptGbRequest(id)}
-                    onReject={(id) => void onRejectGbRequest(id)}
-                    onClose={(id, outcome) => void onCloseGbRequest(id, outcome)}
-                  />
-                ))}
+                {filteredSellerGbRequests.map((item) => {
+                  const key = `gb:${item.id}`;
+                  return (
+                    <GigabytesTradeRequestCard
+                      key={item.id}
+                      request={item}
+                      busy={tradeBusyId === item.id}
+                      isArchiving={cancellingIds.has(item.id)}
+                      expanded={expandedRequestId === key}
+                      isDimmed={expandedRequestId !== null && expandedRequestId !== key}
+                      onToggle={() => handleToggleRequest(key)}
+                      timerPrototype={timerPrototype}
+                      onAccept={(id) => void onAcceptGbRequest(id)}
+                      onReject={(id) => void onRejectGbRequest(id)}
+                      onClose={(id, outcome) => void onCloseGbRequest(id, outcome)}
+                    />
+                  );
+                })}
               </section>
             )}
 
             {filteredSellerAccountRequests.length > 0 && (
               <section className="actions-feed-group" data-testid="account-sales-actions-card">
-                {filteredSellerAccountRequests.map((item) => (
-                  <AccountTradeRequestCard
-                    key={item.id}
-                    request={item}
-                    busy={tradeBusyId === item.id}
-                    isArchiving={cancellingIds.has(item.id)}
-                    timerPrototype={timerPrototype}
-                    onAccept={(id) => void onAcceptAccountRequest(id)}
-                    onReject={(id) => void onRejectAccountRequest(id)}
-                    onClose={(id, outcome) => void onCloseAccountRequest(id, outcome)}
-                  />
-                ))}
+                {filteredSellerAccountRequests.map((item) => {
+                  const key = `acc:${item.id}`;
+                  return (
+                    <AccountTradeRequestCard
+                      key={item.id}
+                      request={item}
+                      busy={tradeBusyId === item.id}
+                      isArchiving={cancellingIds.has(item.id)}
+                      expanded={expandedRequestId === key}
+                      isDimmed={expandedRequestId !== null && expandedRequestId !== key}
+                      onToggle={() => handleToggleRequest(key)}
+                      timerPrototype={timerPrototype}
+                      onAccept={(id) => void onAcceptAccountRequest(id)}
+                      onReject={(id) => void onRejectAccountRequest(id)}
+                      onClose={(id, outcome) => void onCloseAccountRequest(id, outcome)}
+                    />
+                  );
+                })}
               </section>
             )}
 
             {(filteredOwnerCandidateRequests.length > 0 || (visibleCandidateCount > 0 && filteredOwnerCandidateRequests.length === 0)) && (
               <section className="actions-feed-group" data-testid="family-sales-actions-card">
                 {filteredOwnerCandidateRequests.length > 0 ? (
-                  filteredOwnerCandidateRequests.map(({ family, request }) => (
-                    <FamilyCandidateRequestCard
-                      key={request.id}
-                      family={family}
-                      request={request}
-                      busy={tradeBusyId === request.id}
-                      isArchiving={cancellingIds.has(request.id)}
-                      timerPrototype={timerPrototype}
-                      onAccept={onApproveCandidateRequest}
-                      onReject={onRejectCandidateRequest}
-                    />
-                  ))
+                  filteredOwnerCandidateRequests.map(({ family, request }) => {
+                    const key = `cand:${request.id}`;
+                    return (
+                      <FamilyCandidateRequestCard
+                        key={request.id}
+                        family={family}
+                        request={request}
+                        busy={tradeBusyId === request.id}
+                        isArchiving={cancellingIds.has(request.id)}
+                        expanded={expandedRequestId === key}
+                        isDimmed={expandedRequestId !== null && expandedRequestId !== key}
+                        onToggle={() => handleToggleRequest(key)}
+                        timerPrototype={timerPrototype}
+                        onAccept={onApproveCandidateRequest}
+                        onReject={onRejectCandidateRequest}
+                      />
+                    );
+                  })
                 ) : (
-                  <FamilyListSkeleton count={visibleCandidateCount} />
+                  <ActionRequestListSkeleton count={visibleCandidateCount} label="Загружаем заявки" />
                 )}
               </section>
             )}
@@ -251,23 +301,17 @@ export function ActionsFeedPane({
         data-testid="actions-outbox-pane"
       >
       {requestsLoading && outboxTotalCount === 0 ? (
-        <div className="sm-market-family-list">
-          {[0, 1, 2].map((idx) => (
-            <SubscriptionCardSkeleton key={idx} />
-          ))}
-        </div>
+        <ActionRequestListSkeleton count={3} label="Загружаем исходящие заявки" />
       ) : outboxTotalCount === 0 ? (
-        <EmptyState
-          icon={<SystemSymbol name="paperplane" size={32} />}
-          title="Нет активных заявок"
-        >
-          {outboxArchiveCount > 0 ? (
-            <>
-              <span className="actions-empty-state-text">
-                Завершённые и&nbsp;отменённые заявки
-                <br />
-                сохранены в&nbsp;архиве
-              </span>
+        <EditorialEmptyState
+          lead="Нет активных заявок."
+          body={
+            outboxArchiveCount > 0
+              ? "Старые заявки лежат в архиве."
+              : "Твои заявки появятся здесь."
+          }
+          action={
+            outboxArchiveCount > 0 ? (
               <AppButton
                 type="button"
                 size="sm"
@@ -279,15 +323,9 @@ export function ActionsFeedPane({
               >
                 Открыть архив ({outboxArchiveCount})
               </AppButton>
-            </>
-          ) : (
-            <span className="actions-empty-state-text">
-              Ваши заявки на&nbsp;покупку
-              <br />
-              и&nbsp;вступление в&nbsp;семью появятся здесь
-            </span>
-          )}
-        </EmptyState>
+            ) : undefined
+          }
+        />
       ) : visibleOutboxCount === 0 ? (
         <EmptyState
           icon={<SystemSymbol name="paperplane" size={32} />}
@@ -301,33 +339,45 @@ export function ActionsFeedPane({
         <div className="sm-market-family-list">
           {filteredBuyerGbRequests.length > 0 && (
             <section className="actions-feed-group" data-testid="marketplace-purchase-actions-card">
-              {filteredBuyerGbRequests.map((item) => (
-                <GigabytesTradeRequestCard
-                  key={item.id}
-                  request={item}
-                  busy={tradeBusyId === item.id}
-                  isArchiving={cancellingIds.has(item.id)}
-                  timerPrototype={timerPrototype}
-                  onCancel={(id) => void onCancelGbRequest(id)}
-                  onRemind={(id) => void onRemindGbRequest(id)}
-                />
-              ))}
+              {filteredBuyerGbRequests.map((item) => {
+                const key = `gb:${item.id}`;
+                return (
+                  <GigabytesTradeRequestCard
+                    key={item.id}
+                    request={item}
+                    busy={tradeBusyId === item.id}
+                    isArchiving={cancellingIds.has(item.id)}
+                    expanded={expandedRequestId === key}
+                    isDimmed={expandedRequestId !== null && expandedRequestId !== key}
+                    onToggle={() => handleToggleRequest(key)}
+                    timerPrototype={timerPrototype}
+                    onCancel={(id) => void onCancelGbRequest(id)}
+                    onRemind={(id) => void onRemindGbRequest(id)}
+                  />
+                );
+              })}
             </section>
           )}
 
           {filteredBuyerAccountRequests.length > 0 && (
             <section className="actions-feed-group" data-testid="account-purchase-actions-card">
-              {filteredBuyerAccountRequests.map((item) => (
-                <AccountTradeRequestCard
-                  key={item.id}
-                  request={item}
-                  busy={tradeBusyId === item.id}
-                  isArchiving={cancellingIds.has(item.id)}
-                  timerPrototype={timerPrototype}
-                  onCancel={(id) => void onCancelAccountRequest(id)}
-                  onRemind={(id) => void onRemindAccountRequest(id)}
-                />
-              ))}
+              {filteredBuyerAccountRequests.map((item) => {
+                const key = `acc:${item.id}`;
+                return (
+                  <AccountTradeRequestCard
+                    key={item.id}
+                    request={item}
+                    busy={tradeBusyId === item.id}
+                    isArchiving={cancellingIds.has(item.id)}
+                    expanded={expandedRequestId === key}
+                    isDimmed={expandedRequestId !== null && expandedRequestId !== key}
+                    onToggle={() => handleToggleRequest(key)}
+                    timerPrototype={timerPrototype}
+                    onCancel={(id) => void onCancelAccountRequest(id)}
+                    onRemind={(id) => void onRemindAccountRequest(id)}
+                  />
+                );
+              })}
             </section>
           )}
 
@@ -338,6 +388,8 @@ export function ActionsFeedPane({
                 busy={busy}
                 isLoading={requestsLoading}
                 cancellingIds={cancellingIds}
+                expandedRequestId={expandedRequestId}
+                onToggleRequest={handleToggleRequest}
                 onCancelRequest={onCancelFamilyRequest}
               />
               {hasMoreRequests && onLoadMoreRequests ? (

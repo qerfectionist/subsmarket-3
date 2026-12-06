@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, joinedload
 from subsmarket.core.database import utcnow
 from subsmarket.families.models import Family, FamilyMember
 from subsmarket.identity.avatars import default_avatar_name
+from subsmarket.identity.badges import compute_merit_badges
 from subsmarket.identity.models import User, UserRating
 from subsmarket.identity.schemas import (
     PendingRatingDealOut,
@@ -21,6 +22,7 @@ from subsmarket.identity.schemas import (
     ProfileRatingCreate,
     PublicProfileOut,
 )
+from subsmarket.identity.tracks import compute_personal_tracks
 from subsmarket.marketplace.account_catalog import find_plan
 from subsmarket.marketplace.account_models import (
     MarketplaceAccountListing,
@@ -383,6 +385,16 @@ def build_public_profile(db: Session, viewer: User, target: User) -> PublicProfi
         if len(brand_slugs) >= 3:
             break
 
+    merit_badges, response_median_minutes = compute_merit_badges(
+        db,
+        target.id,
+        user_created_at=target.created_at,
+        rating_avg=rating_avg,
+        ratings_count=ratings_count,
+        completed_deals_count=completed_deals_count,
+    )
+    is_self = viewer.id == target.id
+
     return PublicProfileOut(
         public_name=resolve_public_name(target),
         is_trusted_organizer=target.is_trusted_organizer,
@@ -391,12 +403,15 @@ def build_public_profile(db: Session, viewer: User, target: User) -> PublicProfi
         rating_avg=rating_avg,
         ratings_count=ratings_count,
         completed_deals_count=completed_deals_count,
+        response_median_minutes=response_median_minutes,
         recent_brand_slugs=brand_slugs,
+        merit_badges=merit_badges,
+        personal_tracks=compute_personal_tracks(db, target.id) if is_self else [],
         family_offers=family_offers,
         gigabytes_offers=gb_offers,
         account_offers=account_offers,
         rateable_deals=_rateable_deals(db, viewer, target),
-        is_self=(viewer.id == target.id),
+        is_self=is_self,
     )
 
 

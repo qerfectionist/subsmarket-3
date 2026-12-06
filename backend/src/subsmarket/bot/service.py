@@ -32,6 +32,9 @@ GROUP_CONNECTED_MESSAGE = (
     "Чат подключён к семье в SubsMarket. Участники получат ссылку на него, "
     "когда вы добавите их в семью."
 )
+GROUP_PENDING_CONNECTED_MESSAGE = (
+    "Группа подключена. Вернитесь в SubsMarket и нажмите «Создать семью»."
+)
 GROUP_NEEDS_ADMIN_MESSAGE = (
     "Почти готово. Сделайте бота администратором с правом приглашать "
     "участников, затем снова нажмите «Создать чат» в SubsMarket."
@@ -81,6 +84,7 @@ def handle_group_message(
     )
     replies = {
         "connected": GROUP_CONNECTED_MESSAGE,
+        "pending_connected": GROUP_PENDING_CONNECTED_MESSAGE,
         "already_connected": GROUP_CONNECTED_MESSAGE,
         "needs_admin": GROUP_NEEDS_ADMIN_MESSAGE,
         "chat_taken": GROUP_TAKEN_MESSAGE,

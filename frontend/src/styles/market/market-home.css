@@ -136,9 +136,18 @@
 .sm-market-heading-copy h1 { font-size: var(--app-size-screen); line-height: var(--app-leading-screen); font-weight: var(--app-weight-semibold); letter-spacing: -.018em; text-wrap: balance; }
 .sm-market-catalog-header { position: relative; display: flex; align-items: center; justify-content: center; min-height: 48px; width: 100%; padding-inline: 48px; box-sizing: border-box; text-align: center; }
 .sm-market-catalog-header:not(:has(button)) { padding-inline: 4px; }
-.sm-market-catalog-header h1 { font-size: var(--app-size-screen); line-height: var(--app-leading-screen); font-weight: var(--app-weight-semibold); letter-spacing: -.018em; text-wrap: balance; margin: 0; }
-.sm-market-catalog-header:not(:has(button)) h1 { font-size: clamp(1.375rem, 7.1vw, var(--app-size-screen)); white-space: nowrap; }
-.sm-market-catalog-header h1[data-long] { font-size: clamp(1.1875rem, 5.4vw, var(--app-size-section)); line-height: var(--app-leading-section); white-space: nowrap; }
+.sm-market-catalog-header h1 {
+  font-size: var(--app-size-screen);
+  line-height: var(--app-leading-screen);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: -.018em;
+  text-wrap: balance;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+  margin: 0;
+}
 .sm-market-catalog-back,
 .app-shell button.gb-back.sm-market-catalog-back,
 .market-shell button.gb-back.sm-market-catalog-back {
@@ -319,7 +328,20 @@
   box-shadow: var(--app-control-shadow);
   backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
-.sm-market-avatar-button { background: var(--app-accent); color: var(--app-accent-text); font-size: var(--app-size-label); font-weight: 600; }
+.sm-market-avatar-button {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--app-text);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  transition: transform 130ms ease;
+}
+.sm-market-avatar-button:active {
+  transform: scale(0.92);
+}
 .sm-market-search {
   display: flex; align-items: center; gap: var(--app-space-3);
   min-height: 52px; padding: 0 var(--app-space-4);

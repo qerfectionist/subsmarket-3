@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { useFeedSnap } from "../../hooks/useFeedSnap";
 import { Button as AppButton } from "../ui";
 import { ScrollToTopButton } from "../ScrollToTopButton";
+import { SquareCardSkeletonGrid } from "../skeleton";
 import { ExpandablePublicAccountCard } from "./ExpandablePublicAccountCard";
+import { getDevPreviewSalesCount } from "./SellerTierBadge";
 import { FilterMenu, type FilterMenuOption } from "../FilterMenu";
 import { SystemSymbol } from "../SystemSymbol";
 import { resolveServiceBrand } from "../branding";
@@ -91,6 +93,9 @@ export function AccountsCatalogView({
   expandedId,
   busy,
   onRequest,
+  onEdit,
+  onPause,
+  onResume,
   onOpenProfile,
   onLoadMore,
   onCreate,
@@ -110,6 +115,9 @@ export function AccountsCatalogView({
   expandedId: string | null;
   busy: string | null;
   onRequest: (id: string) => void | Promise<unknown>;
+  onEdit?: (listing: AccountListing) => void;
+  onPause?: (id: string) => void | Promise<unknown>;
+  onResume?: (id: string) => void | Promise<unknown>;
   onOpenProfile?: (publicName: string) => void;
   onLoadMore: () => unknown;
   onCreate: () => void;
@@ -264,29 +272,9 @@ export function AccountsCatalogView({
           className="sm-market-catalog-feed-scroll"
           ref={feedSnap.containerRef}
           {...feedSnap.scrollHandlers}
-          onClick={(event) => {
-            if (!expandedId) return;
-            const target = event.target as HTMLElement | null;
-            if (target?.closest(".sm-listing, button, a, input")) return;
-            onListing(expandedId);
-          }}
         >
           {loading ? (
-            <div className="sm-market-family-list" aria-label="Загружаем объявления" role="status">
-              {[0, 1, 2].map((n) => (
-                <div key={n} className="sm-listing-skeleton" aria-hidden>
-                  <div className="sm-listing-skeleton-head">
-                    <span />
-                    <div />
-                    <span />
-                  </div>
-                  <div className="sm-listing-skeleton-footer">
-                    <span />
-                    <span />
-                  </div>
-                </div>
-              ))}
-            </div>
+            <SquareCardSkeletonGrid count={4} label="Загружаем объявления" />
           ) : displayedListings.length === 0 ? (
             <div className="sm-market-empty" data-testid="account-catalog-empty">
               <SystemSymbol name="magnifyingglass" size={28} />
@@ -316,18 +304,27 @@ export function AccountsCatalogView({
               </div>
             </div>
           ) : (
-            <div className="sm-market-family-list">
-              {displayedListings.map((item) => (
-                <ExpandablePublicAccountCard
-                  key={item.id}
-                  listing={item}
-                  expanded={expandedId === item.id}
-                  busy={busy}
-                  onToggle={() => onListing(item.id)}
-                  onRequest={onRequest}
-                  onOpenProfile={onOpenProfile}
-                />
-              ))}
+            <div className="sm-market-family-list sm-catalog-square-grid">
+              {displayedListings.map((item, index) => {
+                const devSales = getDevPreviewSalesCount(index);
+                return (
+                  <ExpandablePublicAccountCard
+                    key={item.id}
+                    listing={item}
+                    expanded={expandedId === item.id}
+                    busy={busy}
+                    variant="square"
+                    previewSalesCount={devSales}
+                    isRecommended={devSales !== undefined && index === 2}
+                    onToggle={() => onListing(item.id)}
+                    onRequest={onRequest}
+                    onEdit={onEdit}
+                    onPause={onPause}
+                    onResume={onResume}
+                    onOpenProfile={onOpenProfile}
+                  />
+                );
+              })}
             </div>
           )}
 

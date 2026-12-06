@@ -56,8 +56,12 @@
   opacity: 1;
 }
 
+.gb-operator-segment[data-locked] {
+  opacity: 0.78;
+}
+
 .gb-operator-segment .create-segment-option:disabled:not([aria-checked="true"]) {
-  opacity: 0.35;
+  opacity: 0.55;
 }
 
 /* Hero Price (AmountField-aligned): centered large numeric input + ₸ + calm market insight. */

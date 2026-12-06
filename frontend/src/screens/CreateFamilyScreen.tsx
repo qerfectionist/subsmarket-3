@@ -34,6 +34,7 @@ export function CreateFamilyScreen({
   busy,
   onPickService,
   initialStep = "service",
+  exitOnInitialStep = false,
   initialPayoutProgress = PAYOUT_START,
   compactInfoHints = false,
   onWizardChange,
@@ -51,6 +52,8 @@ export function CreateFamilyScreen({
   onPickService: (service: FamilyService) => void;
   /** «Условия» when a popular service was picked on «Создать». */
   initialStep?: CreateStep;
+  /** When opened via «Повторить», back from the initial step exits to «Что создаём?» directly. */
+  exitOnInitialStep?: boolean;
   /** How far «Выплата» was walked, when a saved draft is resumed. */
   initialPayoutProgress?: PayoutProgress;
   /** Collapse repeat payout info hints to `!` icon after initial creations. */
@@ -80,10 +83,24 @@ export function CreateFamilyScreen({
     // The callback is App's state setter; only the values matter here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, furthestStep, payoutProgress]);
-  const errors = validateCreateForm(createForm, service);
+  const [telegramChatConnected, setTelegramChatConnected] = useState(false);
+
+  useEffect(() => {
+    if (!createForm.telegram_chat_token) {
+      setTelegramChatConnected(false);
+    }
+  }, [createForm.telegram_chat_token]);
+
+  const errors = validateCreateForm(createForm, service, { telegramChatConnected });
+  const chatReady =
+    createForm.chat_kind === null ||
+    (createForm.chat_kind === "whatsapp" && !errors.whatsapp_chat_url) ||
+    (createForm.chat_kind === "telegram" && telegramChatConnected);
   // «Выплата» asks three things: its bar below fills a third for each one answered.
   const payoutAnswered =
-    (payoutProgress.stage >= 1 ? 1 : 0) + (payoutProgress.stage >= 2 ? 1 : 0) + (payoutProgress.chat ? 1 : 0);
+    (payoutProgress.stage >= 1 ? 1 : 0) +
+    (payoutProgress.stage >= 2 ? 1 : 0) +
+    (payoutProgress.chat && chatReady ? 1 : 0);
   const stepIndex = CREATE_STEPS.findIndex((item) => item.id === step);
   const isLast = step === "payout";
   const tariffStepNeedsPlan =
@@ -101,7 +118,7 @@ export function CreateFamilyScreen({
   }
 
   function goBack() {
-    if (stepIndex === 0) onBack();
+    if (stepIndex === 0 || (exitOnInitialStep && step === initialStep)) onBack();
     else goTo(CREATE_STEPS[stepIndex - 1].id);
   }
 
@@ -197,6 +214,7 @@ export function CreateFamilyScreen({
               showAllErrors={attempted.has("payout")}
               progress={payoutProgress}
               compactInfoHints={compactInfoHints}
+              onTelegramChatConnectedChange={setTelegramChatConnected}
               onProgress={setPayoutProgress}
               onChangeForm={onChangeForm}
             />

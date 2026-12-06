@@ -14,6 +14,7 @@
   "dependencies": {
     "@heroui/react": "^3.2.5",
     "@heroui/styles": "^3.2.5",
+    "@iconify-icons/fluent-emoji": "^2.0.0",
     "@iconify-icons/solar": "^2.0.1",
     "@iconify/react": "^6.0.2",
     "@internationalized/date": "^3.12.4",

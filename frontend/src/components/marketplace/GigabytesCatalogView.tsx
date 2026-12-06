@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { useFeedSnap } from "../../hooks/useFeedSnap";
 import { Button as AppButton } from "../ui";
 import { ScrollToTopButton } from "../ScrollToTopButton";
+import { SquareCardSkeletonGrid } from "../skeleton";
 import { ExpandablePublicGigabytesCard } from "./ExpandablePublicGigabytesCard";
+import { getDevPreviewSalesCount } from "./SellerTierBadge";
 import { FilterMenu, type FilterMenuOption } from "../FilterMenu";
 import { SystemSymbol } from "../SystemSymbol";
 import type { MarketplaceListing, MarketplaceOperator, MarketplaceSort } from "../../types";
@@ -29,6 +31,9 @@ export function GigabytesCatalogView({
   expandedId = null,
   busy = null,
   onBuy,
+  onEdit,
+  onPause,
+  onResume,
   onOpenProfile,
   onLoadMore,
   onCreate,
@@ -49,6 +54,9 @@ export function GigabytesCatalogView({
   expandedId?: string | null;
   busy?: string | null;
   onBuy: (id: string, amountGb: string) => Promise<void>;
+  onEdit?: (listing: MarketplaceListing) => void;
+  onPause?: (id: string) => void | Promise<unknown>;
+  onResume?: (id: string) => void | Promise<unknown>;
   onOpenProfile?: (publicName: string) => void;
   onLoadMore: () => unknown;
   onCreate: () => void;
@@ -194,23 +202,9 @@ export function GigabytesCatalogView({
           className="sm-market-catalog-feed-scroll"
           ref={feedSnap.containerRef}
           {...feedSnap.scrollHandlers}
-          onClick={(event) => {
-            if (!expandedId) return;
-            const target = event.target as HTMLElement | null;
-            if (target?.closest(".sm-listing, button, a, input")) return;
-            onListing(expandedId);
-          }}
         >
           {loading ? (
-            <div className="sm-market-family-list" aria-label="Загружаем объявления" role="status">
-              {[0, 1, 2].map((n) => (
-                <div key={n} className="sm-listing-skeleton" aria-hidden>
-                  <span />
-                  <div />
-                  <span />
-                </div>
-              ))}
-            </div>
+            <SquareCardSkeletonGrid count={4} label="Загружаем объявления" />
           ) : null}
 
           {!loading && displayedListings.length === 0 ? (
@@ -241,21 +235,30 @@ export function GigabytesCatalogView({
                 ) : null}
               </div>
             </div>
-          ) : (
-            <div className="sm-market-family-list">
-              {displayedListings.map((listing) => (
-                <ExpandablePublicGigabytesCard
-                  key={listing.id}
-                  listing={listing}
-                  expanded={expandedId === listing.id}
-                  busy={busy}
-                  onToggle={() => onListing(listing.id)}
-                  onBuy={onBuy}
-                  onOpenProfile={onOpenProfile}
-                />
-              ))}
+          ) : !loading ? (
+            <div className="sm-market-family-list sm-catalog-square-grid">
+              {displayedListings.map((listing, index) => {
+                const devSales = getDevPreviewSalesCount(index);
+                return (
+                  <ExpandablePublicGigabytesCard
+                    key={listing.id}
+                    listing={listing}
+                    expanded={expandedId === listing.id}
+                    busy={busy}
+                    variant="square"
+                    previewSalesCount={devSales}
+                    isRecommended={devSales !== undefined && index === 2}
+                    onToggle={() => onListing(listing.id)}
+                    onBuy={onBuy}
+                    onEdit={onEdit}
+                    onPause={onPause}
+                    onResume={onResume}
+                    onOpenProfile={onOpenProfile}
+                  />
+                );
+              })}
             </div>
-          )}
+          ) : null}
 
           {hasMore ? (
             <AppButton type="button" variant="tertiary" fullWidth disabled={loadingMore} onClick={onLoadMore}>

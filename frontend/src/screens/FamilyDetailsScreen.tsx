@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { formatDate } from "../format";
 import { Button as AppButton, Typography } from "../components/ui";
 import { SystemSymbol } from "../components/SystemSymbol";
 import { EmptyState, Panel } from "../components/layout";
@@ -11,7 +12,6 @@ import {
   FamilyOnboardingTracker,
   FamilyMembersList,
   FamilyHistoryDrawer,
-  FamilySettingsDrawer,
   FamilyEditScreen,
   FamilyManageSection
 } from "../components/families";
@@ -32,7 +32,8 @@ import {
   canUseTelegramMainButton,
   hideTelegramMainButton,
   openTelegramUser,
-  setTelegramMainButton
+  setTelegramMainButton,
+  triggerTelegramImpact
 } from "../telegram";
 import { useEventIndicator } from "../hooks/useEventIndicator";
 
@@ -122,7 +123,6 @@ export function FamilyDetailsScreen({
   onOpenProfile?: (publicName: string) => void;
 }) {
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
 
@@ -154,6 +154,7 @@ export function FamilyDetailsScreen({
   const initialMembership = view?.my_membership;
   const isOwner = initialMembership?.role === "owner";
   const isMember = Boolean(initialMembership && !isOwner);
+  const isFamilyLocked = view?.family?.status === "closing" || view?.family?.status === "closed";
   const serviceName = view?.family?.service_name;
   const ownerUsername = view?.owner_username;
   const inviteCode = invite?.code;
@@ -173,7 +174,7 @@ export function FamilyDetailsScreen({
     if (!canUseTelegramMainButton()) return;
     if (editing) return;
 
-    if (isOwner && inviteCode) {
+    if (isOwner && !isFamilyLocked && inviteCode) {
       return setTelegramMainButton(`Поделиться инвайт-кодом ${inviteCode}`, () => {
         void copyInviteCode(inviteCode);
       });
@@ -196,7 +197,7 @@ export function FamilyDetailsScreen({
 
     hideTelegramMainButton();
     return () => hideTelegramMainButton();
-  }, [editing, isOwner, isMember, membershipStatus, membershipId, inviteCode, ownerUsername, serviceName, onConfirmAccess]);
+  }, [editing, isOwner, isMember, isFamilyLocked, membershipStatus, membershipId, inviteCode, ownerUsername, serviceName, onConfirmAccess]);
 
   if (loadError) {
     return (
@@ -255,6 +256,8 @@ export function FamilyDetailsScreen({
 
   const { family, my_membership: membership, my_request: request } = view;
   const isGuest = !membership && !request && view.can_request;
+  const closingDateIso = (family.closes_at ?? family.next_payment_date ?? "").slice(0, 10);
+  const closingDateFormatted = closingDateIso ? formatDate(closingDateIso) : "";
 
   // Requests and Members for the family
   const pendingRequests = ownerDetails?.requests ?? [];
@@ -268,6 +271,7 @@ export function FamilyDetailsScreen({
         requisite={requisite}
         ownerMemberId={membership?.id}
         owner={{ avatar_name: ownerName, photo_url: family.owner?.photo_url ?? null }}
+        onCloseFamily={onCloseFamily}
         onCancel={() => setEditing(false)}
         onSaved={() => {
           setEditing(false);
@@ -320,23 +324,43 @@ export function FamilyDetailsScreen({
             </button>
           )}
 
-          {isOwner && (
+          {isOwner && !isFamilyLocked && (
             <button
               type="button"
               className="settings-icon-btn"
               data-testid="owner-settings-toggle"
-              aria-label="Настройки семьи"
-              aria-expanded={settingsOpen}
-              title="Настройки семьи"
-              onClick={() => setSettingsOpen(true)}
+              aria-label="Редактировать семью"
+              title="Редактировать семью"
+              onClick={() => {
+                triggerTelegramImpact("light");
+                setEditing(true);
+              }}
             >
-              <SystemSymbol name="gear" size={20} />
+              <SystemSymbol name="pencil" size={19} />
             </button>
           )}
         </div>
       </header>
 
       <div className="family-details-body">
+        {isFamilyLocked ? (
+          <div className="family-details-closing-banner" data-testid="family-closing-notice" role="status">
+            <span className="family-sub-closing-icon" aria-hidden="true">
+              <SystemSymbol name="lock" size={16} />
+            </span>
+            <div className="family-sub-closing-copy">
+              <strong>
+                {family.status === "closed"
+                  ? "Семья закрыта"
+                  : closingDateFormatted
+                    ? `Семья закрыта до ${closingDateFormatted}`
+                    : "Семья закрыта"}
+              </strong>
+              <span>До конца срока ничего менять и добавлять участников нельзя</span>
+            </div>
+          </div>
+        ) : null}
+
         {/* 1. Subscription Overview Card */}
         <FamilySubscriptionCard
         family={family}
@@ -360,7 +384,7 @@ export function FamilyDetailsScreen({
       />
 
       {/* 2A. Owner Action Inbox (shown only to Owner when requests exist) */}
-      {isOwner && onApproveRequest && onRejectRequest && (
+      {isOwner && !isFamilyLocked && onApproveRequest && onRejectRequest && (
         <FamilyActionInbox
           requests={pendingRequests}
           busy={busy}
@@ -409,14 +433,15 @@ export function FamilyDetailsScreen({
           ownerPublicName={family.owner?.avatar_name}
           ownerPhotoUrl={family.owner?.photo_url}
           isOwner={isOwner}
-          freeSlots={family.free_slots}
+          isLocked={isFamilyLocked}
+          freeSlots={isFamilyLocked ? 0 : family.free_slots}
           maxMembers={family.max_members}
-          inviteCode={invite?.code}
+          inviteCode={isFamilyLocked ? null : invite?.code}
           serviceName={family.service_name}
           busy={busy !== null}
-          onCopyInvite={copyInviteCode}
-          onCreateInvite={() => onCreateInvite(family.id)}
-          onRotateInvite={() => onRotateInvite(family.id)}
+          onCopyInvite={isFamilyLocked ? undefined : copyInviteCode}
+          onCreateInvite={isFamilyLocked ? undefined : () => onCreateInvite(family.id)}
+          onRotateInvite={isFamilyLocked ? undefined : () => onRotateInvite(family.id)}
           onOpenProfile={onOpenProfile}
           onOpenChat={(username) => {
             openTelegramUser(
@@ -489,33 +514,6 @@ export function FamilyDetailsScreen({
         serviceName={family.service_name}
         familyType={family.family_type}
       />
-
-      {/* 6. Owner Settings Bottom Sheet */}
-      {isOwner && (
-        <FamilySettingsDrawer
-          isOpen={settingsOpen}
-          onClose={() => setSettingsOpen(false)}
-          family={family}
-          invite={invite}
-          requisite={requisite}
-          ownerMemberId={membership?.id}
-          busy={busy}
-          onConfirmAvailability={onConfirmAvailability}
-          onUpdateVisibility={onUpdateVisibility}
-          onRotateInvite={onRotateInvite}
-          onCreateInvite={onCreateInvite}
-          onDisableInvite={onDisableInvite}
-          onCopyInvite={copyInviteCode}
-          onUpdateDescription={onUpdateDescription}
-          onUpdatePrice={onUpdatePrice}
-          onUpdatePaymentDay={onUpdatePaymentDay}
-          onCloseFamily={onCloseFamily}
-          onEdit={() => {
-            setSettingsOpen(false);
-            setEditing(true);
-          }}
-        />
-      )}
     </div>
   );
 }

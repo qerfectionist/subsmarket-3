@@ -7,9 +7,21 @@ export type User = Schema["UserOut"];
 export type MeResponse = Schema["MeResponse"];
 
 export type PublicProfile = Schema["PublicProfileOut"];
+export type ProfileMeritBadge = Schema["ProfileMeritBadgeOut"];
+export type ProfileTrack = Schema["ProfileTrackOut"];
+export type ProfileTrackStatRow = Schema["ProfileTrackStatRowOut"];
 export type ProfileBioUpdate = Schema["ProfileBioUpdate"];
 export type ProfileRatingCreate = Schema["ProfileRatingCreate"];
 export type PendingRatingDeal = Schema["PendingRatingDealOut"];
+export type PendingRatingPrompt = {
+  deal_kind: "family_member" | "marketplace_gb" | "marketplace_account";
+  deal_id: string;
+  family_id?: string | null;
+  ratee_public_name: string;
+  title: string;
+  service_slug: string;
+  family_type?: "subscription" | "tariff" | null;
+};
 export type ProfileFamilyOffer = Schema["ProfileFamilyOfferOut"];
 export type ProfileGigabytesOffer = Schema["ProfileGigabytesOfferOut"];
 export type ProfileAccountOffer = Schema["ProfileAccountOfferOut"];
@@ -45,11 +57,22 @@ export type Family = Omit<Schema["FamilyOut"], "family_type" | "period"> & {
   price_updated_at?: string | null;
 };
 
-export type FamilyCreate = Schema["FamilyCreate"];
+export type FamilyCreate = Schema["FamilyCreate"] & {
+  whatsapp_chat_url?: string | null;
+  telegram_chat_token?: string | null;
+};
+
+export type PendingFamilyChat = {
+  token: string;
+  status: "pending" | "connected";
+  connect_url: string;
+  invite_url?: string | null;
+};
 
 export type FamilyCreateResult = {
   family: Family;
   invite?: FamilyInvite | null;
+  chat?: FamilyChat | null;
 };
 
 export type FamilyInvite = Omit<Schema["FamilyInviteOut"], "status"> & {

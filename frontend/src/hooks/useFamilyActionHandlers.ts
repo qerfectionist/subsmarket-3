@@ -217,10 +217,8 @@ export function useFamilyActionHandlers() {
         updatePaymentDayMutation.mutateAsync({ familyId, paymentDay, nextPaymentDate })
       ),
     onCloseFamily: (familyId: string, closesOn: string) =>
-      void runMutation(
-        "close-family",
-        () => closeFamilyMutation.mutateAsync({ familyId, closesOn }),
-        () => showTelegramConfirm("Закрыть семью? Доступ для участников закроется в выбранную дату.")
+      void runMutation("close-family", () =>
+        closeFamilyMutation.mutateAsync({ familyId, closesOn })
       ),
     onConfirmAvailability: (familyId: string) =>
       void runMutation("confirm-availability", () =>

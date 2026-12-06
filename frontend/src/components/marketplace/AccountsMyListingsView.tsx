@@ -2,6 +2,7 @@ import { Button as AppButton } from "../ui";
 import { ScrollToTopButton } from "../ScrollToTopButton";
 import { SystemSymbol } from "../SystemSymbol";
 import { AccountListingCard as ListingRow } from "../ListingCard";
+import { SubscriptionCardSkeleton } from "../skeleton";
 import type { AccountListing } from "../../types";
 
 export function AccountsMyListingsView({
@@ -28,13 +29,9 @@ export function AccountsMyListingsView({
         Продать аккаунт
       </AppButton>
       {loading ? (
-        <div className="sm-market-family-list" aria-label="Загружаем" role="status">
+        <div className="sm-market-family-list sm-screen-skeleton" aria-label="Загружаем" role="status">
           {[0, 1].map((n) => (
-            <div key={n} className="sm-listing-skeleton" aria-hidden>
-              <span />
-              <div />
-              <span />
-            </div>
+            <SubscriptionCardSkeleton key={n} />
           ))}
         </div>
       ) : listings.length === 0 ? (

@@ -5,6 +5,7 @@ import {
   Button as AppButton,
   Typography
 } from "./ui";
+import { SystemSymbol } from "./SystemSymbol";
 
 export { BottomNav, setNavStylePreference, type NavStyle } from "./BottomNav";
 
@@ -63,6 +64,56 @@ export function EmptyState({
         {title}
       </Typography>
       <div className="empty-state-body">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * Full-height editorial empty state with two-tone display typography and
+ * an optional bottom directional cue aligned above the target tab in BottomNav.
+ */
+export function EditorialEmptyState({
+  lead,
+  body,
+  cueLabel,
+  cueAlign = "create",
+  cueTestId,
+  onCueClick,
+  action,
+  className
+}: {
+  lead: string;
+  body: string;
+  cueLabel?: string;
+  cueAlign?: "create" | "market" | "center";
+  cueTestId?: string;
+  onCueClick?: () => void;
+  action?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={["editorial-empty-state", className ?? ""].filter(Boolean).join(" ")}>
+      <div className="editorial-empty-center">
+        <p className="editorial-empty-copy">
+          <span className="editorial-empty-lead">{lead}</span>
+          <span className="editorial-empty-body">{body}</span>
+        </p>
+        {action ? <div className="editorial-empty-action">{action}</div> : null}
+      </div>
+
+      {cueLabel && onCueClick ? (
+        <div className="editorial-empty-cue-bar" data-align={cueAlign}>
+          <button
+            type="button"
+            className="editorial-empty-cue-btn"
+            data-testid={cueTestId}
+            onClick={onCueClick}
+          >
+            <span>{cueLabel}</span>
+            <SystemSymbol name="chevron.down" size={16} className="editorial-empty-cue-arrow" />
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

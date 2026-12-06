@@ -21,7 +21,11 @@ from subsmarket.families._internal import (
     normalize_payment_phone,
 )
 from subsmarket.families.audit import record_family_audit_event
-from subsmarket.families.chat import create_family_chat
+from subsmarket.families.chat import (
+    claim_pending_telegram_chat,
+    create_family_chat,
+    normalize_whatsapp_link,
+)
 from subsmarket.families.crypto import encrypt_payment_requisite
 from subsmarket.families.invites import create_initial_family_invite
 from subsmarket.families.models import (
@@ -98,6 +102,13 @@ def create_family(
         )
 
     payment_phone = normalize_payment_phone(data.payment_phone)
+    normalized_whatsapp_url = (
+        normalize_whatsapp_link(data.whatsapp_chat_url)
+        if data.chat_kind == "whatsapp"
+        and data.whatsapp_chat_url
+        and data.whatsapp_chat_url.strip()
+        else None
+    )
     member_share, rounding_delta = calculate_member_share(
         data.total_price_kzt, data.max_members
     )
@@ -164,8 +175,15 @@ def create_family(
             ),
         )
     )
-    if data.chat_kind is not None:
-        create_family_chat(db, family, data.chat_kind)
+    if data.chat_kind == "telegram" and data.telegram_chat_token:
+        claim_pending_telegram_chat(db, family, user, data.telegram_chat_token.strip())
+    elif data.chat_kind is not None:
+        create_family_chat(
+            db,
+            family,
+            data.chat_kind,
+            whatsapp_url=normalized_whatsapp_url,
+        )
     owner_member = FamilyMember(
         family_id=family.id,
         user_id=user_id,

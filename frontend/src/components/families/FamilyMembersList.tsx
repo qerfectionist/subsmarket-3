@@ -10,6 +10,7 @@ interface FamilyMembersListProps {
   ownerPublicName?: string | null;
   ownerPhotoUrl?: string | null;
   isOwner: boolean;
+  isLocked?: boolean;
   freeSlots: number;
   maxMembers?: number;
   inviteCode?: string | null;
@@ -22,12 +23,22 @@ interface FamilyMembersListProps {
   onOpenProfile?: (publicName: string) => void;
 }
 
+function formatMemberCount(count: number): string {
+  const mod100 = count % 100;
+  const mod10 = count % 10;
+  if (mod100 >= 11 && mod100 <= 14) return `${count} участников`;
+  if (mod10 === 1) return `${count} участник`;
+  if (mod10 >= 2 && mod10 <= 4) return `${count} участника`;
+  return `${count} участников`;
+}
+
 export function FamilyMembersList({
   members,
   ownerName,
   ownerPublicName,
   ownerPhotoUrl,
   isOwner,
+  isLocked = false,
   freeSlots,
   maxMembers,
   inviteCode,
@@ -68,7 +79,9 @@ export function FamilyMembersList({
           Состав семьи
         </span>
         <span className="members-list-counter">
-          {totalCount} из {totalCapacity} {totalCapacity === 1 ? "места" : "мест"}
+          {isLocked
+            ? formatMemberCount(totalCount)
+            : `${totalCount} из ${totalCapacity} ${totalCapacity === 1 ? "места" : "мест"}`}
         </span>
       </div>
 

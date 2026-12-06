@@ -13,7 +13,9 @@ import {
   useCreateAccountListing,
   useCreateAccountRequest,
   useMyAccountListings,
+  usePauseAccountListing,
   useRenewAccountListing,
+  useResumeAccountListing,
   useUpdateAccountListing
 } from "../hooks/useApi";
 import { showTelegramConfirm, triggerTelegramImpact } from "../telegram";
@@ -55,7 +57,6 @@ const screenTitle = (mode: ScreenMode, isOwner?: boolean) =>
 export function AccountsScreen({
   onBack,
   onClosingChange,
-  onOpenOwnListing,
   onOpenProfile,
   embedded,
   initialMode = "catalog",
@@ -66,8 +67,6 @@ export function AccountsScreen({
 }: {
   onBack: () => void;
   onClosingChange?: (closing: boolean) => void;
-  /** Redirect clicks on owner's own listing directly to «Мои». */
-  onOpenOwnListing?: (listingId: string) => void;
   /** Open public profile of the seller when buyer taps owner chip. */
   onOpenProfile?: (publicName: string) => void;
   /**
@@ -137,6 +136,8 @@ export function AccountsScreen({
   const listingQuery = useAccountListing(selectedId);
   const createListing = useCreateAccountListing();
   const updateListing = useUpdateAccountListing();
+  const pauseListing = usePauseAccountListing();
+  const resumeListing = useResumeAccountListing();
   const renewListing = useRenewAccountListing();
   const archiveListing = useArchiveAccountListing();
   const createRequest = useCreateAccountRequest();
@@ -210,15 +211,6 @@ export function AccountsScreen({
         setError(null);
         return;
       }
-    }
-    const isOwn =
-      catalogListings.find((item) => item.id === id)?.is_owner ??
-      myListings.find((item) => item.id === id)?.is_owner;
-    if (isOwn && onOpenOwnListing) {
-      onOpenOwnListing(id);
-      return;
-    }
-    if (mode === "catalog") {
       setExpandedId((prev) => (prev === id ? null : id));
       setError(null);
       return;
@@ -286,6 +278,12 @@ export function AccountsScreen({
           } else if (initialEditListing) {
             toast.success({ title: "Объявление обновлено" });
             onBack();
+          } else if (originMode === "catalog") {
+            toast.success({ title: "Объявление обновлено" });
+            setEditingId(null);
+            setEditingLegacy(false);
+            setExpandedId(updated.id);
+            setMode("catalog");
           } else {
             setSelectedId(updated.id);
             setEditingId(null);
@@ -324,6 +322,12 @@ export function AccountsScreen({
     }
     if (mode === "create" && initialEditListing) {
       onBack();
+      return;
+    }
+    if (mode === "create" && editingId && originMode === "catalog") {
+      setEditingId(null);
+      setEditingLegacy(false);
+      setMode("catalog");
       return;
     }
     if (mode === "create" && editingId && selectedId) {
@@ -420,6 +424,22 @@ export function AccountsScreen({
             expandedId={expandedId}
             busy={busy}
             onRequest={handleRequest}
+            onEdit={startEdit}
+            onPause={async (id) => {
+              await run(
+                "account-pause",
+                () => pauseListing.mutateAsync(id),
+                "Объявление скрыто"
+              );
+              setExpandedId(null);
+            }}
+            onResume={(id) =>
+              run(
+                "account-resume",
+                () => resumeListing.mutateAsync(id),
+                "Объявление снова в каталоге"
+              )
+            }
             onOpenProfile={onOpenProfile}
             onLoadMore={() => listingsQuery.fetchNextPage()}
             onCreate={startCreate}

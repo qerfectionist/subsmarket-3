@@ -6,62 +6,69 @@
     <title>SubsMarket</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-      @keyframes sm-skel-p { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.92; } }
-      .sm-boot-skel { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; max-width: 430px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(90px + env(safe-area-inset-bottom, 0px)); gap: 12px; box-sizing: border-box; position: relative; animation: sm-skel-p 1.8s ease-in-out infinite; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", system-ui, sans-serif; pointer-events: none; }
-      .sm-boot-top { display: flex; justify-content: space-between; align-items: center; min-height: 38px; }
+      @keyframes sm-skel-p { 0%, 100% { opacity: 0.48; } 50% { opacity: 0.9; } }
+      .sm-boot-skel { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; max-width: 480px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(92px + env(safe-area-inset-bottom, 0px)); gap: 12px; box-sizing: border-box; position: relative; animation: sm-skel-p 1.8s ease-in-out infinite; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", system-ui, sans-serif; pointer-events: none; }
+      .sm-boot-top { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
       .sm-boot-box { background: #1c1c1e; border-radius: 8px; }
-      .sm-boot-search { width: 100%; height: 44px; background: #1c1c1e; border-radius: 16px; }
-      .sm-boot-banner { width: 100%; height: 72px; background: #1c1c1e; border-radius: 20px; }
-      .sm-boot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-      .sm-boot-tile { height: 60px; background: #1c1c1e; border-radius: 16px; }
-      .sm-boot-head-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0 2px; }
-      .sm-boot-card { display: flex; flex-direction: column; background: #1c1c1e; border-radius: 20px; overflow: hidden; }
-      .sm-boot-card-head { display: grid; grid-template-columns: 40px 1fr 64px; gap: 12px; padding: 16px; min-height: 75px; align-items: center; box-sizing: border-box; }
-      .sm-boot-card-foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; height: 42px; background: #131315; box-sizing: border-box; }
-      .sm-boot-dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 430px; z-index: 100; background: linear-gradient(to bottom, transparent 0%, rgba(8, 8, 10, 0.40) 20%, rgba(8, 8, 10, 0.90) 55%, #08080a 100%); padding: 20px 0 calc(12px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+      .sm-boot-bar { background: #2c2c2e; border-radius: 6px; }
+      .sm-boot-search { width: 100%; height: 52px; background: #1c1c1e; border-radius: 999px; display: flex; align-items: center; gap: 10px; padding: 0 16px; box-sizing: border-box; }
+      .sm-boot-banner { width: 100%; min-height: 98px; padding: 14px 16px; background: #1c1c1e; border-radius: 24px; display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; box-sizing: border-box; }
+      .sm-boot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .sm-boot-pod { min-height: 102px; padding: 14px; background: #1c1c1e; border-radius: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; box-sizing: border-box; }
+      .sm-boot-pod-top { display: flex; justify-content: space-between; align-items: center; }
+      .sm-boot-stack { display: flex; align-items: center; }
+      .sm-boot-stack > span { width: 22px; height: 22px; border-radius: 50%; background: #2c2c2e; margin-left: -6px; box-shadow: 0 0 0 2px #1c1c1e; }
+      .sm-boot-stack > span:first-child { margin-left: 0; }
+      .sm-boot-head-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0 2px; }
+      .sm-boot-sq { min-height: 196px; border-radius: 20px; background: #1c1c1e; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+      .sm-boot-sq-main { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; }
+      .sm-boot-sq-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+      .sm-boot-sq-foot { min-height: 32px; padding: 7px 9px; background: #131315; display: flex; align-items: center; justify-content: space-between; gap: 6px; box-sizing: border-box; }
+      .sm-boot-dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 480px; z-index: 100; background: linear-gradient(to bottom, transparent 0%, rgba(8, 8, 10, 0.45) 20%, rgba(8, 8, 10, 0.92) 55%, #08080a 100%); padding: 16px 6px calc(12px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
       .sm-boot-dock-nav { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; width: 100%; box-sizing: border-box; }
       .sm-boot-dock-tab { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-      .sm-boot-dock-icon { width: 24px; height: 24px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); }
-      .sm-boot-dock-label { width: 32px; height: 7px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); }
+      .sm-boot-dock-icon { width: 24px; height: 24px; border-radius: 7px; background: rgba(255, 255, 255, 0.12); }
+      .sm-boot-dock-label { width: 34px; height: 7px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); }
     </style>
   </head>
   <body style="background: #08080a; margin: 0; padding: 0;">
     <div id="root">
       <div class="sm-boot-skel" role="status" aria-label="Загружаем SubsMarket...">
         <div class="sm-boot-top">
-          <div class="sm-boot-box" style="width: 140px; height: 28px;"></div>
-          <div class="sm-boot-box" style="width: 36px; height: 36px; border-radius: 50%;"></div>
+          <div class="sm-boot-box" style="width: 152px; height: 28px;"></div>
+          <div class="sm-boot-box" style="width: 40px; height: 40px; border-radius: 50%;"></div>
         </div>
-        <div class="sm-boot-search"></div>
-        <div class="sm-boot-banner"></div>
+        <div class="sm-boot-search">
+          <div class="sm-boot-bar" style="width: 18px; height: 18px; border-radius: 50%;"></div>
+          <div class="sm-boot-bar" style="width: 128px; height: 14px;"></div>
+        </div>
+        <div class="sm-boot-banner">
+          <div class="sm-boot-bar" style="width: 44px; height: 44px; border-radius: 12px;"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div class="sm-boot-bar" style="width: 68px; height: 11px; opacity: 0.7;"></div>
+            <div class="sm-boot-bar" style="width: 82%; height: 16px;"></div>
+            <div class="sm-boot-bar" style="width: 64%; height: 12px; opacity: 0.7;"></div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; align-self: flex-start;">
+            <div class="sm-boot-bar" style="width: 34px; height: 10px; opacity: 0.6;"></div>
+            <div class="sm-boot-bar" style="width: 52px; height: 14px;"></div>
+          </div>
+        </div>
         <div class="sm-boot-grid">
-          <div class="sm-boot-tile"></div>
-          <div class="sm-boot-tile"></div>
-          <div class="sm-boot-tile"></div>
-          <div class="sm-boot-tile"></div>
+          <div class="sm-boot-pod"><div class="sm-boot-pod-top"><div class="sm-boot-bar" style="width: 24px; height: 24px; border-radius: 7px;"></div><div class="sm-boot-stack"><span></span><span></span><span></span></div></div><div style="display: flex; flex-direction: column; gap: 5px;"><div class="sm-boot-bar" style="width: 78px; height: 15px;"></div><div class="sm-boot-bar" style="width: 62px; height: 11px; opacity: 0.65;"></div></div></div>
+          <div class="sm-boot-pod"><div class="sm-boot-pod-top"><div class="sm-boot-bar" style="width: 24px; height: 24px; border-radius: 7px;"></div><div class="sm-boot-stack"><span></span><span></span><span></span></div></div><div style="display: flex; flex-direction: column; gap: 5px;"><div class="sm-boot-bar" style="width: 66px; height: 15px;"></div><div class="sm-boot-bar" style="width: 58px; height: 11px; opacity: 0.65;"></div></div></div>
+          <div class="sm-boot-pod"><div class="sm-boot-pod-top"><div class="sm-boot-bar" style="width: 24px; height: 24px; border-radius: 7px;"></div><div class="sm-boot-stack"><span></span><span></span><span></span></div></div><div style="display: flex; flex-direction: column; gap: 5px;"><div class="sm-boot-bar" style="width: 84px; height: 15px;"></div><div class="sm-boot-bar" style="width: 64px; height: 11px; opacity: 0.65;"></div></div></div>
+          <div class="sm-boot-pod"><div class="sm-boot-pod-top"><div class="sm-boot-bar" style="width: 24px; height: 24px; border-radius: 7px;"></div><div class="sm-boot-stack"><span></span><span></span><span></span></div></div><div style="display: flex; flex-direction: column; gap: 5px;"><div class="sm-boot-bar" style="width: 74px; height: 15px;"></div><div class="sm-boot-bar" style="width: 54px; height: 11px; opacity: 0.65;"></div></div></div>
         </div>
         <div class="sm-boot-head-row">
-          <div class="sm-boot-box" style="width: 140px; height: 22px; border-radius: 6px;"></div>
-          <div class="sm-boot-box" style="width: 46px; height: 24px; border-radius: 999px;"></div>
+          <div class="sm-boot-box" style="width: 176px; height: 22px; border-radius: 6px;"></div>
+          <div class="sm-boot-box" style="width: 64px; height: 32px; border-radius: 999px;"></div>
         </div>
-        <div class="sm-boot-card">
-          <div class="sm-boot-card-head">
-            <div style="width: 40px; height: 40px; border-radius: 10px; background: #2c2c2e;"></div>
-            <div style="display: flex; flex-direction: column; gap: 6px;">
-              <div style="width: 65%; height: 16px; border-radius: 6px; background: #2c2c2e;"></div>
-              <div style="width: 40%; height: 12px; border-radius: 6px; background: #2c2c2e; opacity: 0.6;"></div>
-            </div>
-            <div style="width: 54px; height: 18px; border-radius: 6px; background: #2c2c2e; justify-self: end;"></div>
-          </div>
-          <div class="sm-boot-card-foot">
-            <div style="display: flex; gap: 4px;">
-              <div style="width: 8px; height: 8px; border-radius: 50%; background: #2c2c2e;"></div>
-              <div style="width: 8px; height: 8px; border-radius: 50%; background: #2c2c2e;"></div>
-              <div style="width: 8px; height: 8px; border-radius: 50%; background: #2c2c2e;"></div>
-              <div style="width: 8px; height: 8px; border-radius: 50%; background: #2c2c2e;"></div>
-            </div>
-            <div style="width: 68px; height: 14px; border-radius: 6px; background: #2c2c2e;"></div>
-          </div>
+        <div class="sm-boot-grid">
+          <div class="sm-boot-sq"><div class="sm-boot-sq-main"><div class="sm-boot-sq-top"><div class="sm-boot-bar" style="width: 38px; height: 38px; border-radius: 11px;"></div><div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;"><div class="sm-boot-bar" style="width: 56px; height: 16px;"></div><div class="sm-boot-bar" style="width: 40px; height: 10px; opacity: 0.65;"></div></div></div><div style="display: flex; flex-direction: column; gap: 5px; margin-top: auto;"><div class="sm-boot-bar" style="width: 78%; height: 15px;"></div><div class="sm-boot-bar" style="width: 58%; height: 11px; opacity: 0.65;"></div></div></div><div class="sm-boot-sq-foot"><div style="display: flex; align-items: center; gap: 5px;"><div class="sm-boot-bar" style="width: 18px; height: 18px; border-radius: 50%;"></div><div class="sm-boot-bar" style="width: 52px; height: 10px;"></div></div><div class="sm-boot-bar" style="width: 34px; height: 10px; opacity: 0.7;"></div></div></div>
+          <div class="sm-boot-sq"><div class="sm-boot-sq-main"><div class="sm-boot-sq-top"><div class="sm-boot-bar" style="width: 38px; height: 38px; border-radius: 11px;"></div><div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;"><div class="sm-boot-bar" style="width: 60px; height: 16px;"></div><div class="sm-boot-bar" style="width: 40px; height: 10px; opacity: 0.65;"></div></div></div><div style="display: flex; flex-direction: column; gap: 5px; margin-top: auto;"><div class="sm-boot-bar" style="width: 82%; height: 15px;"></div><div class="sm-boot-bar" style="width: 54%; height: 11px; opacity: 0.65;"></div></div></div><div class="sm-boot-sq-foot"><div style="display: flex; align-items: center; gap: 5px;"><div class="sm-boot-bar" style="width: 18px; height: 18px; border-radius: 50%;"></div><div class="sm-boot-bar" style="width: 52px; height: 10px;"></div></div><div class="sm-boot-bar" style="width: 34px; height: 10px; opacity: 0.7;"></div></div></div>
+          <div class="sm-boot-sq"><div class="sm-boot-sq-main"><div class="sm-boot-sq-top"><div class="sm-boot-bar" style="width: 38px; height: 38px; border-radius: 11px;"></div><div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;"><div class="sm-boot-bar" style="width: 50px; height: 16px;"></div><div class="sm-boot-bar" style="width: 38px; height: 10px; opacity: 0.65;"></div></div></div><div style="display: flex; flex-direction: column; gap: 5px; margin-top: auto;"><div class="sm-boot-bar" style="width: 72%; height: 15px;"></div><div class="sm-boot-bar" style="width: 62%; height: 11px; opacity: 0.65;"></div></div></div><div class="sm-boot-sq-foot"><div style="display: flex; align-items: center; gap: 5px;"><div class="sm-boot-bar" style="width: 18px; height: 18px; border-radius: 50%;"></div><div class="sm-boot-bar" style="width: 48px; height: 10px;"></div></div><div class="sm-boot-bar" style="width: 34px; height: 10px; opacity: 0.7;"></div></div></div>
+          <div class="sm-boot-sq"><div class="sm-boot-sq-main"><div class="sm-boot-sq-top"><div class="sm-boot-bar" style="width: 38px; height: 38px; border-radius: 11px;"></div><div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;"><div class="sm-boot-bar" style="width: 58px; height: 16px;"></div><div class="sm-boot-bar" style="width: 40px; height: 10px; opacity: 0.65;"></div></div></div><div style="display: flex; flex-direction: column; gap: 5px; margin-top: auto;"><div class="sm-boot-bar" style="width: 76%; height: 15px;"></div><div class="sm-boot-bar" style="width: 56%; height: 11px; opacity: 0.65;"></div></div></div><div class="sm-boot-sq-foot"><div style="display: flex; align-items: center; gap: 5px;"><div class="sm-boot-bar" style="width: 18px; height: 18px; border-radius: 50%;"></div><div class="sm-boot-bar" style="width: 52px; height: 10px;"></div></div><div class="sm-boot-bar" style="width: 34px; height: 10px; opacity: 0.7;"></div></div></div>
         </div>
         <div class="sm-boot-dock">
           <div class="sm-boot-dock-nav">

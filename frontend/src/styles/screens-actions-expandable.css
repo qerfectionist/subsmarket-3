@@ -1,0 +1,90 @@
+/**
+ * screens-actions-expandable.css - Inline expandable trade & family request cards in «Заявки».
+ * Extends `.my-expandable-card` Focus Spotlight and panel spacing across `.actions-feed-group`.
+ */
+
+/* Focus Spotlight across grouped sections in «Заявки» */
+.sm-market-family-list:has(> .actions-feed-group > .my-expandable-card.is-expanded)
+  > .actions-feed-group
+  > .my-expandable-card:not(.is-expanded),
+.sm-market-family-list:has(> .actions-feed-group > .my-expandable-card.is-expanded)
+  > .actions-feed-group
+  > .sm-listing:not(.is-expanded) {
+  opacity: 0.34;
+  filter: blur(4px);
+  transform: scale(0.982);
+  will-change: transform, opacity, filter;
+  cursor: pointer;
+}
+
+.sm-market-family-list:has(> .actions-feed-group > .my-expandable-card.is-expanded)
+  > .actions-feed-group
+  > .my-expandable-card:not(.is-expanded)
+  .my-trade-request-actions {
+  pointer-events: none;
+}
+
+.my-trade-request-status-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.my-trade-request.my-expandable-card .my-trade-expand-body {
+  gap: 10px;
+  padding: 10px 16px 12px;
+}
+
+.my-trade-request.my-expandable-card.has-footer-action .my-trade-expand-body {
+  padding-bottom: 6px;
+}
+
+.my-trade-expand-full-title,
+:is(.app-shell, .market-shell) p.my-trade-expand-full-title {
+  margin: 0;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+  line-height: var(--app-leading-caption);
+  color: var(--app-text);
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.my-trade-request.my-expandable-card .my-expandable-comment,
+:is(.app-shell, .market-shell) .my-trade-request.my-expandable-card p.my-expandable-comment {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  color: var(--app-muted);
+}
+
+.my-trade-request.my-expandable-card .my-expandable-comment.is-danger {
+  background: var(--app-danger-soft, rgba(255, 69, 58, 0.1));
+  color: var(--app-danger, #ff453a);
+}
+
+[data-theme="light"] .my-trade-request.my-expandable-card .my-expandable-comment,
+:root.tma-light .my-trade-request.my-expandable-card .my-expandable-comment {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="light"] .my-trade-request.my-expandable-card .my-expandable-comment.is-danger,
+:root.tma-light .my-trade-request.my-expandable-card .my-expandable-comment.is-danger {
+  background: rgba(215, 0, 21, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-market-family-list:has(> .actions-feed-group > .my-expandable-card.is-expanded)
+    > .actions-feed-group
+    > .my-expandable-card:not(.is-expanded),
+  .sm-market-family-list:has(> .actions-feed-group > .my-expandable-card.is-expanded)
+    > .actions-feed-group
+    > .sm-listing:not(.is-expanded) {
+    transform: none;
+  }
+}

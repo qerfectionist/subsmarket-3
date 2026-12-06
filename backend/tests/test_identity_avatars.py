@@ -6,6 +6,7 @@ from subsmarket.identity.avatars import (
     PUBLIC_AVATAR_ADJECTIVES,
     PUBLIC_AVATAR_ANIMALS,
     PUBLIC_AVATAR_CAPACITY,
+    PUBLIC_NAME_MAX_LENGTH,
     PUBLIC_NAME_POOL_TARGET,
     PUBLIC_NAME_RESERVED,
     default_avatar_name,
@@ -43,4 +44,5 @@ def test_public_name_pool_has_twenty_thousand_unique_valid_candidates() -> None:
     assert len(set(names)) == PUBLIC_NAME_POOL_TARGET
     assert not set(names) & PUBLIC_NAME_RESERVED
     assert all(name.isascii() and name.islower() and name.isalpha() for name in names)
-    assert all(6 <= len(name) <= 16 for name in names)
+    assert all(6 <= len(name) <= PUBLIC_NAME_MAX_LENGTH for name in names)
+    assert PUBLIC_NAME_MAX_LENGTH <= 10

@@ -35,6 +35,8 @@ export const emptyCreateForm: FamilyCreate = {
   payment_phone: "",
   payment_recipient_name: "",
   chat_kind: "telegram",
+  whatsapp_chat_url: null,
+  telegram_chat_token: null,
   is_search_visible: true
 };
 
@@ -70,6 +72,7 @@ export function useCreateFlow({
   const [createForm, setCreateForm] = useState<FamilyCreate>(emptyCreateForm);
   const [createScope, setCreateScope] = useState<"home" | "families" | "accounts" | "gigabytes">("home");
   const [createFamilyStep, setCreateFamilyStep] = useState<CreateStep>("service");
+  const [createFamilyExitOnInitialStep, setCreateFamilyExitOnInitialStep] = useState(false);
   const [createWizard, setCreateWizard] = useState<CreateWizardState>(WIZARD_START);
   const [resumeProgress, setResumeProgress] = useState<PayoutProgress | undefined>(undefined);
   const [createEntry, setCreateEntry] = useState(0);
@@ -134,7 +137,15 @@ export function useCreateFlow({
         period: "monthly",
         description: normalizeText(createForm.description),
         owner_rules: normalizeText(createForm.owner_rules),
-        payment_recipient_name: normalizeText(createForm.payment_recipient_name)
+        payment_recipient_name: normalizeText(createForm.payment_recipient_name),
+        whatsapp_chat_url:
+          createForm.chat_kind === "whatsapp"
+            ? normalizeText(createForm.whatsapp_chat_url)
+            : null,
+        telegram_chat_token:
+          createForm.chat_kind === "telegram"
+            ? normalizeText(createForm.telegram_chat_token)
+            : null
       };
       const created = await createFamilyMutation.mutateAsync(payload);
       writeSavedPayout(user?.id ?? null, {
@@ -177,6 +188,7 @@ export function useCreateFlow({
     } else {
       setCreateScope("families");
       setCreateFamilyStep("service");
+      setCreateFamilyExitOnInitialStep(false);
       startFreshFamily();
       changeFamilyType(category);
     }
@@ -190,6 +202,7 @@ export function useCreateFlow({
     pickCreateService(next);
     setCreateScope("families");
     setCreateFamilyStep("terms");
+    setCreateFamilyExitOnInitialStep(false);
     setCreateEntry((current) => current + 1);
     setCreateFromMenu(true);
   }
@@ -203,6 +216,7 @@ export function useCreateFlow({
       next_payment_date: nextPaymentDateFor(draft.form.payment_day)
     });
     setCreateFamilyStep(draft.step);
+    setCreateFamilyExitOnInitialStep(false);
     setResumeProgress(draft.progress);
     setCreateScope("families");
     setCreateEntry((current) => current + 1);
@@ -226,6 +240,7 @@ export function useCreateFlow({
     const next = services.find((item) => item.id === family.service_id);
     if (!next) return;
     createFromPopular(next);
+    setCreateFamilyExitOnInitialStep(true);
     setCreateForm((current) => ({
       ...current,
       max_members: Math.min(family.max_members, next.max_members),
@@ -288,6 +303,7 @@ export function useCreateFlow({
     setCreateScope,
     createFamilyStep,
     setCreateFamilyStep,
+    createFamilyExitOnInitialStep,
     createWizard,
     setCreateWizard,
     resumeProgress,

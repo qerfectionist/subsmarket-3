@@ -185,7 +185,8 @@ test("owner sees status, view counter and settings without visibility toggle, А
   await expect(page.getByRole("button", { name: "Убрать объявление" })).toBeVisible();
   await page.getByTestId("listing-settings-toggle").click();
   await expect(page.getByRole("heading", { name: "Редактировать" })).toBeVisible();
-  await expect(page.getByTestId("gb-operator-tele2")).toHaveCount(0);
+  await expect(page.getByTestId("gb-preview")).toBeVisible();
+  await expect(page.getByTestId("gb-operator-tele2")).toBeDisabled();
   await page.getByRole("button", { name: "Назад" }).click({ force: true });
   await expect(page.getByTestId("my-gigabytes-screen")).toBeVisible();
 
@@ -194,8 +195,14 @@ test("owner sees status, view counter and settings without visibility toggle, А
     .click({ force: true });
   await page.getByTestId("market-buy-gigabytes").click({ force: true });
   await page.getByTestId("gigabytes-listing-card").first().click({ force: true });
-  await expect(page.getByTestId("my-gigabytes-screen")).toBeVisible();
-  await expect(page.getByTestId("my-gigabytes-listing-card").first()).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("my-gigabytes-screen")).toHaveCount(0);
+  const catalogDetail = page.getByTestId("gigabytes-detail-card");
+  await expect(catalogDetail).toBeVisible();
+  await expect(catalogDetail.getByTestId("listing-owner-status")).toHaveText("В поиске");
+  await expect(catalogDetail.getByTestId("listing-views-count")).toHaveText("1");
+  await expect(catalogDetail.getByTestId("catalog-own-edit")).toBeVisible();
+  await expect(catalogDetail.getByTestId("catalog-own-pause")).toBeVisible();
+  await expect(page.getByTestId("marketplace-submit-request")).toHaveCount(0);
 });
 
 test("seller publishes a GB bundle (10 GB for 500 KZT) and buyer orders whole bundle", async ({

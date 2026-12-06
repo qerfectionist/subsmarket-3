@@ -358,27 +358,44 @@
   padding: 0 4px;
 }
 
-/* Edit family screen description row & date pill */
+/* Edit family screen description row (flat iOS table input, no box-in-box) */
 .create-terms-row-stacked {
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
+  gap: 3px;
+  padding: 11px 16px 12px;
 }
 
-.app-shell input.family-edit-description-input:not([type="checkbox"]):not([type="radio"]) {
+.create-terms-row-stacked[data-clearable] {
+  padding-right: 42px;
+}
+
+.create-terms-row-stacked .create-terms-row-copy label strong {
+  color: var(--app-muted);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-regular);
+}
+
+.app-shell input.family-edit-description-input:not([type="checkbox"]):not([type="radio"]),
+.app-shell input.family-edit-description-input:not([type="checkbox"]):not([type="radio"]):focus {
   width: 100%;
-  min-height: 40px;
-  height: 40px;
-  padding: 8px 12px;
-  border: 1px solid color-mix(in srgb, var(--app-text) 8%, transparent);
-  border-radius: 12px;
-  background: var(--app-surface-inset, #131315);
+  min-height: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--app-text);
-  font-size: var(--app-size-input);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
   box-shadow: none;
+  outline: none;
 }
 
-:root.tma-light .app-shell input.family-edit-description-input:not([type="checkbox"]):not([type="radio"]) {
-  background: var(--app-secondary-bg, #e5e5ea);
-  border-color: rgba(0, 0, 0, 0.06);
+:root.tma-light .app-shell input.family-edit-description-input:not([type="checkbox"]):not([type="radio"]),
+:root.tma-light .app-shell input.family-edit-description-input:not([type="checkbox"]):not([type="radio"]):focus {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  outline: none;
 }

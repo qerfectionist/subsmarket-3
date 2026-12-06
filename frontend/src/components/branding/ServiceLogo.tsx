@@ -23,19 +23,28 @@ export function ServiceLogo({
     brand.monochrome ||
       ["#000000", "#111111", "#FFFFFF"].includes(brand.color.toUpperCase())
   );
+  const normalizedSlug = serviceSlug?.trim().toLowerCase() ?? "";
+  const normalizedName = serviceName?.trim().toLowerCase() ?? "";
   const isYoutube = Boolean(
-    serviceSlug?.trim().toLowerCase().includes("youtube") ||
-      serviceName?.trim().toLowerCase().includes("youtube")
+    normalizedSlug.includes("youtube") || normalizedName.includes("youtube")
+  );
+  const isWordmarkTile = Boolean(
+    normalizedSlug.includes("tele2") ||
+      normalizedName.includes("tele2") ||
+      normalizedSlug.includes("netflix") ||
+      normalizedName.includes("netflix") ||
+      normalizedSlug.includes("altel") ||
+      normalizedName.includes("altel")
   );
   const logoSrc = brand.logoPath ?? (brand.iconSlug ? serviceIconUrl(brand.iconSlug, isMonochrome ? "ffffff" : brand.color) : null);
 
   return (
     <span
-      className={`service-logo service-logo-plain${isMonochrome ? " service-logo-monochrome" : ""}${isYoutube ? " service-logo-youtube" : ""}`}
+      className={`service-logo service-logo-plain${isMonochrome ? " service-logo-monochrome" : ""}${isYoutube ? " service-logo-youtube" : ""}${isWordmarkTile ? " service-logo--tile" : ""}`}
       data-monochrome={isMonochrome ? "true" : undefined}
       data-monochrome-source={isMonochrome ? "dark" : undefined}
       style={{
-        backgroundColor: "transparent",
+        backgroundColor: isWordmarkTile ? undefined : "transparent",
         flexShrink: 0,
         height: size,
         width: size

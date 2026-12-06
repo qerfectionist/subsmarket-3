@@ -230,24 +230,23 @@ export function GigabytesListingForm({
     }
   };
 
-  const previewListing =
-    !editing && operator
-      ? ({
-          id: "preview",
-          operator,
-          sale_mode: saleMode,
-          price_per_gb_kzt: effectiveUnitPrice,
-          bundle_price_kzt: isBundle ? rawPrice : null,
-          max_gb: maxGb,
-          description: form.description ?? null,
-          status: "active",
-          can_renew: false,
-          views_count: 0,
-          created_at: "",
-          expires_at: "",
-          owner
-        } as unknown as MarketplaceListing)
-      : null;
+  const previewListing = operator
+    ? ({
+        id: "preview",
+        operator,
+        sale_mode: saleMode,
+        price_per_gb_kzt: effectiveUnitPrice,
+        bundle_price_kzt: isBundle ? rawPrice : null,
+        max_gb: maxGb,
+        description: form.description ?? null,
+        status: "active",
+        can_renew: false,
+        views_count: 0,
+        created_at: "",
+        expires_at: "",
+        owner
+      } as unknown as MarketplaceListing)
+    : null;
 
   return (
     <form className="gb-form" onSubmit={onSubmit}>
@@ -265,75 +264,61 @@ export function GigabytesListingForm({
         </section>
       ) : null}
 
-      {editing && operator ? (
-        <section className="create-terms-group" aria-label="Параметры объявления">
-          <TermsRow
-            label={operator.name}
-            hint={
-              isBundle
-                ? `Пакет ${maxGb} ГБ · объём зафиксирован`
-                : "Оператор зафиксирован после публикации"
-            }
-          >
-            <ServiceLogo
-              serviceSlug={`${operator.slug}-family-tariff`}
-              serviceName={operator.name}
-              familyType="tariff"
-              size={28}
-            />
-          </TermsRow>
-        </section>
-      ) : (
-        <>
-          <section className="create-payout-block" aria-label="Оператор">
-            <span className="create-terms-caption">Оператор</span>
-            <Segmented
-              label="Оператор"
-              className="gb-operator-segment"
-              value={form.operator_slug}
-              options={operators.map((item) => ({
-                value: item.slug,
-                label: item.name,
-                iconNode: (
-                  <ServiceLogo
-                    serviceSlug={`${item.slug}-family-tariff`}
-                    serviceName={item.name}
-                    familyType="tariff"
-                    size={24}
-                  />
-                )
-              }))}
-              testId={(slug) => `gb-operator-${slug}`}
-              onChange={(slug) => {
-                const item = operators.find((entry) => entry.slug === slug);
-                if (!item || item.slug === form.operator_slug) return;
-                const nextMin = operatorMinimumGb(item);
-                const nextCap = isBundle ? operatorMaxGb(item) : MAX_LISTING_GB;
-                const nextMax = Math.min(
-                  Math.max(form.max_gb ?? defaultMaxGb(item), nextMin),
-                  nextCap
-                );
-                onChange({ ...form, operator_slug: item.slug, max_gb: nextMax });
-              }}
-            />
-          </section>
+      <section className="create-payout-block" aria-label="Оператор">
+        <span className="create-terms-caption">Оператор</span>
+        <Segmented
+          label="Оператор"
+          className="gb-operator-segment"
+          value={form.operator_slug}
+          locked={editing}
+          options={operators.map((item) => ({
+            value: item.slug,
+            label: item.name,
+            iconNode: (
+              <ServiceLogo
+                serviceSlug={`${item.slug}-family-tariff`}
+                serviceName={item.name}
+                familyType="tariff"
+                size={24}
+              />
+            )
+          }))}
+          testId={(slug) => `gb-operator-${slug}`}
+          onChange={(slug) => {
+            if (editing) return;
+            const item = operators.find((entry) => entry.slug === slug);
+            if (!item || item.slug === form.operator_slug) return;
+            const nextMin = operatorMinimumGb(item);
+            const nextCap = isBundle ? operatorMaxGb(item) : MAX_LISTING_GB;
+            const nextMax = Math.min(
+              Math.max(form.max_gb ?? defaultMaxGb(item), nextMin),
+              nextCap
+            );
+            onChange({ ...form, operator_slug: item.slug, max_gb: nextMax });
+          }}
+        />
+        {editing ? (
+          <small className="create-payout-note">Оператор зафиксирован после публикации</small>
+        ) : null}
+      </section>
 
-          <section className="create-payout-block" aria-label="Как продаёте">
-            <span className="create-terms-caption">Как продаёте</span>
-            <SlidingSegment
-              ariaLabel="Как продаёте"
-              value={saleMode}
-              options={SALE_MODE_OPTIONS}
-              onSelect={handleSaleModeChange}
-            />
-            <small className="create-payout-note">
-              {isBundle
-                ? "Весь объём забирает один покупатель"
-                : "Покупатель выбирает, сколько ГБ купить"}
-            </small>
-          </section>
-        </>
-      )}
+      <section className="create-payout-block" aria-label="Как продаёте">
+        <span className="create-terms-caption">Как продаёте</span>
+        <SlidingSegment
+          ariaLabel="Как продаёте"
+          value={saleMode}
+          locked={editing}
+          options={SALE_MODE_OPTIONS}
+          onSelect={handleSaleModeChange}
+        />
+        <small className="create-payout-note">
+          {editing
+            ? "Формат продажи зафиксирован после публикации"
+            : isBundle
+              ? "Весь объём забирает один покупатель"
+              : "Покупатель выбирает, сколько ГБ купить"}
+        </small>
+      </section>
 
       <div className="gb-amount-block">
         <label className="create-amount" data-invalid={priceInvalid || undefined}>
@@ -378,7 +363,14 @@ export function GigabytesListingForm({
       </div>
 
       <section className="create-terms-group" aria-label="Условия и правила">
-        {editing && isBundle ? null : (
+        {editing && isBundle ? (
+          <TermsRow
+            label="Объём пакета"
+            hint="Объём зафиксирован после публикации"
+          >
+            <span className="account-plan-static tabular-nums">{maxGb} ГБ</span>
+          </TermsRow>
+        ) : (
           <TermsRow
             label={<label htmlFor="gb-max-input">{isBundle ? "Объём пакета" : "Максимум ГБ"}</label>}
             hint={

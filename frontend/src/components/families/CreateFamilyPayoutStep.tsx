@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { CreateFamilyVisibility } from "./CreateFamilyPayoutSummary";
 import { PayoutAllSummaryCard } from "./CreateFamilyPayoutFolded";
+import { CreatePayoutTelegramConnect } from "./CreatePayoutTelegramConnect";
+import { CreatePayoutWhatsappConnect } from "./CreatePayoutWhatsappConnect";
 import { CreateFamilyPreview, type PreviewOwner } from "./CreateFamilyPreview";
 import { bankLabels } from "../../labels";
 import type { FamilyCreate, FamilyService } from "../../types";
-import { formatRecipientName, type FieldErrors } from "./createFamilyForm";
+import { formatRecipientName, WHATSAPP_CHAT_LINK_RE, type FieldErrors } from "./createFamilyForm";
 import {
   BANKS,
   bankLogo,
@@ -18,7 +20,9 @@ import {
   type PayoutProgress
 } from "./createPayoutParts";
 
-type Touched = Partial<Record<"payment_phone" | "payment_recipient_name", boolean>>;
+type Touched = Partial<
+  Record<"payment_phone" | "payment_recipient_name" | "whatsapp_chat_url", boolean>
+>;
 
 /**
  * Step 3: where members send money, one question at a time. The family it is
@@ -34,6 +38,7 @@ export function CreateFamilyPayoutStep({
   showAllErrors,
   progress,
   compactInfoHints = false,
+  onTelegramChatConnectedChange,
   onProgress,
   onChangeForm
 }: {
@@ -44,6 +49,7 @@ export function CreateFamilyPayoutStep({
   showAllErrors: boolean;
   progress: PayoutProgress;
   compactInfoHints?: boolean;
+  onTelegramChatConnectedChange?: (connected: boolean) => void;
   onProgress: Dispatch<SetStateAction<PayoutProgress>>;
   onChangeForm: Dispatch<SetStateAction<FamilyCreate>>;
 }) {
@@ -51,6 +57,7 @@ export function CreateFamilyPayoutStep({
   const [allExpanded, setAllExpanded] = useState(false);
   const [phonePulse, setPhonePulse] = useState(false);
   const pulseTimerRef = useRef<number | null>(null);
+  const nameFoldTimerRef = useRef<number | null>(null);
   const shown = (key: keyof Touched) => (showAllErrors || touched[key] ? errors[key] : undefined);
   const phoneError = shown("payment_phone");
   // The stored number is «+7 700 123 45 67»; the field shows what follows the fixed +7.
@@ -58,6 +65,9 @@ export function CreateFamilyPayoutStep({
   const phoneValid = form.payment_phone.replace(/\D/g, "").length === 11;
   const hasName = Boolean(form.payment_recipient_name?.trim());
   const nameError = shown("payment_recipient_name");
+  const whatsappUrl = (form.whatsapp_chat_url ?? "").trim();
+  const whatsappUrlValid = Boolean(whatsappUrl && WHATSAPP_CHAT_LINK_RE.test(whatsappUrl));
+  const whatsappError = shown("whatsapp_chat_url");
   const recipientErrors = [phoneError, nameError].filter(Boolean) as string[];
   const chat: ChatChoice = form.chat_kind ?? "none";
   const stage = (progress.stage < 1 ? 1 : progress.stage) as PayoutProgress["stage"];
@@ -65,6 +75,28 @@ export function CreateFamilyPayoutStep({
   const allFolded = canFoldAll && !allExpanded;
   const reveal = (to: PayoutProgress["stage"]) =>
     onProgress((current) => (current.stage < to ? { ...current, stage: to } : current));
+
+  const cancelNameAutoFold = () => {
+    if (nameFoldTimerRef.current !== null) {
+      window.clearTimeout(nameFoldTimerRef.current);
+      nameFoldTimerRef.current = null;
+    }
+  };
+
+  const foldRequisitesNow = () => {
+    cancelNameAutoFold();
+    nameRef.current?.blur();
+    reveal(3);
+    setAllExpanded(false);
+  };
+
+  const scheduleNameAutoFold = () => {
+    cancelNameAutoFold();
+    nameFoldTimerRef.current = window.setTimeout(() => {
+      nameFoldTimerRef.current = null;
+      foldRequisitesNow();
+    }, 1200);
+  };
 
   const triggerPhonePulse = () => {
     setPhonePulse(true);
@@ -75,6 +107,7 @@ export function CreateFamilyPayoutStep({
   useEffect(() => {
     return () => {
       if (pulseTimerRef.current !== null) window.clearTimeout(pulseTimerRef.current);
+      if (nameFoldTimerRef.current !== null) window.clearTimeout(nameFoldTimerRef.current);
     };
   }, []);
 
@@ -146,8 +179,12 @@ export function CreateFamilyPayoutStep({
               options={BANKS.map((bank) => ({ value: bank, label: bankLabels[bank], icon: bankLogo(bank) }))}
               value={form.payment_bank}
               testId={(bank) => `create-bank-${bank}`}
-              onScrubChange={(bank) => onChangeForm((current) => ({ ...current, payment_bank: bank }))}
+              onScrubChange={(bank) => {
+                cancelNameAutoFold();
+                onChangeForm((current) => ({ ...current, payment_bank: bank }));
+              }}
               onChange={(bank) => {
+                cancelNameAutoFold();
                 onChangeForm((current) => ({ ...current, payment_bank: bank }));
                 reveal(1);
               }}
@@ -181,7 +218,7 @@ export function CreateFamilyPayoutStep({
                 pulse={phonePulse}
                 clearLabel="Очистить телефон"
                 clearTestId="create-clear-phone"
-                onClear={phoneShown ? () => { onChangeForm((c) => ({ ...c, payment_phone: "" })); phoneRef.current?.focus(); } : undefined}
+                onClear={phoneShown ? () => { cancelNameAutoFold(); onChangeForm((c) => ({ ...c, payment_phone: "" })); phoneRef.current?.focus(); } : undefined}
               >
                 {/* The country code is fixed: +7 stays in front, only the ten digits are typed. */}
                 <div className="create-payout-phone">
@@ -200,6 +237,7 @@ export function CreateFamilyPayoutStep({
                       enterKeyHint="next"
                       aria-invalid={Boolean(phoneError) || undefined}
                       value={phoneShown}
+                      onFocus={() => cancelNameAutoFold()}
                       onBlur={(event) => {
                         const nextFocus = event.relatedTarget as Node | null;
                         setTouched((current) => ({ ...current, payment_phone: true }));
@@ -243,7 +281,7 @@ export function CreateFamilyPayoutStep({
                 ready={hasName && !errors.payment_recipient_name}
                 clearLabel="Очистить имя"
                 clearTestId="create-clear-name"
-                onClear={(form.payment_recipient_name ?? "").length > 0 ? () => { onChangeForm((c) => ({ ...c, payment_recipient_name: "" })); nameRef.current?.focus(); } : undefined}
+                onClear={(form.payment_recipient_name ?? "").length > 0 ? () => { cancelNameAutoFold(); onChangeForm((c) => ({ ...c, payment_recipient_name: "" })); nameRef.current?.focus(); } : undefined}
               >
                 <input
                   ref={nameRef}
@@ -254,13 +292,12 @@ export function CreateFamilyPayoutStep({
                   lang="ru"
                   autoComplete="name"
                   autoCapitalize="words"
-                  enterKeyHint="next"
+                  enterKeyHint="done"
                   onKeyDown={(event) => {
-                    // Enter moves on to the chat instead of sending the form.
+                    // Enter folds requisites and moves on to the chat instead of sending the form.
                     if (event.key !== "Enter") return;
                     event.preventDefault();
-                    reveal(3);
-                    setAllExpanded(false);
+                    foldRequisitesNow();
                   }}
                   maxLength={40}
                   aria-invalid={Boolean(nameError) || undefined}
@@ -268,6 +305,7 @@ export function CreateFamilyPayoutStep({
                   onBlur={(event) => {
                     const nextFocus = event.relatedTarget as Node | null;
                     if (nextFocus && recipientSectionRef.current?.contains(nextFocus)) return;
+                    cancelNameAutoFold();
                     setTouched((current) => ({ ...current, payment_recipient_name: true }));
                     if (phoneValid) {
                       reveal(3);
@@ -277,6 +315,12 @@ export function CreateFamilyPayoutStep({
                   onChange={(event) => {
                     const formatted = formatRecipientName(event.target.value);
                     onChangeForm((current) => ({ ...current, payment_recipient_name: formatted }));
+                    const trimmed = formatted.trim();
+                    if (phoneValid && !errors.payment_phone && trimmed.length >= 2) {
+                      scheduleNameAutoFold();
+                    } else {
+                      cancelNameAutoFold();
+                    }
                   }}
                 />
               </PayoutField>
@@ -333,13 +377,41 @@ export function CreateFamilyPayoutStep({
               setAllExpanded(false);
             }}
           />
-          <small className="create-payout-note">
-            {chat === "telegram"
-              ? "После создания откроем группу с ботом, останется нажать «Создать»."
-              : chat === "whatsapp"
-                ? "После создания поможем сделать группу в WhatsApp за три шага."
-                : "Семья будет без общего чата: участникам и вам придётся связываться напрямую."}
-          </small>
+          {chat === "telegram" ? (
+            <CreatePayoutTelegramConnect
+              token={form.telegram_chat_token}
+              onConnectedChange={onTelegramChatConnectedChange}
+              onTokenChange={(token) =>
+                onChangeForm((current) => ({ ...current, telegram_chat_token: token }))
+              }
+            />
+          ) : null}
+          {chat === "whatsapp" ? (
+            <CreatePayoutWhatsappConnect
+              groupName={`SubsMarket · ${form.plan_name?.trim() || service.name}`}
+              value={form.whatsapp_chat_url ?? ""}
+              error={whatsappError}
+              valid={whatsappUrlValid}
+              onBlur={() =>
+                setTouched((current) => ({ ...current, whatsapp_chat_url: true }))
+              }
+              onChange={(next) =>
+                onChangeForm((current) => ({
+                  ...current,
+                  whatsapp_chat_url: next
+                }))
+              }
+            />
+          ) : null}
+          {whatsappError && chat === "whatsapp" ? (
+            <small className="create-payout-note field-error" role="alert" aria-live="polite">
+              {whatsappError}
+            </small>
+          ) : chat === "none" ? (
+            <small className="create-payout-note">
+              Семья без общего чата — связь с участниками напрямую.
+            </small>
+          ) : null}
         </section>
 
         <CreateFamilyVisibility

@@ -26,7 +26,7 @@ export const RANDOM_FAMILIES = [
   { service_name: "Apple One", service_slug: "apple-one", family_type: "subscription" as FamilyType, member_share_kzt: 650, plan_name: "Apple One Family" },
   { service_name: "Netflix Premium", service_slug: "netflix", family_type: "subscription" as FamilyType, member_share_kzt: 1200, plan_name: "Netflix 4K Ultra" },
   { service_name: "ChatGPT Plus", service_slug: "chatgpt", family_type: "subscription" as FamilyType, member_share_kzt: 1500, plan_name: "ChatGPT Team" },
-  { service_name: "Яндекс Плюс", service_slug: "yandex-plus", family_type: "subscription" as FamilyType, member_share_kzt: 490, plan_name: "Плюс Мульти" },
+  { service_name: "Яндекс Плюс", service_slug: "yandex-plus", family_type: "subscription" as FamilyType, member_share_kzt: 490, plan_name: "Яндекс Плюс" },
   { service_name: "Beeline Семья", service_slug: "beeline-family-tariff", family_type: "tariff" as FamilyType, member_share_kzt: 1800, plan_name: "Супер Семья 4" },
   { service_name: "Tele2 Выгодно", service_slug: "tele2-family-tariff", family_type: "tariff" as FamilyType, member_share_kzt: 1600, plan_name: "Вместе Ярче" }
 ];
@@ -117,7 +117,10 @@ export function createRandomDevCandidate(options?: DevCardCandidateOptions): { f
     owner: {
       avatar_name: "Demo Owner",
       first_name: "Demo",
-      photo_url: null
+      photo_url: null,
+      is_trusted_organizer: false,
+      rating_avg: null,
+      ratings_count: 0
     },
     is_search_visible: true,
     service_variant: null,

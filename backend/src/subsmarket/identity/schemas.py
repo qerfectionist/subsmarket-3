@@ -111,6 +111,57 @@ class PendingRatingDealOut(BaseModel):
     my_score: int | None = None
 
 
+class PendingRatingPromptOut(BaseModel):
+    deal_kind: DealKind
+    deal_id: uuid.UUID
+    family_id: uuid.UUID | None = None
+    ratee_public_name: str
+    title: str
+    service_slug: str
+    family_type: Literal["subscription", "tariff"] | None = None
+
+
+BadgeKey = Literal[
+    "early_adopter",
+    "fast_reply",
+    "top_rating",
+    "deal_pro",
+    "steady_family",
+    "multi_family",
+]
+
+
+class ProfileMeritBadgeOut(BaseModel):
+    key: BadgeKey
+    level: int = Field(default=1, ge=1)
+    max_level: int = Field(default=5, ge=1)
+    title: str
+    earned: bool
+    metric_label: str
+    description: str
+    progress_current: int = Field(ge=0)
+    progress_target: int = Field(ge=1)
+    milestones: list[int] = Field(default_factory=list)
+    unit_label: str = ""
+
+
+class ProfileTrackStatRowOut(BaseModel):
+    label: str
+    value: str
+
+
+class ProfileTrackOut(BaseModel):
+    key: Literal["seller", "family"]
+    title: str
+    level: int = Field(ge=1, le=5)
+    max_level: int = Field(default=5, ge=1)
+    status_label: str
+    progress_current: int = Field(ge=0)
+    progress_target: int = Field(ge=1)
+    next_hint: str
+    rows: list[ProfileTrackStatRowOut] = Field(default_factory=list)
+
+
 class PublicProfileOut(BaseModel):
     public_name: str
     is_trusted_organizer: bool
@@ -119,7 +170,10 @@ class PublicProfileOut(BaseModel):
     rating_avg: float | None = None
     ratings_count: int = Field(ge=0)
     completed_deals_count: int = Field(ge=0)
+    response_median_minutes: int | None = None
     recent_brand_slugs: list[str]
+    merit_badges: list[ProfileMeritBadgeOut] = Field(default_factory=list)
+    personal_tracks: list[ProfileTrackOut] = Field(default_factory=list)
     family_offers: list[ProfileFamilyOfferOut]
     gigabytes_offers: list[ProfileGigabytesOfferOut]
     account_offers: list[ProfileAccountOfferOut]

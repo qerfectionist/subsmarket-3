@@ -160,7 +160,7 @@ export function useUpdateFamilyVisibility() {
     mutationFn: ({ familyId, isSearchVisible }: { familyId: string; isSearchVisible: boolean }) =>
       updateFamilyVisibility(familyId, isSearchVisible),
     onSuccess: (_data, { familyId }) => {
-      qc.invalidateQueries({ queryKey: queryKeys.families() });
+      qc.invalidateQueries({ queryKey: ["families"] });
       qc.invalidateQueries({ queryKey: queryKeys.myFamilies });
       qc.invalidateQueries({ queryKey: queryKeys.familyView(familyId) });
     }
@@ -172,7 +172,15 @@ export function useCloseFamily() {
   return useMutation({
     mutationFn: ({ familyId, closesOn }: { familyId: string; closesOn: string }) =>
       closeFamily(familyId, closesOn),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.myFamilies })
+    onSuccess: (updatedFamily, { familyId }) => {
+      qc.setQueryData<FamilyView>(queryKeys.familyView(familyId), (current) =>
+        current ? { ...current, family: { ...current.family, ...updatedFamily } } : current
+      );
+      qc.invalidateQueries({ queryKey: ["families"] });
+      qc.invalidateQueries({ queryKey: queryKeys.myFamilies });
+      qc.invalidateQueries({ queryKey: queryKeys.familyView(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.familyAuditLog(familyId) });
+    }
   });
 }
 

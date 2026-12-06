@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   getMe,
+  getMyPendingRatings,
   getMyProfile,
   getPublicProfile,
   rateProfile,
@@ -56,6 +57,14 @@ export function useUpdateMyBio() {
   });
 }
 
+export function useMyPendingRatings(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.pendingRatings,
+    queryFn: getMyPendingRatings,
+    enabled
+  });
+}
+
 export function useRateProfile() {
   const qc = useQueryClient();
   return useMutation({
@@ -63,6 +72,9 @@ export function useRateProfile() {
       rateProfile(publicName, body),
     onSuccess: (updatedProfile, { publicName }) => {
       qc.setQueryData(queryKeys.publicProfile(publicName), updatedProfile);
+      void qc.invalidateQueries({ queryKey: queryKeys.pendingRatings });
+      void qc.invalidateQueries({ queryKey: ["families"] });
+      void qc.invalidateQueries({ queryKey: ["marketplace"] });
     }
   });
 }

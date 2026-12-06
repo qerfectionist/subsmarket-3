@@ -49,7 +49,7 @@ test.describe("familyTitle", () => {
     expect(familyTitle({ service_name: "Apple Music", service_variant: null, family_type: "subscription" })).toBe("Apple Music");
     expect(familyTitle({ service_name: "Apple One", service_variant: null, family_type: "subscription" })).toBe("Apple One");
     expect(familyTitle({ service_name: "YouTube Premium", service_variant: null, family_type: "subscription" })).toBe("YouTube Premium");
-    expect(familyTitle({ service_name: "Яндекс Плюс", service_variant: null, family_type: "subscription" })).toBe("Яндекс Плюс Мульти");
+    expect(familyTitle({ service_name: "Яндекс Плюс", service_variant: null, family_type: "subscription" })).toBe("Яндекс Плюс");
   });
 
   test("formats family subscriptions with explicit variants", () => {

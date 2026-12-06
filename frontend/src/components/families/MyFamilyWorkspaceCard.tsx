@@ -1,20 +1,23 @@
 import { useState, type MouseEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { deleteFamilyDevApi } from "../../api/dev";
-import { FamilyListingCard } from "../ListingCard";
+import { SquareFamilyCard } from "../market/SquareCatalogCard";
+import { DealRatingPrompt } from "../marketplace/DealRatingPrompt";
 import { SystemSymbol } from "../SystemSymbol";
 import { useToast } from "../ui";
-import { memberCardStatus } from "../../format";
+import { formatDate, memberCardStatus } from "../../format";
 import { triggerTelegramImpact } from "../../telegram";
 import { useDevProMode } from "../../utils/devProMode";
-import type { MyFamily } from "../../types";
+import type { MyFamily, PendingRatingPrompt } from "../../types";
 import "../../styles/dev-pro-mode.css";
 
 export function MyFamilyWorkspaceCard({
   item,
+  pendingRating,
   onOpenFamily
 }: {
   item: MyFamily;
+  pendingRating?: PendingRatingPrompt;
   onOpenFamily: (familyId: string) => void;
   [key: string]: unknown;
 }) {
@@ -39,22 +42,41 @@ export function MyFamilyWorkspaceCard({
     }
   };
 
+  const family = item.family;
+  const closeDateIso = (family.closes_at ?? family.next_payment_date ?? "").slice(0, 10);
+  const billingSubtitle =
+    family.status === "closing"
+      ? closeDateIso
+        ? `Закрывается ${formatDate(closeDateIso).slice(0, 5)}`
+        : "Закрывается"
+      : family.status === "closed"
+        ? "Закрыта"
+        : family.period === "yearly" && family.next_payment_date
+          ? `До ${formatDate(family.next_payment_date)}`
+          : family.payment_day != null
+            ? `Списание ${family.payment_day} числа`
+            : undefined;
+
   return (
     <div
       className={`my-family-preview${devProMode ? " is-dev-pro" : ""}`}
-      data-family-id={item.family.id}
+      data-family-id={family.id}
       data-testid="family-workspace"
       key={item.membership.id}
     >
-      <FamilyListingCard
-        family={item.family}
+      <SquareFamilyCard
+        family={family}
         isOwner={item.membership.role === "owner"}
         status={item.membership.role === "owner" ? null : memberCardStatus(item)}
+        subtitleOverride={billingSubtitle}
         onClick={() => {
           triggerTelegramImpact("light");
-          onOpenFamily(item.family.id);
+          onOpenFamily(family.id);
         }}
       />
+      {item.membership.role !== "owner" && pendingRating ? (
+        <DealRatingPrompt deal={pendingRating} variant="inline" />
+      ) : null}
       {devProMode ? (
         <button
           type="button"

@@ -1,0 +1,497 @@
+/* Family Edit Screen: pinned preview card, active swipe fade-blur, and block magnet snapping */
+
+.family-edit-form .create-terms {
+  padding-bottom: 24px;
+}
+
+.family-edit-pinned {
+  position: sticky;
+  top: 68px;
+  z-index: 4;
+  padding-bottom: 6px;
+  background: var(--app-bg);
+  /* Paint the side gutters and the 20px gap under the sticky header so scrolling blocks never peek through. */
+  box-shadow:
+    -16px 0 var(--app-bg),
+    16px 0 var(--app-bg),
+    0 -24px var(--app-bg),
+    -16px -24px var(--app-bg),
+    16px -24px var(--app-bg);
+}
+
+/* Soft resting gradient edge below the pinned preview card */
+.family-edit-pinned::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: -16px;
+  right: -16px;
+  height: 22px;
+  background: linear-gradient(
+    to bottom,
+    var(--app-bg, #08080a) 0%,
+    color-mix(in srgb, var(--app-bg, #08080a) 0%, transparent) 100%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+.family-edit-form[data-scrolled="true"] .family-edit-pinned::after {
+  opacity: 1;
+}
+
+/* Active swipe Fade Blur curtain under the pinned card */
+.family-edit-fade-blur {
+  position: absolute;
+  top: 100%;
+  left: -16px;
+  right: -16px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--app-bg, #08080a) 0%,
+    color-mix(in srgb, var(--app-bg, #08080a) 78%, transparent) 42%,
+    transparent 100%
+  );
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.72) 48%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.72) 48%, transparent 100%);
+  transition: opacity 520ms cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: opacity;
+}
+
+.family-edit-form[data-scrolling="true"] .family-edit-fade-blur {
+  opacity: 1;
+  transition: opacity 180ms ease-out;
+}
+
+/* On mobile keyboard focus, let the preview unpin so typing stays visible */
+[data-keyboard-open] .family-edit-pinned {
+  position: static;
+  box-shadow: none;
+}
+
+[data-keyboard-open] .family-edit-fade-blur,
+[data-keyboard-open] .family-edit-pinned::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .family-edit-fade-blur,
+  .family-edit-pinned::after {
+    transition: none;
+  }
+}
+
+/* Locked fixed-value capsule matching the soft iOS pill language */
+.create-locked-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-text) 6.5%, transparent);
+  color: color-mix(in srgb, var(--app-text) 62%, transparent);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.create-locked-pill .sm-system-symbol {
+  flex: none;
+  display: block;
+  color: inherit;
+  opacity: 0.78;
+}
+
+:root.tma-light .create-locked-pill {
+  background: color-mix(in srgb, var(--app-text) 5%, transparent);
+  color: color-mix(in srgb, var(--app-text) 58%, transparent);
+}
+
+/* Clean iOS destructive surface button for closing the family */
+.app-shell button.family-edit-close-btn,
+button.family-edit-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  min-height: 48px !important;
+  margin-top: 2px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--app-radius-md, 16px);
+  background: color-mix(in srgb, var(--app-danger, #ff453a) 12%, transparent) !important;
+  box-shadow: none;
+  color: var(--app-danger, #ff453a) !important;
+  font: inherit;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background-color 0.16s ease;
+}
+
+.app-shell button.family-edit-close-btn:active:not(:disabled),
+button.family-edit-close-btn:active:not(:disabled) {
+  transform: scale(0.985);
+  background: color-mix(in srgb, var(--app-danger, #ff453a) 20%, transparent) !important;
+}
+
+.family-edit-closing-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 2px;
+  padding: 0 16px;
+  border-radius: var(--app-radius-md, 16px);
+  background: color-mix(in srgb, var(--app-text) 6%, transparent);
+  color: var(--app-muted);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+}
+
+/* Blurred backdrop modal overlay for closing the family */
+.family-close-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  animation: family-close-overlay-in 200ms ease-out both;
+}
+
+:root.tma-light .family-close-modal-overlay {
+  background: rgba(15, 23, 42, 0.28);
+}
+
+.family-close-modal-card {
+  width: 100%;
+  max-width: 368px;
+  animation: family-close-card-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.family-close-modal-card .family-edit-card {
+  gap: 14px;
+  border-radius: 26px;
+  padding: 18px;
+  background: var(--app-surface);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root.tma-light .family-close-modal-card .family-edit-card {
+  box-shadow:
+    0 20px 48px rgba(15, 23, 42, 0.16),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+.family-close-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.family-close-lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.family-close-modal-card .family-close-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.family-close-modal-card .family-close-head strong {
+  font-family: var(--app-font-family);
+  font-size: var(--app-size-card);
+  line-height: var(--app-leading-card);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: 0;
+  color: var(--app-text);
+}
+
+.family-close-modal-card .family-close-head span.family-close-service {
+  font-family: var(--app-font-family);
+  font-size: var(--app-size-label);
+  line-height: 16px;
+  font-weight: var(--app-weight-regular);
+  color: var(--app-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:is(.app-shell, .market-shell) button.family-close-dismiss,
+button.family-close-dismiss {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 32px !important;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--app-secondary-bg, #2c2c2e);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 10%),
+    0 1px 3px rgb(0 0 0 / 24%);
+  color: var(--app-muted);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+
+:is(.app-shell, .market-shell) button.family-close-dismiss:active:not(:disabled),
+button.family-close-dismiss:active:not(:disabled) {
+  transform: scale(0.92);
+  color: var(--app-text);
+}
+
+.family-close-desc {
+  margin: -2px 0 0;
+  font-family: var(--app-font-family);
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  font-weight: var(--app-weight-regular);
+  color: var(--app-muted);
+}
+
+.family-close-date-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--app-surface-inset, #131315);
+}
+
+:root.tma-light .family-close-date-card {
+  background: color-mix(in srgb, var(--app-text) 4%, transparent);
+}
+
+@keyframes family-close-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes family-close-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.family-close-modal-card .family-settings-row-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.family-close-modal-card .family-settings-row-copy strong {
+  font-family: var(--app-font-family);
+  font-size: var(--app-size-caption);
+  line-height: 19px;
+  font-weight: var(--app-weight-medium);
+  color: var(--app-text);
+}
+
+.family-close-modal-card .family-settings-row-copy span {
+  font-family: var(--app-font-family);
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  font-weight: var(--app-weight-regular);
+  color: var(--app-muted);
+}
+
+/* Centered date capsule with invisible native date input overlay */
+.family-close-date-pill {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 108px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #2d2d31 0%, #232327 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 10%),
+    inset 0 -1px 0 rgb(0 0 0 / 28%),
+    0 2px 5px rgb(0 0 0 / 22%);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:root.tma-light .family-close-date-pill {
+  background: linear-gradient(180deg, #ffffff 0%, #f2f2f7 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.family-close-date-text {
+  font-family: var(--app-font-family);
+  font-size: var(--app-size-caption);
+  line-height: 1;
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: 0;
+  color: var(--app-text);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+:is(.app-shell, .market-shell) .family-close-modal-card input.family-settings-input--date:not([type="checkbox"]):not([type="radio"]) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+:root.tma-light :is(.app-shell, .market-shell) .family-close-modal-card input.family-settings-input--date:not([type="checkbox"]):not([type="radio"]) {
+  color-scheme: light;
+}
+
+.family-close-modal-card .family-owner-btn-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 2px;
+}
+
+/* Volumetric tactile buttons matching canonical SubsMarket action pills */
+:is(.app-shell, .market-shell) .family-close-modal-card button.family-owner-btn,
+:is(.app-shell, .market-shell) .family-close-modal-card button.family-owner-btn-destructive {
+  position: relative;
+  overflow: hidden;
+  height: 46px;
+  min-height: 46px !important;
+  padding: 0 16px;
+  border: 0 !important;
+  border-radius: var(--app-radius-pill, 9999px) !important;
+  font-family: var(--app-font-family);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: -0.01em;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 12%),
+    inset 0 -1px 0 rgb(0 0 0 / 32%),
+    0 3px 8px rgb(0 0 0 / 28%) !important;
+}
+
+:is(.app-shell, .market-shell) .family-close-modal-card button.family-owner-btn {
+  background: linear-gradient(180deg, #2b2b2f 0%, #1e1e22 100%) !important;
+  color: var(--app-text) !important;
+}
+
+:root.tma-light :is(.app-shell, .market-shell) .family-close-modal-card button.family-owner-btn {
+  background: linear-gradient(180deg, #f4f4f8 0%, #e6e6ec 100%) !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 2px 5px rgba(15, 23, 42, 0.08) !important;
+}
+
+:is(.app-shell, .market-shell) .family-close-modal-card button.family-owner-btn-destructive.is-timer-fill {
+  background: linear-gradient(180deg, rgba(255, 69, 58, 0.22) 0%, rgba(255, 69, 58, 0.14) 100%) !important;
+  color: #ff6259 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 120, 110, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.34),
+    0 3px 8px rgba(0, 0, 0, 0.28) !important;
+  transition: color 0.15s ease, transform 0.12s ease;
+}
+
+:is(.app-shell, .market-shell) .family-close-modal-card button.family-owner-btn-destructive.is-timer-fill[data-counting] {
+  color: #ffffff !important;
+}
+
+.family-close-btn-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, #ff554a 0%, #dc2f24 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: family-close-red-fill 3000ms linear forwards;
+}
+
+@keyframes family-close-red-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.family-close-btn-content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.family-close-modal-card button.family-owner-btn-destructive.is-timer-fill[data-counting] .family-close-btn-content {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+.family-close-btn-timer {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .family-close-modal-overlay,
+  .family-close-modal-card {
+    animation: none;
+  }
+}

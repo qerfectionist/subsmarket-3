@@ -4,47 +4,12 @@ import { SystemSymbol } from "../SystemSymbol";
 import { ProductScopeSwitch } from "../layout";
 import { ExpandablePublicFamilyCard } from "../families/ExpandablePublicFamilyCard";
 import { MyProductScopePager, type MyProductScope } from "../families/MyProductScopePager";
-import { useToast } from "../ui";
+import { CapacityDots, useToast } from "../ui";
 import { familyTitle, formatAccountTitle, formatError } from "../../format";
 import { useRateProfile } from "../../hooks/useApi";
 import { useFeedSnap } from "../../hooks/useFeedSnap";
 import { triggerTelegramImpact, triggerTelegramSelection } from "../../telegram";
 import type { PublicProfile } from "../../types";
-
-function SlotDots({ total, free }: { total: number; free: number }) {
-  const safeTotal = Math.max(0, total);
-  const safeFree = Math.min(safeTotal, Math.max(0, free));
-  const capacityLabel = `Свободно ${safeFree} из ${safeTotal} мест`;
-  return (
-    <span className="sm-capacity" role="img" aria-label={capacityLabel} title={capacityLabel}>
-      {safeTotal > 8 ? (
-        <small>{safeFree}/{safeTotal}</small>
-      ) : (
-        Array.from({ length: safeTotal }, (_, index) => {
-          const isFree = index >= safeTotal - safeFree;
-          return (
-            <svg
-              key={index}
-              width="8"
-              height="8"
-              viewBox="0 0 8 8"
-              className={`sm-capacity-dot ${isFree ? "is-free" : ""}`}
-              aria-hidden="true"
-            >
-              <circle
-                cx="4"
-                cy="4"
-                r="4"
-                fill={isFree ? "var(--app-success, #30d158)" : "var(--app-muted, #8e8e93)"}
-                opacity={isFree ? 1 : 0.35}
-              />
-            </svg>
-          );
-        })
-      )}
-    </span>
-  );
-}
 
 function InteractiveStar({
   filled,
@@ -98,33 +63,37 @@ function ProfileOfferCard({
   return (
     <button
       type="button"
-      className="sm-listing"
+      className="sm-sq-card"
       data-testid="profile-offer-row"
       onClick={() => {
         triggerTelegramImpact("light");
         onClick();
       }}
     >
-      <span className="sm-listing-main">
-        <ServiceLogo
-          serviceSlug={serviceSlug}
-          serviceName={serviceName}
-          familyType={familyType}
-          size={40}
-        />
-        <span className="sm-listing-copy">
-          <strong title={title}>{title}</strong>
-          <span>{subtitle}</span>
+      <div className="sm-sq-main">
+        <div className="sm-sq-top">
+          <ServiceLogo
+            serviceSlug={serviceSlug}
+            serviceName={serviceName}
+            familyType={familyType}
+            size={33.5}
+          />
+          <span className="sm-sq-price">
+            <strong>{price.toLocaleString("ru-KZ")} ₸</strong>
+            <span>{unit}</span>
+          </span>
+        </div>
+        <div className="sm-sq-copy">
+          <span className="sm-sq-title" title={title}>{title}</span>
+          <span className="sm-sq-sub">{subtitle}</span>
+        </div>
+      </div>
+      <div className="sm-sq-foot">
+        <span className="sm-sq-owner">
+          <span className="sm-sq-owner-name" style={{ marginLeft: 0 }}>{footerLeft}</span>
         </span>
-        <span className="sm-listing-price">
-          <strong>{price.toLocaleString("ru-KZ")} ₸</strong>
-          <span>{unit}</span>
-        </span>
-      </span>
-      <span className="sm-listing-footer">
-        <span className="sm-profile-listing-kind">{footerLeft}</span>
-        {footerRight ? <span className="sm-listing-detail">{footerRight}</span> : null}
-      </span>
+        {footerRight ? <span className="sm-sq-foot-right">{footerRight}</span> : null}
+      </div>
     </button>
   );
 }
@@ -250,7 +219,7 @@ function ProfileCategoryFeedPane({
             <span>{emptyText}</span>
           </div>
         ) : (
-          <div className="sm-market-family-list">{children}</div>
+          <div className="sm-market-family-list sm-catalog-square-grid">{children}</div>
         )}
       </div>
     </div>
@@ -529,12 +498,13 @@ export function ProfileOffersList({
                           profileOffer={offer}
                           owner={{ avatar_name: profile.public_name }}
                           expanded={isExpanded}
+                          variant="square"
                           footerLeft={
                             <span className="sm-profile-listing-kind">
                               Свободно {offer.free_slots} {placesWord}
                             </span>
                           }
-                          footerRight={<SlotDots total={offer.max_members} free={offer.free_slots} />}
+                          footerRight={<CapacityDots total={offer.max_members} free={offer.free_slots} />}
                           testId="profile-offer-row"
                           onToggle={() => {
                             const nextId = isExpanded ? null : offer.id;
@@ -558,7 +528,7 @@ export function ProfileOffersList({
                         serviceName={offer.service_name}
                         familyType={offer.family_type === "tariff" ? "tariff" : "subscription"}
                         footerLeft={`Свободно ${offer.free_slots} ${placesWord}`}
-                        footerRight={<SlotDots total={offer.max_members} free={offer.free_slots} />}
+                        footerRight={<CapacityDots total={offer.max_members} free={offer.free_slots} />}
                         onClick={() => onOpenFamily(offer.id)}
                       />
                     );

@@ -331,7 +331,8 @@
   line-height: var(--app-leading-label);
   color: color-mix(in srgb, var(--app-text) 82%, transparent);
   white-space: pre-wrap;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 /* Smooth Asymmetric Operator Rules Fold (zero space when collapsed) */
@@ -703,14 +704,18 @@
   gap: 6px;
 }
 
-.sm-family-expandable-card .my-expandable-facts .sm-profile-author-trigger {
+.sm-family-expandable-card .sm-profile-author-trigger {
+  position: relative;
+  z-index: 3;
   pointer-events: auto;
 }
 
-.sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill,
-.sm-market-screen .sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill,
-.sm-profile-screen .sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill {
+.sm-family-expandable-card button.sm-profile-author-trigger--pill,
+.sm-market-screen .sm-family-expandable-card button.sm-profile-author-trigger--pill,
+.sm-profile-screen .sm-family-expandable-card button.sm-profile-author-trigger--pill {
   position: relative;
+  z-index: 3;
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -728,19 +733,26 @@
   transition: background-color 160ms ease, transform 120ms ease;
 }
 
-.sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill::after {
+.sm-family-expandable-card button.sm-profile-author-trigger--pill::after {
   content: "";
   position: absolute;
   inset: -6px -4px;
 }
 
+.sm-profile-author-chevron {
+  color: var(--app-muted);
+  font-size: var(--app-size-caption);
+  line-height: 1;
+  margin-left: -1px;
+}
+
 @media (hover: hover) {
-  .sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill:hover {
+  .sm-family-expandable-card button.sm-profile-author-trigger--pill:hover {
     background-color: rgba(255, 255, 255, 0.13) !important;
   }
 }
 
-.sm-family-expandable-card .my-expandable-facts button.sm-profile-author-trigger--pill:active {
+.sm-family-expandable-card button.sm-profile-author-trigger--pill:active {
   transform: scale(0.96);
   background-color: rgba(255, 255, 255, 0.16) !important;
 }

@@ -1,7 +1,9 @@
-import { useState, useEffect, useId } from "react";
+import { useState, useEffect, useId, useRef } from "react";
+import { AnchoredTooltip } from "../AnchoredTooltip";
 import { ServiceLogo } from "../branding";
 import { SystemSymbol } from "../SystemSymbol";
 import { UserAvatar } from "../UserAvatar";
+import { CapacityDots } from "../ui";
 import { familyTitle, formatDate } from "../../format";
 import { triggerTelegramImpact } from "../../telegram";
 import type { Family, FamilyInvite } from "../../types";
@@ -31,22 +33,26 @@ export function FamilySubscriptionCard({
 }: FamilySubscriptionCardProps) {
   const capacity = Math.max(0, family.max_members);
   const free = Math.min(capacity, Math.max(0, family.free_slots));
-  const capacityLabel = `Свободно ${free} из ${capacity} мест`;
 
   const unit = family.period === "yearly" ? "в год" : "в месяц";
   const kind = family.family_type === "tariff" ? "Семейный тариф" : "Семейная подписка";
+  const isClosingOrClosed = family.status === "closing" || family.status === "closed";
+  const closesDateIso = (family.closes_at ?? family.next_payment_date ?? "").slice(0, 10);
+  const closesDateFormatted = closesDateIso ? formatDate(closesDateIso) : "";
 
   // Оптимистичное локальное состояние для мгновенного (0ms) сдвига плашки
   const [optimisticVisible, setOptimisticVisible] = useState<boolean | null>(null);
-  const [rulesOpen, setRulesOpen] = useState(false);
+  const [rulesAnchorRect, setRulesAnchorRect] = useState<DOMRect | null>(null);
+  const rulesTriggerRef = useRef<HTMLButtonElement | null>(null);
   const rulesPanelId = useId();
+  const rulesOpen = rulesAnchorRect !== null;
 
   useEffect(() => {
     setOptimisticVisible(null);
   }, [family.is_search_visible]);
 
   useEffect(() => {
-    setRulesOpen(false);
+    setRulesAnchorRect(null);
   }, [family.id]);
 
   const currentVisible = optimisticVisible !== null ? optimisticVisible : family.is_search_visible;
@@ -73,6 +79,7 @@ export function FamilySubscriptionCard({
             <h2 title={familyTitle(family)}>{familyTitle(family)}</h2>
             {rules.length > 0 ? (
               <button
+                ref={rulesTriggerRef}
                 type="button"
                 className={`family-card-rules-trigger${rulesOpen ? " is-active" : ""}`}
                 data-testid="family-rules-toggle"
@@ -80,9 +87,10 @@ export function FamilySubscriptionCard({
                 aria-expanded={rulesOpen}
                 aria-controls={rulesPanelId}
                 title="Правила сервиса"
-                onClick={() => {
+                onClick={(e) => {
                   triggerTelegramImpact("light");
-                  setRulesOpen((prev) => !prev);
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setRulesAnchorRect((prev) => (prev ? null : rect));
                 }}
               >
                 <SystemSymbol name="exclamationmark.circle" size={16} />
@@ -91,12 +99,12 @@ export function FamilySubscriptionCard({
           </div>
           <div className="family-sub-hero-subtitle-row">
             <span className="family-sub-hero-subtitle">{kind}</span>
-            {family.payment_verified ? (
+            {!isClosingOrClosed && family.payment_verified ? (
               <span className="family-badge family-badge--verified" title="Чек оплаты проверен администратором">
                 ✓ Оплата подтверждена
               </span>
             ) : null}
-            {family.status === "pending_review" ? (
+            {!isClosingOrClosed && family.status === "pending_review" ? (
               <span className="family-badge family-badge--pending" title="Чек на проверке у администратора">
                 На проверке
               </span>
@@ -110,79 +118,44 @@ export function FamilySubscriptionCard({
       </div>
 
       {rules.length > 0 ? (
-        <div
+        <AnchoredTooltip
+          anchorRect={rulesAnchorRect}
+          anchorContainerRef={rulesTriggerRef}
           id={rulesPanelId}
-          className={`family-card-rules-disclosure${rulesOpen ? " is-open" : ""}`}
-          aria-hidden={!rulesOpen}
-          inert={!rulesOpen}
+          testId="join-request-rules"
+          maxWidth={268}
+          onClose={() => setRulesAnchorRect(null)}
         >
-          <div className="family-card-rules-disclosure-inner">
-            <div className="family-card-rules-box" data-testid="join-request-rules">
-              <div className="family-card-rules-head">
-                <strong>Правила сервиса</strong>
-                <button
-                  type="button"
-                  className="family-card-rules-close"
-                  aria-label="Закрыть правила сервиса"
-                  onClick={() => {
-                    triggerTelegramImpact("light");
-                    setRulesOpen(false);
-                  }}
-                >
-                  <SystemSymbol name="xmark" size={13} />
-                </button>
-              </div>
-              <ul className="family-card-rules-list">
-                {rules.map((rule) => (
-                  <li key={rule}>{rule}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
+          <strong className="sm-badge-tooltip-title">Правила сервиса</strong>
+          <ul className="sm-badge-tooltip-list">
+            {rules.map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
+          </ul>
+        </AnchoredTooltip>
       ) : null}
 
       <div className="family-sub-divider" />
 
-      {/* 2. Inset Grouped Facts List (strictly 3 facts, no redundant invite code) */}
+      {/* 2. Inset Grouped Facts List */}
       <div className="family-sub-facts">
-        {/* Row 1: Свободные места */}
+        {/* Row 1: Свободные места (или Набор закрыт при закрытии) */}
         <div className="family-sub-fact-row">
           <span className="family-fact-label">Свободные места</span>
           <div className="family-fact-value">
-            <span className="sm-capacity" role="img" aria-label={capacityLabel} title={capacityLabel}>
-              {capacity > 8 ? (
-                <small>{free}/{capacity}</small>
-              ) : (
-                Array.from({ length: capacity }, (_, index) => {
-                  const isFree = index >= capacity - free;
-                  return (
-                    <svg
-                      key={index}
-                      width="8"
-                      height="8"
-                      viewBox="0 0 8 8"
-                      className={`sm-capacity-dot ${isFree ? "is-free" : ""}`}
-                      aria-hidden="true"
-                    >
-                      <circle
-                        cx="4"
-                        cy="4"
-                        r="4"
-                        fill={isFree ? "var(--app-success, #30d158)" : "var(--app-muted, #8e8e93)"}
-                        opacity={isFree ? 1 : 0.35}
-                      />
-                    </svg>
-                  );
-                })
-              )}
-            </span>
-            <span className="family-fact-capacity-text">{free} из {capacity}</span>
+            {isClosingOrClosed ? (
+              <span className="family-fact-locked-text">Набор закрыт</span>
+            ) : (
+              <>
+                <CapacityDots total={capacity} free={free} />
+                <span className="family-fact-capacity-text">{free} из {capacity}</span>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Row 2: Оплата тарифа / Оплачено до */}
-        {family.period === "yearly" ? (
+        {/* Row 2: Оплата тарифа / Оплачено до (скрывается при закрытии) */}
+        {isClosingOrClosed ? null : family.period === "yearly" ? (
           <div className="family-sub-fact-row">
             <span className="family-fact-label">Оплачено до</span>
             <span className="family-fact-value">
@@ -198,15 +171,20 @@ export function FamilySubscriptionCard({
           </div>
         )}
 
-        {/* Row 3: Следующее списание (только для ежемесячных) */}
-        {family.period !== "yearly" && family.next_payment_date && (
+        {/* Row 3: Следующее списание / Доступ работает до */}
+        {isClosingOrClosed && closesDateFormatted ? (
+          <div className="family-sub-fact-row">
+            <span className="family-fact-label">Доступ работает до</span>
+            <span className="family-fact-value">{closesDateFormatted}</span>
+          </div>
+        ) : family.period !== "yearly" && family.next_payment_date ? (
           <div className="family-sub-fact-row">
             <span className="family-fact-label">Следующее списание</span>
             <span className="family-fact-value">
               {formatDate(family.next_payment_date)}
             </span>
           </div>
-        )}
+        ) : null}
 
         {/* Row 3: Общая стоимость тарифа (единообразный формат без слэша) */}
         <div className="family-sub-fact-row">
@@ -216,41 +194,48 @@ export function FamilySubscriptionCard({
           </span>
         </div>
 
-        {/* Row 4: Видимость в Маркете (для владельца) — SpaceX Telemetry Segmented с понятными индикаторами состояний */}
+        {/* Row 4: Видимость в Маркете (для владельца) */}
         {isOwner && (
           <div className="family-sub-fact-row">
             <span className="family-fact-label">Видимость в Маркете</span>
             <div className="family-fact-value">
-              <div
-                className={`family-visibility-segmented ${currentVisible ? "is-visible" : "is-hidden"}`}
-                role="button"
-                tabIndex={0}
-                data-testid="toggle-family-visibility-button"
-                aria-pressed={currentVisible}
-                title={currentVisible ? "Скрыть из поиска" : "Показать в поиске"}
-                onClick={handleToggleVisibility}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleToggleVisibility();
-                  }
-                }}
-              >
-                <span className="family-seg-glider" aria-hidden="true" />
-                <span className={`family-seg-item ${!currentVisible ? "is-active" : ""}`}>
-                  <svg className="family-seg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
-                    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
-                    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
-                    <line x1="2" y1="2" x2="22" y2="22" />
-                  </svg>
+              {isClosingOrClosed ? (
+                <span className="family-fact-locked-text">
+                  <SystemSymbol name="lock" size={13} />
                   <span>Скрыта</span>
                 </span>
-                <span className={`family-seg-item ${currentVisible ? "is-active" : ""}`}>
-                  <span className="family-seg-live-dot" aria-hidden="true" />
-                  <span>В поиске</span>
-                </span>
-              </div>
+              ) : (
+                <div
+                  className={`family-visibility-segmented ${currentVisible ? "is-visible" : "is-hidden"}`}
+                  role="button"
+                  tabIndex={0}
+                  data-testid="toggle-family-visibility-button"
+                  aria-pressed={currentVisible}
+                  title={currentVisible ? "Скрыть из поиска" : "Показать в поиске"}
+                  onClick={handleToggleVisibility}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleToggleVisibility();
+                    }
+                  }}
+                >
+                  <span className="family-seg-glider" aria-hidden="true" />
+                  <span className={`family-seg-item ${!currentVisible ? "is-active" : ""}`}>
+                    <svg className="family-seg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                      <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                      <line x1="2" y1="2" x2="22" y2="22" />
+                    </svg>
+                    <span>Скрыта</span>
+                  </span>
+                  <span className={`family-seg-item ${currentVisible ? "is-active" : ""}`}>
+                    <span className="family-seg-live-dot" aria-hidden="true" />
+                    <span>В поиске</span>
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         )}

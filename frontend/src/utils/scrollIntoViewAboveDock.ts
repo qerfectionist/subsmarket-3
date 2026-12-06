@@ -1,6 +1,39 @@
 export const SCROLL_CONTAINER_SELECTOR =
   ".my-feed-scroll, .my-history-disclosure-content, .actions-tab-content, .actions-archive-content, .sm-market-home-feed-scroll, .sm-market-catalog-feed-scroll, .sm-market-catalog-swipe-pane, .subs-screen-scroll, .wizard-scroll, .create-service-sections, .app-shell";
 
+export const FADE_WRAP_SELECTOR =
+  ".actions-scope-swipe-pane, .my-feed-wrap, .my-calendar-disclosure, .sm-market-home-feed-wrap, .sm-market-catalog-swipe-viewport, .sm-profile-feed-wrap";
+
+/**
+ * Temporarily suppresses the top scroll-fade overlay on programmatic scroll or
+ * card collapse clamping so closing/opening a card never flashes a dark gradient.
+ */
+export function suppressScrollFade(container: HTMLElement | null, durationMs = 450) {
+  if (!container) return;
+  const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+  const existing = Number(container.dataset.suppressFadeUntil || 0);
+  const nextUntil = Math.max(existing, now + durationMs);
+  container.dataset.suppressFadeUntil = String(nextUntil);
+  container.removeAttribute("data-scrolling");
+  const fadeWrap = container.closest<HTMLElement>(FADE_WRAP_SELECTOR);
+  fadeWrap?.removeAttribute("data-scrolling");
+}
+
+export function isScrollFadeSuppressed(container: HTMLElement): boolean {
+  if (
+    container.dataset.closingScroll === "true" ||
+    container.dataset.autoScrolling === "true"
+  ) {
+    return true;
+  }
+  const until = Number(container.dataset.suppressFadeUntil || 0);
+  if (!until) return false;
+  const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+  if (now < until) return true;
+  delete container.dataset.suppressFadeUntil;
+  return false;
+}
+
 interface ActiveScrollState {
   rafId: number;
   goal: number;
@@ -41,6 +74,7 @@ export function smoothScrollContainerTo(
 
   if (reducedMotion || Math.abs(goal - container.scrollTop) < 2) {
     existing?.cleanup();
+    suppressScrollFade(container, 260);
     const maxTop = Math.max(0, container.scrollHeight - container.clientHeight);
     container.scrollTop = Math.min(maxTop, goal);
     options.onFinish?.();
@@ -65,9 +99,13 @@ export function smoothScrollContainerTo(
       activeScrolls.delete(container);
     }
     if (!interrupted) {
+      suppressScrollFade(container, 260);
       options.onFinish?.();
-    } else if (options.preservePaddingOnShrink) {
-      delete container.dataset.closingScroll;
+    } else {
+      delete container.dataset.suppressFadeUntil;
+      if (options.preservePaddingOnShrink) {
+        delete container.dataset.closingScroll;
+      }
     }
   };
 
@@ -83,6 +121,7 @@ export function smoothScrollContainerTo(
   }
 
   container.dataset.autoScrolling = "true";
+  suppressScrollFade(container, durationMs + 260);
   container.addEventListener("wheel", onUserInput, { passive: true, once: true });
   container.addEventListener("touchstart", onUserInput, { passive: true, once: true });
   container.addEventListener("pointerdown", onUserInput, { passive: true, once: true });

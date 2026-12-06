@@ -22,19 +22,39 @@ export type FilterMenuOption = {
   disabled?: boolean;
 };
 
+export type MarketBannerTextPart = string | { bold: string };
+
+export type MarketBannerActionTarget = {
+  tab?: "inbox" | "outbox";
+  requestId?: string;
+  familyId?: string;
+  serviceName?: string;
+  tone: "danger" | "warning" | "info" | "success" | "raspberry";
+  nonce: number;
+};
+
 export type MarketBanner = {
   id: string;
   priority: 0 | 1 | 2 | 3;
   title: string;
+  headline?: string;
   detail: string;
   detailNote: string;
+  bodyParts?: MarketBannerTextPart[];
   meta?: string;
+  timeLabel?: string;
+  priceLabel?: string | null;
+  expiresAt?: string | null;
+  personName?: string | null;
+  personPhotoUrl?: string | null;
   serviceName?: string;
   serviceSlug?: string | null;
   icon: "alert" | "clock" | "shield" | "payment" | "request" | "message" | "send";
   tone: "danger" | "warning" | "info" | "success" | "raspberry";
   pulse?: "notification" | "error" | "new-request" | "accepted";
   targetTab?: "inbox" | "outbox";
+  targetRequestId?: string;
+  targetFamilyId?: string;
 };
 
 export type ScreenPulse = {

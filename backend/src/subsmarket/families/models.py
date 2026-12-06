@@ -139,6 +139,39 @@ class FamilyChat(Base):
     family: Mapped[Family] = relationship(back_populates="chat")
 
 
+class PendingFamilyChat(Base):
+    """Pre-connected Telegram group created on Step 3 before the family exists."""
+
+    __tablename__ = "pending_family_chats"
+    __table_args__ = (
+        CheckConstraint(
+            "status in ('pending', 'connected', 'claimed')",
+            name="pending_family_chat_status_ck",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    owner_user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    connect_token: Mapped[str] = mapped_column(Text, unique=True)
+    status: Mapped[str] = mapped_column(Text, default="pending")
+    telegram_chat_id: Mapped[int | None] = mapped_column(
+        BigInteger, nullable=True, unique=True
+    )
+    encrypted_invite_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    connected_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
+
+
 class FamilyInvite(Base):
     __tablename__ = "family_invites"
     __table_args__ = (

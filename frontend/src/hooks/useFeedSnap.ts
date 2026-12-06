@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
+import { isScrollFadeSuppressed } from "../utils/scrollIntoViewAboveDock";
 
 interface UseFeedSnapOptions {
   enabled?: boolean;
@@ -25,7 +26,7 @@ export function useFeedSnap({
   itemCount = 0,
   tailCardTarget = "third",
   enableScrollSnap = true,
-  cardSelector = ".sm-listing"
+  cardSelector = ".sm-listing, .sm-sq-card"
 }: UseFeedSnapOptions = {}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isDraggingRef = useRef(false);
@@ -62,7 +63,7 @@ export function useFeedSnap({
       ".actions-scope-swipe-pane, .my-product-scope-swipe-pane, .my-feed-wrap, .sm-market-home-feed-wrap, .sm-market-catalog-swipe-viewport, .sm-market-catalog-stack, .gb-stack, .my-calendar-disclosure"
     );
 
-    if (isScrolled) {
+    if (isScrolled && !isScrollFadeSuppressed(container)) {
       container.setAttribute("data-scrolling", "true");
       pane?.setAttribute("data-scrolling", "true");
       if (scrollingTimeoutRef.current) {

@@ -72,6 +72,131 @@
 .actions-feed-group {
   display: contents;
 }
+
+/* ── Editorial two-tone full-height empty state (My & Actions tabs) ── */
+.editorial-empty-state {
+  flex: 1 1 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 4px calc(var(--app-nav-clearance, 76px) + 10px);
+  box-sizing: border-box;
+}
+
+.editorial-empty-center {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 8px 0 20px;
+}
+
+:is(.app-shell, .market-shell) p.editorial-empty-copy,
+.editorial-empty-copy {
+  margin: 0;
+  width: 100%;
+  max-width: 236px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  font-family: var(--app-font-family);
+  font-size: var(--app-size-screen);
+  line-height: 1.15;
+  font-weight: var(--app-weight-bold);
+  letter-spacing: -0.024em;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.editorial-empty-lead {
+  color: var(--app-text);
+}
+
+.editorial-empty-body {
+  color: color-mix(in srgb, var(--app-text) 40%, transparent);
+}
+
+.editorial-empty-action {
+  width: 100%;
+  margin-top: 22px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.editorial-empty-cue-bar {
+  display: flex;
+  width: 100%;
+  flex-shrink: 0;
+  padding-top: 8px;
+}
+
+.editorial-empty-cue-bar[data-align="create"] {
+  justify-content: flex-end;
+  padding-right: 0;
+  margin-right: -10px;
+}
+
+.editorial-empty-cue-bar[data-align="market"] {
+  justify-content: flex-start;
+}
+
+.editorial-empty-cue-bar[data-align="center"] {
+  justify-content: center;
+}
+
+:is(.app-shell, .market-shell) button.editorial-empty-cue-btn,
+button.editorial-empty-cue-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 25%;
+  min-height: 44px;
+  padding: 6px 8px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--app-text);
+  font-family: var(--app-font-family);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+:is(.app-shell, .market-shell) button.editorial-empty-cue-btn:active,
+button.editorial-empty-cue-btn:active {
+  transform: scale(0.95);
+  opacity: 0.72;
+}
+
+.editorial-empty-cue-arrow {
+  color: color-mix(in srgb, var(--app-text) 56%, transparent);
+  animation: editorial-cue-bob 2.2s ease-in-out infinite;
+}
+
+@keyframes editorial-cue-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-empty-cue-arrow {
+    animation: none;
+  }
+}
 .my-scope-pane-content {
   display: flex;
   flex-direction: column;
@@ -102,7 +227,7 @@
   margin-right: auto;
 }
 .my-family-section-title {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
   min-width: 0;
   margin: 0;
   color: var(--app-text);
@@ -110,7 +235,9 @@
   font-weight: var(--app-weight-semibold);
   line-height: var(--app-leading-section);
   letter-spacing: -.01em;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 .my-family-section-count {
   flex: 0 0 auto;
@@ -123,14 +250,14 @@
   white-space: nowrap;
 }
 .my-family-role-trigger {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   min-width: 0;
 }
 .my-family-role-trigger > svg { flex: 0 0 14px; }
 .my-family-role-trigger > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 .my-calendar-disclosure {
   display: grid;
@@ -327,12 +454,12 @@
 .my-payment-calendar-selection-item strong,
 .my-payment-calendar-selection-item > span {
   min-width: 0;
-  overflow: hidden;
   color: var(--app-text);
   font-size: var(--app-size-label);
   line-height: var(--app-leading-label);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 .my-payment-calendar-selection-item strong { font-weight: var(--app-weight-medium); }
 .my-payment-calendar-selection-item > span { color: var(--app-muted); }

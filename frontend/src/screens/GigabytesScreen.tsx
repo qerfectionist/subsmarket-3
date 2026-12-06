@@ -14,7 +14,9 @@ import {
   useMarketplaceOperators,
   useMarketplacePriceInsight,
   useMyMarketplaceListings,
+  usePauseMarketplaceListing,
   useRenewMarketplaceListing,
+  useResumeMarketplaceListing,
   useUpdateMarketplaceListing
 } from "../hooks/useApi";
 import { showTelegramConfirm, triggerTelegramImpact } from "../telegram";
@@ -53,7 +55,6 @@ function screenTitle(mode: ScreenMode, isOwner?: boolean) {
 export function GigabytesScreen({
   onBack,
   onClosingChange,
-  onOpenOwnListing,
   onOpenProfile,
   embedded,
   initialMode = "catalog",
@@ -64,8 +65,6 @@ export function GigabytesScreen({
 }: {
   onBack: () => void;
   onClosingChange?: (closing: boolean) => void;
-  /** Redirect clicks on owner's own listing directly to «Мои». */
-  onOpenOwnListing?: (listingId: string) => void;
   /** Open public profile of the seller when buyer taps owner chip. */
   onOpenProfile?: (publicName: string) => void;
   /**
@@ -140,6 +139,8 @@ export function GigabytesScreen({
   );
   const createListingMutation = useCreateMarketplaceListing();
   const updateListingMutation = useUpdateMarketplaceListing();
+  const pauseListingMutation = usePauseMarketplaceListing();
+  const resumeListingMutation = useResumeMarketplaceListing();
   const renewListingMutation = useRenewMarketplaceListing();
   const archiveListingMutation = useArchiveMarketplaceListing();
   const createRequestMutation = useCreateMarketplaceRequest();
@@ -206,15 +207,6 @@ export function GigabytesScreen({
         setError(null);
         return;
       }
-    }
-    const isOwn =
-      catalogListings.find((item) => item.id === id)?.is_owner ??
-      myListings.find((item) => item.id === id)?.is_owner;
-    if (isOwn && onOpenOwnListing) {
-      onOpenOwnListing(id);
-      return;
-    }
-    if (mode === "catalog") {
       setExpandedId((prev) => (prev === id ? null : id));
       setError(null);
       return;
@@ -288,6 +280,12 @@ export function GigabytesScreen({
           } else if (initialEditListing) {
             toast.success({ title: "Объявление обновлено" });
             onBack();
+          } else if (originMode === "catalog") {
+            toast.success({ title: "Объявление обновлено" });
+            setEditingId(null);
+            setEditingInitialMaxGb(null);
+            setExpandedId(updated.id);
+            setMode("catalog");
           } else {
             setSelectedId(updated.id);
             setEditingId(null);
@@ -349,6 +347,12 @@ export function GigabytesScreen({
     }
     if (mode === "create" && initialEditListing) {
       onBack();
+      return;
+    }
+    if (mode === "create" && editingId && originMode === "catalog") {
+      setEditingId(null);
+      setEditingInitialMaxGb(null);
+      setMode("catalog");
       return;
     }
     if (mode === "create" && editingId && selectedId) {
@@ -419,6 +423,22 @@ export function GigabytesScreen({
             expandedId={expandedId}
             busy={busy}
             onBuy={handleBuy}
+            onEdit={startEdit}
+            onPause={async (id) => {
+              await run(
+                "pause-listing",
+                () => pauseListingMutation.mutateAsync(id),
+                "Объявление скрыто"
+              );
+              setExpandedId(null);
+            }}
+            onResume={(id) =>
+              run(
+                "resume-listing",
+                () => resumeListingMutation.mutateAsync(id),
+                "Объявление снова в каталоге"
+              )
+            }
             onOpenProfile={onOpenProfile}
             onLoadMore={() => listingsQuery.fetchNextPage()}
             onCreate={startCreate}
@@ -488,11 +508,7 @@ export function GigabytesScreen({
     return (
       <>
         <div className="created-blurred-underlay" aria-hidden="true" inert>
-          <CreateShell
-            className={embedded ? undefined : "gb-screen sm-market-screen subs-screen-scroll"}
-            title={CREATE_TITLES.gigabytes}
-            onBack={goBack}
-          >
+          <CreateShell title={CREATE_TITLES.gigabytes} onBack={goBack}>
             {body}
           </CreateShell>
         </div>
@@ -514,7 +530,6 @@ export function GigabytesScreen({
   if (embedded || mode === "create") {
     return (
       <CreateShell
-        className={embedded ? undefined : "gb-screen sm-market-screen subs-screen-scroll"}
         title={editingId ? "Редактировать" : CREATE_TITLES.gigabytes}
         onBack={goBack}
         testId="gigabytes-screen"

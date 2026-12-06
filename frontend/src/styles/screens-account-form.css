@@ -56,6 +56,11 @@
 
 :root.tma-light .account-slider { background: var(--app-secondary-bg, #e5e5ea); border-color: rgba(0, 0, 0, 0.06); }
 
+.account-slider[data-locked] {
+  opacity: 0.72;
+  pointer-events: none;
+}
+
 .account-slider::-webkit-scrollbar { display: none; }
 
 .account-slider-thumb {

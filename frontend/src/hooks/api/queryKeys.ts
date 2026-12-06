@@ -1,6 +1,7 @@
 export const queryKeys = {
   me: ["me"] as const,
   myProfile: ["profile", "me"] as const,
+  pendingRatings: ["profile", "pending-ratings"] as const,
   publicProfile: (publicName: string) => ["profile", "public", publicName] as const,
   services: (familyType?: string) => ["services", familyType ?? "all"] as const,
   families: (familyType?: string) => ["families", familyType ?? "all"] as const,

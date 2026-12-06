@@ -9,9 +9,10 @@ type QueryState = {
 };
 
 export function AsyncContent({
-  query, children, label = "Загружаем..."
-}: { query: QueryState; children: ReactNode; label?: string }) {
+  query, children, label = "Загружаем...", fallback
+}: { query: QueryState; children: ReactNode; label?: string; fallback?: ReactNode }) {
   if (query.isLoading) {
+    if (fallback) return <>{fallback}</>;
     return (
       <div className="ui-feedback" role="status">
         <Spinner size="sm" />

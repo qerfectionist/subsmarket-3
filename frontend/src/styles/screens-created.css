@@ -314,7 +314,8 @@
   font-weight: var(--app-weight-medium);
   text-align: right;
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 .created-receipt-service {

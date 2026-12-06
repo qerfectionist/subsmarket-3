@@ -1,6 +1,7 @@
 import type { Offer } from "./index";
 import type { FamilyType } from "../../types";
 import { AccountListingCard, FamilyListingCard, GigabytesListingCard } from "../ListingCard";
+import { SubscriptionCardSkeleton } from "../skeleton";
 import { SystemSymbol } from "../SystemSymbol";
 
 export type MarketPopularFeedProps = {
@@ -50,13 +51,9 @@ export function MarketPopularFeed({
 
   if (isLoading && displayed.length === 0) {
     return (
-      <div className="sm-market-family-list" aria-label="Загружаем предложения" role="status">
+      <div className="sm-market-family-list sm-screen-skeleton" aria-label="Загружаем предложения" role="status">
         {[0, 1, 2].map(n => (
-          <div key={n} className="sm-listing-skeleton" aria-hidden>
-            <span />
-            <div />
-            <span />
-          </div>
+          <SubscriptionCardSkeleton key={n} />
         ))}
       </div>
     );
@@ -97,9 +94,7 @@ export function MarketPopularFeed({
                 family={f}
                 status={status}
                 onClick={() => {
-                  if (isJoined) {
-                    onOpenFamily(f.id);
-                  } else if (onOpenFamilyInCatalog) {
+                  if (onOpenFamilyInCatalog) {
                     onOpenFamilyInCatalog(f.id, f.family_type);
                   } else {
                     onOpenFamily(f.id);

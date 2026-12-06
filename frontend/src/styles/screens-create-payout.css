@@ -5,7 +5,7 @@
  */
 .create-payout {
   display: grid;
-  gap: 20px;
+  gap: 24px;
   padding-top: 4px;
 }
 
@@ -385,8 +385,8 @@
 .create-payout-tail {
   display: grid;
   align-content: start;
-  gap: 20px;
-  padding-bottom: 12px;
+  gap: 24px;
+  padding-bottom: 20px;
 }
 
 .create-payout [data-scroll],

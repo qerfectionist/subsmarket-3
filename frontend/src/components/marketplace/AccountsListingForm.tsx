@@ -146,7 +146,7 @@ export function AccountsListingForm({
         />
       ) : (
         <div className="create-step-body create-terms" data-create-step="terms">
-          {!editing && previewListing ? (
+          {previewListing ? (
             <section className="create-terms-preview" aria-label="Так увидят в Маркете">
               <span className="create-terms-caption">Так увидят в Маркете</span>
               <div className="create-terms-preview-card" data-testid="account-preview" aria-hidden="true">
@@ -158,21 +158,6 @@ export function AccountsListingForm({
                   titleTestId="account-preview-title"
                 />
               </div>
-            </section>
-          ) : null}
-
-          {editing && activeService && plan ? (
-            <section className="create-terms-group" aria-label="Параметры объявления">
-              <TermsRow
-                label={plan.full_name}
-                hint={`${periodTitle(form.period_months)} · ${form.delivery === "ready_account" ? "Готовый аккаунт" : "На свой аккаунт"}`}
-              >
-                <ServiceLogo
-                  serviceSlug={activeService.slug}
-                  serviceName={activeService.name}
-                  size={28}
-                />
-              </TermsRow>
             </section>
           ) : null}
 
@@ -205,20 +190,17 @@ export function AccountsListingForm({
                 Цена должна быть больше нуля
               </small>
             ) : (
-              <small className="create-amount-note">
-                {editing
-                  ? "Тариф, срок и формат зафиксированы после публикации"
-                  : "Разовая оплата за весь срок"}
-              </small>
+              <small className="create-amount-note">Разовая оплата за весь срок</small>
             )}
           </label>
 
-          {!editing && deliveryOptions.length > 1 ? (
+          {deliveryOptions.length > 1 ? (
             <section className="create-payout-block" aria-label="Что получит покупатель">
               <span className="create-terms-caption">Что получит покупатель</span>
               <SlidingSegment
                 ariaLabel="Что получит покупатель"
                 value={form.delivery}
+                locked={editing}
                 options={deliveryOptions.map((option) => ({
                   value: option.value,
                   label: option.label,
@@ -226,21 +208,27 @@ export function AccountsListingForm({
                 }))}
                 onSelect={(delivery) => onChange({ ...form, delivery })}
               />
-              {deliveryHelper ? <small className="create-payout-note">{deliveryHelper}</small> : null}
+              {editing ? (
+                <small className="create-payout-note">Формат зафиксирован после публикации</small>
+              ) : deliveryHelper ? (
+                <small className="create-payout-note">{deliveryHelper}</small>
+              ) : null}
             </section>
           ) : null}
 
-          {!editing && plan ? (
+          {plan ? (
             <section className="create-terms-group" aria-label="Тариф и срок">
               <TermsRow
                 label="Тариф"
                 hint={
-                  plan.periods.length === 1
-                    ? `${plan.full_name} · ${periodTitle(form.period_months)}`
-                    : plan.full_name
+                  editing
+                    ? `${plan.full_name} · зафиксирован после публикации`
+                    : plan.periods.length === 1
+                      ? `${plan.full_name} · ${periodTitle(form.period_months)}`
+                      : plan.full_name
                 }
               >
-                {visiblePlans.length > 1 && activePlanItem ? (
+                {!editing && visiblePlans.length > 1 && activePlanItem ? (
                   <div className="create-mini-stepper account-cycle-stepper">
                     <button
                       type="button"
@@ -285,43 +273,55 @@ export function AccountsListingForm({
               </TermsRow>
 
               {plan.periods.length > 1 ? (
-                <TermsRow label="Срок" hint={`На ${periodTitle(form.period_months)}`}>
-                  <div className="create-mini-stepper account-cycle-stepper">
-                    <button
-                      type="button"
-                      aria-label="Срок: меньше"
-                      data-testid="account-period-decrease"
-                      disabled={activePeriodIndex <= 0}
-                      onClick={() => {
-                        const prevMonths = plan.periods[activePeriodIndex - 1];
-                        if (!prevMonths) return;
-                        triggerTelegramSelection();
-                        onChange({ ...form, period_months: prevMonths });
-                      }}
-                    >
-                      <SystemSymbol name="minus" size={15} />
-                    </button>
+                <TermsRow
+                  label="Срок"
+                  hint={editing ? "Зафиксирован после публикации" : `На ${periodTitle(form.period_months)}`}
+                >
+                  {editing ? (
                     <span
-                      className="account-stepper-value"
+                      className="account-plan-static tabular-nums"
                       data-testid={`account-period-${form.period_months}`}
                     >
                       {shortPeriodTitle(form.period_months)}
                     </span>
-                    <button
-                      type="button"
-                      aria-label="Срок: больше"
-                      data-testid="account-period-increase"
-                      disabled={activePeriodIndex >= plan.periods.length - 1}
-                      onClick={() => {
-                        const nextMonths = plan.periods[activePeriodIndex + 1];
-                        if (!nextMonths) return;
-                        triggerTelegramSelection();
-                        onChange({ ...form, period_months: nextMonths });
-                      }}
-                    >
-                      <SystemSymbol name="plus" size={15} />
-                    </button>
-                  </div>
+                  ) : (
+                    <div className="create-mini-stepper account-cycle-stepper">
+                      <button
+                        type="button"
+                        aria-label="Срок: меньше"
+                        data-testid="account-period-decrease"
+                        disabled={activePeriodIndex <= 0}
+                        onClick={() => {
+                          const prevMonths = plan.periods[activePeriodIndex - 1];
+                          if (!prevMonths) return;
+                          triggerTelegramSelection();
+                          onChange({ ...form, period_months: prevMonths });
+                        }}
+                      >
+                        <SystemSymbol name="minus" size={15} />
+                      </button>
+                      <span
+                        className="account-stepper-value"
+                        data-testid={`account-period-${form.period_months}`}
+                      >
+                        {shortPeriodTitle(form.period_months)}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Срок: больше"
+                        data-testid="account-period-increase"
+                        disabled={activePeriodIndex >= plan.periods.length - 1}
+                        onClick={() => {
+                          const nextMonths = plan.periods[activePeriodIndex + 1];
+                          if (!nextMonths) return;
+                          triggerTelegramSelection();
+                          onChange({ ...form, period_months: nextMonths });
+                        }}
+                      >
+                        <SystemSymbol name="plus" size={15} />
+                      </button>
+                    </div>
+                  )}
                 </TermsRow>
               ) : null}
             </section>

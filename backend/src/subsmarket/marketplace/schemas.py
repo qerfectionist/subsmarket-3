@@ -79,6 +79,9 @@ class MarketplaceListingOwner(BaseModel):
     avatar_name: str
     first_name: str
     photo_url: str | None = None
+    is_trusted_organizer: bool = False
+    rating_avg: float | None = None
+    ratings_count: int = 0
 
 
 class MarketplaceListingOut(BaseModel):

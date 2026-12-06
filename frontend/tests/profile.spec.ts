@@ -59,6 +59,22 @@ test("Мой профиль: редактирование описания, ре
     .evaluate((el) => getComputedStyle(el).borderTopWidth);
   expect(newbieBorder).toBe("0px");
 
+  // Merit pills under tenure open 5-level ladder in owner mode and collapse on second tap
+  await expect(page.getByTestId("profile-merit-pills")).toBeVisible();
+  await expect(page.getByTestId("profile-merit-pill-early_adopter")).toBeVisible();
+  await page.getByTestId("profile-merit-pill-fast_reply").click();
+  await expect(page.getByTestId("profile-merit-explain")).toContainText("Быстрый ответ");
+  await expect(page.getByTestId("profile-merit-ladder")).toBeVisible();
+  await page.getByTestId("profile-merit-pill-fast_reply").click();
+  await expect(page.getByTestId("profile-merit-explain")).toHaveCount(0);
+
+  // Compact personal tracks strip stays collapsed by default and opens drawer on tap
+  await expect(page.getByTestId("profile-personal-tracks")).toBeVisible();
+  await page.getByTestId("profile-track-pill-seller").click();
+  await expect(page.getByTestId("profile-track-drawer")).toContainText("ГБ и аккаунты");
+  await page.getByTestId("profile-track-pill-seller").click();
+  await expect(page.getByTestId("profile-track-drawer")).toHaveCount(0);
+
   // Open settings sheet via gear button, edit bio & payout
   await page.getByTestId("profile-settings-btn").click();
   await expect(page.getByTestId("profile-settings-sheet")).toBeVisible();
@@ -82,6 +98,10 @@ test("Мой профиль: редактирование описания, ре
   // Toggle "Как меня видят другие"
   await page.getByTestId("profile-preview-public-btn").click();
   await expect(screen).toHaveAttribute("data-profile-mode", "public");
+  await expect(page.getByTestId("profile-personal-tracks")).toHaveCount(0);
+  await page.getByTestId("profile-merit-pill-early_adopter").click();
+  await expect(page.getByTestId("profile-merit-explain")).toContainText("Один из первых");
+  await expect(page.getByTestId("profile-merit-ladder")).toHaveCount(0);
   await expect(page.getByTestId("profile-offers-list").or(page.getByText("Сейчас нет открытых предложений"))).toBeVisible();
 
   // Swipe/wheel up collapses hero photo so cards lift up

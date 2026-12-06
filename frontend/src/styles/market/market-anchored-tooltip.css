@@ -1,0 +1,151 @@
+/* Compact anchored tooltip bubble for badges & info triggers (Walt P2P style) */
+.sm-badge-tooltip {
+  --badge-tip-bg: #2e2e32;
+  position: fixed;
+  z-index: 1200;
+  max-width: 248px;
+  padding: 10px 13px;
+  border: 0;
+  outline: none;
+  border-radius: 12px;
+  corner-shape: round;
+  background: var(--badge-tip-bg);
+  color: #ffffff;
+  font-family: var(--app-font-family);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 48%);
+  transform-origin: var(--arrow-left, 24px) top;
+  animation: smBadgeTooltipIn 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sm-badge-tooltip.is-above {
+  transform: translateY(-100%);
+  transform-origin: var(--arrow-left, 24px) bottom;
+  animation: smBadgeTooltipAboveIn 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sm-badge-tooltip.is-closing {
+  animation: smBadgeTooltipOut 200ms ease forwards;
+  pointer-events: none;
+}
+
+.sm-badge-tooltip.is-above.is-closing {
+  animation: smBadgeTooltipAboveOut 200ms ease forwards;
+  pointer-events: none;
+}
+
+.sm-badge-tooltip-arrow {
+  position: absolute;
+  top: -5px;
+  left: var(--arrow-left, 24px);
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--badge-tip-bg);
+  transform: translateX(-50%) rotate(45deg);
+  pointer-events: none;
+}
+
+.sm-badge-tooltip.is-above .sm-badge-tooltip-arrow {
+  top: auto;
+  bottom: -5px;
+}
+
+.sm-badge-tooltip-title {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin: 0 0 4px;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  line-height: 1.3;
+  color: #ffffff;
+  text-align: left;
+}
+
+.sm-badge-tooltip-text,
+.app-shell p.sm-badge-tooltip-text {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-regular);
+  line-height: 1.36;
+  color: rgb(255 255 255 / 92%);
+  text-align: left;
+}
+
+.sm-badge-tooltip-text + .sm-badge-tooltip-text,
+.app-shell p.sm-badge-tooltip-text + p.sm-badge-tooltip-text {
+  margin-top: 4px;
+}
+
+.sm-badge-tooltip-list {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding-left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-regular);
+  line-height: 1.34;
+  color: rgb(255 255 255 / 90%);
+  text-align: left;
+}
+
+@keyframes smBadgeTooltipIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes smBadgeTooltipOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.97);
+  }
+}
+
+@keyframes smBadgeTooltipAboveIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-100% + 4px)) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-100%) scale(1);
+  }
+}
+
+@keyframes smBadgeTooltipAboveOut {
+  from {
+    opacity: 1;
+    transform: translateY(-100%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(-100% + 3px)) scale(0.97);
+  }
+}
+
+:root.tma-light .sm-badge-tooltip,
+[data-theme="light"] .sm-badge-tooltip {
+  --badge-tip-bg: #2c2c2e;
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 22%);
+}
+
+:root.tma-light .sm-badge-tooltip-text,
+[data-theme="light"] .sm-badge-tooltip-text {
+  color: #ffffff;
+}

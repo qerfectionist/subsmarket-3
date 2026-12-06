@@ -1,5 +1,12 @@
 import { typedIdentity } from "./typed";
-import type { MeResponse, ProfileBioUpdate, ProfileRatingCreate, PublicProfile, User } from "../types";
+import type {
+  MeResponse,
+  PendingRatingPrompt,
+  ProfileBioUpdate,
+  ProfileRatingCreate,
+  PublicProfile,
+  User
+} from "../types";
 
 export function getMe(): Promise<MeResponse> {
   return typedIdentity.getMe();
@@ -19,6 +26,10 @@ export function updateMyBio(body: ProfileBioUpdate): Promise<User> {
 
 export function getPublicProfile(publicName: string): Promise<PublicProfile> {
   return typedIdentity.getPublicProfile(publicName);
+}
+
+export function getMyPendingRatings(): Promise<PendingRatingPrompt[]> {
+  return typedIdentity.getMyPendingRatings();
 }
 
 export function rateProfile(publicName: string, body: ProfileRatingCreate): Promise<PublicProfile> {

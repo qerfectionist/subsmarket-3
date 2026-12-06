@@ -28,9 +28,13 @@ import {
 } from "../components/families";
 import { ScrollToTopButton } from "../components/ScrollToTopButton";
 import { SystemSymbol } from "../components/SystemSymbol";
-import { EmptyState, Panel, ProductScopeSwitch } from "../components/layout";
-import { FamilyListSkeleton, SubscriptionCardSkeleton } from "../components/skeleton";
-import { useMyAccountListings, useMyMarketplaceListings } from "../hooks/useApi";
+import { EditorialEmptyState, EmptyState, Panel, ProductScopeSwitch } from "../components/layout";
+import { SquareCardSkeletonGrid } from "../components/skeleton";
+import {
+  useMyAccountListings,
+  useMyMarketplaceListings,
+  useMyPendingRatings
+} from "../hooks/useApi";
 import { useFeedSnap } from "../hooks/useFeedSnap";
 import { useEventIndicator } from "../hooks/useEventIndicator";
 import type {
@@ -177,6 +181,16 @@ export function MyFamiliesScreen({
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
   const scopeSwitchRef = useRef<HTMLDivElement | null>(null);
+  const pendingRatingsQuery = useMyPendingRatings();
+  const pendingFamilyRatings = useMemo(() => {
+    const map = new Map<string, NonNullable<typeof pendingRatingsQuery.data>[number]>();
+    for (const deal of pendingRatingsQuery.data ?? []) {
+      if (deal.deal_kind === "family_member" && deal.family_id && !map.has(deal.family_id)) {
+        map.set(deal.family_id, deal);
+      }
+    }
+    return map;
+  }, [pendingRatingsQuery.data]);
 
   function handleScopePositionChange(position: number, isDragging: boolean) {
     const switchElement = scopeSwitchRef.current;
@@ -324,10 +338,12 @@ export function MyFamiliesScreen({
   const renderFamilySection = () => {
     if (isLoading && families.length === 0) {
       return (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {[0, 1, 2].map((idx) => (
-            <SubscriptionCardSkeleton key={idx} />
-          ))}
+        <div className="my-feed-scroll">
+          <SquareCardSkeletonGrid
+            count={4}
+            label="Загружаем семьи"
+            testId="family-list-skeleton"
+          />
         </div>
       );
     }
@@ -358,35 +374,22 @@ export function MyFamiliesScreen({
             </AppButton>
           </EmptyState>
         ) : showFamiliesEmptyState ? (
-          <EmptyState
-            className="my-family-empty-state"
-            title="Семьи не найдены"
-            icon={<SystemSymbol name="person.2" size={32} />}
-          >
-            <span>Найдите подходящую семью в каталоге или создайте свою.</span>
-            {onCreateFamily ? (
-              <AppButton
-                type="button"
-                variant="primary"
-                size="sm"
-                data-testid="my-family-create-button"
-                onClick={onCreateFamily}
-              >
-                Создать семью
-              </AppButton>
-            ) : onOpenMarket ? (
-              <AppButton type="button" variant="primary" size="sm" onClick={onOpenMarket}>
-                Перейти в Маркет
-              </AppButton>
-            ) : null}
-          </EmptyState>
+          <EditorialEmptyState
+            lead="Пока тут пусто."
+            body="Создай семью или найди подписку дешевле."
+            cueLabel={onCreateFamily ? "Приступить" : onOpenMarket ? "В Маркет" : undefined}
+            cueAlign={onCreateFamily ? "create" : "market"}
+            cueTestId={onCreateFamily ? "my-family-create-button" : undefined}
+            onCueClick={onCreateFamily ?? onOpenMarket}
+          />
         ) : (
           <>
-            <div className="sm-market-family-list">
+            <div className="sm-market-family-list sm-catalog-square-grid">
               {filteredFamilies.map((item) => (
                 <MyFamilyWorkspaceCard
                   key={item.membership.id}
                   item={item}
+                  pendingRating={pendingFamilyRatings.get(item.family.id)}
                   onOpenFamily={onOpenFamily}
                 />
               ))}
@@ -423,8 +426,6 @@ export function MyFamiliesScreen({
           </AppButton>
         </div>
       )}
-
-      {isLoading && families.length === 0 ? <FamilyListSkeleton count={3} /> : null}
 
       <Panel
         title="Мои"

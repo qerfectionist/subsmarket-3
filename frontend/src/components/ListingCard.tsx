@@ -2,16 +2,17 @@ import type { ReactNode } from "react";
 
 import { ListingAuthor } from "./ListingAuthor";
 import { SystemSymbol } from "./SystemSymbol";
+import { CapacityDots } from "./ui";
 import { ServiceLogo } from "./branding";
 import { formatAccountCardHeader } from "./marketplace/accountPlans";
-import { familyTitle } from "../format";
+import { familyTitle, formatDate } from "../format";
 import type { AccountListing, Family, MarketplaceListing, PublicOwner } from "../types";
 
 type Author = Pick<PublicOwner, "avatar_name"> & { photo_url?: string | null };
 
 export function ListingCard({
   title, displayTitle, titleTestId, subtitle, price, unit, serviceSlug, serviceName, owner, detail,
-  onClick, testId, familyId, familyType, label, isOwner, ownerLabel
+  onClick, testId, familyId, familyType, label, isOwner, ownerLabel, isClosing
 }: {
   title: string;
   displayTitle?: ReactNode;
@@ -30,10 +31,11 @@ export function ListingCard({
   label?: string;
   isOwner?: boolean;
   ownerLabel?: string;
+  isClosing?: boolean;
 }) {
   return (
     <button
-      className="sm-listing"
+      className={`sm-listing${isClosing ? " is-closing" : ""}`}
       type="button"
       onClick={onClick}
       data-testid={testId}
@@ -81,6 +83,24 @@ export function FamilyListingCard({
   const capacityLabel = `Свободно ${free} из ${capacity} мест`;
   const kind = family.family_type === "tariff" ? "Семейный тариф" : "Семейная подписка";
   const unit = family.period === "yearly" ? "в год" : "в месяц";
+  const isClosingOrClosed = family.status === "closing" || family.status === "closed";
+  const closingLabel =
+    family.status === "closed"
+      ? "Закрыта"
+      : family.status === "closing"
+        ? family.closes_at
+          ? `Закрывается ${formatDate(family.closes_at.slice(0, 10))}`
+          : "Закрывается"
+        : null;
+  const effectiveStatusLabel = status || closingLabel;
+  const detailNode = status ? (
+    status
+  ) : closingLabel ? (
+    <span className="sm-listing-status-closing">
+      <span className="sm-listing-status-dot" aria-hidden="true" />
+      <span>{closingLabel}</span>
+    </span>
+  ) : null;
   return (
     <ListingCard
       title={title}
@@ -91,40 +111,13 @@ export function FamilyListingCard({
       serviceName={family.service_name}
       owner={family.owner}
       isOwner={isOwner}
+      isClosing={isClosingOrClosed}
       onClick={onClick}
       testId={testId}
       familyId={family.id}
       familyType={family.family_type}
-      label={`Открыть ${kind.toLowerCase()} ${title}, ${family.member_share_kzt} ₸ ${unit}, владелец ${family.owner.avatar_name}, ${capacityLabel}${status ? ", " + status : ""}`}
-      detail={status || (
-        <span className="sm-capacity" role="img" aria-label={capacityLabel} title={capacityLabel}>
-          {capacity > 8 ? (
-            <small>{free}/{capacity}</small>
-          ) : (
-            Array.from({ length: capacity }, (_, index) => {
-              const isFree = index >= capacity - free;
-              return (
-                <svg
-                  key={index}
-                  width="8"
-                  height="8"
-                  viewBox="0 0 8 8"
-                  className={`sm-capacity-dot ${isFree ? "is-free" : ""}`}
-                  aria-hidden="true"
-                >
-                  <circle
-                    cx="4"
-                    cy="4"
-                    r="4"
-                    fill={isFree ? "var(--app-success, #30d158)" : "var(--app-muted, #8e8e93)"}
-                    opacity={isFree ? 1 : 0.35}
-                  />
-                </svg>
-              );
-            })
-          )}
-        </span>
-      )}
+      label={`Открыть ${kind.toLowerCase()} ${title}, ${family.member_share_kzt} ₸ ${unit}, владелец ${family.owner.avatar_name}, ${capacityLabel}${effectiveStatusLabel ? ", " + effectiveStatusLabel : ""}`}
+      detail={detailNode || <CapacityDots total={capacity} free={free} />}
     />
   );
 }

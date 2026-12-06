@@ -1,7 +1,9 @@
 import { SystemSymbol } from "../SystemSymbol";
 import { useToast } from "../ui";
 import { triggerTelegramImpact } from "../../telegram";
+import type { ProfileMeritBadge } from "../../types";
 import { getHeroCoverGradient } from "./profileHelpers";
+import { ProfileMeritPills } from "./ProfileMeritPills";
 
 export function ProfileHero({
   displayName,
@@ -11,11 +13,14 @@ export function ProfileHero({
   isOwnerMode,
   isPreviewPublic,
   isTrustedOrganizer,
+  meritBadges = [],
+  selectedMeritKey = null,
   isCollapsed,
   onPhotoError,
   onBack,
   onPreviewPublic,
-  onOpenSettings
+  onOpenSettings,
+  onSelectMeritBadge
 }: {
   displayName: string;
   publicName: string;
@@ -24,11 +29,14 @@ export function ProfileHero({
   isOwnerMode: boolean;
   isPreviewPublic: boolean;
   isTrustedOrganizer: boolean;
+  meritBadges?: ProfileMeritBadge[];
+  selectedMeritKey?: ProfileMeritBadge["key"] | null;
   isCollapsed: boolean;
   onPhotoError: (url: string) => void;
   onBack: () => void;
   onPreviewPublic: () => void;
   onOpenSettings: () => void;
+  onSelectMeritBadge?: (key: ProfileMeritBadge["key"]) => void;
 }) {
   const { toast } = useToast();
 
@@ -130,6 +138,14 @@ export function ProfileHero({
               <p className="sm-profile-tenure" data-testid="profile-tenure">
                 {subline}
               </p>
+              {onSelectMeritBadge ? (
+                <ProfileMeritPills
+                  badges={meritBadges}
+                  isOwnerMode={isOwnerMode}
+                  selectedKey={selectedMeritKey}
+                  onSelect={onSelectMeritBadge}
+                />
+              ) : null}
             </div>
           </header>
         </div>

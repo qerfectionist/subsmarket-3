@@ -1,9 +1,24 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { AnchoredTooltip } from "../AnchoredTooltip";
 import { ListingAuthor } from "../ListingAuthor";
 import { SystemSymbol } from "../SystemSymbol";
 import { UserAvatar } from "../UserAvatar";
 import { ServiceLogo } from "../branding";
+import { CatalogOwnListingActions, CatalogOwnListingFacts } from "./CatalogOwnListingPanel";
+import {
+  ExpandableBadgesBar,
+  FamilyReliableBadge,
+  FastReplyBadge,
+  RecommendedBadge,
+  SellerTierBadge,
+  SquareBadgeStack,
+  getDevPreviewSalesCount,
+  getSellerTierBySales
+} from "./SellerTierBadge";
+import { SquareCatalogCardBody, isSquareProOwner } from "../market/SquareCatalogCard";
 import { useMarketplaceListing } from "../../hooks/useApi";
+import { useOutsideCardDismiss } from "../../hooks/useOutsideCardDismiss";
+import { useSquareCardFlip } from "../../hooks/useSquareCardFlip";
 import { triggerTelegramImpact } from "../../telegram";
 import { smoothCollapseCardScroll } from "../../utils/feedSnapHelpers";
 import { scrollElementAboveDock } from "../../utils/scrollIntoViewAboveDock";
@@ -61,24 +76,44 @@ export function ExpandablePublicGigabytesCard({
   listing: preview,
   expanded,
   busy,
+  variant = "wide",
+  previewSalesCount,
+  isRecommended = false,
   onToggle,
   onBuy,
+  onEdit,
+  onPause,
+  onResume,
   onOpenProfile
 }: {
   listing: MarketplaceListing;
   expanded: boolean;
   busy: string | null;
+  variant?: "wide" | "square";
+  previewSalesCount?: number;
+  isRecommended?: boolean;
   onToggle: () => void;
   onBuy: (id: string, amountGb: string) => Promise<void>;
+  onEdit?: (listing: MarketplaceListing) => void;
+  onPause?: (id: string) => void | Promise<unknown>;
+  onResume?: (id: string) => void | Promise<unknown>;
   onOpenProfile?: (publicName: string) => void;
 }) {
   const cardRef = useRef<HTMLElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
-  const rulesFoldRef = useRef<HTMLDivElement | null>(null);
+  const rulesTriggerRef = useRef<HTMLButtonElement | null>(null);
   const wasExpandedRef = useRef(expanded);
+  const { captureRect } = useSquareCardFlip(cardRef, expanded, variant === "square");
+
+  useOutsideCardDismiss(cardRef, expanded, () => {
+    captureRect();
+    triggerTelegramImpact("light");
+    onToggle();
+  });
   const rulesPanelId = useId();
   const amountInputId = useId();
-  const [showRules, setShowRules] = useState(false);
+  const [rulesAnchorRect, setRulesAnchorRect] = useState<DOMRect | null>(null);
+  const showRules = rulesAnchorRect !== null;
 
   // Fetch full listing details when expanded (also records a listing view on the backend).
   const detailQuery = useMarketplaceListing(expanded ? preview.id : null);
@@ -108,7 +143,7 @@ export function ExpandablePublicGigabytesCard({
   }, [expanded]);
 
   useEffect(() => {
-    if (!expanded) setShowRules(false);
+    if (!expanded) setRulesAnchorRect(null);
   }, [expanded]);
 
   useEffect(() => {
@@ -130,26 +165,6 @@ export function ExpandablePublicGigabytesCard({
       panel?.removeEventListener("transitionend", onTransitionEnd);
     };
   }, [expanded, listing.description]);
-
-  useEffect(() => {
-    if (!showRules) return;
-    const fold = rulesFoldRef.current;
-    const card = cardRef.current;
-    if (!fold || !card) return;
-    const frame = requestAnimationFrame(() => {
-      scrollGigabytesCardAboveDock(card, bodyRef.current);
-    });
-    const onTransitionEnd = (event: TransitionEvent) => {
-      if (event.target === fold && event.propertyName === "grid-template-rows") {
-        scrollGigabytesCardAboveDock(card, bodyRef.current);
-      }
-    };
-    fold.addEventListener("transitionend", onTransitionEnd);
-    return () => {
-      cancelAnimationFrame(frame);
-      fold.removeEventListener("transitionend", onTransitionEnd);
-    };
-  }, [showRules]);
 
   const isBundle = listing.sale_mode === "bundle" && Boolean(listing.bundle_price_kzt);
   const subtitle = isBundle
@@ -184,11 +199,18 @@ export function ExpandablePublicGigabytesCard({
 
   const buyerConditionText = BUYER_OPERATOR_NOTES[listing.operator.slug] ?? listing.operator.conditions;
   const hasConditions = Boolean(buyerConditionText);
+  const isSquareCollapsed = variant === "square" && !expanded;
+  const isSquarePro = variant === "square" && isSquareProOwner(listing.owner);
+  const isDevPreview = getDevPreviewSalesCount(0) !== undefined;
+  const showDevBadges = isDevPreview && (previewSalesCount !== undefined || isRecommended);
+  const hasTierBadge = getSellerTierBySales(previewSalesCount) !== null;
+  const squarePrice = isBundle ? listing.bundle_price_kzt! : listing.price_per_gb_kzt;
+  const squareUnit = isBundle ? "за пакет" : "за 1 ГБ";
 
   return (
     <article
       ref={cardRef}
-      className={`sm-listing my-expandable-card sm-family-expandable-card${expanded ? " is-expanded" : ""}`}
+      className={`sm-listing my-expandable-card sm-family-expandable-card${variant === "square" ? " sm-sq-family" : ""}${isRecommended ? " is-recommended" : ""}${expanded ? " is-expanded" : ""}`}
       data-listing-id={listing.id}
       data-expanded={expanded ? "true" : "false"}
     >
@@ -197,58 +219,122 @@ export function ExpandablePublicGigabytesCard({
           type="button"
           className="sm-family-expandable-hitarea"
           aria-expanded={expanded}
-          aria-label={`Открыть предложение ${listing.operator.name}, ${subtitle}, ${(isBundle ? listing.bundle_price_kzt! : listing.price_per_gb_kzt).toLocaleString("ru-KZ")} ₸ ${isBundle ? "за пакет" : "за 1 ГБ"}`}
+          aria-label={`Открыть предложение ${listing.operator.name}, ${subtitle}, ${squarePrice.toLocaleString("ru-KZ")} ₸ ${squareUnit}`}
           onClick={() => {
+            captureRect();
             triggerTelegramImpact("light");
             onToggle();
           }}
         />
-        <div className="sm-listing-main">
-          <ServiceLogo
+        {isSquareCollapsed ? (
+          <SquareCatalogCardBody
             serviceSlug={`${listing.operator.slug}-family-tariff`}
             serviceName={listing.operator.name}
-            size={40}
+            familyType="tariff"
+            title={listing.operator.name}
+            subtitle="Передача гигабайтов"
+            price={squarePrice}
+            unit={squareUnit}
+            owner={listing.owner}
+            isOwner={listing.is_owner}
+            ownerLabel="Вы"
+            isPro={isSquarePro}
+            verifiedLabel="Проверенный продавец"
+            meritBadge={
+              isRecommended || showDevBadges ? (
+                <SquareBadgeStack
+                  badges={[isRecommended ? <RecommendedBadge key="recommended" /> : null]}
+                  iconBadge={
+                    showDevBadges ? (
+                      <>
+                        <FamilyReliableBadge iconOnly label="Проверенный продавец" />
+                        {!isRecommended && hasTierBadge ? (
+                          <SellerTierBadge salesCount={previewSalesCount} compact />
+                        ) : null}
+                        <FastReplyBadge iconOnly />
+                      </>
+                    ) : null
+                  }
+                />
+              ) : undefined
+            }
+            rightFoot={subtitle}
           />
-          <div className="sm-listing-copy">
-            <div className="sm-expandable-title-row">
-              <strong title={listing.operator.name}>{listing.operator.name}</strong>
-              {expanded && hasConditions ? (
+        ) : (
+          <>
+            <div className="sm-listing-main">
+              <ServiceLogo
+                serviceSlug={`${listing.operator.slug}-family-tariff`}
+                serviceName={listing.operator.name}
+                size={40}
+              />
+              <div className="sm-listing-copy">
+                <div className="sm-expandable-title-row">
+                  <strong title={listing.operator.name}>{listing.operator.name}</strong>
+                  {expanded && hasConditions ? (
+                    <button
+                      ref={rulesTriggerRef}
+                      type="button"
+                      className={`family-card-rules-trigger${showRules ? " is-active" : ""}`}
+                      data-testid="gb-conditions-trigger"
+                      aria-label={`Условия получения ${listing.operator.name}`}
+                      aria-expanded={showRules}
+                      aria-controls={rulesPanelId}
+                      title={`Условия получения ${listing.operator.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        triggerTelegramImpact("light");
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setRulesAnchorRect((prev) => (prev ? null : rect));
+                      }}
+                    >
+                      <SystemSymbol name="exclamationmark.circle" size={16} />
+                    </button>
+                  ) : null}
+                </div>
+                <span>{subtitle}</span>
+              </div>
+              <span className="sm-listing-price">
+                <strong>{formatKzt(squarePrice)}</strong>
+                <span>{squareUnit}</span>
+              </span>
+            </div>
+
+            <div className="sm-listing-footer">
+              {!listing.is_owner && onOpenProfile ? (
                 <button
                   type="button"
-                  className={`family-card-rules-trigger${showRules ? " is-active" : ""}`}
-                  data-testid="gb-conditions-trigger"
-                  aria-label={`Условия получения ${listing.operator.name}`}
-                  aria-expanded={showRules}
-                  aria-controls={rulesPanelId}
-                  title={`Условия получения ${listing.operator.name}`}
-                  onClick={() => {
+                  className="sm-profile-author-trigger sm-profile-author-trigger--pill"
+                  data-testid="listing-author-profile-btn"
+                  aria-label={`Открыть профиль ${listing.owner.avatar_name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
                     triggerTelegramImpact("light");
-                    setShowRules((prev) => !prev);
+                    onOpenProfile(listing.owner.avatar_name);
                   }}
                 >
-                  <SystemSymbol name="exclamationmark.circle" size={16} />
+                  <UserAvatar
+                    name={listing.owner.avatar_name}
+                    photoUrl={listing.owner.photo_url ?? null}
+                    size={20}
+                  />
+                  <span>{listing.owner.avatar_name}</span>
+                  <span className="sm-profile-author-chevron" aria-hidden="true">›</span>
                 </button>
-              ) : null}
+              ) : (
+                <ListingAuthor owner={listing.owner} />
+              )}
+              <span className="sm-listing-detail sm-family-expandable-footer-right">
+                {validity ? <span>{validity}</span> : null}
+                <SystemSymbol
+                  name="chevron.down"
+                  size={14}
+                  className="my-expandable-card-chevron"
+                />
+              </span>
             </div>
-            <span>{subtitle}</span>
-          </div>
-          <span className="sm-listing-price">
-            <strong>{formatKzt(isBundle ? listing.bundle_price_kzt! : listing.price_per_gb_kzt)}</strong>
-            <span>{isBundle ? "за пакет" : "за 1 ГБ"}</span>
-          </span>
-        </div>
-
-        <div className="sm-listing-footer">
-          <ListingAuthor owner={listing.owner} />
-          <span className="sm-listing-detail sm-family-expandable-footer-right">
-            {validity ? <span>{validity}</span> : null}
-            <SystemSymbol
-              name="chevron.down"
-              size={14}
-              className="my-expandable-card-chevron"
-            />
-          </span>
-        </div>
+          </>
+        )}
       </div>
 
       <div
@@ -264,22 +350,28 @@ export function ExpandablePublicGigabytesCard({
             data-testid={expanded ? "gigabytes-detail-card" : undefined}
           >
             {hasConditions ? (
-              <div
-                ref={rulesFoldRef}
+              <AnchoredTooltip
+                anchorRect={rulesAnchorRect}
+                anchorContainerRef={rulesTriggerRef}
                 id={rulesPanelId}
-                className="my-expandable-rules-fold"
-                data-open={showRules || undefined}
-                aria-hidden={!showRules}
-                inert={!showRules}
+                maxWidth={268}
+                onClose={() => setRulesAnchorRect(null)}
               >
-                <div className="my-expandable-card-clip">
-                  <div className="my-expandable-rules-text">
-                    <strong>Условия получения {listing.operator.name}</strong>
-                    <p>{buyerConditionText}</p>
-                  </div>
-                </div>
-              </div>
+                <strong className="sm-badge-tooltip-title">
+                  Условия получения {listing.operator.name}
+                </strong>
+                <p className="sm-badge-tooltip-text">{buyerConditionText}</p>
+              </AnchoredTooltip>
             ) : null}
+
+            <ExpandableBadgesBar
+              expanded={expanded}
+              isRecommended={isRecommended}
+              showReliable={showDevBadges}
+              reliableRole="seller"
+              salesCount={previewSalesCount}
+              showFastReply={showDevBadges}
+            />
 
             <div className="my-expandable-facts">
               {isBundle ? (
@@ -289,48 +381,25 @@ export function ExpandablePublicGigabytesCard({
                 </div>
               ) : null}
 
-              {listing.operator.validity_days ? (
-                <div className="my-expandable-fact-row">
-                  <span className="my-expandable-fact-label">Срок действия</span>
-                  <span className="my-expandable-fact-value">
-                    {formatValidity(listing.operator.validity_days)}
-                  </span>
-                </div>
+              {listing.is_owner ? (
+                <CatalogOwnListingFacts status={listing.status} viewsCount={listing.views_count} />
               ) : null}
-
-              <div className="my-expandable-fact-row">
-                <span className="my-expandable-fact-label">Продавец</span>
-                <span className="my-expandable-fact-value">
-                  {onOpenProfile ? (
-                    <button
-                      type="button"
-                      className="sm-profile-author-trigger sm-profile-author-trigger--pill"
-                      data-testid="listing-author-profile-btn"
-                      aria-label={`Открыть профиль ${listing.owner.avatar_name}`}
-                      onClick={() => {
-                        triggerTelegramImpact("light");
-                        onOpenProfile(listing.owner.avatar_name);
-                      }}
-                    >
-                      <UserAvatar
-                        name={listing.owner.avatar_name}
-                        photoUrl={listing.owner.photo_url ?? null}
-                        size={20}
-                      />
-                      <span>{listing.owner.avatar_name}</span>
-                    </button>
-                  ) : (
-                    <span>{listing.owner.avatar_name}</span>
-                  )}
-                </span>
-              </div>
             </div>
 
             {listing.description ? (
               <p className="my-expandable-comment">{listing.description}</p>
             ) : null}
 
-            <div className="my-expandable-actions gb-expandable-buy">
+            {listing.is_owner ? (
+              <CatalogOwnListingActions
+                status={listing.status}
+                busy={busy !== null}
+                onEdit={() => onEdit?.(listing)}
+                onPause={onPause ? () => void onPause(listing.id) : undefined}
+                onResume={onResume ? () => void onResume(listing.id) : undefined}
+              />
+            ) : (
+              <div className="my-expandable-actions gb-expandable-buy">
               {isBundle ? (
                 <div className="my-expandable-fact-row">
                   <span className="my-expandable-fact-label">Объём</span>
@@ -433,10 +502,11 @@ export function ExpandablePublicGigabytesCard({
                   <span>Отправить заявку</span>
                 </button>
               </div>
-              <small className="sm-expandable-helper">
-                Сначала оплата продавцу, затем перевод ГБ
-              </small>
-            </div>
+                <small className="sm-expandable-helper">
+                  Сначала оплата продавцу, затем перевод ГБ
+                </small>
+              </div>
+            )}
           </div>
         </div>
       </div>

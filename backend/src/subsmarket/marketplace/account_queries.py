@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, joinedload
 from subsmarket.core.config import settings
 from subsmarket.core.database import utcnow
 from subsmarket.identity.models import User
+from subsmarket.identity.ratings import format_rating_summary, rating_summary_subquery
 from subsmarket.marketplace.account_catalog import (
     ACCOUNT_CATALOG,
     catalog_service,
@@ -116,9 +117,18 @@ def list_account_listings_page(
     limit: int,
     cursor: str | None,
 ) -> tuple[list[AccountListingOut], str | None]:
+    rating_sq = rating_summary_subquery()
     stmt = (
-        select(MarketplaceAccountListing)
+        select(
+            MarketplaceAccountListing,
+            rating_sq.c.rating_avg,
+            rating_sq.c.ratings_count,
+        )
         .join(MarketplaceAccountService)
+        .outerjoin(
+            rating_sq,
+            rating_sq.c.ratee_user_id == MarketplaceAccountListing.seller_user_id,
+        )
         .options(
             joinedload(MarketplaceAccountListing.service),
             joinedload(MarketplaceAccountListing.seller),
@@ -131,12 +141,19 @@ def list_account_listings_page(
         stmt = stmt.where(MarketplaceAccountService.slug == service_slug)
     stmt = _apply_listing_cursor(stmt, sort, cursor)
     rows = list(
-        db.scalars(_apply_listing_order(stmt, sort).limit(limit + 1)).unique().all()
+        db.execute(_apply_listing_order(stmt, sort).limit(limit + 1)).unique().all()
     )
     has_more = len(rows) > limit
     rows = rows[:limit]
-    next_cursor = _listing_cursor(rows[-1], sort) if has_more and rows else None
-    return [to_account_listing_out(row, user.id) for row in rows], next_cursor
+    next_cursor = _listing_cursor(rows[-1][0], sort) if has_more and rows else None
+    return [
+        to_account_listing_out(
+            row,
+            user.id,
+            rating_summary=format_rating_summary(avg_val, count_val),
+        )
+        for row, avg_val, count_val in rows
+    ], next_cursor
 
 
 def list_my_account_listings(
@@ -241,7 +258,10 @@ def list_my_account_requests_page(
 
 
 def to_account_listing_out(
-    listing: MarketplaceAccountListing, user_id: UUID
+    listing: MarketplaceAccountListing,
+    user_id: UUID,
+    *,
+    rating_summary: tuple[float, int] | None = None,
 ) -> AccountListingOut:
     renew_available_at = None
     can_renew = False
@@ -255,7 +275,9 @@ def to_account_listing_out(
     return AccountListingOut(
         id=listing.id,
         service=AccountServiceRef.model_validate(listing.service),
-        owner=to_marketplace_listing_owner(listing.seller),
+        owner=to_marketplace_listing_owner(
+            listing.seller, rating_summary=rating_summary
+        ),
         title=listing.title,
         price_kzt=listing.price_kzt,
         description=listing.description,

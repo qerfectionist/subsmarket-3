@@ -37,6 +37,7 @@ from subsmarket.families.schemas import (
     PaymentConfirmationResult,
     PaymentProofOut,
     PaymentRequisiteOut,
+    PendingFamilyChatOut,
 )
 
 router = APIRouter(prefix="/api/families", tags=["families"])
@@ -79,6 +80,19 @@ _add(
     "/requests/me/page",
     discovery.get_my_family_requests_page,
     response_model=FamilyRequestPageOut,
+)
+_add(
+    "post",
+    "/pending-chats",
+    management.post_pending_family_chat,
+    response_model=PendingFamilyChatOut,
+    status_code=201,
+)
+_add(
+    "get",
+    "/pending-chats/{token}",
+    management.get_pending_family_chat_status,
+    response_model=PendingFamilyChatOut,
 )
 
 _add(

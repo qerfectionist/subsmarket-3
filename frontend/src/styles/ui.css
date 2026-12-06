@@ -253,9 +253,9 @@ select.select {
 
 .ui-list-item-label,
 .ui-list-item-description {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 .ui-list-item-label {

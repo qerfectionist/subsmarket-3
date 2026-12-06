@@ -11,13 +11,16 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from subsmarket.catalog.models import FamilyService
 from subsmarket.core.database import Base
-from subsmarket.families.models import FamilyMember, FamilyPaymentRequisite
+from subsmarket.families.models import FamilyChat, FamilyMember, FamilyPaymentRequisite
 from subsmarket.families.schemas import FamilyCreate
 from subsmarket.families.service import (
     approve_join_request,
     confirm_access_received,
+    connect_telegram_chat,
     create_family,
     create_join_request,
+    create_or_reuse_pending_telegram_chat,
+    family_chat_out,
     get_open_payment_requisite,
     mark_access_provided,
     to_family_out,
@@ -195,3 +198,108 @@ def test_full_speed_gb_is_only_for_tariffs(db: Session) -> None:
 
     assert exc.value.status_code == 400
     assert exc.value.detail == "FULL_SPEED_ONLY_FOR_TARIFF"
+
+
+def test_whatsapp_chat_url_connects_chat_on_create(db: Session) -> None:
+    service = make_service(db, slug="youtube-premium", family_type="subscription")
+    owner = make_user(db, 6)
+    family = create_family(
+        db,
+        owner,
+        payload(
+            service,
+            chat_kind="whatsapp",
+            whatsapp_chat_url="https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQr",
+        ),
+    )
+    chat = db.scalar(select(FamilyChat).where(FamilyChat.family_id == family.id))
+    assert chat is not None
+    out = family_chat_out(chat, is_owner=True, is_member=True)
+    assert out is not None
+    assert out.kind == "whatsapp"
+    assert out.status == "connected"
+    assert out.invite_url == "https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQr"
+
+
+def test_invalid_whatsapp_chat_url_rejected_on_create(db: Session) -> None:
+    service = make_service(db, slug="apple-one", family_type="subscription")
+    owner = make_user(db, 7)
+
+    with pytest.raises(HTTPException) as exc:
+        create_family(
+            db,
+            owner,
+            payload(
+                service,
+                chat_kind="whatsapp",
+                whatsapp_chat_url="https://example.com/not-whatsapp",
+            ),
+        )
+
+    assert exc.value.status_code == 400
+    assert exc.value.detail == "WHATSAPP_CHAT_LINK_INVALID"
+
+
+class _StubTelegramApi:
+    def call(self, method: str, payload: dict[str, object]) -> dict[str, object]:
+        assert method == "createChatInviteLink"
+        return {"invite_link": f"https://t.me/+invite_{payload['chat_id']}"}
+
+
+def test_pending_telegram_chat_connected_before_create_attaches_to_family(
+    db: Session,
+) -> None:
+    service = make_service(db, slug="youtube-pre", family_type="subscription")
+    owner = make_user(db, 8)
+
+    pending = create_or_reuse_pending_telegram_chat(db, owner)
+    outcome, chat_obj = connect_telegram_chat(
+        db,
+        token=pending.connect_token,
+        telegram_chat_id=-10099887766,
+        api=_StubTelegramApi(),
+    )
+    assert outcome == "pending_connected"
+    assert chat_obj is None
+
+    family = create_family(
+        db,
+        owner,
+        payload(
+            service,
+            chat_kind="telegram",
+            telegram_chat_token=pending.connect_token,
+        ),
+    )
+    chat = db.scalar(select(FamilyChat).where(FamilyChat.family_id == family.id))
+    assert chat is not None
+    out = family_chat_out(chat, is_owner=True, is_member=True)
+    assert out is not None
+    assert out.kind == "telegram"
+    assert out.status == "connected"
+    assert out.invite_url == "https://t.me/+invite_-10099887766"
+
+
+def test_pending_telegram_chat_in_flight_token_transfers_to_created_family(
+    db: Session,
+) -> None:
+    service = make_service(db, slug="spotify-pre", family_type="subscription")
+    owner = make_user(db, 9)
+
+    pending = create_or_reuse_pending_telegram_chat(db, owner)
+    token = pending.connect_token
+    family = create_family(
+        db,
+        owner,
+        payload(service, chat_kind="telegram", telegram_chat_token=token),
+    )
+    outcome, linked_chat = connect_telegram_chat(
+        db,
+        token=token,
+        telegram_chat_id=-10055443322,
+        api=_StubTelegramApi(),
+    )
+    assert outcome == "connected"
+    assert linked_chat is not None
+    assert linked_chat.family_id == family.id
+    assert linked_chat.status == "connected"

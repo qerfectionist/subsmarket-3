@@ -12,8 +12,10 @@ from subsmarket.identity.profile import (
     submit_user_rating,
     update_my_profile_bio,
 )
+from subsmarket.identity.ratings import list_my_pending_ratings
 from subsmarket.identity.schemas import (
     MeResponse,
+    PendingRatingPromptOut,
     ProfileBioUpdate,
     ProfileRatingCreate,
     PublicProfileOut,
@@ -85,6 +87,14 @@ def patch_my_profile_endpoint(
     user: User = Depends(get_current_user),
 ) -> User:
     return update_my_profile_bio(db, user, data)
+
+
+@router.get("/me/pending-ratings", response_model=list[PendingRatingPromptOut])
+def get_my_pending_ratings_endpoint(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+) -> list[PendingRatingPromptOut]:
+    return list_my_pending_ratings(db, user)
 
 
 @router.get("/profiles/{public_name}", response_model=PublicProfileOut)

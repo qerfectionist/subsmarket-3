@@ -133,26 +133,27 @@ export async function pressCreateFamily(page: Page) {
   const name = page.getByTestId("create-recipient-name-input");
   if (!(await name.inputValue())) await name.fill("Айгерим Б.");
   await revealPayout(page, "chat");
-  // The chat has to be picked on purpose; nothing is preselected.
-  if ((await page.locator('[data-testid^="create-chat-"][aria-checked="true"]').count()) === 0) {
-    await click(page, "create-chat-telegram");
+  // Telegram requires live bot linking; connect WhatsApp inline or keep «Без чата».
+  const noneSelected = await page
+    .getByTestId("create-chat-none")
+    .getAttribute("aria-checked");
+  if (noneSelected !== "true") {
+    await click(page, "create-chat-whatsapp");
+    const waInput = page.getByTestId("create-whatsapp-url-input");
+    if (!(await waInput.inputValue())) {
+      await waInput.fill("https://chat.whatsapp.com/AbCdEfGhIj12345");
+    }
   }
   const submit = page.getByTestId("create-family-submit");
   await expect(submit).toBeEnabled();
   await submit.evaluate((element) => (element as HTMLElement).click());
 }
 
-/** On «Семья создана»: connects a WhatsApp chat (so members can be approved) and goes to «Мои». */
+/** On «Семья создана»: verifies connected chat (when requested) and goes to «Мои». */
 export async function finishCreatedFamily(page: Page, { connectChat = true } = {}) {
   await expect(page.getByTestId("family-created-screen")).toBeVisible();
   if (connectChat) {
     const panel = page.getByTestId("family-chat-panel");
-    if ((await panel.getAttribute("data-chat-kind")) !== "whatsapp") {
-      await page.getByTestId("family-chat-switch").evaluate((element) => (element as HTMLElement).click());
-      await expect(panel).toHaveAttribute("data-chat-kind", "whatsapp");
-    }
-    await page.getByTestId("family-chat-whatsapp-input").fill("https://chat.whatsapp.com/AbCdEfGhIj12345");
-    await page.getByTestId("family-chat-save-whatsapp").evaluate((element) => (element as HTMLElement).click());
     await expect(panel).toHaveAttribute("data-chat-status", "connected");
   }
   await page.getByTestId("family-created-done").evaluate((element) => (element as HTMLElement).click());

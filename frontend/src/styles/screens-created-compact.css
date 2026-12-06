@@ -1,0 +1,224 @@
+/* Clean, airy «Семья создана» receipt card without nested chat-setup boxes */
+
+.created-receipt-card.created-receipt-card--compact {
+  gap: 14px;
+  padding: 18px 16px 16px;
+  border-radius: 24px;
+}
+
+.created-compact-hero {
+  display: grid;
+  gap: 6px;
+}
+
+.created-compact-hero-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.created-compact-hero-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.created-compact-hero-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.created-compact-check {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--app-success, #30d158) 16%, transparent);
+  color: var(--app-success, #30d158);
+  animation: created-badge-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms both;
+}
+
+:is(.app-shell, .market-shell) .created-compact-hero h1 {
+  margin: 0;
+  font-size: var(--app-size-card);
+  line-height: var(--app-leading-card);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: 0;
+  color: var(--app-text);
+  white-space: nowrap;
+}
+
+.created-compact-badge {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-text) 8%, transparent);
+  color: var(--app-muted);
+  font-size: var(--app-size-micro);
+  line-height: 15px;
+  font-weight: var(--app-weight-medium);
+  white-space: nowrap;
+}
+
+:is(.app-shell, .market-shell) button.created-compact-edit-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  min-height: 30px !important;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-text) 8%, transparent);
+  color: var(--app-muted);
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 120ms ease, color 140ms ease;
+}
+
+:is(.app-shell, .market-shell) button.created-compact-edit-icon:active {
+  transform: scale(0.94);
+  color: var(--app-text);
+}
+
+:is(.app-shell, .market-shell) p.created-compact-subtitle {
+  margin: 0;
+  color: var(--app-muted);
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  font-weight: var(--app-weight-regular);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Single clean inset receipt box */
+.created-receipt-box.created-receipt-box--compact {
+  gap: 11px;
+  padding: 14px;
+}
+
+.created-compact-service-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.created-compact-service-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--app-size-caption);
+  line-height: var(--app-leading-caption);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+}
+
+.created-compact-service-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.created-compact-price {
+  flex: none;
+  font-size: var(--app-size-caption);
+  line-height: var(--app-leading-caption);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.created-compact-divider {
+  height: 1px;
+  background: color-mix(in srgb, var(--app-text) 7%, transparent);
+}
+
+.created-compact-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.created-compact-fact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+}
+
+.created-compact-fact-row dt {
+  margin: 0;
+  color: var(--app-muted);
+  font-weight: var(--app-weight-regular);
+}
+
+.created-compact-fact-row dd {
+  margin: 0;
+  color: var(--app-text);
+  font-weight: var(--app-weight-medium);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.created-compact-chat-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.created-compact-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+}
+
+.created-compact-code-row > span {
+  color: var(--app-muted);
+}
+
+/* Calm single-line full-width actions */
+:is(.app-shell, .market-shell) .created-receipt-card--compact .created-primary-cta {
+  height: 44px;
+  min-height: 44px !important;
+  border-radius: 9999px;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+}
+
+:is(.app-shell, .market-shell) .created-receipt-card--compact .created-secondary-cta {
+  height: 40px;
+  min-height: 40px !important;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent !important;
+  box-shadow: none;
+  color: var(--app-muted);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-medium);
+}
+
+:is(.app-shell, .market-shell) .created-receipt-card--compact .created-secondary-cta:active {
+  background: color-mix(in srgb, var(--app-text) 7%, transparent) !important;
+  color: var(--app-text);
+}
+
+:is(.app-shell, .market-shell) .created-receipt-card--compact p.created-footnote {
+  margin: -4px 0 0;
+  font-size: var(--app-size-micro);
+  line-height: var(--app-leading-micro);
+}

@@ -118,15 +118,14 @@
   line-height: var(--app-leading-label);
 }
 
-/* «Показывать в Маркете»: a settings row, icon tile + title + one line + switch. */
+/* «Показывать в Маркете»: lightweight borderless toggle row without extra box/icon noise. */
 .create-switch-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 60px;
-  padding: 10px 14px 10px 12px;
-  border-radius: var(--app-radius-md, 16px);
-  background: var(--app-surface);
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 44px;
+  padding: 2px 4px;
   transition: opacity 0.25s ease;
 }
 
@@ -135,29 +134,18 @@
   pointer-events: none;
 }
 
-.create-switch-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--app-secondary-bg, #2c2c2e);
-  color: var(--app-text);
-}
-
 .create-switch-text {
   display: grid;
   flex: 1 1 auto;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 
 .create-switch-text > span {
   color: var(--app-text);
-  font-size: var(--app-size-card);
+  font-size: var(--app-size-caption);
   font-weight: var(--app-weight-medium);
-  line-height: var(--app-leading-card);
+  line-height: var(--app-leading-caption);
 }
 
 .create-switch-text > small {

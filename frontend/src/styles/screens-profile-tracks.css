@@ -1,0 +1,190 @@
+/* Compact owner-only personal tracks (Sales + Families) with smooth disclosure drawer. */
+
+.sm-profile-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sm-profile-tracks-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+button.sm-profile-track-pill {
+  min-width: 0;
+  min-height: 54px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 18px;
+  corner-shape: round;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-sm);
+  color: var(--app-text);
+  font-family: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--app-duration-press, 120ms) ease, background-color 140ms ease;
+}
+
+button.sm-profile-track-pill:active {
+  transform: scale(0.975);
+}
+
+button.sm-profile-track-pill.is-open {
+  background: var(--app-surface-inset, var(--app-surface));
+}
+
+.sm-profile-track-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sm-profile-track-title {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  line-height: var(--app-leading-label);
+  color: var(--app-text);
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.sm-profile-track-lv {
+  flex-shrink: 0;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--app-muted);
+}
+
+.sm-profile-track-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--app-size-micro);
+  line-height: 1.25;
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sm-profile-track-sub svg {
+  flex-shrink: 0;
+  transition: transform 200ms ease;
+}
+
+.sm-profile-track-sub svg.is-rotated {
+  transform: rotate(180deg);
+}
+
+.sm-profile-track-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: -8px;
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    margin-top 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sm-profile-track-fold.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0;
+}
+
+.sm-profile-track-fold-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sm-profile-track-drawer {
+  border-radius: 18px;
+  corner-shape: round;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-sm);
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sm-profile-track-drawer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.sm-profile-track-drawer-head strong {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+}
+
+.sm-profile-track-drawer-head span {
+  font-size: var(--app-size-micro);
+  color: var(--app-muted);
+}
+
+.sm-profile-track-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.sm-profile-track-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--app-border);
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+}
+
+.sm-profile-track-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.sm-profile-track-row:last-child {
+  padding-bottom: 0;
+}
+
+.sm-profile-track-row > span:first-child {
+  color: var(--app-muted);
+}
+
+.sm-profile-track-row > span:last-child {
+  color: var(--app-text);
+  font-weight: var(--app-weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.sm-profile-track-next,
+.app-shell p.sm-profile-track-next {
+  margin: 0;
+  font-size: var(--app-size-micro);
+  line-height: 1.4;
+  color: var(--app-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-profile-track-fold,
+  .sm-profile-track-sub svg {
+    transition: none;
+  }
+}

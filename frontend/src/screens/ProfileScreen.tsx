@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useRef, useState, type TouchEvent, type WheelEvent } from "react";
 import { SystemSymbol } from "../components/SystemSymbol";
 import { EmptyState, Panel } from "../components/layout";
+import { ProfileBodySkeleton } from "../components/skeleton";
 import {
   formatMemberSince,
   ProfileBioSheet,
   ProfileHero,
+  ProfileMeritExplainCard,
   ProfileOffersList,
   ProfilePayoutSheet,
+  ProfilePersonalTracks,
   ProfileSettingsSheet,
   ProfileTrustBento
 } from "../components/profile";
 import { useMyProfile, usePublicProfile } from "../hooks/useApi";
 import { triggerTelegramImpact } from "../telegram";
 import { readSavedPayout, type SavedPayoutRequisites } from "../utils/savedPayout";
-import type { User } from "../types";
+import type { ProfileMeritBadge, User } from "../types";
 
 export interface ProfileScreenProps {
   mode: "me" | "public";
@@ -36,6 +39,7 @@ export function ProfileScreen({
 }: ProfileScreenProps) {
   const [isPreviewPublic, setIsPreviewPublic] = useState(false);
   const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
+  const [selectedMeritKey, setSelectedMeritKey] = useState<ProfileMeritBadge["key"] | null>(null);
   const [settingsSheetOpen, setSettingsSheetOpen] = useState(false);
   const [bioSheetOpen, setBioSheetOpen] = useState(false);
   const [payoutSheetOpen, setPayoutSheetOpen] = useState(false);
@@ -49,6 +53,7 @@ export function ProfileScreen({
   useEffect(() => {
     setIsPreviewPublic(false);
     setIsHeaderCollapsed(false);
+    setSelectedMeritKey(null);
   }, [mode, targetPublicName]);
 
   useEffect(() => {
@@ -148,8 +153,7 @@ export function ProfileScreen({
           onOpenSettings={() => undefined}
         />
         <div className="sm-profile-body">
-          <div className="sm-profile-skeleton-block" />
-          <div className="sm-profile-skeleton-row" />
+          <ProfileBodySkeleton />
         </div>
       </div>
     );
@@ -165,6 +169,12 @@ export function ProfileScreen({
     isOwnerMode && currentUser?.photo_url && failedPhotoUrl !== currentUser.photo_url
       ? currentUser.photo_url
       : null;
+
+  const meritBadges = profile.merit_badges ?? [];
+  const selectedMeritBadge =
+    meritBadges.find(
+      (item) => item.key === selectedMeritKey && (isOwnerMode || item.earned)
+    ) ?? null;
 
   return (
     <div
@@ -188,16 +198,22 @@ export function ProfileScreen({
           isOwnerMode={isOwnerMode}
           isPreviewPublic={isPreviewPublic}
           isTrustedOrganizer={profile.is_trusted_organizer}
+          meritBadges={meritBadges}
+          selectedMeritKey={selectedMeritBadge?.key ?? null}
           isCollapsed={isHeaderCollapsed}
           onPhotoError={setFailedPhotoUrl}
           onBack={handleBackPress}
           onPreviewPublic={() => {
             triggerTelegramImpact("light");
+            setSelectedMeritKey(null);
             setIsPreviewPublic(true);
           }}
           onOpenSettings={() => {
             triggerTelegramImpact("light");
             setSettingsSheetOpen(true);
+          }}
+          onSelectMeritBadge={(key) => {
+            setSelectedMeritKey((prev) => (prev === key ? null : key));
           }}
         />
       </div>
@@ -211,7 +227,15 @@ export function ProfileScreen({
           onTouchCancel={handleTouchEnd}
           onWheel={handleWheel}
         >
+          <ProfileMeritExplainCard
+            badge={selectedMeritBadge}
+            isOwnerMode={isOwnerMode}
+            onClose={() => setSelectedMeritKey(null)}
+          />
           <ProfileTrustBento profile={profile} />
+          {isOwnerMode && (profile.personal_tracks?.length ?? 0) > 0 ? (
+            <ProfilePersonalTracks tracks={profile.personal_tracks ?? []} />
+          ) : null}
 
           {profile.bio ? (
             isOwnerMode ? (

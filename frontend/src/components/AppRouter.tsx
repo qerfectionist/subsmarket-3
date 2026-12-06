@@ -18,6 +18,7 @@ import { MasterFamilyCard } from "./cards-showcase/MasterFamilyCard";
 import { showTelegramConfirm } from "../telegram";
 import { HINT_LABEL_CREATION_LIMIT, readCreatedFamilyCount } from "../utils/savedPayout";
 import type { AccountListing, MarketplaceListing } from "../types";
+import type { MarketBannerActionTarget } from "./market";
 
 export interface AppRouterProps {
   nav: ReturnType<typeof useAppNavigation>;
@@ -36,6 +37,8 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
     id: string;
     nonce: number;
   } | null>(null);
+  const [focusedBannerAction, setFocusedBannerAction] =
+    useState<MarketBannerActionTarget | null>(null);
   const [isFamilyClosing, setIsFamilyClosing] = useState(false);
   const {
     tab,
@@ -79,6 +82,7 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
     setCreateFamilyStep,
     createWizard,
     setCreateWizard,
+    createFamilyExitOnInitialStep,
     resumeProgress,
     createEntry,
     createPreset,
@@ -164,6 +168,9 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
     if (tab !== "mine") {
       setFocusedMyListing(null);
     }
+    if (tab !== "requests") {
+      setFocusedBannerAction(null);
+    }
     if (tab !== "family") {
       setIsFamilyClosing(false);
     }
@@ -189,14 +196,6 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
         ? "family-catalog"
         : "market";
 
-  function openOwnListingInMine(scope: "gigabytes" | "accounts", id: string) {
-    setEditingGigabytesListing(null);
-    setEditingAccountListing(null);
-    setMyProductScope(scope);
-    setFocusedMyListing({ scope, id, nonce: Date.now() });
-    setTab("mine");
-  }
-
   return (
     <>
       {showMarketBase && (
@@ -209,6 +208,7 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
             view={marketView}
           userName={user?.username ?? "unknown"}
           firstName={user?.first_name}
+          photoUrl={user?.photo_url ?? null}
           familyType={familyType}
           filteredFamilies={typedFamilies}
           subscriptionFamilies={subscriptionFamilies}
@@ -263,17 +263,14 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
           accountPurchaseActionCount={accountPurchaseActionCount}
           onOpenProfile={() => openMyProfile(tab)}
           onOpenMine={() => setTab("mine")}
-          onOpenActions={(targetTab) => {
+          onOpenActions={(targetTab, target) => {
             if (targetTab) {
               setActionsTab(targetTab);
             }
+            setFocusedBannerAction(target ?? null);
             setTab("requests");
           }}
           onOpenGigabytes={(id) => {
-            if (id && marketplaceListings.some((item) => item.id === id && item.is_owner)) {
-              openOwnListingInMine("gigabytes", id);
-              return;
-            }
             setEditingGigabytesListing(null);
             setGigabytesEntryId(id ?? null);
             setGigabytesBackTab("home");
@@ -281,10 +278,6 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
             setTab("gigabytes");
           }}
           onOpenAccounts={(id) => {
-            if (id && accountListings.some((item) => item.id === id && item.is_owner)) {
-              openOwnListingInMine("accounts", id);
-              return;
-            }
             setEditingAccountListing(null);
             setAccountEntryId(id ?? null);
             setAccountsBackTab("home");
@@ -352,6 +345,7 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
           <CreateFamilyScreen
             key={`create-family-${createEntry}`}
             initialStep={createFamilyStep}
+            exitOnInitialStep={createFamilyExitOnInitialStep}
             initialPayoutProgress={resumeProgress}
             compactInfoHints={readCreatedFamilyCount(user?.id ?? null) >= HINT_LABEL_CREATION_LIMIT}
             onWizardChange={setCreateWizard}
@@ -545,6 +539,7 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
               void marketplaceActionSummaryQuery.refetch();
             }}
             initialActionsTab={actionsTab ?? undefined}
+            focusedBannerTarget={focusedBannerAction}
             families={myFamilies}
             ownerDetails={ownerDetails}
             requisites={requisites}
@@ -716,10 +711,6 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
             onBack={() => setTab(profileBackTab)}
             onOpenFamily={(familyId) => openFamily(familyId, "profile")}
             onOpenGigabytes={(id) => {
-              if (marketplaceListings.some((item) => item.id === id && item.is_owner)) {
-                openOwnListingInMine("gigabytes", id);
-                return;
-              }
               setEditingGigabytesListing(null);
               setGigabytesEntryId(id);
               setGigabytesBackTab("profile");
@@ -727,10 +718,6 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
               setTab("gigabytes");
             }}
             onOpenAccount={(id) => {
-              if (accountListings.some((item) => item.id === id && item.is_owner)) {
-                openOwnListingInMine("accounts", id);
-                return;
-              }
               setEditingAccountListing(null);
               setAccountEntryId(id);
               setAccountsBackTab("profile");
@@ -752,7 +739,6 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
             (gigabytesBackTab === "home" || gigabytesBackTab === "search")
           }
           owner={{ avatar_name: user?.first_name || "Вы", photo_url: user?.photo_url ?? null }}
-          onOpenOwnListing={(id) => openOwnListingInMine("gigabytes", id)}
           onOpenProfile={(publicName) => openPublicProfile(publicName, "gigabytes")}
           onBack={() => {
             setEditingGigabytesListing(null);
@@ -772,7 +758,6 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
             (accountsBackTab === "home" || accountsBackTab === "search")
           }
           owner={{ avatar_name: user?.first_name || "Вы", photo_url: user?.photo_url ?? null }}
-          onOpenOwnListing={(id) => openOwnListingInMine("accounts", id)}
           onOpenProfile={(publicName) => openPublicProfile(publicName, "accounts")}
           onBack={() => {
             setEditingAccountListing(null);

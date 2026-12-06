@@ -51,8 +51,8 @@ export function ProfileTrustBento({ profile }: { profile: PublicProfile }) {
           <SystemSymbol name="sparkles" size={18} />
         </div>
         <div className="sm-profile-newbie-copy">
-          <strong>Новый участник</strong>
-          <span>Пока без завершённых сделок и оценок</span>
+          <strong>Скоро первые отзывы</strong>
+          <span>Оценки и счётчик появятся после первой сделки</span>
         </div>
       </div>
     );
@@ -60,22 +60,35 @@ export function ProfileTrustBento({ profile }: { profile: PublicProfile }) {
 
   const ratingValue = profile.rating_avg ?? 0;
   const brandSlugs = profile.recent_brand_slugs.slice(0, 3);
+  const hasRatings = profile.ratings_count > 0 && profile.rating_avg != null;
+  const medianMins = profile.response_median_minutes;
 
   return (
     <div className="sm-profile-bento" data-testid="profile-trust-bento">
-      <div className="sm-profile-bento-tile" data-testid="profile-rating-tile">
-        <div className="sm-profile-bento-top">
-          <span className="sm-profile-bento-val">
-            {profile.rating_avg != null ? profile.rating_avg.toFixed(1) : "—"}
-          </span>
-          <span className="sm-profile-stars" aria-hidden="true">
-            {Array.from({ length: 5 }, (_, index) => (
-              <FractionalStarIcon key={index} fill={ratingValue - index} />
-            ))}
+      {hasRatings ? (
+        <div className="sm-profile-bento-tile" data-testid="profile-rating-tile">
+          <div className="sm-profile-bento-top">
+            <span className="sm-profile-bento-val">{profile.rating_avg!.toFixed(1)}</span>
+            <span className="sm-profile-stars" aria-hidden="true">
+              {Array.from({ length: 5 }, (_, index) => (
+                <FractionalStarIcon key={index} fill={ratingValue - index} />
+              ))}
+            </span>
+          </div>
+          <span className="sm-profile-bento-sub">{formatRatingsLabel(profile.ratings_count)}</span>
+        </div>
+      ) : (
+        <div className="sm-profile-bento-tile" data-testid="profile-rating-tile">
+          <div className="sm-profile-bento-top">
+            <span className="sm-profile-bento-val">
+              {medianMins != null ? `~${medianMins} мин` : "Активен"}
+            </span>
+          </div>
+          <span className="sm-profile-bento-sub">
+            {medianMins != null ? "обычное время ответа" : "ждёт первых оценок"}
           </span>
         </div>
-        <span className="sm-profile-bento-sub">{formatRatingsLabel(profile.ratings_count)}</span>
-      </div>
+      )}
 
       <div className="sm-profile-bento-tile" data-testid="profile-deals-tile">
         <div className="sm-profile-bento-top">

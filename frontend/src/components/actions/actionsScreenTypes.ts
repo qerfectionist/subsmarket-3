@@ -9,8 +9,11 @@ import type {
   PaymentRequisite
 } from "../../types";
 
+import type { MarketBannerActionTarget } from "../market";
+
 export type ActionsScreenProps = {
   initialActionsTab?: "inbox" | "outbox";
+  focusedBannerTarget?: MarketBannerActionTarget | null;
   families: MyFamily[];
   ownerDetails: Record<string, OwnerFamilyDetails>;
   requisites: Record<string, PaymentRequisite>;

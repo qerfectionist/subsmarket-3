@@ -1,6 +1,13 @@
 import type { paths } from "./openapi";
 import { patch, post, request } from "./client";
-import type { MeResponse, ProfileBioUpdate, ProfileRatingCreate, PublicProfile, User } from "../types";
+import type {
+  MeResponse,
+  PendingRatingPrompt,
+  ProfileBioUpdate,
+  ProfileRatingCreate,
+  PublicProfile,
+  User
+} from "../types";
 
 type JsonResponse<Operation> = Operation extends {
   responses: { 200: { content: { "application/json": infer R } } };
@@ -45,6 +52,8 @@ export const typedIdentity = {
     typedPatch("/api/me/profile", body) as Promise<User>,
   getPublicProfile: (publicName: string): Promise<PublicProfile> =>
     request<PublicProfile>(`/api/profiles/${encodeURIComponent(publicName)}`),
+  getMyPendingRatings: (): Promise<PendingRatingPrompt[]> =>
+    request<PendingRatingPrompt[]>("/api/me/pending-ratings"),
   rateProfile: (publicName: string, body: ProfileRatingCreate): Promise<PublicProfile> =>
     post<PublicProfile>(`/api/profiles/${encodeURIComponent(publicName)}/ratings`, body)
 };

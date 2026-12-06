@@ -118,8 +118,8 @@ export function FamilyChatConnect({
               <h3>Чат подключён</h3>
               <p className="family-chat-sub">
                 {chat.kind === "telegram"
-                  ? "Telegram · ссылка откроется участникам"
-                  : "WhatsApp · ссылка откроется участникам"}
+                  ? "Ссылка из Telegram откроется участникам"
+                  : "Ссылка из WhatsApp откроется участникам"}
               </p>
             </div>
           </div>
@@ -151,7 +151,7 @@ export function FamilyChatConnect({
           <div className="family-chat-heading">
             <h3>Чат семьи</h3>
             <p className="family-chat-sub">
-              {isTelegram ? "Telegram · бот подключит сам" : "WhatsApp · по ссылке-приглашению"}
+              {isTelegram ? "Бот подключит Telegram сам" : "WhatsApp по ссылке-приглашению"}
             </p>
           </div>
         </div>

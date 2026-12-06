@@ -8,8 +8,8 @@ import { FamilyTradeRequestCard } from "../TradeRequestCard";
 import { AsyncContent } from "../AsyncContent";
 import { SystemSymbol, type SystemSymbolName } from "../SystemSymbol";
 import { TradeRequestStatusIcon } from "../actions/TradeRequestStatusIcon";
-import { Badge, EmptyState } from "../layout";
-import { FamilyListSkeleton } from "../skeleton";
+import { Badge, EditorialEmptyState, EmptyState } from "../layout";
+import { ActionRequestListSkeleton, SquareCardSkeletonGrid } from "../skeleton";
 import { useFeedSnap } from "../../hooks/useFeedSnap";
 import {
   useAccountRequests,
@@ -175,7 +175,7 @@ export function MyTradeRequestsSection({
   }
 
   return (
-    <AsyncContent query={query} label="Загружаем покупки...">
+    <AsyncContent query={query} label="Загружаем покупки..." fallback={<ActionRequestListSkeleton count={2} label="Загружаем покупки" />}>
       <section className="my-account-listings my-trade-requests">
         {title ? (
           <div className="my-family-filter-row my-generic-section-heading">
@@ -540,7 +540,7 @@ export function MyAccountListingsSection({
   }
 
   return (
-    <AsyncContent query={query} label="Загружаем объявления...">
+    <AsyncContent query={query} label="Загружаем объявления..." fallback={<SquareCardSkeletonGrid count={4} label="Загружаем объявления" />}>
       <section className="my-account-listings">
         <div
           id="my-account-orders"
@@ -607,47 +607,39 @@ export function MyAccountListingsSection({
             {...feedSnap.scrollHandlers}
           >
           {activeListings.length === 0 ? (
-            <EmptyState
-              className="my-family-empty-state"
-              icon={<SystemSymbol name={searchTerm.trim() ? "magnifyingglass" : "key"} size={32} />}
-              title={
-                searchTerm.trim()
-                  ? "Ничего не найдено"
-                  : archivedListings.length > 0
-                    ? "Активных объявлений пока нет"
-                    : "Объявлений пока нет"
-              }
-            >
-              {searchTerm.trim() ? (
-                <>
-                  <span>Попробуйте изменить поисковый запрос.</span>
-                  {onResetSearch ? (
-                    <AppButton type="button" variant="secondary" size="sm" onClick={onResetSearch}>
-                      Сбросить поиск
-                    </AppButton>
-                  ) : null}
-                </>
-              ) : (
-                <>
-                  <span>Опубликуйте первое предложение доступа к сервису.</span>
-                  <AppButton
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    data-testid="my-account-create-button"
-                    onClick={onCreateListing}
-                  >
-                    Добавить объявление
+            searchTerm.trim() ? (
+              <EmptyState
+                className="my-family-empty-state"
+                icon={<SystemSymbol name="magnifyingglass" size={32} />}
+                title="Ничего не найдено"
+              >
+                <span>Попробуйте изменить поисковый запрос.</span>
+                {onResetSearch ? (
+                  <AppButton type="button" variant="secondary" size="sm" onClick={onResetSearch}>
+                    Сбросить поиск
                   </AppButton>
-                </>
-              )}
-            </EmptyState>
+                ) : null}
+              </EmptyState>
+            ) : (
+              <EditorialEmptyState
+                lead="Пока тут пусто."
+                body={
+                  archivedListings.length > 0
+                    ? "Активных объявлений нет, но можно добавить новое."
+                    : "Выстави подписку или аккаунт на\u00A0продажу."
+                }
+                cueLabel="Приступить"
+                cueAlign="create"
+                cueTestId="my-account-create-button"
+                onCueClick={onCreateListing}
+              />
+            )
           ) : filteredListings.length === 0 ? (
             <EmptyState className="my-family-empty-state" title={`Объявлений со статусом «${activeOption.label.toLowerCase()}» пока нет`}>
               Попробуйте переключить статус.
             </EmptyState>
           ) : (
-            <div className="sm-market-family-list">
+            <div className="sm-market-family-list sm-catalog-square-grid">
               {filteredListings.map((listing) => (
                 <MyExpandableAccountCard
                   key={listing.id}
@@ -795,7 +787,7 @@ export function MyGigabytesSection({
   }
 
   return (
-    <AsyncContent query={listingsQuery} label="Загружаем объявления...">
+    <AsyncContent query={listingsQuery} label="Загружаем объявления..." fallback={<SquareCardSkeletonGrid count={4} label="Загружаем объявления" />}>
       <section className="my-account-listings" data-testid="my-gigabytes-screen">
         <div
           id="my-gigabytes-orders"
@@ -863,47 +855,39 @@ export function MyGigabytesSection({
             {...feedSnap.scrollHandlers}
           >
           {activeListings.length === 0 ? (
-            <EmptyState
-              className="my-family-empty-state"
-              icon={<SystemSymbol name={searchTerm.trim() ? "magnifyingglass" : "globe"} size={32} />}
-              title={
-                searchTerm.trim()
-                  ? "Ничего не найдено"
-                  : archivedListings.length > 0
-                    ? "Активных объявлений пока нет"
-                    : "Объявлений пока нет"
-              }
-            >
-              {searchTerm.trim() ? (
-                <>
-                  <span>Попробуйте изменить поисковый запрос.</span>
-                  {onResetSearch ? (
-                    <AppButton type="button" variant="secondary" size="sm" onClick={onResetSearch}>
-                      Сбросить поиск
-                    </AppButton>
-                  ) : null}
-                </>
-              ) : (
-                <>
-                  <span>Опубликуйте предложение, чтобы продавать интернет-пакеты.</span>
-                  <AppButton
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    data-testid="my-gigabytes-create-button"
-                    onClick={onCreateListing}
-                  >
-                    Добавить объявление
+            searchTerm.trim() ? (
+              <EmptyState
+                className="my-family-empty-state"
+                icon={<SystemSymbol name="magnifyingglass" size={32} />}
+                title="Ничего не найдено"
+              >
+                <span>Попробуйте изменить поисковый запрос.</span>
+                {onResetSearch ? (
+                  <AppButton type="button" variant="secondary" size="sm" onClick={onResetSearch}>
+                    Сбросить поиск
                   </AppButton>
-                </>
-              )}
-            </EmptyState>
+                ) : null}
+              </EmptyState>
+            ) : (
+              <EditorialEmptyState
+                lead="Пока тут пусто."
+                body={
+                  archivedListings.length > 0
+                    ? "Активных пакетов нет, но можно выставить новый."
+                    : "Продай лишние гигабайты за\u00A0минуту."
+                }
+                cueLabel="Приступить"
+                cueAlign="create"
+                cueTestId="my-gigabytes-create-button"
+                onCueClick={onCreateListing}
+              />
+            )
           ) : filteredListings.length === 0 ? (
             <EmptyState className="my-family-empty-state" title={`Объявлений со статусом «${activeStatusOption.label.toLowerCase()}» пока нет`}>
               Попробуйте переключить статус.
             </EmptyState>
           ) : (
-            <div className="sm-market-family-list">
+            <div className="sm-market-family-list sm-catalog-square-grid">
               {filteredListings.map((listing) => (
                 <MyExpandableGigabytesCard
                   key={listing.id}
@@ -954,6 +938,8 @@ export function MyRequestsSection({
   isLoading,
   showEmpty = false,
   cancellingIds,
+  expandedRequestId,
+  onToggleRequest,
   onCancelRequest
 }: {
   requests: FamilyRequest[];
@@ -961,10 +947,12 @@ export function MyRequestsSection({
   isLoading?: boolean;
   showEmpty?: boolean;
   cancellingIds?: Set<string>;
+  expandedRequestId?: string | null;
+  onToggleRequest?: (key: string) => void;
   onCancelRequest: (requestId: string) => void;
 }) {
   if (isLoading && requests.length === 0) {
-    return <FamilyListSkeleton count={1} />;
+    return <ActionRequestListSkeleton count={2} />;
   }
 
   if (requests.length === 0) {
@@ -984,15 +972,21 @@ export function MyRequestsSection({
 
   return (
     <section className="my-requests-section actions-feed-group" data-testid="my-requests-section">
-      {requests.map((request) => (
-        <FamilyTradeRequestCard
-          key={request.id}
-          request={request}
-          busy={busy !== null}
-          isArchiving={cancellingIds?.has(request.id)}
-          onCancelRequest={onCancelRequest}
-        />
-      ))}
+      {requests.map((request) => {
+        const key = `fam:${request.id}`;
+        return (
+          <FamilyTradeRequestCard
+            key={request.id}
+            request={request}
+            busy={busy !== null}
+            isArchiving={cancellingIds?.has(request.id)}
+            expanded={onToggleRequest ? expandedRequestId === key : undefined}
+            isDimmed={Boolean(onToggleRequest && expandedRequestId !== null && expandedRequestId !== key)}
+            onToggle={onToggleRequest ? () => onToggleRequest(key) : undefined}
+            onCancelRequest={onCancelRequest}
+          />
+        );
+      })}
     </section>
   );
 }

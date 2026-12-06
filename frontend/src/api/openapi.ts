@@ -312,6 +312,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/families/pending-chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Pending Family Chat */
+        post: operations["post_pending_family_chat_api_families_pending_chats_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/families/pending-chats/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Pending Family Chat Status */
+        get: operations["get_pending_family_chat_status_api_families_pending_chats__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/families/{family_id}/requests": {
         parameters: {
             query?: never;
@@ -2229,6 +2263,10 @@ export interface components {
             payment_recipient_name?: string | null;
             /** Chat Kind */
             chat_kind?: ("telegram" | "whatsapp") | null;
+            /** Whatsapp Chat Url */
+            whatsapp_chat_url?: string | null;
+            /** Telegram Chat Token */
+            telegram_chat_token?: string | null;
             /**
              * Is Search Visible
              * @default true
@@ -2241,6 +2279,7 @@ export interface components {
         FamilyCreateResult: {
             family: components["schemas"]["FamilyOut"];
             invite?: components["schemas"]["FamilyInviteOut"] | null;
+            chat?: components["schemas"]["FamilyChatOut"] | null;
         };
         /** FamilyDescriptionUpdate */
         FamilyDescriptionUpdate: {
@@ -2786,6 +2825,18 @@ export interface components {
             first_name: string;
             /** Photo Url */
             photo_url?: string | null;
+            /**
+             * Is Trusted Organizer
+             * @default false
+             */
+            is_trusted_organizer: boolean;
+            /** Rating Avg */
+            rating_avg?: number | null;
+            /**
+             * Ratings Count
+             * @default 0
+             */
+            ratings_count: number;
         };
         /** MarketplaceListingPageOut */
         MarketplaceListingPageOut: {
@@ -3120,6 +3171,20 @@ export interface components {
             /** Recipient Name */
             recipient_name?: string | null;
         };
+        /** PendingFamilyChatOut */
+        PendingFamilyChatOut: {
+            /** Token */
+            token: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "connected";
+            /** Connect Url */
+            connect_url: string;
+            /** Invite Url */
+            invite_url?: string | null;
+        };
         /** PendingRatingDealOut */
         PendingRatingDealOut: {
             /**
@@ -3232,6 +3297,43 @@ export interface components {
             /** Validity Days */
             validity_days?: number | null;
         };
+        /** ProfileMeritBadgeOut */
+        ProfileMeritBadgeOut: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "early_adopter" | "fast_reply" | "top_rating" | "deal_pro" | "steady_family" | "multi_family";
+            /**
+             * Level
+             * @default 1
+             */
+            level: number;
+            /**
+             * Max Level
+             * @default 5
+             */
+            max_level: number;
+            /** Title */
+            title: string;
+            /** Earned */
+            earned: boolean;
+            /** Metric Label */
+            metric_label: string;
+            /** Description */
+            description: string;
+            /** Progress Current */
+            progress_current: number;
+            /** Progress Target */
+            progress_target: number;
+            /** Milestones */
+            milestones?: number[];
+            /**
+             * Unit Label
+             * @default
+             */
+            unit_label: string;
+        };
         /** ProfileRatingCreate */
         ProfileRatingCreate: {
             /**
@@ -3247,6 +3349,40 @@ export interface components {
             /** Score */
             score: number;
         };
+        /** ProfileTrackOut */
+        ProfileTrackOut: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "seller" | "family";
+            /** Title */
+            title: string;
+            /** Level */
+            level: number;
+            /**
+             * Max Level
+             * @default 5
+             */
+            max_level: number;
+            /** Status Label */
+            status_label: string;
+            /** Progress Current */
+            progress_current: number;
+            /** Progress Target */
+            progress_target: number;
+            /** Next Hint */
+            next_hint: string;
+            /** Rows */
+            rows?: components["schemas"]["ProfileTrackStatRowOut"][];
+        };
+        /** ProfileTrackStatRowOut */
+        ProfileTrackStatRowOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
         /** PublicOwner */
         PublicOwner: {
             /** Avatar Name */
@@ -3255,6 +3391,18 @@ export interface components {
             first_name: string;
             /** Photo Url */
             photo_url: string | null;
+            /**
+             * Is Trusted Organizer
+             * @default false
+             */
+            is_trusted_organizer: boolean;
+            /** Rating Avg */
+            rating_avg?: number | null;
+            /**
+             * Ratings Count
+             * @default 0
+             */
+            ratings_count: number;
         };
         /** PublicProfileOut */
         PublicProfileOut: {
@@ -3275,8 +3423,14 @@ export interface components {
             ratings_count: number;
             /** Completed Deals Count */
             completed_deals_count: number;
+            /** Response Median Minutes */
+            response_median_minutes?: number | null;
             /** Recent Brand Slugs */
             recent_brand_slugs: string[];
+            /** Merit Badges */
+            merit_badges?: components["schemas"]["ProfileMeritBadgeOut"][];
+            /** Personal Tracks */
+            personal_tracks?: components["schemas"]["ProfileTrackOut"][];
             /** Family Offers */
             family_offers: components["schemas"]["ProfileFamilyOfferOut"][];
             /** Gigabytes Offers */
@@ -3664,7 +3818,12 @@ export interface operations {
                 category?: string | null;
                 family_type?: string | null;
             };
-            header?: never;
+            header?: {
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4082,6 +4241,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FamilyRequestPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_pending_family_chat_api_families_pending_chats_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingFamilyChatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pending_family_chat_status_api_families_pending_chats__token__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingFamilyChatOut"];
                 };
             };
             /** @description Validation Error */
@@ -5844,7 +6073,12 @@ export interface operations {
     get_marketplace_operators_api_marketplace_operators_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5857,6 +6091,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarketplaceOperatorOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -6550,7 +6793,12 @@ export interface operations {
     get_account_services_api_marketplace_accounts_services_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6563,6 +6811,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountServiceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

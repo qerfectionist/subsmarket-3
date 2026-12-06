@@ -1,0 +1,202 @@
+/* Persistent collapsible post-deal rating bar (no outlines, dark & light native) */
+
+.sm-deal-rate-prompt {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--app-surface);
+  color: var(--app-text);
+  overflow: hidden;
+}
+
+.sm-deal-rate-prompt.is-card {
+  border-radius: 20px;
+  box-shadow: var(--app-shadow-sm);
+}
+
+.sm-deal-rate-prompt.is-inline {
+  margin-top: 6px;
+  border-radius: 16px;
+  background: var(--app-surface-inset);
+}
+
+.app-shell button.sm-deal-rate-head,
+button.sm-deal-rate-head {
+  width: 100%;
+  min-height: 0 !important;
+  padding: 11px 14px;
+  border: 0 !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell button.sm-deal-rate-head:focus,
+.app-shell button.sm-deal-rate-head:focus-visible {
+  outline: none !important;
+}
+
+.sm-deal-rate-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sm-deal-rate-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--app-warning, #ffd60a);
+  flex-shrink: 0;
+}
+
+.sm-deal-rate-head-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sm-deal-rate-head-copy strong {
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  line-height: 1.25;
+  color: var(--app-text);
+}
+
+.sm-deal-rate-head-copy span {
+  font-size: var(--app-size-micro);
+  line-height: 1.2;
+  color: var(--app-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sm-deal-rate-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  color: var(--app-muted);
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-medium);
+}
+
+.sm-deal-rate-chevron {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(180deg);
+}
+
+.sm-deal-rate-prompt.is-collapsed .sm-deal-rate-chevron {
+  transform: rotate(0deg);
+}
+
+.sm-deal-rate-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.sm-deal-rate-fold.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.sm-deal-rate-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sm-deal-rate-body {
+  padding: 0 14px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sm-deal-rate-hint,
+.app-shell p.sm-deal-rate-hint {
+  margin: 0;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  color: var(--app-muted);
+}
+
+.sm-deal-rate-hint strong {
+  color: var(--app-text);
+  font-weight: var(--app-weight-medium);
+}
+
+.sm-deal-rate-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.app-shell button.sm-deal-rate-star,
+button.sm-deal-rate-star {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px !important;
+  padding: 0;
+  border: 0 !important;
+  outline: none !important;
+  border-radius: 10px !important;
+  background: var(--app-secondary-bg);
+  color: color-mix(in srgb, var(--app-muted) 52%, transparent);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 110ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.app-shell button.sm-deal-rate-star:active,
+button.sm-deal-rate-star:active {
+  transform: scale(0.9);
+}
+
+.app-shell button.sm-deal-rate-star:focus,
+.app-shell button.sm-deal-rate-star:focus-visible {
+  outline: none !important;
+}
+
+.app-shell button.sm-deal-rate-star.is-filled,
+button.sm-deal-rate-star.is-filled {
+  color: #fbbf24;
+  background: color-mix(in srgb, #fbbf24 16%, var(--app-secondary-bg));
+}
+
+:root.tma-light .sm-deal-rate-prompt.is-inline,
+[data-theme="light"] .sm-deal-rate-prompt.is-inline {
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.context-action-dot.is-amber {
+  background: var(--app-warning, #ffd60a);
+}
+
+.actions-ratings-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: calc(var(--app-nav-clearance, 96px) + 16px);
+}

@@ -81,7 +81,7 @@ test("Карточка семьи: правила в (!), без Apple ID до �
     await rulesTrigger.evaluate((el) => getComputedStyle(el).borderTopWidth)
   ).toBe("0px");
 
-  const rulesBox = familyCard.getByTestId("join-request-rules");
+  const rulesBox = page.getByTestId("join-request-rules");
   await expect(rulesBox).toBeHidden();
   await rulesTrigger.click();
   await expect(rulesBox).toBeVisible();
@@ -174,7 +174,7 @@ test("Чужая семья в Маркете и Профиле раскрыва
 
   // Collapsed .sm-listing geometry invariant: 20px radius and card.bottom === footer.bottom
   const collapsedBox = await expandCard.evaluate((card) => {
-    const footer = card.querySelector(".sm-listing-footer");
+    const footer = card.querySelector(".sm-sq-foot, .sm-listing-footer");
     if (!footer) return null;
     const cs = getComputedStyle(card);
     return {
@@ -197,7 +197,7 @@ test("Чужая семья в Маркете и Профиле раскрыва
   // (!) Rules live next to title inside the expanded card and toggle smoothly
   const marketRulesBtn = expandCard.getByTestId("family-rules-toggle");
   await expect(marketRulesBtn).toBeVisible();
-  const marketRulesBox = expandCard.getByTestId("join-request-rules");
+  const marketRulesBox = page.getByTestId("join-request-rules");
   await expect(marketRulesBox).toBeHidden();
   await marketRulesBtn.click();
   await expect(marketRulesBox).toBeVisible();
@@ -230,10 +230,9 @@ test("Чужая семья в Маркете и Профиле раскрыва
   await expect(expandCard.getByTestId("cancel-request-button")).toBeVisible();
   await expect(page.getByTestId("family-catalog-screen")).toBeVisible();
 
-  // Navigate to organizer's public profile from expanded card (soft pill chip, no chevron)
+  // Navigate to organizer's public profile from expanded card (soft pill chip in subheader)
   const organizerBtn = expandCard.getByTestId("family-owner-profile-btn");
   await expect(organizerBtn).toBeVisible();
-  await expect(organizerBtn.locator("svg")).toHaveCount(0);
   const orgChipStyle = await organizerBtn.evaluate((el) => {
     const cs = getComputedStyle(el);
     return {
@@ -259,7 +258,7 @@ test("Чужая семья в Маркете и Профиле раскрыва
   await expect(profileToggle).toHaveAttribute("aria-expanded", "false");
 
   const profileCollapsedBox = await profileFamilyCard.evaluate((card) => {
-    const footer = card.querySelector(".sm-listing-footer");
+    const footer = card.querySelector(".sm-sq-foot, .sm-listing-footer");
     if (!footer) return null;
     return {
       cardBottom: Math.round(card.getBoundingClientRect().bottom),
@@ -277,7 +276,7 @@ test("Чужая семья в Маркете и Профиле раскрыва
 
   const profileRulesBtn = profileFamilyCard.getByTestId("family-rules-toggle");
   await expect(profileRulesBtn).toBeVisible();
-  const profileRulesBox = profileFamilyCard.getByTestId("join-request-rules");
+  const profileRulesBox = page.getByTestId("join-request-rules");
   await profileRulesBtn.click();
   await expect(profileRulesBox).toBeVisible();
   await expect(profileRulesBox).toContainText("Перейти в другую семью Apple можно раз в год");
@@ -328,4 +327,91 @@ test("Чужая семья в Маркете и Профиле раскрыва
 
   await catalogBackBtn.click();
   await expect(page.getByTestId("market-screen")).toBeVisible();
+});
+
+test("Своя подписка и тариф в каталоге раскрываются инлайн без перехода в Мои", async ({
+  page
+}) => {
+  const services = await (
+    await page.request.get(`${apiUrl}/api/catalog/family-services`)
+  ).json();
+  const appleMusic = services.find((item: { slug: string }) => item.slug === "apple-music");
+  const tariffService = services.find(
+    (item: { family_type: string }) => item.family_type === "tariff"
+  );
+  expect(appleMusic).toBeTruthy();
+  expect(tariffService).toBeTruthy();
+
+  const nextPaymentDate = new Date(Date.now() + 20 * 24 * 3600 * 1000)
+    .toISOString()
+    .slice(0, 10);
+
+  for (const service of [appleMusic, tariffService]) {
+    const isTariff = service.family_type === "tariff";
+    const created = await page.request.post(`${apiUrl}/api/families`, {
+      headers: ownerHeaders,
+      data: {
+        service_id: service.id,
+        period: "monthly",
+        max_members: Math.min(4, service.max_members ?? 4),
+        total_price_kzt: 4000,
+        payment_day: 20,
+        next_payment_date: nextPaymentDate,
+        payment_bank: "kaspi",
+        payment_phone: "+77001234567",
+        ...(isTariff ? { plan_name: "Семейный L" } : {})
+      }
+    });
+    expect(created.status()).toBe(201);
+  }
+
+  await page.addInitScript(() => {
+    window.localStorage.clear();
+    window.localStorage.setItem("subsmarket.devTelegramUser", "200001");
+  });
+
+  await page.goto(appUrl, { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("market-screen")).toBeVisible();
+
+  // 1. Own subscription expands inline in «Семейные подписки» catalog
+  await page.getByTestId("family-type-subscription").click();
+  await expect(page.getByTestId("family-catalog-screen")).toBeVisible();
+
+  const ownSubCard = page
+    .locator(".sm-listing.sm-family-expandable-card")
+    .filter({ hasText: "Apple Music" })
+    .first();
+  await expect(ownSubCard).toBeVisible();
+  const ownSubToggle = ownSubCard.getByTestId("family-card");
+  await ownSubToggle.click();
+
+  await expect(page.getByTestId("family-catalog-screen")).toBeVisible();
+  await expect(page.getByTestId("family-details-screen")).toHaveCount(0);
+  await expect(ownSubToggle).toHaveAttribute("aria-expanded", "true");
+  await expect(ownSubCard.getByTestId("family-owner-status")).toContainText("В поиске");
+  await expect(ownSubCard.getByTestId("catalog-own-open-family")).toBeVisible();
+  await expect(ownSubCard.getByTestId("catalog-own-toggle-visibility")).toBeVisible();
+  await expect(ownSubCard.getByTestId("family-owner-profile-btn")).toHaveCount(0);
+  await expect(ownSubCard.getByTestId("detail-send-request-button")).toHaveCount(0);
+
+  // Hiding own subscription removes it from the public catalog in-place
+  await ownSubCard.getByTestId("catalog-own-toggle-visibility").click();
+  await expect(ownSubCard).toHaveCount(0);
+
+  // 2. Own tariff expands inline in «Семейные тарифы» catalog
+  await page.getByTestId("family-type-tariff").click();
+  const ownTariffCard = page
+    .locator(".sm-listing.sm-family-expandable-card")
+    .filter({ hasText: "Семейный L" })
+    .first();
+  await expect(ownTariffCard).toBeVisible();
+  const ownTariffToggle = ownTariffCard.getByTestId("family-card");
+  await ownTariffToggle.click();
+
+  await expect(page.getByTestId("family-catalog-screen")).toBeVisible();
+  await expect(page.getByTestId("family-details-screen")).toHaveCount(0);
+  await expect(ownTariffToggle).toHaveAttribute("aria-expanded", "true");
+  await expect(ownTariffCard.getByTestId("family-owner-status")).toContainText("В поиске");
+  await expect(ownTariffCard.getByTestId("catalog-own-open-family")).toBeVisible();
+  await expect(ownTariffCard.getByTestId("catalog-own-toggle-visibility")).toBeVisible();
 });

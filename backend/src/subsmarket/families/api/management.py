@@ -4,11 +4,13 @@ import hmac
 from uuid import UUID
 
 from fastapi import Depends, Header, HTTPException, Request, Response
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from subsmarket.core.config import settings
 from subsmarket.core.database import get_db
 from subsmarket.families.api.deps import get_current_user
+from subsmarket.families.models import FamilyChat
 from subsmarket.families.moderation import (
     get_family_payment_proof_for_viewer,
     moderate_yearly_family,
@@ -34,6 +36,7 @@ from subsmarket.families.schemas import (
     PaymentProofOut,
     PaymentProofUploadCreate,
     PaymentRequisiteOut,
+    PendingFamilyChatOut,
 )
 from subsmarket.families.service import (
     acknowledge_family_closing,
@@ -43,9 +46,12 @@ from subsmarket.families.service import (
     connect_whatsapp_chat,
     create_family,
     create_family_invite,
+    create_or_reuse_pending_telegram_chat,
     disable_family_invite,
     family_chat_out,
     get_family_invite,
+    get_pending_telegram_chat,
+    pending_family_chat_out,
     rotate_family_invite,
     to_family_out,
     to_member_out,
@@ -78,10 +84,29 @@ def post_family(
         bypass_owner_limit=bypass_owner_limit,
     )
     invite = get_family_invite(db, user, family.id)
+    chat = db.scalar(select(FamilyChat).where(FamilyChat.family_id == family.id))
     return FamilyCreateResult(
         family=to_family_out(family, include_owner_photo=True),
         invite=FamilyInviteOut.model_validate(invite) if invite else None,
+        chat=family_chat_out(chat, is_owner=True, is_member=True),
     )
+
+
+def post_pending_family_chat(
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+) -> PendingFamilyChatOut:
+    pending = create_or_reuse_pending_telegram_chat(db, user)
+    return pending_family_chat_out(pending)
+
+
+def get_pending_family_chat_status(
+    token: str,
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+) -> PendingFamilyChatOut:
+    pending = get_pending_telegram_chat(db, user, token)
+    return pending_family_chat_out(pending)
 
 
 def patch_family_description(

@@ -1,12 +1,20 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { AnchoredTooltip } from "../AnchoredTooltip";
 import { ListingAuthor } from "../ListingAuthor";
 import { ServiceLogo } from "../branding";
 import { SystemSymbol } from "../SystemSymbol";
 import { ListingMetaFacts } from "../marketplace/ListingMetaFacts";
-import { formatAccountCardHeader, periodTitle } from "../marketplace/accountPlans";
+import { SquareCatalogCardBody } from "../market/SquareCatalogCard";
+import { formatAccountCardHeader, periodTitle, splitTitlePeriod } from "../marketplace/accountPlans";
 import { formatDate } from "../../format";
+import { useOutsideCardDismiss } from "../../hooks/useOutsideCardDismiss";
+import { useSquareCardFlip } from "../../hooks/useSquareCardFlip";
 import { triggerTelegramImpact } from "../../telegram";
-import { scrollElementAboveDock } from "../../utils/scrollIntoViewAboveDock";
+import {
+  SCROLL_CONTAINER_SELECTOR,
+  scrollElementAboveDock,
+  suppressScrollFade
+} from "../../utils/scrollIntoViewAboveDock";
 import type { AccountListing, MarketplaceListing, PublicOwner } from "../../types";
 
 const LISTING_STATUS_LABEL = {
@@ -31,26 +39,29 @@ function FactInfoTrigger({
   open,
   label,
   testId,
+  buttonRef,
   onToggle,
   children
 }: {
   open: boolean;
   label: string;
   testId?: string;
-  onToggle: () => void;
+  buttonRef?: RefObject<HTMLButtonElement | null>;
+  onToggle: (rect: DOMRect) => void;
   children: ReactNode;
 }) {
   return (
     <button
+      ref={buttonRef}
       type="button"
       className={`my-expandable-fact-trigger${open ? " is-active" : ""}`}
       data-testid={testId}
       aria-label={label}
       aria-expanded={open}
       title={label}
-      onClick={() => {
+      onClick={(e) => {
         triggerTelegramImpact("light");
-        onToggle();
+        onToggle(e.currentTarget.getBoundingClientRect());
       }}
     >
       {children}
@@ -64,70 +75,42 @@ function scrollExpandableCardAboveDock(card: HTMLElement, body: HTMLElement | nu
   const panel = card.querySelector<HTMLElement>(".my-expandable-card-panel");
   const panelHeight = panel?.getBoundingClientRect().height ?? 0;
   const bodyHeight = body?.scrollHeight ?? 0;
-  const rulesFold = card.querySelector<HTMLElement>(".my-expandable-rules-fold[data-open]");
-  const rulesText = rulesFold?.querySelector<HTMLElement>(".my-expandable-rules-text");
-  const pendingFoldGrowth =
-    rulesFold && rulesText
-      ? Math.max(0, rulesText.scrollHeight - rulesFold.getBoundingClientRect().height + 12)
-      : 0;
   const pendingPanelGrowth = Math.max(0, bodyHeight - panelHeight);
 
   scrollElementAboveDock(card, {
-    expectedBottom: cardRect.bottom + pendingPanelGrowth + pendingFoldGrowth,
+    expectedBottom: cardRect.bottom + pendingPanelGrowth,
     cardSelector: ".my-expandable-card"
   });
 }
 
-function ExpandableInfoFold({
-  open,
+function ExpandableInfoTooltip({
+  anchorRect,
+  anchorRef,
+  onClose,
   title,
   lines
 }: {
-  open: boolean;
+  anchorRect: DOMRect | null;
+  anchorRef: RefObject<HTMLElement | null>;
+  onClose: () => void;
   title: string;
   lines: (string | null | undefined)[];
 }) {
-  const foldRef = useRef<HTMLDivElement | null>(null);
   const visibleLines = lines.filter((line): line is string => Boolean(line));
-
-  useEffect(() => {
-    if (!open) return;
-    const fold = foldRef.current;
-    const card = fold?.closest<HTMLElement>(".my-expandable-card");
-    if (!fold || !card) return;
-    const body = card.querySelector<HTMLElement>(".my-expandable-card-body");
-    const frame = requestAnimationFrame(() => {
-      scrollExpandableCardAboveDock(card, body);
-    });
-    const onTransitionEnd = (event: TransitionEvent) => {
-      if (event.target === fold && event.propertyName === "grid-template-rows") {
-        scrollExpandableCardAboveDock(card, body);
-      }
-    };
-    fold.addEventListener("transitionend", onTransitionEnd);
-    return () => {
-      cancelAnimationFrame(frame);
-      fold.removeEventListener("transitionend", onTransitionEnd);
-    };
-  }, [open]);
-
   return (
-    <div
-      ref={foldRef}
-      className="my-expandable-rules-fold"
-      data-open={open || undefined}
-      aria-hidden={!open}
-      inert={!open}
+    <AnchoredTooltip
+      anchorRect={anchorRect}
+      anchorContainerRef={anchorRef}
+      maxWidth={268}
+      onClose={onClose}
     >
-      <div className="my-expandable-card-clip">
-        <div className="my-expandable-rules-text">
-          <strong>{title}</strong>
-          {visibleLines.map((line, index) => (
-            <p key={index}>{line}</p>
-          ))}
-        </div>
-      </div>
-    </div>
+      <strong className="sm-badge-tooltip-title">{title}</strong>
+      {visibleLines.map((line, index) => (
+        <p key={index} className="sm-badge-tooltip-text">
+          {line}
+        </p>
+      ))}
+    </AnchoredTooltip>
   );
 }
 
@@ -164,12 +147,28 @@ function ExpandableCardShell({
   serviceSlug?: string;
   serviceName: string;
   owner: Pick<PublicOwner, "avatar_name"> & { photo_url?: string | null };
-  statusLabel: string;
+  statusLabel: ReactNode;
   footerAction?: ReactNode;
   children: ReactNode;
 }) {
   const cardRef = useRef<HTMLElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
+  const wasExpandedRef = useRef(expanded);
+  const { captureRect } = useSquareCardFlip(cardRef, expanded, true);
+
+  useOutsideCardDismiss(cardRef, expanded, () => {
+    captureRect();
+    triggerTelegramImpact("light");
+    onToggle();
+  });
+
+  useLayoutEffect(() => {
+    const wasExpanded = wasExpandedRef.current;
+    wasExpandedRef.current = expanded;
+    if (wasExpanded && !expanded) {
+      suppressScrollFade(cardRef.current?.closest<HTMLElement>(SCROLL_CONTAINER_SELECTOR) ?? null, 480);
+    }
+  }, [expanded]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -194,7 +193,7 @@ function ExpandableCardShell({
   return (
     <article
       ref={cardRef}
-      className={`my-expandable-card${expanded ? " is-expanded" : ""}${footerAction ? " has-footer-action" : ""}`}
+      className={`my-expandable-card sm-sq-my${expanded ? " is-expanded" : ""}${footerAction ? " has-footer-action" : ""}`}
       data-listing-id={listingId}
       data-expanded={expanded ? "true" : "false"}
     >
@@ -204,32 +203,50 @@ function ExpandableCardShell({
         data-testid={testId}
         aria-expanded={expanded}
         onClick={() => {
+          captureRect();
           triggerTelegramImpact("light");
           onToggle();
         }}
       >
-        <span className="sm-listing-main">
-          <ServiceLogo serviceSlug={serviceSlug} serviceName={serviceName} size={40} />
-          <span className="sm-listing-copy">
-            <strong title={title}>{displayTitle ?? title}</strong>
-            {subtitle ? <span>{subtitle}</span> : null}
-          </span>
-          <span className="sm-listing-price">
-            <strong>{formatKzt(price)}</strong>
-            {unit ? <span>{unit}</span> : null}
-          </span>
-        </span>
-        <span className="sm-listing-footer is-owner">
-          <ListingAuthor owner={owner} isOwner ownerLabel="Ваше объявление" />
-          <span className="my-expandable-card-status">
-            <span>{statusLabel}</span>
-            <SystemSymbol
-              name="chevron.down"
-              size={14}
-              className="my-expandable-card-chevron"
-            />
-          </span>
-        </span>
+        {!expanded ? (
+          <SquareCatalogCardBody
+            serviceSlug={serviceSlug}
+            serviceName={serviceName}
+            title={displayTitle ?? title}
+            subtitle={subtitle ?? ""}
+            price={price}
+            unit={unit}
+            owner={owner}
+            isOwner
+            ownerLabel="Вы"
+            rightFoot={statusLabel}
+          />
+        ) : (
+          <>
+            <span className="sm-listing-main">
+              <ServiceLogo serviceSlug={serviceSlug} serviceName={serviceName} size={40} />
+              <span className="sm-listing-copy">
+                <strong title={title}>{displayTitle ?? title}</strong>
+                {subtitle ? <span>{subtitle}</span> : null}
+              </span>
+              <span className="sm-listing-price">
+                <strong>{formatKzt(price)}</strong>
+                {unit ? <span>{unit}</span> : null}
+              </span>
+            </span>
+            <span className="sm-listing-footer is-owner">
+              <ListingAuthor owner={owner} isOwner ownerLabel="Ваше объявление" />
+              <span className="my-expandable-card-status">
+                <span>{statusLabel}</span>
+                <SystemSymbol
+                  name="chevron.down"
+                  size={14}
+                  className="my-expandable-card-chevron"
+                />
+              </span>
+            </span>
+          </>
+        )}
       </button>
 
       <div
@@ -370,6 +387,22 @@ function ExpandableListingActions({
   );
 }
 
+function renderListingCornerMeta(
+  status: keyof typeof LISTING_STATUS_LABEL,
+  viewsCount?: number | null
+): ReactNode {
+  if (status === "active") {
+    const count = viewsCount ?? 0;
+    return (
+      <span className="sm-sq-views" aria-label={`Просмотры: ${count}`}>
+        <SystemSymbol name="eye" size={12} />
+        <span>{count}</span>
+      </span>
+    );
+  }
+  return LISTING_STATUS_LABEL[status];
+}
+
 export function MyExpandableGigabytesCard({
   listing,
   expanded,
@@ -389,7 +422,9 @@ export function MyExpandableGigabytesCard({
   onArchive: (id: string) => void;
   onRepeat?: (listing: MarketplaceListing) => void;
 }) {
-  const [showRules, setShowRules] = useState(false);
+  const [rulesAnchorRect, setRulesAnchorRect] = useState<DOMRect | null>(null);
+  const rulesTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const showRules = rulesAnchorRect !== null;
   const isBundle = listing.sale_mode === "bundle" && Boolean(listing.bundle_price_kzt);
   const isEditable = listing.status === "active" || listing.status === "paused";
   const showRepeatInFooter = listing.status === "archived" && Boolean(onRepeat);
@@ -408,7 +443,7 @@ export function MyExpandableGigabytesCard({
       listingId={listing.id}
       expanded={expanded}
       onToggle={() => {
-        if (expanded) setShowRules(false);
+        if (expanded) setRulesAnchorRect(null);
         onToggle();
       }}
       title={listing.operator.name}
@@ -418,7 +453,7 @@ export function MyExpandableGigabytesCard({
       serviceSlug={`${listing.operator.slug}-family-tariff`}
       serviceName={listing.operator.name}
       owner={listing.owner}
-      statusLabel={LISTING_STATUS_LABEL[listing.status]}
+      statusLabel={renderListingCornerMeta(listing.status, listing.views_count)}
       footerAction={
         showRepeatInFooter && onRepeat ? (
           <RepeatListingButton busy={busy} onRepeat={() => onRepeat(listing)} />
@@ -437,7 +472,8 @@ export function MyExpandableGigabytesCard({
                   open={showRules}
                   label={`Условия перевода ${listing.operator.name}`}
                   testId="my-listing-rules-toggle"
-                  onToggle={() => setShowRules((prev) => !prev)}
+                  buttonRef={rulesTriggerRef}
+                  onToggle={(rect) => setRulesAnchorRect((prev) => (prev ? null : rect))}
                 >
                   <span>
                     {listing.operator.validity_days
@@ -470,8 +506,10 @@ export function MyExpandableGigabytesCard({
       ) : null}
 
       {hasRules ? (
-        <ExpandableInfoFold
-          open={showRules}
+        <ExpandableInfoTooltip
+          anchorRect={rulesAnchorRect}
+          anchorRef={rulesTriggerRef}
+          onClose={() => setRulesAnchorRect(null)}
           title={`Условия перевода ${listing.operator.name}`}
           lines={[listing.operator.conditions, listing.operator.fee_note]}
         />
@@ -510,7 +548,9 @@ export function MyExpandableAccountCard({
   onArchive: (id: string) => void;
   onRepeat?: (listing: AccountListing) => void;
 }) {
-  const [showDeliveryInfo, setShowDeliveryInfo] = useState(false);
+  const [deliveryAnchorRect, setDeliveryAnchorRect] = useState<DOMRect | null>(null);
+  const deliveryTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const showDeliveryInfo = deliveryAnchorRect !== null;
   const isEditable = listing.status === "active" || listing.status === "paused";
   const showRepeatInFooter = listing.status === "archived" && Boolean(onRepeat);
   const periodLabel = listing.period_months ? periodTitle(listing.period_months) : null;
@@ -521,14 +561,22 @@ export function MyExpandableAccountCard({
         ? DELIVERY_META.own_account
         : null;
   const { visibleTitle, hiddenSuffix, subtitle } = formatAccountCardHeader(listing);
-  const displayTitle = hiddenSuffix ? (
-    <>
-      {visibleTitle}
-      <span className="visually-hidden">{hiddenSuffix}</span>
-    </>
-  ) : (
-    visibleTitle
-  );
+  const { main: mainTitle, period: titlePeriod } = splitTitlePeriod(visibleTitle);
+  const displayTitle =
+    titlePeriod || hiddenSuffix ? (
+      <>
+        {mainTitle}
+        {titlePeriod ? (
+          <>
+            {" "}
+            <span className="sm-title-period">{titlePeriod}</span>
+          </>
+        ) : null}
+        {hiddenSuffix ? <span className="visually-hidden">{hiddenSuffix}</span> : null}
+      </>
+    ) : (
+      mainTitle
+    );
 
   return (
     <ExpandableCardShell
@@ -536,7 +584,7 @@ export function MyExpandableAccountCard({
       listingId={listing.id}
       expanded={expanded}
       onToggle={() => {
-        if (expanded) setShowDeliveryInfo(false);
+        if (expanded) setDeliveryAnchorRect(null);
         onToggle();
       }}
       title={listing.title}
@@ -546,7 +594,7 @@ export function MyExpandableAccountCard({
       serviceSlug={listing.service.slug}
       serviceName={listing.service.name}
       owner={listing.owner}
-      statusLabel={LISTING_STATUS_LABEL[listing.status]}
+      statusLabel={renderListingCornerMeta(listing.status, listing.views_count)}
       footerAction={
         showRepeatInFooter && onRepeat ? (
           <RepeatListingButton busy={busy} onRepeat={() => onRepeat(listing)} />
@@ -562,7 +610,8 @@ export function MyExpandableAccountCard({
                 open={showDeliveryInfo}
                 label={`Формат: ${deliveryMeta.label}`}
                 testId="account-delivery-info-toggle"
-                onToggle={() => setShowDeliveryInfo((prev) => !prev)}
+                buttonRef={deliveryTriggerRef}
+                onToggle={(rect) => setDeliveryAnchorRect((prev) => (prev ? null : rect))}
               >
                 <span data-testid="account-detail-delivery">{deliveryMeta.label}</span>
               </FactInfoTrigger>
@@ -594,8 +643,10 @@ export function MyExpandableAccountCard({
       ) : null}
 
       {deliveryMeta ? (
-        <ExpandableInfoFold
-          open={showDeliveryInfo}
+        <ExpandableInfoTooltip
+          anchorRect={deliveryAnchorRect}
+          anchorRef={deliveryTriggerRef}
+          onClose={() => setDeliveryAnchorRect(null)}
           title={deliveryMeta.label}
           lines={[deliveryMeta.note]}
         />

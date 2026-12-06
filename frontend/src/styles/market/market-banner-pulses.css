@@ -1,0 +1,394 @@
+/* 12 distinct slow, organic edge-glow pulsation choreographies — each banner runs independently.
+   Every edge mode rests at opacity 0.25 (25% glow always stays visible) for seamless non-repeating rotation. */
+
+/* 0 · Left Dawn */
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="0"]::before {
+  animation: smPulseLeftDawn 15s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+/* 1 · Right Ember */
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="1"]::after {
+  animation: smPulseRightEmber 16s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+.sm-uni-banner-card[data-pulse-mode="1"] .sm-uni-banner-glow-drift {
+  animation: smPulseOrbRightCenter 16s cubic-bezier(0.42, 0, 0.58, 1) forwards;
+}
+
+/* 2 · Diagonal Flow (TL -> BR) */
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="2"]::before {
+  animation: smPulseWaveEarly 17s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="2"]::after {
+  animation: smPulseWaveLate 17s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+/* 3 · Reverse Diagonal (BR -> TL) */
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="3"]::after {
+  animation: smPulseWaveEarly 17s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="3"]::before {
+  animation: smPulseWaveLate 17s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+/* 4 · Top Horizon sweep */
+.sm-uni-banner-card[data-pulse-mode="4"] .sm-uni-banner-glow-drift {
+  animation: smPulseTopHorizon 16s cubic-bezier(0.42, 0, 0.58, 1) forwards;
+}
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="4"]::before {
+  animation: smPulseSoftHint 16s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+/* 5 · Bottom Tide sweep */
+.sm-uni-banner-card[data-pulse-mode="5"] .sm-uni-banner-glow-drift {
+  animation: smPulseBottomTide 16s cubic-bezier(0.42, 0, 0.58, 1) forwards;
+}
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="5"]::after {
+  animation: smPulseSoftHint 16s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+/* 6 · Soft Double Heartbeat */
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="6"]::before {
+  animation: smPulseHeartbeat 18s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="6"]::after {
+  animation: smPulseHeartbeatDelayed 18s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+/* 7 · Cross Meet (both sides rise gently together) */
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="7"]::before,
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="7"]::after {
+  animation: smPulseCrossMeet 17s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+/* 8 · Slow Pendulum */
+.sm-uni-banner-card[data-pulse-mode="8"] .sm-uni-banner-glow-drift {
+  animation: smPulsePendulum 18s cubic-bezier(0.42, 0, 0.58, 1) forwards;
+}
+
+/* 9 · Perimeter Orbit */
+.sm-uni-banner-card[data-pulse-mode="9"] .sm-uni-banner-glow-drift {
+  animation: smPulseOrbit 19s cubic-bezier(0.42, 0, 0.58, 1) forwards;
+}
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="9"]::before {
+  animation: smPulseOrbitCornerA 19s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="9"]::after {
+  animation: smPulseOrbitCornerB 19s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+/* 10 · Whisper Mist (ultra-subtle calm glow) */
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="10"]::before {
+  animation: smPulseWhisperA 15s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="10"]::after {
+  animation: smPulseWhisperB 15s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+/* 11 · Late Swell (long grey rest -> full slow bloom -> fade to grey) */
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="11"]::before,
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode="11"]::after {
+  animation: smPulseLateSwell 18s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+.sm-uni-banner-card[data-pulse-mode="11"] .sm-uni-banner-glow-drift {
+  animation: smPulseLateOrb 18s cubic-bezier(0.42, 0, 0.58, 1) forwards;
+}
+
+@keyframes smPulseLeftDawn {
+  0%, 10% { opacity: 0.25; }
+  42% { opacity: 0.96; }
+  68% { opacity: 0.52; }
+  88%, 100% { opacity: 0.25; }
+}
+
+@keyframes smPulseRightEmber {
+  0%, 14% { opacity: 0.25; }
+  48% { opacity: 0.96; }
+  86%, 100% { opacity: 0.25; }
+}
+
+@keyframes smPulseOrbRightCenter {
+  0%, 16% { opacity: 0; transform: translate3d(44%, 34%, 0) scale(0.9); }
+  52% { opacity: 0.64; transform: translate3d(6%, 18%, 0) scale(1.08); }
+  88%, 100% { opacity: 0; transform: translate3d(-24%, -10%, 0) scale(0.92); }
+}
+
+@keyframes smPulseWaveEarly {
+  0%, 8% { opacity: 0.25; }
+  32% { opacity: 0.96; }
+  58%, 100% { opacity: 0.25; }
+}
+
+@keyframes smPulseWaveLate {
+  0%, 36% { opacity: 0.25; }
+  66% { opacity: 0.94; }
+  92%, 100% { opacity: 0.25; }
+}
+
+@keyframes smPulseTopHorizon {
+  0%, 10% { opacity: 0; transform: translate3d(-52%, -42%, 0) scale(0.88); }
+  46% { opacity: 0.78; transform: translate3d(4%, -46%, 0) scale(1.12); }
+  88%, 100% { opacity: 0; transform: translate3d(54%, -38%, 0) scale(0.9); }
+}
+
+@keyframes smPulseBottomTide {
+  0%, 12% { opacity: 0; transform: translate3d(52%, 44%, 0) scale(0.88); }
+  50% { opacity: 0.78; transform: translate3d(-4%, 46%, 0) scale(1.12); }
+  90%, 100% { opacity: 0; transform: translate3d(-54%, 38%, 0) scale(0.9); }
+}
+
+@keyframes smPulseSoftHint {
+  0%, 20% { opacity: 0.25; }
+  50% { opacity: 0.62; }
+  84%, 100% { opacity: 0.25; }
+}
+
+@keyframes smPulseHeartbeat {
+  0%, 14% { opacity: 0.25; }
+  28% { opacity: 0.68; }
+  40% { opacity: 0.34; }
+  58% { opacity: 0.98; }
+  84%, 100% { opacity: 0.25; }
+}
+
+@keyframes smPulseHeartbeatDelayed {
+  0%, 24% { opacity: 0.25; }
+  42% { opacity: 0.58; }
+  64% { opacity: 0.9; }
+  90%, 100% { opacity: 0.25; }
+}
+
+@keyframes smPulseCrossMeet {
+  0%, 12% { opacity: 0.25; }
+  48% { opacity: 0.88; }
+  88%, 100% { opacity: 0.25; }
+}
+
+@keyframes smPulsePendulum {
+  0%, 8% { opacity: 0; transform: translate3d(-50%, 0%, 0) scale(0.9); }
+  30% { opacity: 0.72; transform: translate3d(-12%, -32%, 0) scale(1.06); }
+  52% { opacity: 0.22; transform: translate3d(48%, 6%, 0) scale(0.96); }
+  74% { opacity: 0.74; transform: translate3d(8%, 34%, 0) scale(1.08); }
+  94%, 100% { opacity: 0; transform: translate3d(-44%, 12%, 0) scale(0.9); }
+}
+
+@keyframes smPulseOrbit {
+  0%, 6% { opacity: 0; transform: translate3d(-48%, -38%, 0) scale(0.88); }
+  28% { opacity: 0.7; transform: translate3d(46%, -38%, 0) scale(1.06); }
+  54% { opacity: 0.66; transform: translate3d(46%, 40%, 0) scale(1.08); }
+  78% { opacity: 0.64; transform: translate3d(-46%, 40%, 0) scale(1.04); }
+  95%, 100% { opacity: 0; transform: translate3d(-48%, -20%, 0) scale(0.9); }
+}
+
+@keyframes smPulseOrbitCornerA {
+  0%, 8% { opacity: 0.25; }
+  26% { opacity: 0.74; }
+  52%, 100% { opacity: 0.25; }
+}
+
+@keyframes smPulseOrbitCornerB {
+  0%, 44% { opacity: 0.25; }
+  66% { opacity: 0.8; }
+  92%, 100% { opacity: 0.25; }
+}
+
+@keyframes smPulseWhisperA {
+  0%, 14% { opacity: 0.25; }
+  44% { opacity: 0.62; }
+  78%, 100% { opacity: 0.25; }
+}
+
+@keyframes smPulseWhisperB {
+  0%, 28% { opacity: 0.25; }
+  62% { opacity: 0.58; }
+  92%, 100% { opacity: 0.25; }
+}
+
+@keyframes smPulseLateSwell {
+  0%, 34% { opacity: 0.25; }
+  68% { opacity: 0.96; }
+  94%, 100% { opacity: 0.25; }
+}
+
+@keyframes smPulseLateOrb {
+  0%, 36% { opacity: 0; transform: translate3d(0%, 24%, 0) scale(0.86); }
+  68% { opacity: 0.68; transform: translate3d(0%, -12%, 0) scale(1.16); }
+  95%, 100% { opacity: 0; transform: translate3d(0%, -32%, 0) scale(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode]::before,
+  :is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-pulse-mode]::after {
+    animation: none !important;
+    opacity: 0.25;
+  }
+
+  .sm-uni-banner-card[data-pulse-mode] .sm-uni-banner-glow-drift {
+    animation: none !important;
+    opacity: 0;
+  }
+}
+
+/* Softer asymmetric edge-glow pulse for expanded/selected listing cards (mirrors banner) */
+.my-expandable-card.is-expanded {
+  --card-glow-rgb: 255, 255, 255;
+}
+
+.my-expandable-card.is-expanded.is-recommended {
+  --card-glow-rgb: 255, 168, 76;
+}
+
+.my-expandable-card.is-expanded::before,
+.my-expandable-card.is-expanded::after {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border: 0 !important;
+  border-radius: inherit;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  content: "";
+}
+
+.my-expandable-card.is-expanded::before {
+  box-shadow:
+    inset 16px 12px 28px -10px rgba(var(--card-glow-rgb), 0.2),
+    inset 4px 5px 12px -4px rgba(var(--card-glow-rgb), 0.14),
+    inset 0 -8px 20px -10px rgba(var(--card-glow-rgb), 0.08);
+  animation: smCardPulseA 3s cubic-bezier(0.37, 0, 0.25, 1) forwards;
+}
+
+.my-expandable-card.is-expanded::after {
+  box-shadow:
+    inset -16px -12px 28px -10px rgba(var(--card-glow-rgb), 0.2),
+    inset -4px -5px 12px -4px rgba(var(--card-glow-rgb), 0.14),
+    inset 0 8px 20px -10px rgba(var(--card-glow-rgb), 0.08);
+  animation: smCardPulseB 3s cubic-bezier(0.37, 0, 0.25, 1) forwards;
+}
+
+:root.tma-light .my-expandable-card.is-expanded,
+[data-theme="light"] .my-expandable-card.is-expanded {
+  --card-glow-rgb: 15, 23, 42;
+}
+
+@keyframes smCardPulseA {
+  0% { opacity: 0; }
+  20% { opacity: 0.9; }
+  56% { opacity: 0.7; }
+  100% { opacity: 0; }
+}
+
+@keyframes smCardPulseB {
+  0%, 10% { opacity: 0; }
+  38% { opacity: 0.86; }
+  66% { opacity: 0.6; }
+  100% { opacity: 0; }
+}
+
+/* Focused request/announcement card after tapping a Market banner (same edge glow as banner, slightly softer) */
+.is-banner-focused,
+.my-expandable-card.is-expanded.is-banner-focused {
+  position: relative;
+  overflow: hidden;
+  --card-glow-rgb: 255, 255, 255;
+}
+
+.is-banner-focused[data-highlight-tone="warning"],
+.my-expandable-card.is-expanded.is-banner-focused[data-highlight-tone="warning"] { --card-glow-rgb: 255, 204, 51; }
+.is-banner-focused[data-highlight-tone="success"],
+.my-expandable-card.is-expanded.is-banner-focused[data-highlight-tone="success"] { --card-glow-rgb: 52, 215, 123; }
+.is-banner-focused[data-highlight-tone="danger"],
+.my-expandable-card.is-expanded.is-banner-focused[data-highlight-tone="danger"] { --card-glow-rgb: 255, 107, 94; }
+.is-banner-focused[data-highlight-tone="raspberry"],
+.my-expandable-card.is-expanded.is-banner-focused[data-highlight-tone="raspberry"] { --card-glow-rgb: 255, 92, 138; }
+
+.is-banner-focused::before,
+.is-banner-focused::after,
+.my-expandable-card.is-expanded.is-banner-focused::before,
+.my-expandable-card.is-expanded.is-banner-focused::after {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border: 0 !important;
+  border-radius: inherit;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  content: "";
+}
+
+.is-banner-focused::before,
+.my-expandable-card.is-expanded.is-banner-focused::before {
+  box-shadow:
+    inset 16px 12px 28px -9px rgba(var(--card-glow-rgb), 0.24),
+    inset 4px 5px 12px -4px rgba(var(--card-glow-rgb), 0.17),
+    inset 0 -8px 20px -10px rgba(var(--card-glow-rgb), 0.1);
+  animation: smBannerTargetPulseA 3s cubic-bezier(0.37, 0, 0.25, 1) forwards;
+}
+
+.is-banner-focused::after,
+.my-expandable-card.is-expanded.is-banner-focused::after {
+  box-shadow:
+    inset -16px -12px 28px -9px rgba(var(--card-glow-rgb), 0.24),
+    inset -4px -5px 12px -4px rgba(var(--card-glow-rgb), 0.17),
+    inset 0 8px 20px -10px rgba(var(--card-glow-rgb), 0.1);
+  animation: smBannerTargetPulseB 3s cubic-bezier(0.37, 0, 0.25, 1) forwards;
+}
+
+.has-banner-focus .my-trade-request:not(.is-banner-focused),
+.has-banner-focus .family-workspace:not(.is-banner-focused) {
+  animation: smBannerSiblingBlur 3s cubic-bezier(0.32, 0, 0.22, 1) forwards;
+  will-change: filter, opacity;
+}
+
+@keyframes smBannerTargetPulseA {
+  0% { opacity: 0; }
+  20% { opacity: 0.92; }
+  56% { opacity: 0.72; }
+  100% { opacity: 0; }
+}
+
+@keyframes smBannerTargetPulseB {
+  0%, 10% { opacity: 0; }
+  38% { opacity: 0.88; }
+  66% { opacity: 0.62; }
+  100% { opacity: 0; }
+}
+
+@keyframes smBannerSiblingBlur {
+  0% {
+    filter: blur(0px);
+    opacity: 1;
+  }
+  16% {
+    filter: blur(2.4px);
+    opacity: 0.64;
+  }
+  52% {
+    filter: blur(2.4px);
+    opacity: 0.64;
+  }
+  100% {
+    filter: blur(0px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-expandable-card.is-expanded::before,
+  .my-expandable-card.is-expanded::after,
+  .is-banner-focused::before,
+  .is-banner-focused::after {
+    animation: none !important;
+    opacity: 0.28;
+  }
+
+  .has-banner-focus .my-trade-request:not(.is-banner-focused),
+  .has-banner-focus .family-workspace:not(.is-banner-focused) {
+    animation: none !important;
+    filter: none;
+    opacity: 0.82;
+  }
+}

@@ -1,0 +1,362 @@
+/* UNI Bank × SubsMarket Hybrid (A + B) Physical Card-Deck Notification Stack */
+
+.sm-market-action-banner {
+  margin-block: 4px;
+  overflow: visible;
+}
+
+.sm-uni-banner-stack {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 98px;
+  touch-action: pan-y;
+  overflow: visible;
+}
+
+.sm-uni-banner-stack.is-stacked {
+  height: 106px;
+  touch-action: none;
+}
+
+.sm-uni-banner-stack.is-deep {
+  height: 112px;
+  touch-action: none;
+}
+
+/* All cards in the deck are real stacked cards — unified dark obsidian + diffused inner edge glow */
+:is(:root, :root[data-ios27-layout="on"]) .sm-market-action-banner-button.sm-uni-banner-card {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 98px;
+  min-height: 98px;
+  padding: 13px 16px;
+  border: 0 !important;
+  outline: none !important;
+  border-radius: 20px;
+  corner-shape: round;
+  background: var(--uni-card-bg);
+  color: var(--uni-fg);
+  font-family: var(--app-font-family);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 22px rgba(0, 0, 0, 0.34);
+  overflow: visible;
+  text-align: left;
+  touch-action: none;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+  --uni-card-bg: color-mix(in srgb, var(--app-surface) 82%, var(--app-bg));
+  --uni-fg: var(--app-text);
+  --uni-body: var(--app-muted);
+  --uni-muted: var(--app-muted);
+  --uni-tile-bg: var(--app-secondary-bg);
+  --uni-tile-fg: var(--app-text);
+  --uni-glow-rgb: 255, 255, 255;
+}
+
+:root.tma-light .sm-market-action-banner-button.sm-uni-banner-card,
+[data-theme="light"] .sm-market-action-banner-button.sm-uni-banner-card {
+  --uni-card-bg: var(--app-surface);
+  box-shadow:
+    inset 0 0 22px 0 rgba(var(--uni-glow-rgb), 0.16),
+    inset 0 0 8px 0 rgba(var(--uni-glow-rgb), 0.12),
+    0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+:is(:root, :root[data-ios27-layout="on"]) .sm-market-action-banner-button.sm-uni-banner-card::before,
+:is(:root, :root[data-ios27-layout="on"]) .sm-market-action-banner-button.sm-uni-banner-card::after {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block !important;
+  border: 0 !important;
+  border-radius: inherit;
+  background: transparent;
+  opacity: 0.25;
+  pointer-events: none;
+  will-change: opacity;
+  content: "" !important;
+}
+
+/* Edge wave A: top-left & left perimeter */
+:is(:root, :root[data-ios27-layout="on"]) .sm-market-action-banner-button.sm-uni-banner-card::before {
+  box-shadow:
+    inset 18px 12px 30px -8px rgba(var(--uni-glow-rgb), 0.34),
+    inset 4px 5px 14px -3px rgba(var(--uni-glow-rgb), 0.24),
+    inset 0 -10px 22px -10px rgba(var(--uni-glow-rgb), 0.14);
+}
+
+/* Edge wave B: bottom-right & right perimeter */
+:is(:root, :root[data-ios27-layout="on"]) .sm-market-action-banner-button.sm-uni-banner-card::after {
+  box-shadow:
+    inset -18px -12px 30px -8px rgba(var(--uni-glow-rgb), 0.34),
+    inset -4px -5px 14px -3px rgba(var(--uni-glow-rgb), 0.24),
+    inset 0 10px 22px -10px rgba(var(--uni-glow-rgb), 0.14);
+}
+
+/* Each banner card runs its own independent edge-glow choreography; scrim softens peeking cards behind */
+
+/* Third independent wandering rim highlight used by the 12 pulse modes */
+.sm-uni-banner-glow-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sm-uni-banner-glow-drift {
+  position: absolute;
+  width: 68%;
+  height: 150%;
+  left: 16%;
+  top: -25%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(var(--uni-glow-rgb), 0.24) 0%,
+    rgba(var(--uni-glow-rgb), 0.08) 46%,
+    transparent 74%
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+:is(:root, :root[data-ios27-layout="on"]) .sm-market-action-banner-button.sm-uni-banner-card:focus-visible {
+  outline: none !important;
+}
+
+:is(:root, :root[data-ios27-layout="on"]) .sm-market-action-banner-button.sm-uni-banner-card:active {
+  transform: none;
+  opacity: 1;
+}
+
+.sm-uni-banner-card.is-front {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.sm-uni-banner-card.is-front:active {
+  cursor: grabbing;
+}
+
+.sm-uni-banner-card.is-behind {
+  pointer-events: none;
+}
+
+/* Unified obsidian surface across all tones — status signaled through diffused inner edge glow */
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-tone="warning"] {
+  --uni-glow-rgb: 255, 204, 51;
+  --uni-tile-fg: #ffcc33;
+}
+
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-tone="success"] {
+  --uni-glow-rgb: 52, 215, 123;
+  --uni-tile-fg: #34d77b;
+}
+
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-tone="danger"] {
+  --uni-glow-rgb: 255, 107, 94;
+  --uni-tile-fg: #ff6b5e;
+}
+
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card[data-tone="raspberry"] {
+  --uni-glow-rgb: 255, 92, 138;
+  --uni-tile-fg: #ff5c8a;
+}
+
+/* Left icon squircle + counterparty avatar badge */
+.sm-uni-banner-icon-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.sm-uni-banner-tile {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--uni-tile-bg);
+  color: var(--uni-tile-fg);
+  box-shadow: none;
+}
+
+.sm-uni-banner-tile .service-logo {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sm-uni-banner-avatar {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 2.5px var(--uni-card-bg);
+  overflow: hidden;
+}
+
+/* Text column */
+.sm-uni-banner-content {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+  text-align: left;
+}
+
+.sm-uni-banner-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sm-uni-banner-eyebrow {
+  display: block;
+  min-width: 0;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+  line-height: 1.2;
+  letter-spacing: -0.008em;
+  color: color-mix(in srgb, var(--uni-fg) 66%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:is(:root, :root[data-ios27-layout="on"]) .sm-uni-banner-card .sm-uni-banner-title {
+  display: block;
+  align-self: flex-start;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0;
+  font-size: var(--app-size-card);
+  font-weight: var(--app-weight-semibold);
+  line-height: 1.18;
+  letter-spacing: -0.024em;
+  color: var(--uni-fg);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sm-uni-banner-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-medium);
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  color: color-mix(in srgb, var(--uni-muted) 82%, transparent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sm-uni-banner-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sm-uni-banner-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 0;
+  flex: 1 1 auto;
+  margin-top: 0;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-regular);
+  line-height: 1.22;
+  letter-spacing: -0.006em;
+  color: var(--uni-muted);
+  white-space: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sm-uni-banner-price {
+  flex-shrink: 0;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  line-height: 1.18;
+  letter-spacing: -0.018em;
+  color: var(--uni-fg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sm-uni-banner-bold {
+  font-weight: var(--app-weight-medium);
+  color: color-mix(in srgb, var(--uni-fg) 78%, transparent);
+}
+
+/* Apple Watch style vertical micro-rail indicator */
+.sm-uni-banner-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5px;
+  padding-left: 2px;
+  flex-shrink: 0;
+}
+
+.sm-uni-banner-rail-seg {
+  width: 3px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--app-text) 22%, transparent);
+  transition: height 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 240ms ease;
+}
+
+.sm-uni-banner-rail-seg.is-active {
+  height: 14px;
+  background: rgb(var(--uni-glow-rgb));
+}
+
+:root.tma-light .sm-uni-banner-card[data-tone="info"] .sm-uni-banner-rail-seg.is-active,
+[data-theme="light"] .sm-uni-banner-card[data-tone="info"] .sm-uni-banner-rail-seg.is-active {
+  background: var(--app-text);
+}
+
+/* GPU-only depth scrim (replaces expensive CSS filter repaints during 120fps stack swipe) */
+.sm-uni-banner-scrim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--app-bg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  will-change: opacity;
+}

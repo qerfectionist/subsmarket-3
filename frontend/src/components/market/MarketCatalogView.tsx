@@ -3,6 +3,7 @@ import {
   type ReactNode
 } from "react";
 import { SystemSymbol } from "../SystemSymbol";
+import { UserAvatar } from "../UserAvatar";
 import { ScrollToTopButton } from "../ScrollToTopButton";
 import { triggerTelegramImpact, triggerTelegramSelection } from "../../telegram";
 import type { FamilyType } from "../../types";
@@ -11,8 +12,6 @@ import {
   type FilterMenuOption,
   type Offer,
   type PriceSort,
-  type ScreenPulseHandle,
-  ScreenEventPulse,
   CatalogResultsPane
 } from "./index";
 import { useFeedCardSnap } from "./useFeedCardSnap";
@@ -24,6 +23,8 @@ import { MarketPopularFeed } from "./MarketPopularFeed";
 export type MarketCatalogViewProps = {
   userName: string;
   firstName?: string;
+  avatarName?: string;
+  photoUrl?: string | null;
   familyType: FamilyType;
   isCatalog: boolean;
   isSearching: boolean;
@@ -57,6 +58,7 @@ export type MarketCatalogViewProps = {
   displayed: Offer[];
   pending: Set<string>;
   joined: Set<string>;
+  owned?: Set<string>;
   onRefresh?: () => void;
   onLoadMoreFamilies?: () => void;
   onCreateFamily: (type: FamilyType) => void;
@@ -69,12 +71,13 @@ export type MarketCatalogViewProps = {
   onOpenAccounts: (id?: string) => void;
   onOpenProfile?: () => void;
   onOpenMine?: () => void;
-  screenPulseRef: React.RefObject<ScreenPulseHandle | null>;
 };
 
 export function MarketCatalogView({
   userName,
   firstName,
+  avatarName,
+  photoUrl,
   familyType,
   isCatalog,
   isSearching,
@@ -108,6 +111,7 @@ export function MarketCatalogView({
   displayed,
   pending,
   joined,
+  owned,
   onRefresh,
   onLoadMoreFamilies,
   onCreateFamily,
@@ -119,8 +123,7 @@ export function MarketCatalogView({
   onOpenGigabytes,
   onOpenAccounts,
   onOpenProfile,
-  onOpenMine,
-  screenPulseRef
+  onOpenMine
 }: MarketCatalogViewProps) {
   const term = searchTerm.trim().toLocaleLowerCase("ru-RU");
 
@@ -186,7 +189,6 @@ export function MarketCatalogView({
       className={`sm-market-screen ${isCatalog || isSearching ? "sm-market-screen-catalog is-searching" : "subs-screen-scroll"}`}
       data-testid={isCatalog ? "family-catalog-screen" : "market-screen"}
     >
-      <ScreenEventPulse ref={screenPulseRef} />
       {isCatalog ? (
         <header className="sm-market-catalog-header">
           {onBack ? (
@@ -217,7 +219,11 @@ export function MarketCatalogView({
             data-testid="market-profile-avatar-btn"
             onClick={() => (onOpenProfile ?? onOpenMine)?.()}
           >
-            {(firstName || userName || "SM").slice(0, 2).toUpperCase()}
+            <UserAvatar
+              name={avatarName || userName || firstName || "subsmarket"}
+              photoUrl={photoUrl ?? null}
+              size={40}
+            />
           </button>
         </header>
       )}
@@ -351,12 +357,6 @@ export function MarketCatalogView({
                   className="sm-market-catalog-swipe-pane"
                   aria-hidden={paneType !== familyType}
                   data-catalog-type={paneType}
-                  onClick={event => {
-                    if (paneType !== familyType || !expandedFamilyId) return;
-                    const target = event.target as HTMLElement | null;
-                    if (target?.closest(".sm-listing, button, a, input")) return;
-                    onToggleFamilyExpand?.(expandedFamilyId);
-                  }}
                 >
                   <CatalogResultsPane
                     displayed={catalogDisplayedByType[paneType]}
@@ -367,6 +367,7 @@ export function MarketCatalogView({
                     emptyTitle={paneType === "tariff" ? "Доступных тарифов пока нет" : "Доступных подписок пока нет"}
                     pending={pending}
                     joined={joined}
+                    owned={owned}
                     showTestIds={paneType === familyType}
                     hasMoreFamilies={paneType === familyType && Boolean(hasMoreFamilies)}
                     isLoadingMoreFamilies={Boolean(isLoadingMoreFamilies)}

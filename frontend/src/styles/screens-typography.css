@@ -22,9 +22,9 @@
   filter: brightness(0);
 }
 @media (max-width: 360px) {
-  .app-shell .gb-header h1 { font-size: var(--app-size-section); }
+  .app-shell .gb-header h1 { font-size: var(--app-size-screen); }
   .gb-detail-card, .gb-form, .gb-buy-box { padding: 20px; }
-  .app-shell .gb-nav button { padding-inline: 8px; font-size: var(--app-size-label); }
+  .app-shell .gb-nav button { padding-inline: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .my-calendar-disclosure,

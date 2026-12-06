@@ -296,3 +296,42 @@ const toastController: ToastController = {
 export function useToast() {
   return { toast: toastController };
 }
+
+/**
+ * Shared family capacity indicator:
+ * occupied seats render green on the left, empty seats render grey on the right.
+ */
+export function CapacityDots({ total, free }: { total: number; free: number }) {
+  const capacity = Math.max(0, total);
+  const safeFree = Math.min(capacity, Math.max(0, free));
+  const capacityLabel = `Свободно ${safeFree} из ${capacity} мест`;
+  return (
+    <span className="sm-capacity" role="img" aria-label={capacityLabel} title={capacityLabel}>
+      {capacity > 8 ? (
+        <small>{safeFree}/{capacity}</small>
+      ) : (
+        Array.from({ length: capacity }, (_, index) => {
+          const isOccupied = index < capacity - safeFree;
+          return (
+            <svg
+              key={index}
+              width="8"
+              height="8"
+              viewBox="0 0 8 8"
+              className={`sm-capacity-dot ${isOccupied ? "is-occupied" : "is-free"}`}
+              aria-hidden="true"
+            >
+              <circle
+                cx="4"
+                cy="4"
+                r="4"
+                fill={isOccupied ? "var(--app-success, #30d158)" : "var(--app-muted, #8e8e93)"}
+                opacity={isOccupied ? 1 : 0.35}
+              />
+            </svg>
+          );
+        })
+      )}
+    </span>
+  );
+}

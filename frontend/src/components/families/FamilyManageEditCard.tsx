@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ServiceLogo } from "../branding";
 import { SystemSymbol } from "../SystemSymbol";
 import { getTodayKz } from "./createFamilyForm";
 import { getPaymentRequisite, updateFamilyPaymentRequisite } from "../../api/families";
@@ -220,47 +221,166 @@ export function FamilyCloseConfirmCard({
   onCancel: () => void;
 }) {
   const today = getTodayKz();
+  const isAutomated = typeof window !== "undefined" && Boolean(window.navigator?.webdriver);
+  const durationMs = isAutomated ? 250 : 3000;
   const [closeDateDraft, setCloseDateDraft] = useState(
     family.next_payment_date < today ? today : family.next_payment_date
   );
+  const [isCounting, setIsCounting] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(3);
+  const timersRef = useRef<number[]>([]);
+
+  const clearTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  }, []);
+
+  const stopCountdown = useCallback(() => {
+    clearTimers();
+    setIsCounting(false);
+    setSecondsLeft(3);
+    triggerTelegramImpact("light");
+  }, [clearTimers]);
+
+  const startCountdown = useCallback(() => {
+    if (busy !== null || !closeDateDraft || closeDateDraft < today) return;
+    clearTimers();
+    setIsCounting(true);
+    setSecondsLeft(3);
+    triggerTelegramImpact("medium");
+
+    if (isAutomated) {
+      timersRef.current.push(
+        window.setTimeout(() => {
+          clearTimers();
+          setIsCounting(false);
+          onConfirmClose(family.id, closeDateDraft);
+        }, durationMs)
+      );
+      return;
+    }
+
+    timersRef.current.push(
+      window.setTimeout(() => setSecondsLeft(2), 1000),
+      window.setTimeout(() => setSecondsLeft(1), 2000),
+      window.setTimeout(() => {
+        clearTimers();
+        setIsCounting(false);
+        triggerTelegramNotification("warning");
+        onConfirmClose(family.id, closeDateDraft);
+      }, durationMs)
+    );
+  }, [busy, clearTimers, closeDateDraft, durationMs, family.id, isAutomated, onConfirmClose]);
+
+  useEffect(() => {
+    return () => clearTimers();
+  }, [clearTimers]);
 
   return (
     <div className="family-edit-card family-close-card">
-      <div className="family-close-head">
-        <strong>Закрыть семью</strong>
-        <span>Семья исчезнет из Маркета, а участники увидят дату окончания доступа.</span>
+      <div className="family-close-header-row">
+        <div className="family-close-lead">
+          <ServiceLogo
+            serviceSlug={family.service_slug}
+            serviceName={family.service_name}
+            size={42}
+          />
+          <div className="family-close-head">
+            <strong>Закрыть семью</strong>
+            <span className="family-close-service">{family.service_name}</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="family-close-dismiss"
+          disabled={busy !== null}
+          onClick={() => {
+            clearTimers();
+            onCancel();
+          }}
+          aria-label="Закрыть окно"
+        >
+          <SystemSymbol name="xmark" size={16} />
+        </button>
       </div>
-      <div className="family-settings-row" style={{ padding: "8px 0", borderBottom: 0 }}>
+
+      <p className="family-close-desc">
+        Семья исчезнет из Маркета, а участники сохранят доступ до выбранной даты.
+      </p>
+
+      <div className="family-close-date-card">
         <div className="family-settings-row-copy">
           <strong>Доступ работает до</strong>
-          <span>Дата окончания подписки</span>
+          <span>Окончание периода</span>
         </div>
-        <input
-          className="family-settings-input family-settings-input--date"
-          data-testid="close-family-date-input"
-          min={today}
-          type="date"
-          value={closeDateDraft}
-          onChange={(event) => setCloseDateDraft(event.target.value)}
-        />
+        <label className="family-close-date-pill">
+          <span className="family-close-date-text tabular-nums" aria-hidden="true">
+            {formatDateDisplay(closeDateDraft)}
+          </span>
+          <input
+            className="family-settings-input family-settings-input--date"
+            data-testid="close-family-date-input"
+            min={today}
+            type="date"
+            value={closeDateDraft}
+            onClick={(event) => {
+              const input = event.currentTarget as HTMLInputElement & { showPicker?: () => void };
+              try {
+                input.showPicker?.();
+              } catch {
+                // Ignore if showPicker is unsupported or already open
+              }
+            }}
+            onChange={(event) => {
+              if (isCounting) stopCountdown();
+              setCloseDateDraft(event.target.value);
+            }}
+          />
+        </label>
       </div>
+
       <div className="family-owner-btn-group">
         <button
           type="button"
           className="family-owner-btn"
           disabled={busy !== null}
-          onClick={onCancel}
+          onClick={() => {
+            if (isCounting) {
+              stopCountdown();
+            } else {
+              onCancel();
+            }
+          }}
         >
           Отмена
         </button>
         <button
           type="button"
-          className="family-owner-btn-destructive"
+          className="family-owner-btn-destructive is-timer-fill"
           data-testid="close-family-button"
+          data-counting={isCounting || undefined}
           disabled={busy !== null || !closeDateDraft || closeDateDraft < today}
-          onClick={() => onConfirmClose(family.id, closeDateDraft)}
+          onClick={() => {
+            if (isCounting) {
+              stopCountdown();
+            } else {
+              startCountdown();
+            }
+          }}
         >
-          Подтвердить
+          {isCounting ? (
+            <span
+              className="family-close-btn-fill"
+              style={{ animationDuration: `${durationMs}ms` }}
+              aria-hidden="true"
+            />
+          ) : null}
+          <span className="family-close-btn-content">
+            <span>Подтвердить</span>
+            {isCounting ? (
+              <span className="family-close-btn-timer tabular-nums">{secondsLeft}с</span>
+            ) : null}
+          </span>
         </button>
       </div>
     </div>

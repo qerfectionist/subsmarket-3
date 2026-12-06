@@ -1,8 +1,11 @@
 import {
   SCROLL_CONTAINER_SELECTOR,
   resolveVisibleBottomAboveDock,
-  smoothScrollContainerTo
+  smoothScrollContainerTo,
+  suppressScrollFade
 } from "./scrollIntoViewAboveDock";
+
+const DEFAULT_FEED_CARD_SELECTOR = ".sm-listing, .sm-sq-card";
 
 export interface MarketFeedPaddingOptions {
   cardSelector?: string;
@@ -162,7 +165,7 @@ function computeCollapsedRestPadding(
  */
 export function updateMarketFeedPadding(
   container: HTMLElement | null,
-  { cardSelector = ".sm-listing", tailCount = 3, minClearance = 104 }: MarketFeedPaddingOptions = {}
+  { cardSelector = DEFAULT_FEED_CARD_SELECTOR, tailCount = 3, minClearance = 104 }: MarketFeedPaddingOptions = {}
 ) {
   if (!container || container.dataset.closingScroll === "true") return;
   const cards = container.querySelectorAll<HTMLElement>(cardSelector);
@@ -198,10 +201,13 @@ export function smoothCollapseCardScroll(
 ) {
   if (!card) return;
   const scrollContainer = card.closest<HTMLElement>(SCROLL_CONTAINER_SELECTOR);
-  if (!scrollContainer || scrollContainer.scrollTop <= 1) return;
+  if (!scrollContainer) return;
+  // Suppress top fade across the entire CSS collapse transition so browser scroll clamping never flashes it.
+  suppressScrollFade(scrollContainer, 480);
+  if (scrollContainer.scrollTop <= 1) return;
   if (getExpandedFeedCard(scrollContainer)) return;
 
-  const cards = scrollContainer.querySelectorAll<HTMLElement>(options.cardSelector ?? ".sm-listing");
+  const cards = scrollContainer.querySelectorAll<HTMLElement>(options.cardSelector ?? DEFAULT_FEED_CARD_SELECTOR);
   if (cards.length === 0) return;
 
   const tailCount =
@@ -230,6 +236,7 @@ export function smoothCollapseCardScroll(
     preservePaddingOnShrink: true,
     onFinish: () => {
       delete scrollContainer.dataset.closingScroll;
+      suppressScrollFade(scrollContainer, 280);
       updateMarketFeedPadding(scrollContainer, { ...options, tailCount });
     }
   });
@@ -270,7 +277,7 @@ export function snapFeedToNearestCard(
   const padTop = parseFloat(window.getComputedStyle(container).paddingTop) || 0;
   const anchorTop = containerRect.top + padTop;
   if (shouldPauseSnapForExpandedCard(container, expanded, anchorTop, effectiveClearance)) return;
-  const cards = container.querySelectorAll<HTMLElement>(options.cardSelector ?? ".sm-listing");
+  const cards = container.querySelectorAll<HTMLElement>(options.cardSelector ?? DEFAULT_FEED_CARD_SELECTOR);
   if (!cards.length) return;
 
   let closestTargetScrollTop = currentScrollTop;

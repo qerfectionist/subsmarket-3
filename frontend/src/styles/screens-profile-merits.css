@@ -1,0 +1,439 @@
+/* Merit pills under profile name/tenure + smooth criteria fold (dark & light themes). */
+
+.sm-profile-merits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+  max-width: 100%;
+}
+
+button.sm-profile-merit-pill {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px !important;
+  max-width: 100%;
+  padding: 5px 10px 5px 6px;
+  border: 0 !important;
+  outline: none !important;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  box-shadow: none !important;
+  color: var(--app-text);
+  font-family: inherit;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-medium);
+  line-height: 1.25;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--app-duration-press, 120ms) ease,
+    background-color 160ms ease;
+}
+
+button.sm-profile-merit-pill:active {
+  transform: scale(0.95);
+}
+
+button.sm-profile-merit-pill:focus,
+button.sm-profile-merit-pill:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+button.sm-profile-merit-pill.is-active {
+  background: rgb(255 255 255 / 16%);
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+button.sm-profile-merit-pill.is-locked {
+  padding-left: 4px;
+  background: rgb(255 255 255 / 4%);
+  box-shadow: none !important;
+  color: var(--app-muted);
+}
+
+button.sm-profile-merit-pill.is-locked.is-active {
+  background: rgb(255 255 255 / 10%);
+}
+
+button.sm-profile-merit-pill.is-earned::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgb(255 255 255 / 14%) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%);
+  animation: smProfilePillSheen 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: var(--sm-sheen-delay, 0s);
+  pointer-events: none;
+}
+
+@keyframes smProfilePillSheen {
+  0%, 72% {
+    transform: translateX(-160%);
+  }
+  100% {
+    transform: translateX(340%);
+  }
+}
+
+.sm-profile-merit-webp {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  display: block;
+}
+
+button.sm-profile-merit-pill.is-locked .sm-profile-merit-webp {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.sm-profile-merit-ring {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.sm-profile-merit-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 20px;
+  height: 20px;
+  transform: rotate(-90deg);
+}
+
+.sm-profile-merit-ring-track {
+  stroke: rgb(255 255 255 / 13%);
+}
+
+.sm-profile-merit-ring-fill {
+  stroke: rgb(255 255 255 / 62%);
+  transition: stroke-dashoffset 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sm-profile-merit-ring .sm-profile-merit-webp {
+  width: 13px;
+  height: 13px;
+}
+
+.sm-profile-merit-title {
+  min-width: 0;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+  text-align: left;
+}
+
+:root.tma-light .sm-profile-merit-ring-track,
+[data-theme="light"] .sm-profile-merit-ring-track {
+  stroke: rgb(0 0 0 / 12%);
+}
+
+:root.tma-light .sm-profile-merit-ring-fill,
+[data-theme="light"] .sm-profile-merit-ring-fill {
+  stroke: rgb(0 0 0 / 56%);
+}
+
+:root.tma-light button.sm-profile-merit-pill,
+[data-theme="light"] button.sm-profile-merit-pill {
+  background: rgb(0 0 0 / 5%);
+  box-shadow: none !important;
+}
+
+:root.tma-light button.sm-profile-merit-pill.is-active,
+[data-theme="light"] button.sm-profile-merit-pill.is-active {
+  background: rgb(0 0 0 / 11%);
+  box-shadow: none !important;
+}
+
+:root.tma-light button.sm-profile-merit-pill.is-locked,
+[data-theme="light"] button.sm-profile-merit-pill.is-locked {
+  background: rgb(0 0 0 / 3%);
+  box-shadow: none !important;
+}
+
+/* Smooth criteria fold right above Trust Bento */
+.sm-profile-merit-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: calc(-1 * var(--app-space-3, 12px));
+  transition:
+    grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    margin-bottom 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sm-profile-merit-fold.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-bottom: 0;
+}
+
+.sm-profile-merit-fold-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sm-profile-merit-explain {
+  border-radius: 18px;
+  corner-shape: round;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-sm);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sm-profile-merit-explain-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sm-profile-merit-explain-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sm-profile-merit-explain-title strong {
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+}
+
+.sm-profile-merit-explain-webp {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.sm-profile-merit-explain-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.sm-profile-merit-explain-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--app-muted);
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.sm-profile-merit-explain-metric.is-earned {
+  color: var(--app-success, #30d158);
+}
+
+button.sm-profile-merit-explain-close {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px !important;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 7%);
+  color: var(--app-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform var(--app-duration-press, 120ms) ease, background-color 140ms ease;
+}
+
+button.sm-profile-merit-explain-close:active {
+  transform: scale(0.92);
+}
+
+:root.tma-light button.sm-profile-merit-explain-close,
+[data-theme="light"] button.sm-profile-merit-explain-close {
+  background: rgb(0 0 0 / 6%);
+}
+
+.sm-profile-merit-explain-desc,
+.app-shell p.sm-profile-merit-explain-desc {
+  margin: 0;
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  color: var(--app-muted);
+}
+
+.sm-profile-merit-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.sm-profile-merit-progress-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  font-size: var(--app-size-micro);
+  font-weight: var(--app-weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--app-text);
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.sm-profile-merit-progress-row > span:last-child {
+  color: var(--app-muted);
+  font-weight: var(--app-weight-semibold);
+}
+
+button.sm-profile-merit-pill.is-tier-2 {
+  background: rgb(255 255 255 / 10%);
+}
+
+button.sm-profile-merit-pill.is-tier-3 {
+  background: rgb(255 255 255 / 12%);
+}
+
+button.sm-profile-merit-pill.is-tier-4 {
+  background: rgb(245 196 81 / 14%);
+}
+
+button.sm-profile-merit-pill.is-tier-5 {
+  background: linear-gradient(125deg, rgb(112 215 255 / 17%), rgb(186 140 255 / 16%));
+}
+
+:root.tma-light button.sm-profile-merit-pill.is-tier-2,
+[data-theme="light"] button.sm-profile-merit-pill.is-tier-2 {
+  background: rgb(0 0 0 / 6.5%);
+}
+
+:root.tma-light button.sm-profile-merit-pill.is-tier-3,
+[data-theme="light"] button.sm-profile-merit-pill.is-tier-3 {
+  background: rgb(0 0 0 / 8%);
+}
+
+:root.tma-light button.sm-profile-merit-pill.is-tier-4,
+[data-theme="light"] button.sm-profile-merit-pill.is-tier-4 {
+  background: rgb(204 144 14 / 13%);
+}
+
+:root.tma-light button.sm-profile-merit-pill.is-tier-5,
+[data-theme="light"] button.sm-profile-merit-pill.is-tier-5 {
+  background: linear-gradient(125deg, rgb(0 122 255 / 12%), rgb(160 82 235 / 11%));
+}
+
+.sm-profile-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.sm-profile-tier-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sm-profile-tier-seg {
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+}
+
+:root.tma-light .sm-profile-tier-seg,
+[data-theme="light"] .sm-profile-tier-seg {
+  background: rgb(0 0 0 / 10%);
+}
+
+.sm-profile-tier-cell.is-done .sm-profile-tier-seg {
+  background: var(--app-text);
+}
+
+.sm-profile-tier-cell.is-current .sm-profile-tier-seg {
+  background: linear-gradient(
+    90deg,
+    var(--app-text) var(--sm-tier-fill, 0%),
+    rgb(255 255 255 / 10%) var(--sm-tier-fill, 0%)
+  );
+}
+
+:root.tma-light .sm-profile-tier-cell.is-current .sm-profile-tier-seg,
+[data-theme="light"] .sm-profile-tier-cell.is-current .sm-profile-tier-seg {
+  background: linear-gradient(
+    90deg,
+    var(--app-text) var(--sm-tier-fill, 0%),
+    rgb(0 0 0 / 10%) var(--sm-tier-fill, 0%)
+  );
+}
+
+.sm-profile-tier-cap {
+  font-size: var(--app-size-micro);
+  line-height: 1.1;
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sm-profile-tier-cell.is-done .sm-profile-tier-cap {
+  color: var(--app-text);
+  font-weight: var(--app-weight-medium);
+}
+
+.sm-profile-merit-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  overflow: hidden;
+}
+
+:root.tma-light .sm-profile-merit-bar,
+[data-theme="light"] .sm-profile-merit-bar {
+  background: rgb(0 0 0 / 8%);
+}
+
+.sm-profile-merit-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--app-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.sm-profile-merit-pill.is-earned::after {
+    animation: none;
+    display: none;
+  }
+  .sm-profile-merit-fold {
+    transition: none;
+  }
+}

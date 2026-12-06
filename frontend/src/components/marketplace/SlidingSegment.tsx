@@ -15,11 +15,13 @@ export function SlidingSegment<T extends string | number>({
   ariaLabel,
   options,
   value,
+  locked = false,
   onSelect
 }: {
   ariaLabel: string;
   options: SlidingSegmentOption<T>[];
   value: T;
+  locked?: boolean;
   onSelect: (value: T) => void;
 }) {
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -61,7 +63,7 @@ export function SlidingSegment<T extends string | number>({
   }, [activeIndex]);
 
   function onSliderPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
-    if (e.button !== 0 || !trackRef.current || count <= 1 || count > 3) return;
+    if (locked || e.button !== 0 || !trackRef.current || count <= 1 || count > 3) return;
     e.stopPropagation();
     const track = trackRef.current;
     const rect = track.getBoundingClientRect();
@@ -125,8 +127,10 @@ export function SlidingSegment<T extends string | number>({
       ref={trackRef}
       className="account-slider"
       data-many={count > 3 || undefined}
+      data-locked={locked || undefined}
       role="radiogroup"
       aria-label={ariaLabel}
+      aria-disabled={locked || undefined}
       style={
         {
           "--seg-count": count,
@@ -150,10 +154,12 @@ export function SlidingSegment<T extends string | number>({
           }}
           type="button"
           role="radio"
+          disabled={locked}
           aria-checked={option.value === value}
           data-testid={option.testId}
           className="account-slider-option"
           onClick={() => {
+            if (locked) return;
             if (wasScrubbedRef.current) {
               wasScrubbedRef.current = false;
               return;

@@ -185,16 +185,18 @@
 
 .subs-dock--spotify .subs-dock-badge {
   position: absolute !important;
-  top: -3px !important;
+  top: -4px !important;
   right: -7px !important;
-  min-width: 16px !important;
-  height: 16px !important;
+  box-sizing: border-box !important;
+  min-width: 18px !important;
+  height: 18px !important;
   padding: 0 4px !important;
+  border: 0 !important;
   font-size: var(--app-size-micro) !important;
   font-weight: var(--app-weight-semibold) !important;
   font-variant-numeric: tabular-nums !important;
   line-height: 1 !important;
-  border-radius: 8px !important;
+  border-radius: 999px !important;
   background: var(--app-raspberry, #ff3b30) !important;
   color: #ffffff !important;
   display: flex !important;

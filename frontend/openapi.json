@@ -729,6 +729,70 @@
               ],
               "title": "Family Type"
             }
+          },
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
           }
         ],
         "responses": {
@@ -2074,6 +2138,209 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FamilyRequestPageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/families/pending-chats": {
+      "post": {
+        "tags": [
+          "families"
+        ],
+        "summary": "Post Pending Family Chat",
+        "operationId": "post_pending_family_chat_api_families_pending_chats_post",
+        "parameters": [
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingFamilyChatOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/families/pending-chats/{token}": {
+      "get": {
+        "tags": [
+          "families"
+        ],
+        "summary": "Get Pending Family Chat Status",
+        "operationId": "get_pending_family_chat_status_api_families_pending_chats__token__get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          },
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingFamilyChatOut"
                 }
               }
             }
@@ -7600,17 +7867,93 @@
         ],
         "summary": "Get Marketplace Operators",
         "operationId": "get_marketplace_operators_api_marketplace_operators_get",
+        "parameters": [
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/MarketplaceOperatorOut"
                   },
-                  "type": "array",
                   "title": "Response Get Marketplace Operators Api Marketplace Operators Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -9883,17 +10226,93 @@
         ],
         "summary": "Get Account Services",
         "operationId": "get_account_services_api_marketplace_accounts_services_get",
+        "parameters": [
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/AccountServiceOut"
                   },
-                  "type": "array",
                   "title": "Response Get Account Services Api Marketplace Accounts Services Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -13610,6 +14029,30 @@
             ],
             "title": "Chat Kind"
           },
+          "whatsapp_chat_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Chat Url"
+          },
+          "telegram_chat_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telegram Chat Token"
+          },
           "is_search_visible": {
             "type": "boolean",
             "title": "Is Search Visible",
@@ -13650,6 +14093,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/FamilyInviteOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "chat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FamilyChatOut"
               },
               {
                 "type": "null"
@@ -15261,6 +15714,27 @@
               }
             ],
             "title": "Photo Url"
+          },
+          "is_trusted_organizer": {
+            "type": "boolean",
+            "title": "Is Trusted Organizer",
+            "default": false
+          },
+          "rating_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Avg"
+          },
+          "ratings_count": {
+            "type": "integer",
+            "title": "Ratings Count",
+            "default": 0
           }
         },
         "type": "object",
@@ -15339,7 +15813,6 @@
           },
           "amount_gb": {
             "type": "string",
-            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Amount Gb"
           },
           "price_per_gb_kzt": {
@@ -15615,8 +16088,7 @@
           "min_lot_gb": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -15627,8 +16099,7 @@
           "max_lot_gb": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -15639,8 +16110,7 @@
           "amount_step_gb": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -15836,8 +16306,7 @@
                 "minimum": 1.0
               },
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,6}|(?=[\\d.]{1,9}0*$)\\d{0,6}\\.\\d{0,2}0*$)"
+                "type": "string"
               }
             ],
             "title": "Amount Gb"
@@ -16429,6 +16898,44 @@
         ],
         "title": "PaymentRequisiteOut"
       },
+      "PendingFamilyChatOut": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "connected"
+            ],
+            "title": "Status"
+          },
+          "connect_url": {
+            "type": "string",
+            "title": "Connect Url"
+          },
+          "invite_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invite Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "status",
+          "connect_url"
+        ],
+        "title": "PendingFamilyChatOut"
+      },
       "PendingRatingDealOut": {
         "properties": {
           "deal_kind": {
@@ -16746,6 +17253,83 @@
         ],
         "title": "ProfileGigabytesOfferOut"
       },
+      "ProfileMeritBadgeOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "early_adopter",
+              "fast_reply",
+              "top_rating",
+              "deal_pro",
+              "steady_family",
+              "multi_family"
+            ],
+            "title": "Key"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Level",
+            "default": 1
+          },
+          "max_level": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Max Level",
+            "default": 5
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "earned": {
+            "type": "boolean",
+            "title": "Earned"
+          },
+          "metric_label": {
+            "type": "string",
+            "title": "Metric Label"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "progress_current": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Progress Current"
+          },
+          "progress_target": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Progress Target"
+          },
+          "milestones": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Milestones"
+          },
+          "unit_label": {
+            "type": "string",
+            "title": "Unit Label",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "earned",
+          "metric_label",
+          "description",
+          "progress_current",
+          "progress_target"
+        ],
+        "title": "ProfileMeritBadgeOut"
+      },
       "ProfileRatingCreate": {
         "properties": {
           "deal_kind": {
@@ -16778,6 +17362,88 @@
         ],
         "title": "ProfileRatingCreate"
       },
+      "ProfileTrackOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "seller",
+              "family"
+            ],
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "level": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Level"
+          },
+          "max_level": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Max Level",
+            "default": 5
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "progress_current": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Progress Current"
+          },
+          "progress_target": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Progress Target"
+          },
+          "next_hint": {
+            "type": "string",
+            "title": "Next Hint"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileTrackStatRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "level",
+          "status_label",
+          "progress_current",
+          "progress_target",
+          "next_hint"
+        ],
+        "title": "ProfileTrackOut"
+      },
+      "ProfileTrackStatRowOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "ProfileTrackStatRowOut"
+      },
       "PublicOwner": {
         "properties": {
           "avatar_name": {
@@ -16798,6 +17464,27 @@
               }
             ],
             "title": "Photo Url"
+          },
+          "is_trusted_organizer": {
+            "type": "boolean",
+            "title": "Is Trusted Organizer",
+            "default": false
+          },
+          "rating_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Avg"
+          },
+          "ratings_count": {
+            "type": "integer",
+            "title": "Ratings Count",
+            "default": 0
           }
         },
         "type": "object",
@@ -16855,12 +17542,37 @@
             "minimum": 0.0,
             "title": "Completed Deals Count"
           },
+          "response_median_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Median Minutes"
+          },
           "recent_brand_slugs": {
             "items": {
               "type": "string"
             },
             "type": "array",
             "title": "Recent Brand Slugs"
+          },
+          "merit_badges": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileMeritBadgeOut"
+            },
+            "type": "array",
+            "title": "Merit Badges"
+          },
+          "personal_tracks": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileTrackOut"
+            },
+            "type": "array",
+            "title": "Personal Tracks"
           },
           "family_offers": {
             "items": {

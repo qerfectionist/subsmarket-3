@@ -66,6 +66,18 @@ export function formatAccountCardHeader(listing: {
   return { visibleTitle, hiddenSuffix, subtitle };
 }
 
+const PAREN_PERIOD_RE = /^(.*?)\s*\((\d+\s+(?:месяц(?:а|ев)?|мес\.?|год(?:а)?|лет))\)\s*$/i;
+
+/**
+ * Splits a trailing parenthetical period like «Canva Pro (1 месяц)» into
+ * main title («Canva Pro») and muted period label («1 месяц»).
+ */
+export function splitTitlePeriod(title: string): { main: string; period: string | null } {
+  const match = title.match(PAREN_PERIOD_RE);
+  if (!match) return { main: title, period: null };
+  return { main: match[1].trim(), period: match[2].trim() };
+}
+
 export function planPeriodsLabel(plan: AccountPlan) {
   return plan.periods.map(periodTitle).join(" или ");
 }

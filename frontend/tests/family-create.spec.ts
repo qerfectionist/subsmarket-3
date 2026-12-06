@@ -494,9 +494,16 @@ test("saved payout requisites prefill on next family and can be forgotten", asyn
   await expect(page.getByTestId("create-payout-clear-saved")).toHaveCount(0);
 
   await revealPayout(page, "chat");
-  await page.getByTestId("create-chat-telegram").evaluate((el) => (el as HTMLElement).click());
-
   const submit = page.getByTestId("create-family-submit");
+  // Telegram is selected by default and not linked yet -> submit stays disabled.
+  await expect(submit).toBeDisabled();
+  // WhatsApp without a link -> still disabled; pasting a valid link enables submit.
+  await page.getByTestId("create-chat-whatsapp").evaluate((el) => (el as HTMLElement).click());
+  await expect(submit).toBeDisabled();
+  await page.getByTestId("create-whatsapp-url-input").fill("https://chat.whatsapp.com/BqB25WcbFNl0pmgeHvG77w");
+  await expect(submit).toBeEnabled();
+  // «Без чата» also enables submit directly.
+  await page.getByTestId("create-chat-none").evaluate((el) => (el as HTMLElement).click());
   await expect(submit).toBeEnabled();
   await submit.evaluate((el) => (el as HTMLElement).click());
   await waitForNetworkQuiet(page);

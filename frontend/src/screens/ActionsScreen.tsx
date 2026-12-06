@@ -30,12 +30,14 @@ import {
   formatArchiveCardDate
 } from "../components/actions/actionsFilterTypes";
 import { useActionsFeedData } from "../components/actions/useActionsFeedData";
+import { useBannerFocusHighlight } from "../components/actions/useBannerFocusHighlight";
 import { ActionsArchiveDrawer } from "../components/actions/ActionsArchiveDrawer";
+import { ActionsRatingsDrawer } from "../components/actions/ActionsRatingsDrawer";
 import { ActionsFeedPane } from "../components/actions/ActionsFeedPanes";
 import { SystemSymbol } from "../components/SystemSymbol";
 import { useEventIndicator } from "../hooks/useEventIndicator";
+import { useMyPendingRatings } from "../hooks/useApi";
 import { Panel } from "../components/layout";
-import { FamilyListSkeleton } from "../components/skeleton";
 import { triggerTelegramSelection, triggerTelegramImpact } from "../telegram";
 import { useFeedSnap } from "../hooks/useFeedSnap";
 import type { ActionsScreenProps } from "../components/actions/actionsScreenTypes";
@@ -64,6 +66,7 @@ export {
 
 export function ActionsScreen({
   initialActionsTab,
+  focusedBannerTarget,
   families,
   ownerDetails,
   requisites,
@@ -148,6 +151,16 @@ export function ActionsScreen({
   const inboxFeedSnap = useFeedSnap({ enabled: actionsTab === "inbox", itemCount: visibleInboxCount });
   const outboxFeedSnap = useFeedSnap({ enabled: actionsTab === "outbox", itemCount: visibleOutboxCount });
 
+  useBannerFocusHighlight({
+    target: focusedBannerTarget,
+    inboxContainerRef: inboxFeedSnap.containerRef,
+    outboxContainerRef: outboxFeedSnap.containerRef,
+    setActionsTab,
+    setActionsCategory,
+    setActionsStatus,
+    setIsArchiveOpen
+  });
+
   const actionsRoleSwitchRef = useRef<HTMLDivElement | null>(null);
   function handleScopePositionChange(position: number, isDragging: boolean) {
     const switchElement = actionsRoleSwitchRef.current;
@@ -192,6 +205,9 @@ export function ActionsScreen({
       : null;
   const { hasUnread: hasUnreadArchive, markSeen: markArchiveSeen } =
     useEventIndicator("subsmarket_archive_seen", latestArchiveSig);
+  const [isRatingsOpen, setIsRatingsOpen] = useState(false);
+  const pendingRatingsQuery = useMyPendingRatings();
+  const pendingRatings = pendingRatingsQuery.data ?? [];
 
   return (
     <div className="my-screen actions-screen" data-testid="actions-screen">
@@ -202,12 +218,31 @@ export function ActionsScreen({
         </div>
       )}
 
-      {isLoading && families.length === 0 ? <FamilyListSkeleton count={3} /> : null}
-
       <Panel
         title="Заявки"
         action={
           <div className="actions-header-actions">
+            <button
+              type="button"
+              className={`my-screen-context-action${isRatingsOpen ? " is-active" : ""}`}
+              aria-expanded={isRatingsOpen}
+              aria-controls="actions-ratings-disclosure"
+              aria-label="Оценки сделок"
+              title="Оценки сделок"
+              data-testid="actions-ratings-trigger"
+              onClick={() => {
+                triggerTelegramImpact("light");
+                setIsArchiveOpen(false);
+                setIsRatingsOpen((prev) => !prev);
+              }}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M11.05 2.93c.39-.79 1.51-.79 1.9 0l2.22 4.5c.15.31.45.53.79.58l4.97.72c.87.13 1.22 1.2.59 1.81l-3.6 3.5c-.25.24-.36.59-.3.93l.85 4.95c.15.87-.76 1.53-1.54 1.12l-4.44-2.34a1.06 1.06 0 0 0-.99 0l-4.44 2.34c-.78.41-1.69-.25-1.54-1.12l.85-4.95a1.06 1.06 0 0 0-.3-.93l-3.6-3.5c-.63-.61-.28-1.68.59-1.81l4.97-.72c.34-.05.64-.27.79-.58l2.23-4.5Z" />
+              </svg>
+              {pendingRatings.length > 0 ? (
+                <span className="context-action-dot is-amber" aria-hidden="true" />
+              ) : null}
+            </button>
             <button
               type="button"
               className={`my-screen-context-action${isArchiveOpen ? " is-active" : ""}${mutations.isArchivePulsing ? " is-receiving-item" : ""}`}
@@ -219,6 +254,7 @@ export function ActionsScreen({
               onClick={() => {
                 triggerTelegramImpact("light");
                 markArchiveSeen();
+                setIsRatingsOpen(false);
                 setIsArchiveOpen((prev) => !prev);
               }}
             >
@@ -281,10 +317,15 @@ export function ActionsScreen({
           onReapply={mutations.handleReapply}
         />
 
+        <ActionsRatingsDrawer
+          isOpen={isRatingsOpen}
+          deals={pendingRatings}
+        />
+
         <div
-          className={`actions-active-view${isArchiveOpen ? " is-hidden" : ""}`}
-          aria-hidden={isArchiveOpen}
-          inert={isArchiveOpen}
+          className={`actions-active-view${isArchiveOpen || isRatingsOpen ? " is-hidden" : ""}`}
+          aria-hidden={isArchiveOpen || isRatingsOpen}
+          inert={isArchiveOpen || isRatingsOpen}
         >
           <div className="my-family-filter-row">
             <div className="my-family-section-heading">
@@ -313,6 +354,7 @@ export function ActionsScreen({
             renderPane={(scope) => (
               <ActionsFeedPane
                 scope={scope}
+                filterKey={`${actionsTab}:${actionsCategory}:${actionsStatus}`}
                 tradeBusyId={mutations.tradeBusyId}
                 cancellingIds={mutations.cancellingIds}
                 timerPrototype={dev.timerPrototype}

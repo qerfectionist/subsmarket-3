@@ -1,3 +1,4 @@
+import { SystemSymbol } from "../SystemSymbol";
 import { bankLabels } from "../../labels";
 import type { FamilyCreate } from "../../types";
 
@@ -25,9 +26,10 @@ function BankTile({
 }
 
 /**
- * Unified 2-row 56px summary card for payout requisites.
- * Row 1: Kaspi · +7 778 177 33 70 (or Kaspi if phone not entered yet)
- * Row 2: Елдос (or contextual note)
+ * Compact 2-row summary card for payout requisites (variant 3):
+ * Row 1: Bank (muted when phone is filled)
+ * Row 2: Phone number and recipient name side-by-side without separator dot
+ * Right: Monochrome edit pencil icon
  */
 export function PayoutUnifiedCard({
   bank,
@@ -48,29 +50,40 @@ export function PayoutUnifiedCard({
   const hasPhone = Boolean(cleanPhone && cleanPhone.replace(/\D/g, "").length === 11);
   const cleanName = recipientName?.trim();
 
-  let primary = bankLabels[bank];
-  let secondary = "Сюда участники будут переводить оплату";
-
-  if (hasPhone && cleanPhone) {
-    primary = `${bankLabels[bank]} · ${cleanPhone}`;
-    secondary = cleanName || "Номер для перевода";
-  }
-
   return (
     <button
       type="button"
       className="create-payout-summary-card"
       data-testid={testId}
+      aria-label={`${bankLabels[bank]} — ${actionLabel}`}
       onClick={onExpand}
     >
       <span className="create-payout-summary-lead">
         <BankTile bank={bank} size="md" />
         <span className="create-payout-summary-copy">
-          <span className="create-payout-summary-title tabular-nums">{primary}</span>
-          <span className="create-payout-summary-sub">{secondary}</span>
+          {hasPhone && cleanPhone ? (
+            <>
+              <span className="create-payout-summary-sub">{bankLabels[bank]}</span>
+              <span className="create-payout-summary-inline">
+                <span className="create-payout-summary-title tabular-nums">{cleanPhone}</span>
+                {cleanName ? (
+                  <span className="create-payout-summary-name">{cleanName}</span>
+                ) : null}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="create-payout-summary-title">{bankLabels[bank]}</span>
+              <span className="create-payout-summary-sub">
+                Сюда участники будут переводить оплату
+              </span>
+            </>
+          )}
         </span>
       </span>
-      <span className="create-payout-summary-action">{actionLabel}</span>
+      <span className="create-payout-summary-edit-icon" aria-hidden="true">
+        <SystemSymbol name="pencil" size={16} />
+      </span>
     </button>
   );
 }

@@ -13,12 +13,11 @@ import {
   tariffOperatorOptions,
   type Offer,
   type FilterMenuOption,
-  type MarketBanner,
-  type ScreenPulse,
-  type ScreenPulseHandle,
+  type MarketBannerActionTarget,
   offerPrice,
   offerResponsePriority,
   offerCreatedAt,
+  buildRankedMarketOffers,
   matchesCatalogFilter,
   MarketHomeView,
   MarketCatalogView
@@ -31,6 +30,7 @@ type Props = {
   view?: "market" | "family-catalog";
   userName: string;
   firstName?: string;
+  photoUrl?: string | null;
   familyType: FamilyType;
   filteredFamilies: Family[];
   subscriptionFamilies: Family[];
@@ -60,7 +60,7 @@ type Props = {
   accountPurchaseActionCount?: number;
   onOpenProfile?: () => void;
   onOpenMine?: () => void;
-  onOpenActions?: (targetTab?: "inbox" | "outbox") => void;
+  onOpenActions?: (targetTab?: "inbox" | "outbox", target?: MarketBannerActionTarget) => void;
   onOpenGigabytes: (id?: string) => void;
   onOpenAccounts: (id?: string) => void;
 };
@@ -69,6 +69,7 @@ export function SearchScreen({
   view = "market",
   userName,
   firstName,
+  photoUrl,
   familyType,
   filteredFamilies,
   subscriptionFamilies,
@@ -103,13 +104,17 @@ export function SearchScreen({
   onOpenAccounts
 }: Props) {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const screenPulseRef = useRef<ScreenPulseHandle | null>(null);
-  const previousScreenPulseSignatureRef = useRef<string | null>(null);
   const pendingExpandedFamilyRef = useRef<{ id: string; type: FamilyType } | null>(null);
   const pendingExpandTimerRef = useRef<number | null>(null);
   const [expandedFamilyId, setExpandedFamilyId] = useState<string | null>(null);
 
   const isCatalog = view === "family-catalog";
+
+  const selfAvatarName = useMemo(() => {
+    const ownedFamily = myFamilies.find((item) => item.membership.role === "owner");
+    if (ownedFamily?.family.owner?.avatar_name) return ownedFamily.family.owner.avatar_name;
+    return userName || firstName || "subsmarket";
+  }, [myFamilies, userName, firstName]);
 
   const {
     searchTerm,
@@ -210,6 +215,9 @@ export function SearchScreen({
     !isSearching || values.filter(Boolean).join(" ").toLocaleLowerCase("ru-RU").includes(term);
 
   const joined = new Set(myFamilies.map(item => item.family.id));
+  const owned = new Set(
+    myFamilies.filter(item => item.membership.role === "owner").map(item => item.family.id)
+  );
   const pending = new Set(myRequests.filter(item => item.status === "pending").map(item => item.family_id));
   const catalogTitle = familyType === "tariff" ? "Семейные тарифы" : "Семейные подписки";
   const catalogSectionTitle = "Доступные";
@@ -224,28 +232,68 @@ export function SearchScreen({
   const activeCatalogFilter = catalogFilterOptions[activeCatalogFilterIndex] ?? catalogFilterOptions[0];
   const effectiveCatalogFilter = activeCatalogFilter.value;
 
-  const marketSubscriptionFamilies = useMemo(() => {
-    const youtubeFamily = subscriptionFamilies.find(item => item.service_slug === "youtube-premium");
-    if (!youtubeFamily) return subscriptionFamilies;
-    return [youtubeFamily, ...subscriptionFamilies.filter(item => item.id !== youtubeFamily.id)];
-  }, [subscriptionFamilies]);
+  const mergeWithOwnVisibleFamilies = useCallback(
+    (list: Family[], targetType: FamilyType) => {
+      const existingIds = new Set(list.map(item => item.id));
+      const ownVisible = myFamilies
+        .filter(
+          item =>
+            item.membership.role === "owner" &&
+            item.family.family_type === targetType &&
+            item.family.status === "active" &&
+            item.family.is_search_visible &&
+            item.family.free_slots > 0 &&
+            !existingIds.has(item.family.id)
+        )
+        .map(item => item.family);
+      return ownVisible.length > 0 ? [...ownVisible, ...list] : list;
+    },
+    [myFamilies]
+  );
 
-  const allOffers = useMemo<Offer[]>(() => {
-    const groups: Offer[][] = [
-      marketSubscriptionFamilies.map(item => ({ kind: "family" as const, item })),
-      tariffFamilies.map(item => ({ kind: "family" as const, item })),
-      marketplaceListings.map(item => ({ kind: "gigabytes" as const, item })),
-      accountListings.map(item => ({ kind: "account" as const, item }))
-    ];
-    const result: Offer[] = [];
-    for (let index = 0; index < Math.max(0, ...groups.map(group => group.length)); index++) {
-      for (const group of groups) if (group[index]) result.push(group[index]);
-    }
-    return result;
-  }, [marketSubscriptionFamilies, tariffFamilies, marketplaceListings, accountListings]);
+  const allSubscriptionFamilies = useMemo(
+    () => mergeWithOwnVisibleFamilies(subscriptionFamilies, "subscription"),
+    [mergeWithOwnVisibleFamilies, subscriptionFamilies]
+  );
+  const allTariffFamilies = useMemo(
+    () => mergeWithOwnVisibleFamilies(tariffFamilies, "tariff"),
+    [mergeWithOwnVisibleFamilies, tariffFamilies]
+  );
+  const allFilteredFamilies = useMemo(
+    () => mergeWithOwnVisibleFamilies(filteredFamilies, familyType),
+    [familyType, filteredFamilies, mergeWithOwnVisibleFamilies]
+  );
+
+  const allOffers = useMemo<Offer[]>(
+    () =>
+      buildRankedMarketOffers({
+        subscriptionFamilies: allSubscriptionFamilies,
+        tariffFamilies: allTariffFamilies,
+        marketplaceListings,
+        accountListings
+      }),
+    [allSubscriptionFamilies, allTariffFamilies, marketplaceListings, accountListings]
+  );
+
+  const popularHomeOffers = useMemo<Offer[]>(
+    () =>
+      buildRankedMarketOffers({
+        subscriptionFamilies: allSubscriptionFamilies.filter(
+          (item) => item.status === "active" && item.free_slots > 0
+        ),
+        tariffFamilies: allTariffFamilies.filter(
+          (item) => item.status === "active" && item.free_slots > 0
+        ),
+        marketplaceListings: marketplaceListings.filter((item) => item.status === "active"),
+        accountListings: accountListings.filter((item) => item.status === "active"),
+        marketFilter,
+        limit: 8
+      }),
+    [allSubscriptionFamilies, allTariffFamilies, marketplaceListings, accountListings, marketFilter]
+  );
 
   const offers: Offer[] = isCatalog
-    ? filteredFamilies.map(item => ({ kind: "family", item }))
+    ? allFilteredFamilies.map(item => ({ kind: "family", item }))
     : allOffers.filter(
         offer =>
           marketFilter === "all" ||
@@ -294,21 +342,12 @@ export function SearchScreen({
 
   const sortedVisible = showPriceSort ? sortOffersList(categoryVisible) : categoryVisible;
 
-  const displayed =
-    isCatalog || isSearching
-      ? sortedVisible
-      : sortedVisible
-          .filter(offer =>
-            offer.kind === "family"
-              ? offer.item.status === "active" && offer.item.free_slots > 0
-              : offer.item.status === "active"
-          )
-          .slice(0, 8);
+  const displayed = isCatalog || isSearching ? sortedVisible : popularHomeOffers;
 
   const catalogDisplayedByType = useMemo<Record<FamilyType, Offer[]>>(() => {
     const buildAdjacentCatalog = (type: FamilyType) => {
       if (type === familyType) return displayed;
-      const source = type === "tariff" ? tariffFamilies : subscriptionFamilies;
+      const source = type === "tariff" ? allTariffFamilies : allSubscriptionFamilies;
       const adjacentVisible = source
         .map(item => ({ kind: "family" as const, item }))
         .filter(offer => {
@@ -329,7 +368,7 @@ export function SearchScreen({
       subscription: buildAdjacentCatalog("subscription"),
       tariff: buildAdjacentCatalog("tariff")
     };
-  }, [displayed, familyType, isSearching, sortOffersList, subscriptionFamilies, tariffFamilies, term]);
+  }, [displayed, familyType, isSearching, sortOffersList, allSubscriptionFamilies, allTariffFamilies, term]);
 
   const catalogSectionCount = catalogDisplayedByType[familyType].length;
 
@@ -342,41 +381,13 @@ export function SearchScreen({
     accountPurchaseActionCount
   });
 
-  const screenPulseBanner =
-    bannerItems.find(item => item.pulse === "error") ??
-    bannerItems.find(item => item.pulse === "accepted") ??
-    bannerItems.find(item => item.pulse === "new-request") ??
-    bannerItems.find(item => item.pulse);
-  const screenPulseKind: NonNullable<MarketBanner["pulse"]> | undefined = error
-    ? "error"
-    : screenPulseBanner?.pulse;
-  const screenPulseTone: MarketBanner["tone"] | undefined = error ? "danger" : screenPulseBanner?.tone;
-  const screenPulseSignature = error
-    ? `error:${error}`
-    : bannerItems
-        .filter(item => item.pulse)
-        .map(item => `${item.id}:${item.pulse}:${item.title}:${item.detail}:${item.meta ?? ""}`)
-        .join("|");
-
-  const triggerScreenPulse = useCallback((kind: ScreenPulse["kind"], tone: ScreenPulse["tone"]) => {
-    screenPulseRef.current?.trigger(kind, tone);
-  }, []);
-
-  useEffect(() => {
-    const previousSignature = previousScreenPulseSignatureRef.current;
-    previousScreenPulseSignatureRef.current = screenPulseSignature;
-    if (view !== "market" || !screenPulseKind || !screenPulseTone) return;
-    const isInitialDevPreview = previousSignature === null && import.meta.env.DEV;
-    if (!isInitialDevPreview && previousSignature === screenPulseSignature) return;
-
-    triggerScreenPulse(screenPulseKind, screenPulseTone);
-  }, [screenPulseKind, screenPulseSignature, screenPulseTone, triggerScreenPulse, view]);
-
   if (isHome) {
     return (
       <MarketHomeView
         userName={userName}
         firstName={firstName}
+        avatarName={selfAvatarName}
+        photoUrl={photoUrl}
         searchTerm={searchTerm}
         onSearchTermChange={updateSearchTerm}
         isInvite={isInvite}
@@ -408,7 +419,6 @@ export function SearchScreen({
         onOpenMine={onOpenMine}
         onOpenActions={onOpenActions}
         resetToken={resetToken}
-        screenPulseRef={screenPulseRef}
       />
     );
   }
@@ -417,6 +427,8 @@ export function SearchScreen({
     <MarketCatalogView
       userName={userName}
       firstName={firstName}
+      avatarName={selfAvatarName}
+      photoUrl={photoUrl}
       familyType={familyType}
       isCatalog={isCatalog}
       isSearching={isSearching}
@@ -450,6 +462,7 @@ export function SearchScreen({
       displayed={displayed}
       pending={pending}
       joined={joined}
+      owned={owned}
       onRefresh={onRefresh}
       onLoadMoreFamilies={onLoadMoreFamilies}
       onCreateFamily={onCreateFamily}
@@ -462,7 +475,6 @@ export function SearchScreen({
       onOpenAccounts={onOpenAccounts}
       onOpenProfile={onOpenProfile}
       onOpenMine={onOpenMine}
-      screenPulseRef={screenPulseRef}
     />
   );
 }

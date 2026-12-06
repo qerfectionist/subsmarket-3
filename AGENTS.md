@@ -123,8 +123,15 @@ Family Engine и Marketplace Engine не используют общую биз�
   3. **Священная геометрия контролов**:
      - **iOS Switch**: строго пропорции 44×24px (слайд кругляка 20px ровно на 20px, обязательный сброс глобального `min-height: 44px` через `!important`).
      - **Индикаторы слотов**: строго векторные математические круги SVG 8×8px (`<circle cx="4" cy="4" r="4">`).
-     - **Типографика**: экраны — 28px semibold, секции — 22px semibold, карточки — 17px semibold, цифры цен и дат — моноширинные табличные (`tabular-nums`).
-  4. **Визуальная приёмка через Agentation и snap.mjs**:
+     - **Типографика и шрифты (строгий гейт в `verify:agent`)**:
+       - Только системный стек SF Pro (`var(--app-font-family)`) и SF Mono (`var(--app-font-mono)`). Любые другие шрифты (`Inter`, `Roboto`, `Segoe UI`, `Universal Sans`, Google Fonts, `@font-face`) категорически запрещены.
+       - Запрещены сырые `font-size` в `px`/`rem`/`em` в рабочих стилях `frontend/src/styles/` — использовать только 8 канонических токенов из `tokens.css`: `--app-size-hero` (48px), `--app-size-screen` (28px), `--app-size-section` (22px), `--app-size-card` / `--app-size-body` (17px), `--app-size-input` (16px), `--app-size-caption` (15px), `--app-size-label` (13px), `--app-size-micro` (11px).
+       - Веса строго из `var(--app-weight-regular|medium|semibold|bold)` (`400/500/600/700`); цифры цен, дат и счётчиков — моноширинные табличные (`tabular-nums`).
+  4. **Reuse-First (Сначала существующий стиль и компонент — Главное правило дизайна)**:
+     - **Запрещено придумывать новый CSS-стиль, визуальный паттерн или React-компонент, пока через `npm run scout -- <query>` не проверены уже существующие решения в проекте.**
+     - Всегда ориентироваться на текущий стиль интерфейса и переиспользовать готовые примитивы (`frontend/src/components/ui.tsx`, `ListingCard.tsx`, `MyFamiliesScreen.tsx`, `screens-*.css`, `market/*.css`) и токены `tokens.css` (`--app-bg`, `--app-surface`, `--app-surface-inset`, `--app-secondary-bg`, `--app-size-*`).
+     - Новый класс/компонент допускается только если существующий реально не покрывает задачу — и обязан наследовать текущую геометрию (радиусы, отступы 10px, цвета, типографику).
+  5. **Визуальная приёмка через Agentation и snap.mjs**:
      - `node scripts/snap.mjs` запускать для крупных правок вёрстки или по прямому запросу; при быстрых итерациях (цвет, обводка, отступы, копирайт) на открытом `localhost:5180` достаточно `npm run verify:agent`.
      - Контролировать габариты элементов через Agentation (проверять bounding box `W × H`, чтобы не вылезали скрытые `min-height`).
      - Тулбар Agentation в dev-режиме всегда закреплён на `bottom: 84px !important`, не перекрывая нижнюю навигацию.

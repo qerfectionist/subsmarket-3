@@ -149,8 +149,14 @@ test("owner sees status, view counter and owner delivery wording without Авт�
     .click({ force: true });
   await page.getByTestId("market-buy-accounts").click({ force: true });
   await page.getByTestId("accounts-screen").getByText(title, { exact: true }).click({ force: true });
-  await expect(page.getByTestId("my-accounts-screen")).toBeVisible();
-  await expect(myCard).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("my-accounts-screen")).toHaveCount(0);
+  const catalogDetail = page.getByTestId("account-detail-card");
+  await expect(catalogDetail).toBeVisible();
+  await expect(catalogDetail.getByTestId("listing-owner-status")).toHaveText("В поиске");
+  await expect(catalogDetail.getByTestId("listing-views-count")).toHaveText("1");
+  await expect(catalogDetail.getByTestId("catalog-own-edit")).toBeVisible();
+  await expect(catalogDetail.getByTestId("catalog-own-pause")).toBeVisible();
+  await expect(page.getByTestId("account-submit-request")).toHaveCount(0);
 });
 
 async function switchDevUser(page: Page, userId: string, optionName: string) {

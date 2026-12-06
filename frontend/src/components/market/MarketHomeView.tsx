@@ -6,18 +6,24 @@ import {
   useState,
   type ReactNode
 } from "react";
-import { AccountListingCard, FamilyListingCard, GigabytesListingCard } from "../ListingCard";
+import {
+  SquareAccountCard,
+  SquareFamilyCard,
+  SquareGigabytesCard
+} from "./SquareCatalogCard";
+import { getDevPreviewSalesCount } from "../marketplace/SellerTierBadge";
 import { ScrollToTopButton } from "../ScrollToTopButton";
+import { SquareCardSkeletonGrid } from "../skeleton";
 import { Ios27CategoryMenu } from "../Ios27CategoryMenu";
 import { SystemSymbol } from "../SystemSymbol";
+import { UserAvatar } from "../UserAvatar";
 import { snapFeedToNearestCard, updateMarketFeedPadding } from "../../utils/feedSnapHelpers";
 import type { FamilyType } from "../../types";
 import {
   type MarketBanner,
+  type MarketBannerActionTarget,
   type MarketFilter,
   type Offer,
-  type ScreenPulseHandle,
-  ScreenEventPulse,
   MarketBannerCarousel,
   MarketTile,
   CategoryIconGradientDefs
@@ -26,6 +32,8 @@ import {
 export type MarketHomeViewProps = {
   userName: string;
   firstName?: string;
+  avatarName?: string;
+  photoUrl?: string | null;
   searchTerm: string;
   onSearchTermChange: (term: string) => void;
   isInvite: boolean;
@@ -55,14 +63,15 @@ export type MarketHomeViewProps = {
   onOpenAccounts: (id?: string) => void;
   onOpenProfile?: () => void;
   onOpenMine?: () => void;
-  onOpenActions?: (targetTab?: "inbox" | "outbox") => void;
+  onOpenActions?: (targetTab?: "inbox" | "outbox", target?: MarketBannerActionTarget) => void;
   resetToken?: number;
-  screenPulseRef: React.RefObject<ScreenPulseHandle | null>;
 };
 
 export function MarketHomeView({
   userName,
   firstName,
+  avatarName,
+  photoUrl,
   searchTerm,
   onSearchTermChange,
   isInvite,
@@ -93,8 +102,7 @@ export function MarketHomeView({
   onOpenProfile,
   onOpenMine,
   onOpenActions,
-  resetToken,
-  screenPulseRef
+  resetToken
 }: MarketHomeViewProps) {
   const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
   const [isFeedScrolled, setIsFeedScrolled] = useState(false);
@@ -177,7 +185,6 @@ export function MarketHomeView({
   const snapToNearestCard = useCallback(() => {
     const container = scrollRef.current;
     if (!container || isFeedDraggingRef.current) return;
-    if (!isHeaderCollapsedRef.current) return;
     snapFeedToNearestCard(container, { tailCount: 2, minClearance: 104 });
   }, [scrollRef]);
 
@@ -274,8 +281,6 @@ export function MarketHomeView({
       className="subs-screen-scroll sm-market-screen sm-market-screen-home"
       data-testid="market-screen"
     >
-      <ScreenEventPulse ref={screenPulseRef} />
-
       <div
         className={`sm-market-home-top-collapsible${isHeaderCollapsed ? " is-collapsed" : ""}`}
         onTouchStart={handlePinnedTouchStart}
@@ -294,7 +299,11 @@ export function MarketHomeView({
               data-testid="market-profile-avatar-btn"
               onClick={() => (onOpenProfile ?? onOpenMine)?.()}
             >
-              {(firstName || userName || "SM").slice(0, 2).toUpperCase()}
+              <UserAvatar
+                name={avatarName || userName || firstName || "subsmarket"}
+                photoUrl={photoUrl ?? null}
+                size={40}
+              />
             </button>
           </header>
 
@@ -461,15 +470,7 @@ export function MarketHomeView({
                 </button>
               </div>
             ) : isLoading && displayed.length === 0 ? (
-              <div className="sm-market-family-list" aria-label="Загружаем предложения" role="status">
-                {[0, 1, 2].map(n => (
-                  <div key={n} className="sm-listing-skeleton" aria-hidden>
-                    <span />
-                    <div />
-                    <span />
-                  </div>
-                ))}
-              </div>
+              <SquareCardSkeletonGrid count={4} label="Загружаем предложения" />
             ) : displayed.length === 0 ? (
               <div className="sm-market-empty" data-testid="market-empty-state">
                 <SystemSymbol name="magnifyingglass" size={28} />
@@ -482,27 +483,25 @@ export function MarketHomeView({
                 </div>
               </div>
             ) : (
-              <div className="sm-market-family-list">
-                {displayed.map(offer => {
+              <div className="sm-market-family-list sm-catalog-square-grid">
+                {displayed.map((offer, index) => {
                   if (offer.kind === "family") {
                     const f = offer.item;
                     const isJoined = joined.has(f.id);
                     const status = pending.has(f.id)
-                      ? "Заявка отправлена"
+                      ? "Заявка"
                       : isJoined
                       ? "Вы в семье"
                       : f.free_slots <= 0
                       ? "Мест нет"
                       : null;
                     return (
-                      <FamilyListingCard
+                      <SquareFamilyCard
                         key={f.id}
                         family={f}
                         status={status}
                         onClick={() => {
-                          if (isJoined) {
-                            onOpenFamily(f.id);
-                          } else if (onOpenFamilyInCatalog) {
+                          if (onOpenFamilyInCatalog) {
                             onOpenFamilyInCatalog(f.id, f.family_type);
                           } else {
                             onOpenFamily(f.id);
@@ -513,18 +512,20 @@ export function MarketHomeView({
                   }
                   if (offer.kind === "gigabytes") {
                     return (
-                      <GigabytesListingCard
+                      <SquareGigabytesCard
                         key={offer.item.id}
                         listing={offer.item}
+                        previewSalesCount={getDevPreviewSalesCount(index)}
                         testId="market-popular-gigabytes"
                         onClick={() => onOpenGigabytes(offer.item.id)}
                       />
                     );
                   }
                   return (
-                    <AccountListingCard
+                    <SquareAccountCard
                       key={offer.item.id}
                       listing={offer.item}
+                      previewSalesCount={getDevPreviewSalesCount(index)}
                       testId="market-popular-account"
                       onClick={() => onOpenAccounts(offer.item.id)}
                     />

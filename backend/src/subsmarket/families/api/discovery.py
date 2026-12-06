@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from fastapi import Depends, Query
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from subsmarket.core.database import get_db
@@ -9,6 +10,7 @@ from subsmarket.families.api.deps import (
     MAX_PAGE_OFFSET,
     get_current_user,
 )
+from subsmarket.families.models import Family
 from subsmarket.families.schemas import (
     FamilyOut,
     FamilyPageOut,
@@ -34,6 +36,59 @@ from subsmarket.families.service import (
     to_family_request_out,
     to_payment_out,
 )
+from subsmarket.identity.models import User
+from subsmarket.identity.ratings import get_rating_summaries
+
+
+def _to_public_family_out(
+    family,
+    rating_summary: tuple[float, int] | None,
+) -> FamilyOut:
+    out = to_family_out(family)
+    rating_avg, ratings_count = rating_summary if rating_summary else (None, 0)
+    out.owner = out.owner.model_copy(
+        update={
+            "is_trusted_organizer": bool(family.owner.is_trusted_organizer),
+            "rating_avg": rating_avg,
+            "ratings_count": ratings_count,
+        }
+    )
+    return out
+
+
+def _enrich_my_families(
+    db: Session,
+    items: list[MyFamilyOut],
+) -> list[MyFamilyOut]:
+    if not items:
+        return items
+    family_ids = [item.family.id for item in items]
+    owner_rows = db.execute(
+        select(Family.id, Family.owner_user_id, User.is_trusted_organizer)
+        .join(User, Family.owner_user_id == User.id)
+        .where(Family.id.in_(family_ids))
+    ).all()
+    owner_by_family_id = {
+        family_id: (owner_id, bool(is_trusted))
+        for family_id, owner_id, is_trusted in owner_rows
+    }
+    ratings = get_rating_summaries(
+        db, (owner_id for owner_id, _ in owner_by_family_id.values())
+    )
+    for item in items:
+        meta = owner_by_family_id.get(item.family.id)
+        if not meta:
+            continue
+        owner_id, is_trusted = meta
+        rating_avg, ratings_count = ratings.get(owner_id, (None, 0))
+        item.family.owner = item.family.owner.model_copy(
+            update={
+                "is_trusted_organizer": is_trusted,
+                "rating_avg": rating_avg,
+                "ratings_count": ratings_count,
+            }
+        )
+    return items
 
 
 def get_families(
@@ -43,11 +98,13 @@ def get_families(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ) -> list[FamilyOut]:
+    items = list_searchable_families(
+        db, user, family_type=family_type, limit=limit, offset=offset
+    )
+    ratings = get_rating_summaries(db, (family.owner_user_id for family in items))
     return [
-        to_family_out(family)
-        for family in list_searchable_families(
-            db, user, family_type=family_type, limit=limit, offset=offset
-        )
+        _to_public_family_out(family, ratings.get(family.owner_user_id))
+        for family in items
     ]
 
 
@@ -69,8 +126,12 @@ def get_families_page(
         limit=limit,
         cursor=cursor,
     )
+    ratings = get_rating_summaries(db, (family.owner_user_id for family in items))
     return FamilyPageOut(
-        items=[to_family_out(family) for family in items],
+        items=[
+            _to_public_family_out(family, ratings.get(family.owner_user_id))
+            for family in items
+        ],
         next_cursor=next_cursor,
     )
 
@@ -81,7 +142,8 @@ def get_my_families(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ) -> list[MyFamilyOut]:
-    return list_my_families(db, user, limit=limit, offset=offset)
+    items = list_my_families(db, user, limit=limit, offset=offset)
+    return _enrich_my_families(db, items)
 
 
 def get_my_families_page(
@@ -100,7 +162,10 @@ def get_my_families_page(
         limit=limit,
         cursor=cursor,
     )
-    return MyFamilyPageOut(items=items, next_cursor=next_cursor)
+    return MyFamilyPageOut(
+        items=_enrich_my_families(db, items),
+        next_cursor=next_cursor,
+    )
 
 
 def get_my_payments(

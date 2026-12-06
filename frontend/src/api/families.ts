@@ -22,7 +22,8 @@ import type {
   PaymentConfirmationResult,
   PaymentProof,
   PaymentProofUploadCreate,
-  PaymentRequisite
+  PaymentRequisite,
+  PendingFamilyChat
 } from "../types";
 
 function pagePath(
@@ -386,4 +387,12 @@ export function uploadPaymentProof(
   payload: PaymentProofUploadCreate
 ): Promise<PaymentProof> {
   return post<PaymentProof>("/api/families/payment-proofs", payload);
+}
+
+export function createPendingFamilyChat(): Promise<PendingFamilyChat> {
+  return post<PendingFamilyChat>("/api/families/pending-chats");
+}
+
+export function getPendingFamilyChat(token: string): Promise<PendingFamilyChat> {
+  return request<PendingFamilyChat>(`/api/families/pending-chats/${encodeURIComponent(token)}`);
 }

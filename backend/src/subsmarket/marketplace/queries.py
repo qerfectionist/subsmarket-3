@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, joinedload
 from subsmarket.core.config import settings
 from subsmarket.core.database import utcnow
 from subsmarket.identity.models import User
+from subsmarket.identity.ratings import format_rating_summary, rating_summary_subquery
 from subsmarket.marketplace.account_models import (
     MarketplaceAccountListing,
     MarketplaceAccountRequest,
@@ -92,9 +93,18 @@ def list_marketplace_listings_page(
     cursor: str | None,
 ) -> tuple[list[MarketplaceListingOut], str | None]:
     now = utcnow()
+    rating_sq = rating_summary_subquery()
     stmt = (
-        select(MarketplaceListing)
+        select(
+            MarketplaceListing,
+            rating_sq.c.rating_avg,
+            rating_sq.c.ratings_count,
+        )
         .join(MarketplaceOperator)
+        .outerjoin(
+            rating_sq,
+            rating_sq.c.ratee_user_id == MarketplaceListing.seller_user_id,
+        )
         .options(
             joinedload(MarketplaceListing.operator),
             joinedload(MarketplaceListing.seller),
@@ -108,11 +118,18 @@ def list_marketplace_listings_page(
         stmt = stmt.where(MarketplaceOperator.slug == operator_slug)
     stmt = _apply_listing_cursor(stmt, sort, cursor)
     stmt = _apply_listing_order(stmt, sort).limit(limit + 1)
-    rows = list(db.scalars(stmt).unique().all())
+    rows = list(db.execute(stmt).unique().all())
     has_more = len(rows) > limit
     rows = rows[:limit]
-    next_cursor = _listing_cursor(rows[-1], sort) if has_more and rows else None
-    return [to_listing_out(item, user.id) for item in rows], next_cursor
+    next_cursor = _listing_cursor(rows[-1][0], sort) if has_more and rows else None
+    return [
+        to_listing_out(
+            item,
+            user.id,
+            rating_summary=format_rating_summary(avg_val, count_val),
+        )
+        for item, avg_val, count_val in rows
+    ], next_cursor
 
 
 def get_marketplace_price_insight(
@@ -342,7 +359,12 @@ def get_marketplace_action_summary(
     )
 
 
-def to_listing_out(listing: MarketplaceListing, user_id: UUID) -> MarketplaceListingOut:
+def to_listing_out(
+    listing: MarketplaceListing,
+    user_id: UUID,
+    *,
+    rating_summary: tuple[float, int] | None = None,
+) -> MarketplaceListingOut:
     renew_available_at = None
     can_renew = False
     if listing.status != "archived":
@@ -356,7 +378,9 @@ def to_listing_out(listing: MarketplaceListing, user_id: UUID) -> MarketplaceLis
         id=listing.id,
         listing_type="mobile_data",
         operator=MarketplaceOperatorOut.model_validate(listing.operator),
-        owner=to_marketplace_listing_owner(listing.seller),
+        owner=to_marketplace_listing_owner(
+            listing.seller, rating_summary=rating_summary
+        ),
         sale_mode=listing.sale_mode,
         price_per_gb_kzt=listing.price_per_gb_kzt,
         bundle_price_kzt=listing.bundle_price_kzt,

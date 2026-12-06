@@ -194,9 +194,9 @@
 }
 @media (max-width: 440px) {
   .my-family-filter-row {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     column-gap: 6px;
-    row-gap: 0;
+    row-gap: 6px;
   }
   .my-family-section-heading {
     flex: 0 0 auto;

@@ -2,6 +2,8 @@ import type { FamilyCreate, FamilyService } from "../../types";
 import { getTariffMaxMembers } from "./operatorTariffs";
 
 const PHONE_RE = /^\+?7\d{10}$/;
+export const WHATSAPP_CHAT_LINK_RE =
+  /^(?:https?:\/\/)?chat\.whatsapp\.com\/(?:invite\/)?[A-Za-z0-9]{10,40}\/?(?:\?.*)?$/;
 // Mirrors the backend limits in FamilyCreate.
 export const MAX_FAMILY_PRICE_KZT = 1_000_000;
 export const MAX_FULL_SPEED_GB = 5000;
@@ -24,6 +26,8 @@ export interface FieldErrors {
   next_payment_date?: string;
   payment_phone?: string;
   payment_recipient_name?: string;
+  whatsapp_chat_url?: string;
+  telegram_chat?: string;
   payment_proof_id?: string;
 }
 
@@ -38,7 +42,7 @@ const STEP_FIELDS: Record<CreateStep, (keyof FieldErrors)[]> = {
     "next_payment_date",
     "payment_proof_id"
   ],
-  payout: ["payment_phone", "payment_recipient_name"]
+  payout: ["payment_phone", "payment_recipient_name", "whatsapp_chat_url", "telegram_chat"]
 };
 
 /** Short name of the field, used in «Чтобы создать семью, исправьте …». */
@@ -52,6 +56,8 @@ export const FIELD_NAMES: Record<keyof FieldErrors, string> = {
   next_payment_date: "дату оплаты",
   payment_phone: "номер телефона",
   payment_recipient_name: "имя получателя",
+  whatsapp_chat_url: "ссылку WhatsApp",
+  telegram_chat: "чат в Telegram",
   payment_proof_id: "чек оплаты"
 };
 
@@ -70,7 +76,8 @@ export function getTodayKz(): string {
 
 export function validateCreateForm(
   form: FamilyCreate,
-  service: FamilyService | null
+  service: FamilyService | null,
+  options?: { telegramChatConnected?: boolean }
 ): FieldErrors {
   const errors: FieldErrors = {};
   if (!service) {
@@ -120,6 +127,17 @@ export function validateCreateForm(
     errors.payment_recipient_name = "Только имя и буква фамилии, без цифр";
   } else if (recipient && recipient.length < 2) {
     errors.payment_recipient_name = "Слишком короткое имя";
+  }
+  const whatsappUrl = (form.whatsapp_chat_url ?? "").trim();
+  if (form.chat_kind === "whatsapp") {
+    if (!whatsappUrl) {
+      errors.whatsapp_chat_url = "Вставьте ссылку на группу WhatsApp";
+    } else if (!WHATSAPP_CHAT_LINK_RE.test(whatsappUrl)) {
+      errors.whatsapp_chat_url = "Нужна ссылка вида chat.whatsapp.com/…";
+    }
+  }
+  if (form.chat_kind === "telegram" && !options?.telegramChatConnected) {
+    errors.telegram_chat = "Создайте группу в Telegram или выберите «Без чата»";
   }
   return errors;
 }

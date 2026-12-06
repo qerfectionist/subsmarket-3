@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 import re
 import secrets
+from datetime import timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -29,13 +30,14 @@ from subsmarket.families.crypto import (
     decrypt_payment_requisite,
     encrypt_payment_requisite,
 )
-from subsmarket.families.models import Family, FamilyChat
-from subsmarket.families.schemas import FamilyChatOut
+from subsmarket.families.models import Family, FamilyChat, PendingFamilyChat
+from subsmarket.families.schemas import FamilyChatOut, PendingFamilyChatOut
 from subsmarket.identity.models import User
 
 logger = logging.getLogger(__name__)
 
 ChatKind = Literal["telegram", "whatsapp"]
+PENDING_CHAT_TTL = timedelta(hours=24)
 WHATSAPP_LINK_RE = re.compile(
     r"^(?:https?://)?chat\.whatsapp\.com/(?:invite/)?([A-Za-z0-9]{10,40})/?(?:\?.*)?$"
 )
@@ -48,23 +50,162 @@ def _new_connect_token() -> str:
     return secrets.token_urlsafe(18)
 
 
-def create_family_chat(db: Session, family: Family, kind: ChatKind) -> FamilyChat:
-    chat = FamilyChat(
-        family_id=family.id,
-        kind=kind,
-        status="pending",
-        connect_token=_new_connect_token(),
-    )
+def create_family_chat(
+    db: Session,
+    family: Family,
+    kind: ChatKind,
+    *,
+    whatsapp_url: str | None = None,
+) -> FamilyChat:
+    if kind == "whatsapp" and whatsapp_url:
+        normalized = normalize_whatsapp_link(whatsapp_url)
+        chat = FamilyChat(
+            family_id=family.id,
+            kind="whatsapp",
+            status="connected",
+            connect_token=_new_connect_token(),
+            encrypted_invite_url=encrypt_payment_requisite(normalized),
+            connected_at=utcnow(),
+        )
+    else:
+        chat = FamilyChat(
+            family_id=family.id,
+            kind=kind,
+            status="pending",
+            connect_token=_new_connect_token(),
+        )
     db.add(chat)
     db.flush()
     return chat
 
 
-def telegram_connect_url(chat: FamilyChat) -> str:
+def telegram_connect_url_for_token(token: str) -> str:
     return (
         f"https://t.me/{settings.telegram_bot_username}"
-        f"?startgroup={chat.connect_token}&admin=invite_users"
+        f"?startgroup={token}&admin=invite_users"
     )
+
+
+def telegram_connect_url(chat: FamilyChat) -> str:
+    return telegram_connect_url_for_token(chat.connect_token)
+
+
+def pending_family_chat_out(pending: PendingFamilyChat) -> PendingFamilyChatOut:
+    invite_url = (
+        decrypt_payment_requisite(pending.encrypted_invite_url)
+        if pending.status == "connected" and pending.encrypted_invite_url
+        else None
+    )
+    return PendingFamilyChatOut(
+        token=pending.connect_token,
+        status="connected" if pending.status == "connected" else "pending",
+        connect_url=telegram_connect_url_for_token(pending.connect_token),
+        invite_url=invite_url,
+    )
+
+
+def create_or_reuse_pending_telegram_chat(
+    db: Session, user: User
+) -> PendingFamilyChat:
+    now = utcnow()
+    existing = db.scalar(
+        select(PendingFamilyChat)
+        .where(PendingFamilyChat.owner_user_id == user.id)
+        .where(PendingFamilyChat.status.in_(("pending", "connected")))
+        .where(PendingFamilyChat.expires_at > now)
+        .order_by(PendingFamilyChat.created_at.desc())
+        .limit(1)
+    )
+    if existing is not None:
+        return existing
+    pending = PendingFamilyChat(
+        owner_user_id=user.id,
+        connect_token=_new_connect_token(),
+        status="pending",
+        expires_at=now + PENDING_CHAT_TTL,
+    )
+    db.add(pending)
+    db.flush()
+    return pending
+
+
+def get_pending_telegram_chat(
+    db: Session, user: User, token: str
+) -> PendingFamilyChat:
+    now = utcnow()
+    pending = db.scalar(
+        select(PendingFamilyChat)
+        .where(PendingFamilyChat.owner_user_id == user.id)
+        .where(PendingFamilyChat.connect_token == token)
+        .where(PendingFamilyChat.status.in_(("pending", "connected")))
+        .where(PendingFamilyChat.expires_at > now)
+    )
+    if pending is None:
+        raise HTTPException(status_code=404, detail="FAMILY_NOT_FOUND")
+    return pending
+
+
+def claim_pending_telegram_chat(
+    db: Session, family: Family, user: User, token: str
+) -> FamilyChat:
+    """Attach a pre-connected or in-flight Telegram group to the new family."""
+    now = utcnow()
+    pending = db.scalar(
+        select(PendingFamilyChat)
+        .where(PendingFamilyChat.owner_user_id == user.id)
+        .where(PendingFamilyChat.connect_token == token)
+        .where(PendingFamilyChat.status.in_(("pending", "connected")))
+        .where(PendingFamilyChat.expires_at > now)
+        .with_for_update()
+    )
+    if pending is None:
+        return create_family_chat(db, family, "telegram")
+
+    if (
+        pending.status == "connected"
+        and pending.telegram_chat_id is not None
+        and pending.encrypted_invite_url
+    ):
+        tg_chat_id = pending.telegram_chat_id
+        enc_url = pending.encrypted_invite_url
+        connected_at = pending.connected_at or now
+        pending.telegram_chat_id = None
+        pending.status = "claimed"
+        db.flush()
+        chat = FamilyChat(
+            family_id=family.id,
+            kind="telegram",
+            status="connected",
+            connect_token=_new_connect_token(),
+            telegram_chat_id=tg_chat_id,
+            encrypted_invite_url=enc_url,
+            connected_at=connected_at,
+        )
+        db.add(chat)
+        db.flush()
+        record_family_audit_event(
+            db,
+            family_id=family.id,
+            action="family_chat_connected",
+            actor_user_id=user.id,
+            details={"kind": "telegram"},
+        )
+        return chat
+
+    # Still pending: move connect_token to FamilyChat so an in-flight /start binds.
+    transferred_token = pending.connect_token
+    pending.connect_token = _new_connect_token()
+    pending.status = "claimed"
+    db.flush()
+    chat = FamilyChat(
+        family_id=family.id,
+        kind="telegram",
+        status="pending",
+        connect_token=transferred_token,
+    )
+    db.add(chat)
+    db.flush()
+    return chat
 
 
 def family_chat_out(
@@ -163,7 +304,12 @@ def connect_whatsapp_chat(
 
 
 TelegramConnectResult = Literal[
-    "connected", "already_connected", "unknown_token", "chat_taken", "needs_admin"
+    "connected",
+    "pending_connected",
+    "already_connected",
+    "unknown_token",
+    "chat_taken",
+    "needs_admin",
 ]
 
 
@@ -178,7 +324,53 @@ def connect_telegram_chat(
         .with_for_update()
     )
     if chat is None:
-        return "unknown_token", None
+        now = utcnow()
+        pending = db.scalar(
+            select(PendingFamilyChat)
+            .where(PendingFamilyChat.connect_token == token)
+            .where(PendingFamilyChat.status.in_(("pending", "connected")))
+            .where(PendingFamilyChat.expires_at > now)
+            .with_for_update()
+        )
+        if pending is None:
+            return "unknown_token", None
+        if pending.status == "connected":
+            return (
+                ("already_connected", None)
+                if pending.telegram_chat_id == telegram_chat_id
+                else ("chat_taken", None)
+            )
+        taken_family = db.scalar(
+            select(FamilyChat.id).where(FamilyChat.telegram_chat_id == telegram_chat_id)
+        )
+        taken_pending = db.scalar(
+            select(PendingFamilyChat.id)
+            .where(PendingFamilyChat.telegram_chat_id == telegram_chat_id)
+            .where(PendingFamilyChat.id != pending.id)
+        )
+        if taken_family is not None or taken_pending is not None:
+            return "chat_taken", None
+
+        pending.telegram_chat_id = telegram_chat_id
+        try:
+            result = api.call(
+                "createChatInviteLink",
+                {"chat_id": telegram_chat_id, "name": "SubsMarket"},
+            )
+        except TelegramApiError as exc:
+            logger.warning("Pending family chat invite link failed: %s", exc)
+            db.flush()
+            return "needs_admin", None
+        invite_link = result.get("invite_link")
+        if not isinstance(invite_link, str) or not invite_link:
+            db.flush()
+            return "needs_admin", None
+
+        pending.encrypted_invite_url = encrypt_payment_requisite(invite_link)
+        pending.status = "connected"
+        pending.connected_at = now
+        db.flush()
+        return "pending_connected", None
     if chat.status == "connected":
         return (
             ("already_connected", chat)

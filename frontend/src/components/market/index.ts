@@ -14,6 +14,7 @@ export {
   type FilterMenuKey,
   type FilterMenuOption,
   type MarketBanner,
+  type MarketBannerActionTarget,
   type ScreenPulse,
   type ScreenPulseHandle,
   type MarketViewState,
@@ -35,6 +36,7 @@ export {
   formatKzt,
   pluralRu
 } from "./marketUtils";
+export { buildRankedMarketOffers, computeOfferRankScore } from "./marketRanking";
 
 export { ScreenEventPulse } from "./ScreenEventPulse";
 export { MarketBannerCarousel, DEV_BANNER_ITEMS } from "./MarketBanners";

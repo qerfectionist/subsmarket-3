@@ -37,6 +37,8 @@ class FamilyCreate(BaseModel):
     payment_phone: str = Field(min_length=6, max_length=32)
     payment_recipient_name: str | None = Field(default=None, max_length=40)
     chat_kind: FamilyChatKind | None = None
+    whatsapp_chat_url: str | None = Field(default=None, max_length=200)
+    telegram_chat_token: str | None = Field(default=None, max_length=64)
     # False keeps the family out of the Market: people reach it only by the invite link.
     is_search_visible: bool = True
     payment_proof_id: uuid.UUID | None = None
@@ -147,6 +149,9 @@ class PublicOwner(BaseModel):
     avatar_name: str
     first_name: str
     photo_url: str | None
+    is_trusted_organizer: bool = False
+    rating_avg: float | None = None
+    ratings_count: int = 0
 
 
 class FamilyOut(BaseModel):
@@ -217,9 +222,26 @@ class FamilyInviteOut(BaseModel):
     created_at: datetime
 
 
+class FamilyChatOut(BaseModel):
+    kind: FamilyChatKind
+    status: Literal["pending", "connected"]
+    # Owner and added members only, once the chat is connected.
+    invite_url: str | None = None
+    # Owner only, while a Telegram chat waits for the bot.
+    connect_url: str | None = None
+
+
+class PendingFamilyChatOut(BaseModel):
+    token: str
+    status: Literal["pending", "connected"]
+    connect_url: str
+    invite_url: str | None = None
+
+
 class FamilyCreateResult(BaseModel):
     family: FamilyOut
     invite: FamilyInviteOut | None = None
+    chat: FamilyChatOut | None = None
 
 
 class FamilyPageOut(BaseModel):
@@ -355,15 +377,6 @@ class AccessConfirmationResult(BaseModel):
 class PaymentConfirmationResult(BaseModel):
     member: FamilyMemberOut
     payment: FamilyPaymentOut
-
-
-class FamilyChatOut(BaseModel):
-    kind: FamilyChatKind
-    status: Literal["pending", "connected"]
-    # Owner and added members only, once the chat is connected.
-    invite_url: str | None = None
-    # Owner only, while a Telegram chat waits for the bot.
-    connect_url: str | None = None
 
 
 class FamilyChatKindUpdate(BaseModel):

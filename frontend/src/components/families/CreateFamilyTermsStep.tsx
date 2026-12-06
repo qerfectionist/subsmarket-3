@@ -44,15 +44,15 @@ export function CreateFamilyTermsStep({
   const tariffLimited = maxMembersAllowed < service.max_members;
   const placesHint =
     form.max_members >= maxMembersAllowed
-      ? `Вы и ещё ${others} · ${tariffLimited ? "это максимум тарифа" : "это максимум"}`
-      : `Вы и ещё ${others} · ${tariffLimited ? `по тарифу до ${maxMembersAllowed}` : `максимум ${maxMembersAllowed}`}`;
+      ? `Вы и ещё ${others}, ${tariffLimited ? "максимум тарифа" : "максимум"}`
+      : `Вы и ещё ${others}, ${tariffLimited ? `по тарифу до ${maxMembersAllowed}` : `до ${maxMembersAllowed}`}`;
   const nextDate = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" }).format(
     new Date(`${form.next_payment_date}T00:00:00`)
   );
   // 29–31: some months have no such day, and the payment moves to the month's last one.
   const dayHint =
     form.payment_day >= 29
-      ? `Ближайшая ${nextDate} · если нет ${form.payment_day}-го, в конце месяца`
+      ? `Ближайшая ${nextDate}, без ${form.payment_day}-го в конце месяца`
       : `Ближайшая ${nextDate}`;
 
   function handlePeriodChange(newPeriod: "monthly" | "yearly") {

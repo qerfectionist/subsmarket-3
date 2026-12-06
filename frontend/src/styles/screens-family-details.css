@@ -239,6 +239,55 @@
   flex-direction: column;
 }
 
+.family-details-closing-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: -10px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--app-danger, #ff453a) 8%, var(--app-surface));
+}
+
+.family-sub-closing-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--app-danger, #ff453a) 15%, transparent);
+  color: var(--app-danger, #ff453a);
+}
+
+.family-sub-closing-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.family-sub-closing-copy strong {
+  font-size: var(--app-size-caption);
+  line-height: 20px;
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+}
+
+.family-sub-closing-copy span {
+  font-size: var(--app-size-label);
+  line-height: var(--app-leading-label);
+  color: var(--app-muted);
+}
+
+.family-fact-locked-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--app-muted);
+  font-size: var(--app-size-label);
+  font-weight: var(--app-weight-medium);
+}
+
 .family-sub-hero {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
