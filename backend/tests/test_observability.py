@@ -99,3 +99,22 @@ def test_sentry_initialization_is_idempotent(monkeypatch) -> None:
     assert observability.configure_sentry() is True
 
     assert len(calls) == 1
+
+
+def test_sentry_initializes_against_installed_sdk_without_unknown_options(
+    monkeypatch,
+) -> None:
+    import sentry_sdk
+
+    monkeypatch.setattr(observability, "_configured", False)
+    monkeypatch.setattr(settings, "sentry_dsn", "https://public@example.sentry.io/1")
+    monkeypatch.setattr(settings, "app_env", "production")
+    monkeypatch.setattr(settings, "sentry_send_default_pii", False)
+    monkeypatch.setattr(settings, "sentry_traces_sample_rate", 0.0)
+    monkeypatch.setattr(settings, "sentry_release", "test-release")
+
+    try:
+        assert observability.configure_sentry() is True
+    finally:
+        sentry_sdk.init(dsn=None)
+        observability._configured = False

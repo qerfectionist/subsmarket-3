@@ -38,13 +38,22 @@ def configure_sentry() -> bool:
     init_kwargs: dict[str, Any] = {
         "dsn": settings.sentry_dsn,
         "environment": settings.app_env,
-        "send_default_pii": settings.sentry_send_default_pii,
         "traces_sample_rate": settings.sentry_traces_sample_rate,
         "integrations": [
             fastapi_integration,
             SqlalchemyIntegration(),
         ],
     }
+    consts = getattr(sentry_sdk, "consts", None)
+    default_options = getattr(consts, "DEFAULT_OPTIONS", None)
+    if default_options is None or "send_default_pii" in default_options:
+        init_kwargs["send_default_pii"] = settings.sentry_send_default_pii
+    elif "data_collection" in default_options and not settings.sentry_send_default_pii:
+        init_kwargs["data_collection"] = {
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_bodies": [],
+        }
     release = settings.sentry_release or os.getenv("RENDER_GIT_COMMIT")
     if release:
         init_kwargs["release"] = release
