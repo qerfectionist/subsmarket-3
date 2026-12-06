@@ -229,16 +229,13 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
               : familiesQuery.isLoading
           }
           error={
-            (tab === "home"
-              ? [subscriptionFamiliesQuery, tariffFamiliesQuery, marketplaceListingsQuery, accountListingsQuery].find(
-                  (query) => query.isError
-                )
-              : familiesQuery.isError
-                ? familiesQuery
+            tab === "home"
+              ? [subscriptionFamiliesQuery, tariffFamiliesQuery].every((query) => query.isError)
+                ? "Проверьте соединение и попробуйте ещё раз."
                 : undefined
-            )?.error
-              ? "Проверьте соединение и попробуйте ещё раз."
-              : undefined
+              : familiesQuery.isError
+                ? "Проверьте соединение и попробуйте ещё раз."
+                : undefined
           }
           hasMoreFamilies={Boolean(familiesQuery.hasNextPage)}
           isLoadingMoreFamilies={familiesQuery.isFetchingNextPage}

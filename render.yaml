@@ -67,9 +67,9 @@ services:
       - key: ACCESS_REMINDER_COOLDOWN_SECONDS
         value: 600
       - key: MARKETPLACE_GB_ENABLED
-        value: false
+        value: true
       - key: MARKETPLACE_ACCOUNTS_ENABLED
-        value: false
+        value: true
       - key: MARKETPLACE_ACCOUNT_LISTING_DAYS
         value: 30
       - key: MARKETPLACE_LISTING_DAYS

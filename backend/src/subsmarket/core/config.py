@@ -133,11 +133,11 @@ class Settings(BaseSettings):
         alias="IDEMPOTENCY_RETENTION_DAYS",
     )
     marketplace_gb_enabled: bool = Field(
-        default=False,
+        default=True,
         alias="MARKETPLACE_GB_ENABLED",
     )
     marketplace_accounts_enabled: bool = Field(
-        default=False,
+        default=True,
         alias="MARKETPLACE_ACCOUNTS_ENABLED",
     )
     marketplace_account_listing_days: int = Field(

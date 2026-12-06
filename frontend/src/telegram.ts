@@ -164,55 +164,17 @@ function applyTelegramTheme() {
   root.classList.add(isDark ? "tma-dark" : "tma-light", isDark ? "dark" : "light");
   root.dataset.theme = isDark ? "dark" : "light";
 
-  const theme = app?.themeParams ?? {};
-  const isTelegramDark = app?.colorScheme === "dark";
-
-  // Only apply Telegram theme colors if Telegram matches our forced dark mode,
-  // otherwise we use our own dark tokens from tokens.css
-  if (isTelegramDark && isDark) {
-    const themeTokens: Array<[string, keyof TelegramThemeParams]> = [
-      ["--app-bg", "bg_color"],
-      ["--app-surface", "section_bg_color"],
-      ["--app-secondary-bg", "secondary_bg_color"],
-      ["--app-text", "text_color"],
-      ["--app-muted", "subtitle_text_color"],
-      ["--app-placeholder", "hint_color"],
-      ["--app-accent", "button_color"],
-      ["--app-accent-text", "button_text_color"],
-      ["--app-link", "link_color"],
-      ["--app-border", "section_separator_color"],
-      ["--app-header-bg", "header_bg_color"],
-      ["--app-bottom-bar-bg", "bottom_bar_bg_color"],
-      ["--app-section-header", "section_header_text_color"]
-    ];
-    for (const [token, source] of themeTokens) {
-      const value = theme[source];
-      if (value) setCssVar(token, value);
-    }
-    if (!theme.subtitle_text_color && theme.hint_color) {
-      setCssVar("--app-muted", theme.hint_color);
-    }
-    if (!theme.link_color && theme.button_color) {
-      setCssVar("--app-link", theme.button_color);
-    }
-    if (theme.bg_color) setCssVar("--app-surface-inset", theme.bg_color);
-    if (theme.button_color) setCssVar("--app-focus", theme.button_color);
-    if (theme.section_bg_color || theme.bottom_bar_bg_color) {
-      const glassColor = theme.bottom_bar_bg_color ?? theme.section_bg_color;
-      setCssVar("--app-glass", `color-mix(in srgb, ${glassColor} 88%, transparent)`);
-    }
-  }
-
-  // The app palette owns the surfaces; Telegram follows the selected theme.
+  // Keep our Obsidian Charcoal palette from tokens.css instead of letting
+  // Telegram client themeParams (e.g. Android's slate-blue #1D2733) tint the
+  // canvas and clash with neutral dark cards. Sync Telegram chrome to our canvas.
   const styles = getComputedStyle(root);
-  const canvas = styles.getPropertyValue("--app-bg").trim();
-  const surface = styles.getPropertyValue("--app-surface").trim();
+  const canvas = styles.getPropertyValue("--app-bg").trim() || "#08080a";
   if (supportsWebAppVersion("6.1")) {
     app?.setHeaderColor?.(supportsWebAppVersion("6.9") ? canvas : "bg_color");
     app?.setBackgroundColor?.(canvas);
   }
   if (supportsWebAppVersion("7.10")) {
-    app?.setBottomBarColor?.(surface);
+    app?.setBottomBarColor?.(canvas);
   }
 }
 
