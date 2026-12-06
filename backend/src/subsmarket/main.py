@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from subsmarket.bot.api import router as bot_router
+from subsmarket.bot.set_webhook import ensure_webhook_on_startup
 from subsmarket.catalog.api import router as catalog_router
 from subsmarket.core.api import router as core_router
 from subsmarket.core.config import DEFAULT_PAYMENT_REQUISITE_SECRET, settings
@@ -42,6 +46,12 @@ def validate_runtime_settings() -> None:
         raise RuntimeError("INTERNAL_JOB_TOKEN is required outside development")
 
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    ensure_webhook_on_startup()
+    yield
+
+
 def create_app() -> FastAPI:
     validate_runtime_settings()
     configure_sentry()
@@ -51,6 +61,7 @@ def create_app() -> FastAPI:
         docs_url="/docs" if settings.is_development else None,
         redoc_url="/redoc" if settings.is_development else None,
         openapi_url="/openapi.json" if settings.is_development else None,
+        lifespan=_lifespan,
     )
     app.add_middleware(RequestSizeLimitMiddleware)
     app.add_middleware(

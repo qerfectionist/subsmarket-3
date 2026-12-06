@@ -10,7 +10,11 @@ from sqlalchemy.pool import StaticPool
 
 from subsmarket.bot.api import verify_webhook_secret
 from subsmarket.bot.service import START_MESSAGE, handle_telegram_update
-from subsmarket.bot.set_webhook import build_set_webhook_payload, set_webhook
+from subsmarket.bot.set_webhook import (
+    build_set_webhook_payload,
+    ensure_webhook_on_startup,
+    set_webhook,
+)
 from subsmarket.core.config import settings
 from subsmarket.core.database import Base
 from subsmarket.main import app
@@ -223,3 +227,77 @@ def test_webhook_endpoint_calls_handler(
     assert response.status_code == 200
     assert response.json() == {"ok": True, "handled": True}
     assert called == [{"update_id": 1}]
+
+
+def test_ensure_webhook_on_startup_registers_when_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "app_env", "production")
+    monkeypatch.setattr(settings, "telegram_bot_token", "123456:secret")
+    monkeypatch.setattr(
+        settings,
+        "telegram_webhook_url",
+        "https://api.example.com/api/telegram/webhook",
+    )
+    monkeypatch.setattr(settings, "telegram_webhook_secret", "webhook-secret")
+
+    def fake_get(url: str, *, timeout: float) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={"ok": True, "result": {"url": "", "allowed_updates": []}},
+            request=httpx.Request("GET", url),
+        )
+
+    posted: list[dict[str, object]] = []
+
+    def fake_post(
+        url: str, *, json: dict[str, object], timeout: float
+    ) -> httpx.Response:
+        posted.append(json)
+        return httpx.Response(
+            200,
+            json={"ok": True, "result": True},
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr("subsmarket.bot.set_webhook.httpx.get", fake_get)
+    monkeypatch.setattr("subsmarket.bot.set_webhook.httpx.post", fake_post)
+
+    assert ensure_webhook_on_startup() is True
+    assert len(posted) == 1
+    assert posted[0]["url"] == "https://api.example.com/api/telegram/webhook"
+    assert posted[0]["secret_token"] == "webhook-secret"
+
+
+def test_ensure_webhook_on_startup_skips_when_already_matching(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "app_env", "production")
+    monkeypatch.setattr(settings, "telegram_bot_token", "123456:secret")
+    monkeypatch.setattr(
+        settings,
+        "telegram_webhook_url",
+        "https://api.example.com/api/telegram/webhook",
+    )
+    monkeypatch.setattr(settings, "telegram_webhook_secret", "webhook-secret")
+
+    def fake_get(url: str, *, timeout: float) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "ok": True,
+                "result": {
+                    "url": "https://api.example.com/api/telegram/webhook",
+                    "allowed_updates": ["message"],
+                },
+            },
+            request=httpx.Request("GET", url),
+        )
+
+    def fail_post(*args: object, **kwargs: object) -> httpx.Response:
+        raise AssertionError("setWebhook should not be called when already matching")
+
+    monkeypatch.setattr("subsmarket.bot.set_webhook.httpx.get", fake_get)
+    monkeypatch.setattr("subsmarket.bot.set_webhook.httpx.post", fail_post)
+
+    assert ensure_webhook_on_startup() is False
