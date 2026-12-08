@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@iconify-icons/fluent-emoji": "^2.0.0",
-    "@iconify-icons/solar": "^2.0.1",
+    "@iconify-icons/solar": "^2.0.9",
     "@iconify/react": "^6.0.2",
     "@sentry/react": "^11.4.0",
     "@tanstack/react-query": "^5.101.0",
