@@ -254,6 +254,7 @@ class RequestUserOut(BaseModel):
     username: str
     first_name: str
     photo_url: str | None
+    public_name: str | None = None
 
 
 class FamilyRequestOut(BaseModel):

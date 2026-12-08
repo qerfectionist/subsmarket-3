@@ -21,7 +21,7 @@ export function OwnerMemberRemovalControl({
 
   return (
     <div className="owner-removal-control">
-      <div data-testid="remove-member-reason" data-value={reason}>
+      <div className="owner-removal-select" data-testid="remove-member-reason" data-value={reason}>
         <Select
           aria-label="Причина удаления"
           value={reason}
@@ -35,6 +35,7 @@ export function OwnerMemberRemovalControl({
       <AppButton
         type="button"
         variant="secondary"
+        className="owner-removal-btn"
         data-testid="remove-member-button"
         onClick={() => void onRemove(member, reason)}
       >

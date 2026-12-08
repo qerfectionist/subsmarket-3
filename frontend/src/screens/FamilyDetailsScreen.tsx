@@ -425,7 +425,7 @@ export function FamilyDetailsScreen({
         </section>
       )}
 
-      {/* 3. Family Members List (only visible to members and owner of this family) */}
+      {/* 3. Family Members List (unified owner management + member roster) */}
       {(isOwner || isMember) && (
         <FamilyMembersList
           members={familyMembers}
@@ -438,6 +438,8 @@ export function FamilyDetailsScreen({
           maxMembers={family.max_members}
           inviteCode={isFamilyLocked ? null : invite?.code}
           serviceName={family.service_name}
+          familyPeriod={family.period}
+          paymentsByMemberId={ownerDetails?.paymentsByMemberId}
           busy={busy !== null}
           onCopyInvite={isFamilyLocked ? undefined : copyInviteCode}
           onCreateInvite={isFamilyLocked ? undefined : () => onCreateInvite(family.id)}
@@ -449,6 +451,29 @@ export function FamilyDetailsScreen({
               `Здравствуйте, я участник вашей семьи ${family.service_name} в SubsMarket.`
             );
           }}
+          onAccessProvided={
+            isOwner && onAccessProvided ? (m) => onAccessProvided(family.id, m) : undefined
+          }
+          onRemindAccess={
+            isOwner && onRemindAccess ? (m) => onRemindAccess(family.id, m) : undefined
+          }
+          onCancelBeforeAccess={
+            isOwner && onCancelBeforeAccess ? (m) => onCancelBeforeAccess(family.id, m) : undefined
+          }
+          onRemoveMember={
+            isOwner && onRemoveMember ? (m, reason) => onRemoveMember(family.id, m, reason) : undefined
+          }
+          onConfirmPayment={
+            isOwner && onConfirmPayment ? (p) => onConfirmPayment(family.id, p) : undefined
+          }
+          onNotReceived={
+            isOwner && onNotReceived ? (p) => onNotReceived(family.id, p) : undefined
+          }
+          onRecordPrepayment={
+            isOwner && onRecordPrepayment
+              ? (m, periods) => onRecordPrepayment(family.id, m, periods)
+              : undefined
+          }
         />
       )}
 
@@ -464,45 +489,47 @@ export function FamilyDetailsScreen({
         />
       )}
 
-      {/* 6. Owner Management & Member Actions */}
-      <FamilyManageSection
-        family={family}
-        membership={membership}
-        invite={invite}
-        ownerDetails={ownerDetails ?? null}
-        hasRequisite={Boolean(requisite)}
-        busy={busy}
-        onLoadOwnerDetails={onLoadOwnerDetails}
-        onCreateInvite={onCreateInvite}
-        onRotateInvite={onRotateInvite}
-        onDisableInvite={onDisableInvite}
-        onUpdateDescription={onUpdateDescription}
-        onUpdatePrice={onUpdatePrice}
-        onUpdatePaymentDay={onUpdatePaymentDay}
-        onCloseFamily={onCloseFamily}
-        onConfirmAvailability={onConfirmAvailability}
-        onApproveRequest={
-          onApproveRequest
-            ? (_familyId, req: FamilyRequest) => Promise.resolve(onApproveRequest(req.id))
-            : undefined
-        }
-        onRejectRequest={
-          onRejectRequest
-            ? (_familyId, req: FamilyRequest) => Promise.resolve(onRejectRequest(req.id))
-            : undefined
-        }
-        onAccessProvided={onAccessProvided}
-        onRemindAccess={onRemindAccess}
-        onCancelBeforeAccess={onCancelBeforeAccess}
-        onRemoveMember={onRemoveMember}
-        onConfirmPayment={onConfirmPayment}
-        onNotReceived={onNotReceived}
-        onRecordPrepayment={onRecordPrepayment}
-        onGetRequisite={onGetRequisite}
-        onAcknowledgeClosing={onAcknowledgeClosing}
-        onLeaveFamily={onLeaveFamily}
-        onCreatePrepayment={onCreatePrepayment}
-      />
+      {/* 6. Member Actions (owner management now lives seamlessly inside Состав семьи) */}
+      {!isOwner && (
+        <FamilyManageSection
+          family={family}
+          membership={membership}
+          invite={invite}
+          ownerDetails={ownerDetails ?? null}
+          hasRequisite={Boolean(requisite)}
+          busy={busy}
+          onLoadOwnerDetails={onLoadOwnerDetails}
+          onCreateInvite={onCreateInvite}
+          onRotateInvite={onRotateInvite}
+          onDisableInvite={onDisableInvite}
+          onUpdateDescription={onUpdateDescription}
+          onUpdatePrice={onUpdatePrice}
+          onUpdatePaymentDay={onUpdatePaymentDay}
+          onCloseFamily={onCloseFamily}
+          onConfirmAvailability={onConfirmAvailability}
+          onApproveRequest={
+            onApproveRequest
+              ? (_familyId, req: FamilyRequest) => Promise.resolve(onApproveRequest(req.id))
+              : undefined
+          }
+          onRejectRequest={
+            onRejectRequest
+              ? (_familyId, req: FamilyRequest) => Promise.resolve(onRejectRequest(req.id))
+              : undefined
+          }
+          onAccessProvided={onAccessProvided}
+          onRemindAccess={onRemindAccess}
+          onCancelBeforeAccess={onCancelBeforeAccess}
+          onRemoveMember={onRemoveMember}
+          onConfirmPayment={onConfirmPayment}
+          onNotReceived={onNotReceived}
+          onRecordPrepayment={onRecordPrepayment}
+          onGetRequisite={onGetRequisite}
+          onAcknowledgeClosing={onAcknowledgeClosing}
+          onLeaveFamily={onLeaveFamily}
+          onCreatePrepayment={onCreatePrepayment}
+        />
+      )}
       </div>
 
       {/* 5. History Drawer (Lightyear Style Timeline) */}

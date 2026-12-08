@@ -4,17 +4,17 @@ export const memberRemovalReasonLabels: Record<FamilyMemberRemovalReason, string
   no_payment: "Не оплатил",
   no_response: "Нет связи",
   access_issue: "Проблема с доступом",
-  mutual_agreement: "По договоренности",
+  mutual_agreement: "По договорённости",
   other: "Другое"
 };
 
 export function ownerMemberHint(status: string) {
   const hints: Record<string, string> = {
-    awaiting_access: "Следующий шаг: добавьте человека в подписку и нажмите Доступ выдан.",
-    awaiting_confirmation: "Участник должен подтвердить, что доступ получен.",
-    payment_due: "Участник получил доступ. Теперь он должен оплатить.",
-    payment_reported: "Проверьте перевод и подтвердите оплату.",
-    active: "Участник активен, первый платеж подтвержден.",
+    awaiting_access: "Добавьте участника в подписку и нажмите «Доступ выдан»",
+    awaiting_confirmation: "Участник проверяет приглашение и подтвердит доступ",
+    payment_due: "Доступ подтверждён — осталось получить перевод",
+    payment_reported: "Участник отметил перевод — проверьте поступление",
+    active: "Доступ активен, оплата подтверждена",
   };
-  return hints[status] ?? "Проверьте статус участника.";
+  return hints[status] ?? "Проверьте статус участника";
 }

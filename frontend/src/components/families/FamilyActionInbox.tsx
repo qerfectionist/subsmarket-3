@@ -1,4 +1,5 @@
 import { SystemSymbol } from "../SystemSymbol";
+import { UserAvatar } from "../UserAvatar";
 import { formatDateTime } from "../../format";
 import type { OwnerFamilyRequest } from "../../types";
 import { openTelegramUser } from "../../telegram";
@@ -26,14 +27,7 @@ export function FamilyActionInbox({
 
   const primaryRequest = pendingRequests[0];
   const totalCount = pendingRequests.length;
-  const candidateName =
-    primaryRequest.candidate?.username
-      ? `@${primaryRequest.candidate.username}`
-      : primaryRequest.candidate?.first_name || "Кандидат";
-
-  const initials = primaryRequest.candidate?.username
-    ? primaryRequest.candidate.username.slice(0, 2).toUpperCase()
-    : "К";
+  const candidateName = primaryRequest.candidate?.public_name || "Кандидат";
 
   return (
     <section className="action-inbox-section" aria-label="Входящие действия владельца">
@@ -50,7 +44,7 @@ export function FamilyActionInbox({
       <div className="action-applicant-card">
         <div className="applicant-profile-row">
           <div className="applicant-profile-left">
-            <div className="applicant-avatar">{initials}</div>
+            <UserAvatar name={candidateName} size={36} />
             <div className="applicant-meta">
               <div className="applicant-name-row">
                 <span className="applicant-name">{candidateName}</span>

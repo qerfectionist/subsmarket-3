@@ -3,8 +3,8 @@ import {
   Typography
 } from "../ui";
 
-import { formatDateTime, statusText } from "../../format";
-import { paymentCancelReasonLabels, paymentKindText, periodLabels } from "../../labels";
+import { formatDate, statusText } from "../../format";
+import { paymentCancelReasonLabels, paymentKindText, statusTone } from "../../labels";
 import type { FamilyPayment } from "../../types";
 
 export function PaymentList({
@@ -37,22 +37,31 @@ export function PaymentList({
 
   return (
     <div className="payment-list">
-      {payments.map((payment) => (
-        <article className="payment-row" key={payment.id}>
-          <div>
-            <Typography as="strong" variant="subtitle" level={3}>
-              {payment.amount_kzt.toLocaleString("ru-KZ")} ₸ · {statusText(payment.status)}
-            </Typography>
-            <Typography as="p" variant="body" level={3}>
-              {paymentKindText(payment.kind)} · {periodLabels[payment.period]} · до{" "}
-              {formatDateTime(payment.due_at)}
-            </Typography>
-            {payment.cancel_reason ? (
-              <Typography as="small" variant="body" level={4}>
-                {paymentCancelReasonLabels[payment.cancel_reason] ?? payment.cancel_reason}
-              </Typography>
-            ) : null}
-          </div>
+      {payments.map((payment) => {
+        const tone = statusTone(payment.status);
+        return (
+          <article className="payment-row" key={payment.id}>
+            <div className="payment-row-main">
+              <div className="payment-row-top">
+                <strong className="payment-row-amount">
+                  {payment.amount_kzt.toLocaleString("ru-KZ")} ₸
+                </strong>
+                <span className={`member-status-chip is-${tone}`}>
+                  {tone === "success" ? <span className="status-dot" /> : null}
+                  <span>{statusText(payment.status)}</span>
+                </span>
+              </div>
+              <p className="payment-row-meta">
+                <span className="payment-row-kind">{paymentKindText(payment.kind)}</span>
+                {" — до "}
+                {formatDate(payment.due_at)}
+              </p>
+              {payment.cancel_reason ? (
+                <small className="payment-row-note">
+                  {paymentCancelReasonLabels[payment.cancel_reason] ?? payment.cancel_reason}
+                </small>
+              ) : null}
+            </div>
           {!ownerMode ? (
             <div className="row-actions">
               {(payment.status === "due" || payment.status === "overdue") && onReport ? (
@@ -108,8 +117,9 @@ export function PaymentList({
               ) : null}
             </div>
           ) : null}
-        </article>
-      ))}
+          </article>
+        );
+      })}
     </div>
   );
 }

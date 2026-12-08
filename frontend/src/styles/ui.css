@@ -152,6 +152,16 @@ select.select {
   width: 100%;
 }
 
+select.select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+select.select::-ms-expand {
+  display: none;
+}
+
 .input-error,
 .textarea-error {
   border-color: var(--app-danger) !important;

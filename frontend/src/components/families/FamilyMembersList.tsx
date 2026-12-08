@@ -1,8 +1,14 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { sileo } from "sileo";
 import { SystemSymbol } from "../SystemSymbol";
 import { UserAvatar } from "../UserAvatar";
-import type { FamilyMember } from "../../types";
+import { FamilyMemberOwnerDrawer } from "./FamilyMemberOwnerDrawer";
+import type {
+  FamilyMember,
+  FamilyMemberRemovalReason,
+  FamilyPayment,
+  FamilyPeriod
+} from "../../types";
 
 interface FamilyMembersListProps {
   members: FamilyMember[];
@@ -15,13 +21,24 @@ interface FamilyMembersListProps {
   maxMembers?: number;
   inviteCode?: string | null;
   serviceName?: string;
+  familyPeriod?: FamilyPeriod;
+  paymentsByMemberId?: Record<string, FamilyPayment[]>;
   busy?: boolean;
   onCopyInvite?: (code: string) => void;
   onCreateInvite?: () => void;
   onRotateInvite?: () => void;
   onOpenChat?: (username: string) => void;
   onOpenProfile?: (publicName: string) => void;
+  onAccessProvided?: (member: FamilyMember) => Promise<unknown>;
+  onRemindAccess?: (member: FamilyMember) => Promise<unknown>;
+  onCancelBeforeAccess?: (member: FamilyMember) => Promise<unknown>;
+  onRemoveMember?: (member: FamilyMember, reason: FamilyMemberRemovalReason) => Promise<unknown>;
+  onConfirmPayment?: (payment: FamilyPayment) => Promise<unknown>;
+  onNotReceived?: (payment: FamilyPayment) => Promise<unknown>;
+  onRecordPrepayment?: (member: FamilyMember, periods: number) => Promise<unknown>;
 }
+
+type SlotSelection = "owner" | "invite" | string;
 
 function formatMemberCount(count: number): string {
   const mod100 = count % 100;
@@ -30,6 +47,53 @@ function formatMemberCount(count: number): string {
   if (mod10 === 1) return `${count} участник`;
   if (mod10 >= 2 && mod10 <= 4) return `${count} участника`;
   return `${count} участников`;
+}
+
+function formatFreeSlots(count: number): string {
+  const mod100 = count % 100;
+  const mod10 = count % 10;
+  if (mod100 >= 11 && mod100 <= 14) return `${count} свободных мест`;
+  if (mod10 === 1) return "Свободное место";
+  if (mod10 >= 2 && mod10 <= 4) return `${count} свободных места`;
+  return `${count} свободных мест`;
+}
+
+function getMemberDotTone(
+  member: FamilyMember,
+  payments: FamilyPayment[]
+): "success" | "info" | "warning" | "danger" | "neutral" {
+  if (payments.some((p) => p.status === "payment_reported")) return "info";
+  if (payments.some((p) => p.status === "overdue")) return "danger";
+  if (member.status === "active") return "success";
+  if (["payment_due", "awaiting_access", "awaiting_confirmation"].includes(member.status)) {
+    return "warning";
+  }
+  return "neutral";
+}
+
+function getMemberStatusLabel(member: FamilyMember, payments: FamilyPayment[]): string {
+  if (payments.some((p) => p.status === "payment_reported")) return "На проверке";
+  if (payments.some((p) => p.status === "overdue")) return "Просрочено";
+  if (member.status === "active") return "Активен";
+  if (member.status === "payment_due") return "Не оплачено";
+  if (member.status === "awaiting_access") return "Нужен доступ";
+  if (member.status === "awaiting_confirmation") return "Проверяет доступ";
+  return "Участник";
+}
+
+function getMemberSubtitle(member: FamilyMember, payments: FamilyPayment[]): string {
+  const reported = payments.find((p) => p.status === "payment_reported");
+  if (reported) return "Отметил перевод — проверьте поступление";
+  if (payments.some((p) => p.status === "overdue")) return "Оплата просрочена";
+  if (member.status === "active") return "Доступ активен, оплата подтверждена";
+  if (member.status === "payment_due") return "Доступ подтверждён — осталось получить перевод";
+  if (member.status === "awaiting_confirmation") return "Проверяет приглашение в подписку";
+  if (member.status === "awaiting_access") {
+    return member.access_issue_reported_at
+      ? "Сообщил о проблеме с доступом — проверьте приглашение"
+      : "Добавьте участника в подписку и подтвердите";
+  }
+  return "Участник семьи";
 }
 
 export function FamilyMembersList({
@@ -42,15 +106,33 @@ export function FamilyMembersList({
   freeSlots,
   maxMembers,
   inviteCode,
+  familyPeriod = "monthly",
+  paymentsByMemberId,
   busy = false,
   onCopyInvite,
   onCreateInvite,
   onOpenChat,
-  onOpenProfile
+  onOpenProfile,
+  onAccessProvided,
+  onRemindAccess,
+  onCancelBeforeAccess,
+  onRemoveMember,
+  onConfirmPayment,
+  onNotReceived,
+  onRecordPrepayment
 }: FamilyMembersListProps) {
   const [copied, setCopied] = useState(false);
+  const nonOwnerMembers = useMemo(
+    () => members.filter((m) => m.role !== "owner"),
+    [members]
+  );
+
+  const canManageMembers = Boolean(
+    isOwner && (onAccessProvided || onRemindAccess || onRemoveMember || onConfirmPayment)
+  );
   const totalCount = members.length > 0 ? members.length : 1;
   const totalCapacity = maxMembers ?? totalCount + freeSlots;
+  const ownerDisplayName = ownerPublicName || "Организатор";
 
   const formattedCode = inviteCode
     ? inviteCode.length === 6
@@ -58,26 +140,61 @@ export function FamilyMembersList({
       : `${inviteCode.slice(0, 4)} ${inviteCode.slice(4)}`
     : null;
 
-  const handleCopyInvite = (code: string) => {
-    if (onCopyInvite) {
-      onCopyInvite(code);
-      setCopied(true);
-      try {
-        sileo.success({
-          title: "Инвайт скопирован",
-          description: formattedCode ?? code
-        });
-      } catch {}
-      setTimeout(() => setCopied(false), 2000);
+  const defaultSelection: SlotSelection = useMemo(() => {
+    if (canManageMembers) {
+      const withReported = nonOwnerMembers.find((m) =>
+        (paymentsByMemberId?.[m.id] ?? []).some((p) => p.status === "payment_reported")
+      );
+      if (withReported) return withReported.id;
+      const awaitingAccess = nonOwnerMembers.find((m) => m.status === "awaiting_access");
+      if (awaitingAccess) return awaitingAccess.id;
+      const overdue = nonOwnerMembers.find((m) =>
+        (paymentsByMemberId?.[m.id] ?? []).some((p) => p.status === "overdue")
+      );
+      if (overdue) return overdue.id;
+      if (nonOwnerMembers[0]) return nonOwnerMembers[0].id;
+      if (!isLocked && freeSlots > 0) return "invite";
     }
+    return "owner";
+  }, [canManageMembers, freeSlots, isLocked, nonOwnerMembers, paymentsByMemberId]);
+
+  const [selectedSlot, setSelectedSlot] = useState<SlotSelection | null>(null);
+
+  const activeSlot: SlotSelection = useMemo(() => {
+    if (selectedSlot === "owner") return "owner";
+    if (selectedSlot === "invite" && !isLocked && freeSlots > 0) return "invite";
+    if (selectedSlot && nonOwnerMembers.some((m) => m.id === selectedSlot)) {
+      return selectedSlot;
+    }
+    return defaultSelection;
+  }, [defaultSelection, freeSlots, isLocked, nonOwnerMembers, selectedSlot]);
+
+  const selectedMember = useMemo(
+    () => nonOwnerMembers.find((m) => m.id === activeSlot) ?? null,
+    [activeSlot, nonOwnerMembers]
+  );
+
+  const handleCopyInvite = (code: string) => {
+    if (!onCopyInvite) return;
+    onCopyInvite(code);
+    setCopied(true);
+    try {
+      sileo.success({
+        title: "Инвайт скопирован",
+        description: formattedCode ?? code
+      });
+    } catch {}
+    setTimeout(() => setCopied(false), 2000);
   };
+
+  const visibleEmptySlots = !isLocked && freeSlots > 0 ? Math.min(freeSlots, Math.max(1, totalCapacity - (1 + nonOwnerMembers.length))) : 0;
+  const totalStripSlots = 1 + nonOwnerMembers.length + visibleEmptySlots;
+  const isScrollableStrip = totalStripSlots > 6;
 
   return (
     <section className="members-list-section" aria-label="Состав семьи">
       <div className="members-list-header">
-        <span className="members-list-title">
-          Состав семьи
-        </span>
+        <span className="members-list-title">Состав семьи</span>
         <span className="members-list-counter">
           {isLocked
             ? formatMemberCount(totalCount)
@@ -85,168 +202,218 @@ export function FamilyMembersList({
         </span>
       </div>
 
-      <div className="members-list-rows">
-        {/* Owner Row */}
-        <div className="member-item-row">
-          {!isOwner && onOpenProfile && ownerPublicName ? (
-            <button
-              type="button"
-              className="member-item-left sm-profile-author-trigger"
-              onClick={() => onOpenProfile(ownerPublicName)}
-            >
-              <UserAvatar name={`@${ownerName.replace(/^@/, "")}`} photoUrl={ownerPhotoUrl} size={36} />
-              <div className="member-item-meta" style={{ textAlign: "left" }}>
-                <span className="member-item-username">@{ownerName.replace(/^@/, "")}</span>
-                <span className="member-item-role-desc">Организатор · Профиль ›</span>
-              </div>
-            </button>
-          ) : (
-            <div className="member-item-left">
-              <UserAvatar name={`@${ownerName.replace(/^@/, "")}`} photoUrl={ownerPhotoUrl} size={36} />
-              <div className="member-item-meta">
-                <span className="member-item-username">@{ownerName.replace(/^@/, "")}</span>
-                <span className="member-item-role-desc">Организатор подписки</span>
-              </div>
-            </div>
-          )}
-          {!isOwner && onOpenChat && (
-            <button
-              type="button"
-              onClick={() => onOpenChat(ownerName)}
-              className="member-chat-btn"
-            >
-              <SystemSymbol name="paperplane" size={13} />
-              <span>Написать</span>
-            </button>
-          )}
-        </div>
+      <div className="members-list-rows members-roster-card">
+        {/* Visual Seat Strip (Variant D — Apple Group / FaceTime HIG) */}
+        <div
+          className={`member-seat-strip${isScrollableStrip ? " is-scrollable" : ""}`}
+          style={
+            !isScrollableStrip
+              ? { gridTemplateColumns: `repeat(${Math.max(totalStripSlots, 2)}, minmax(0, 1fr))` }
+              : undefined
+          }
+          role="tablist"
+          aria-label="Участники семьи"
+        >
+          {/* Owner seat */}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSlot === "owner"}
+            aria-label={isOwner ? `Вы (${ownerDisplayName})` : ownerDisplayName}
+            className={`member-seat-slot${activeSlot === "owner" ? " is-selected" : ""}`}
+            onClick={() => setSelectedSlot("owner")}
+          >
+            <span className="member-seat-avatar-wrap member-seat-avatar-wrap--owner">
+              <UserAvatar name={ownerDisplayName} photoUrl={ownerPhotoUrl} size={44} />
+            </span>
+          </button>
 
-        {/* Existing Member Rows (excluding owner) */}
-        {members
-          .filter((m) => m.role !== "owner")
-          .map((member) => {
-            const hasAccess = Boolean(member.access_confirmed_at);
-            const isWaiting = member.status === "awaiting_confirmation";
-            const displayName = member.user?.username
-              ? `@${member.user.username}`
-              : member.user?.first_name || "Участник";
+          {/* Member seats */}
+          {nonOwnerMembers.map((member) => {
+            const memberPayments = paymentsByMemberId?.[member.id] ?? [];
+            const displayName = member.user?.public_name || "Участник";
+            const dotTone = getMemberDotTone(member, memberPayments);
+            const isSelected = activeSlot === member.id;
 
             return (
-              <div className="member-item-row" key={member.id}>
-                <div className="member-item-left">
-                  <UserAvatar name={displayName} size={36} />
-                  <div className="member-item-meta">
-                    <div className="member-item-name-row">
-                      <span className="member-item-username">
-                        {displayName}
-                      </span>
-                      {isWaiting && (
-                        <span className="member-role-badge">
-                          Проверка
-                        </span>
-                      )}
-                    </div>
-                    <span className="member-item-role-desc">
-                      {hasAccess ? "Доступ активен" : isWaiting ? "Ожидает подтверждения" : "Участник"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="member-item-status">
-                  {hasAccess ? (
-                    <span className="member-status-chip is-success">
-                      <span className="status-dot" />
-                      <span>Активен</span>
-                    </span>
-                  ) : (
-                    <span className="member-status-chip is-warning">
-                      Ожидание
-                    </span>
-                  )}
-                </div>
-              </div>
+              <button
+                key={member.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-label={`${displayName} — ${getMemberStatusLabel(member, memberPayments)}`}
+                className={`member-seat-slot${isSelected ? " is-selected" : ""}`}
+                onClick={() => setSelectedSlot(member.id)}
+              >
+                <span className="member-seat-avatar-wrap">
+                  <UserAvatar name={displayName} size={44} />
+                  <svg
+                    className={`member-seat-dot is-${dotTone}`}
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    aria-hidden="true"
+                  >
+                    <circle cx="6" cy="6" r="6" className="member-seat-dot-cutout" />
+                    <circle cx="6" cy="6" r="4" fill="currentColor" />
+                  </svg>
+                </span>
+              </button>
             );
           })}
 
-        {/* Dynamic Empty Slot / Invite Action Slot */}
-        {freeSlots > 0 && (
-          <>
-            {isOwner && onCopyInvite && inviteCode ? (
-              <div
-                onClick={() => handleCopyInvite(inviteCode)}
-                className="member-item-row is-invite-action"
-                role="button"
-                tabIndex={0}
-              >
-                <div className="member-item-left">
-                  <div className="member-avatar is-invite-avatar">
-                    <SystemSymbol name="plus" size={16} />
-                  </div>
-                  <div className="member-item-meta">
-                    <span className="member-item-username">Пригласить в семью</span>
-                    <span className="member-item-role-desc">
-                      Инвайт-код: <strong className="invite-code-strong" data-testid="owner-invite-code">{formattedCode ?? inviteCode}</strong>
-                    </span>
-                  </div>
-                </div>
-                <div className="member-invite-actions">
-                  <button
-                    type="button"
-                    className={`member-action-btn${copied ? " is-copied" : ""}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleCopyInvite(inviteCode);
-                    }}
-                    title="Скопировать инвайт-код"
-                    aria-label="Скопировать инвайт-код"
-                  >
-                    <SystemSymbol name={copied ? "checkmark" : "doc.on.doc"} size={15} />
-                  </button>
-                </div>
-              </div>
-            ) : isOwner && onCreateInvite ? (
+          {/* Free seat slots */}
+          {Array.from({ length: visibleEmptySlots }).map((_, idx) => {
+            const isSelected = activeSlot === "invite" && idx === 0;
+            return (
               <button
+                key={`empty-${idx}`}
                 type="button"
-                className="member-item-row is-invite-action member-create-invite-row"
-                data-testid="create-invite-button"
-                disabled={busy}
-                onClick={onCreateInvite}
+                role="tab"
+                aria-selected={isSelected}
+                aria-label="Свободное место"
+                className={`member-seat-slot${isSelected ? " is-selected" : ""}`}
+                onClick={() => setSelectedSlot("invite")}
               >
-                <div className="member-item-left">
-                  <div className="member-avatar is-invite-avatar">
-                    <SystemSymbol name="key" size={16} />
-                  </div>
-                  <div className="member-item-meta">
-                    <span className="member-item-username">Создать инвайт-код</span>
-                    <span className="member-item-role-desc">
-                      Для приглашения близких по 6-значному коду
-                    </span>
-                  </div>
-                </div>
-                <span className="member-action-btn" aria-hidden="true">
-                  <SystemSymbol name="plus" size={15} />
+                <span className="member-seat-avatar-wrap">
+                  <span className="member-seat-plus">
+                    <SystemSymbol name="plus" size={18} />
+                  </span>
                 </span>
               </button>
-            ) : (
-              <div className="member-item-row is-empty-slot">
-                <div className="member-item-left">
-                  <div className="member-avatar is-empty-avatar">
-                    <SystemSymbol name="person.crop.circle" size={16} />
-                  </div>
-                  <div className="member-item-meta">
-                    <span className="member-item-username is-muted">Свободное место</span>
-                    <span className="member-item-role-desc">
-                      Ожидается участник из Маркета
-                    </span>
-                  </div>
+            );
+          })}
+        </div>
+
+        {/* Selected Seat Detail Surface (Flush Inset) */}
+        <div className="member-seat-detail" role="tabpanel">
+          {activeSlot === "owner" ? (
+            <div className="member-seat-detail-body">
+              <div className="member-seat-detail-head">
+                <div className="member-seat-detail-top">
+                  <span className="member-seat-detail-name">{ownerDisplayName}</span>
+                  <span className="member-seat-detail-status is-neutral">
+                    {isOwner ? "Вы" : "Организатор"}
+                  </span>
                 </div>
-                <span className="member-slots-count">
-                  {freeSlots} {freeSlots === 1 ? "место" : "места"}
+                <span className="member-seat-detail-sub">
+                  {isOwner ? "Организатор семьи" : "Владелец подписки"}
                 </span>
               </div>
-            )}
-          </>
-        )}
+              {!isOwner && (onOpenProfile || onOpenChat) ? (
+                <div className="member-drawer-actions">
+                  {onOpenProfile && ownerPublicName ? (
+                    <button
+                      type="button"
+                      className="member-drawer-btn is-secondary"
+                      onClick={() => onOpenProfile(ownerPublicName)}
+                    >
+                      Профиль
+                    </button>
+                  ) : null}
+                  {onOpenChat ? (
+                    <button
+                      type="button"
+                      className="member-drawer-btn is-primary"
+                      onClick={() => onOpenChat(ownerName)}
+                    >
+                      <SystemSymbol name="paperplane" size={14} />
+                      <span>Написать</span>
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : activeSlot === "invite" ? (
+            <div className="member-seat-detail-body">
+              <div className="member-seat-detail-head">
+                <span className="member-seat-detail-name">{formatFreeSlots(freeSlots)}</span>
+                <span className="member-seat-detail-sub">
+                  {isOwner
+                    ? "Поделитесь кодом — человек попадёт сразу в вашу семью"
+                    : "В этой семье ещё есть свободные места"}
+                </span>
+              </div>
+              {isOwner && inviteCode && onCopyInvite ? (
+                <>
+                  <div className="member-drawer-facts">
+                    <div className="member-drawer-fact">
+                      <span className="member-drawer-label">Инвайт-код</span>
+                      <strong
+                        className="invite-code-strong member-drawer-value"
+                        data-testid="owner-invite-code"
+                      >
+                        {formattedCode ?? inviteCode}
+                      </strong>
+                    </div>
+                  </div>
+                  <div className="member-drawer-actions">
+                    <button
+                      type="button"
+                      className="member-drawer-btn is-primary"
+                      onClick={() => handleCopyInvite(inviteCode)}
+                    >
+                      <SystemSymbol name={copied ? "checkmark" : "doc.on.doc"} size={14} />
+                      <span>{copied ? "Скопировано" : `Скопировать ${formattedCode ?? inviteCode}`}</span>
+                    </button>
+                  </div>
+                </>
+              ) : isOwner && onCreateInvite ? (
+                <div className="member-drawer-actions">
+                  <button
+                    type="button"
+                    className="member-drawer-btn is-primary"
+                    disabled={busy}
+                    onClick={onCreateInvite}
+                  >
+                    Создать инвайт-код
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : selectedMember ? (
+            (() => {
+              const selectedPayments = paymentsByMemberId?.[selectedMember.id] ?? [];
+              const selectedTone = getMemberDotTone(selectedMember, selectedPayments);
+              return (
+                <div className="member-seat-detail-body">
+                  <div className="member-seat-detail-head">
+                    <div className="member-seat-detail-top">
+                      <span className="member-seat-detail-name">
+                        {selectedMember.user?.public_name || "Участник"}
+                      </span>
+                      <span className={`member-seat-detail-status is-${selectedTone}`}>
+                        {getMemberStatusLabel(selectedMember, selectedPayments)}
+                      </span>
+                    </div>
+                    <span className="member-seat-detail-sub">
+                      {getMemberSubtitle(selectedMember, selectedPayments)}
+                    </span>
+                  </div>
+
+                  {canManageMembers ? (
+                    <FamilyMemberOwnerDrawer
+                      key={selectedMember.id}
+                      member={selectedMember}
+                      payments={selectedPayments}
+                      familyPeriod={familyPeriod}
+                      busy={busy}
+                      embedded
+                      onOpenChat={onOpenChat}
+                      onAccessProvided={onAccessProvided}
+                      onRemindAccess={onRemindAccess}
+                      onCancelBeforeAccess={onCancelBeforeAccess}
+                      onRemoveMember={onRemoveMember}
+                      onConfirmPayment={onConfirmPayment}
+                      onNotReceived={onNotReceived}
+                      onRecordPrepayment={onRecordPrepayment}
+                    />
+                  ) : null}
+                </div>
+              );
+            })()
+          ) : null}
+        </div>
       </div>
     </section>
   );

@@ -14,7 +14,7 @@ import type {
   FamilyRequest,
   OwnerFamilyDetails
 } from "../../types";
-import { ownerMemberHint, paymentKindText } from "../../labels";
+import { ownerMemberHint, paymentKindText, statusTone } from "../../labels";
 import { OwnerMemberRemovalControl } from "./OwnerMemberRemovalControl";
 import { OwnerPrepaymentControl } from "./OwnerPrepaymentControl";
 import { PaymentList } from "./PaymentList";
@@ -30,10 +30,7 @@ function OwnerPanel({
   children?: ReactNode;
 }) {
   return (
-    <section className="owner-panel">
-      <Typography as="h4" variant="subtitle" level={2}>
-        {title}
-      </Typography>
+    <section className="owner-panel" aria-label={title}>
       {empty ? (
         <Typography as="p" variant="body" level={3} className="muted">
           {empty}
@@ -46,6 +43,8 @@ function OwnerPanel({
 function OwnerListRow({
   title,
   subtitle,
+  badge,
+  badgeTone = "neutral",
   description,
   avatar,
   extra,
@@ -53,6 +52,8 @@ function OwnerListRow({
 }: {
   title: string;
   subtitle?: string;
+  badge?: string;
+  badgeTone?: string;
   description?: string;
   avatar?: ReactNode;
   extra?: ReactNode;
@@ -60,26 +61,24 @@ function OwnerListRow({
 }) {
   return (
     <article className="owner-list-row">
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        {avatar}
-        <div style={{ minWidth: 0 }}>
-          <Typography as="strong" variant="subtitle" level={3}>
-            {title}
-          </Typography>
-          {subtitle ? (
-            <Typography as="p" variant="body" level={3}>
-              {subtitle}
-            </Typography>
-          ) : null}
-          {description ? (
-            <Typography as="small" variant="body" level={4}>
-              {description}
-            </Typography>
-          ) : null}
+      <div className="owner-list-head">
+        <div className="owner-list-identity">
+          {avatar}
+          <div className="owner-list-meta">
+            <strong className="owner-list-title">{title}</strong>
+            {subtitle ? <span className="owner-list-subtitle">{subtitle}</span> : null}
+          </div>
         </div>
+        {badge ? (
+          <span className={`member-status-chip is-${badgeTone}`}>
+            {badgeTone === "success" ? <span className="status-dot" /> : null}
+            <span>{badge}</span>
+          </span>
+        ) : null}
       </div>
+      {description ? <p className="owner-list-desc">{description}</p> : null}
       {extra}
-      {children ? <div className="row-actions">{children}</div> : null}
+      {children ? <div className="row-actions owner-row-actions">{children}</div> : null}
     </article>
   );
 }
@@ -202,7 +201,7 @@ export function OwnerDetails({
           }
           onClick={() => setOwnerTab("requests")}
         >
-          Заявки{details.requests.length > 0 ? ` · ${details.requests.length}` : ""}
+          Заявки{details.requests.length > 0 ? ` ${details.requests.length}` : ""}
         </AppButton>
         <AppButton
           type="button"
@@ -217,7 +216,7 @@ export function OwnerDetails({
           }
           onClick={() => setOwnerTab("members")}
         >
-          Участники · {nonOwnerMembers.length}
+          Участники{nonOwnerMembers.length > 0 ? ` ${nonOwnerMembers.length}` : ""}
         </AppButton>
         <AppButton
           type="button"
@@ -232,7 +231,7 @@ export function OwnerDetails({
           }
           onClick={() => setOwnerTab("payments")}
         >
-          Оплаты{pendingPayments.length > 0 ? ` · ${pendingPayments.length}` : ""}
+          Оплаты{pendingPayments.length > 0 ? ` ${pendingPayments.length}` : ""}
         </AppButton>
       </div>
 
@@ -248,9 +247,9 @@ export function OwnerDetails({
           {details.requests.map((request) => (
             <OwnerListRow
               key={request.id}
-              avatar={<UserAvatar name={`@${request.candidate.username}`} size={36} />}
-              title={`@${request.candidate.username}`}
-              subtitle={request.candidate.first_name}
+              avatar={<UserAvatar name={request.candidate.public_name || "Кандидат"} size={36} />}
+              title={request.candidate.public_name || "Кандидат"}
+              subtitle={undefined}
               description="Кандидат ждет решения владельца."
               extra={<JoinContactLine kind={request.join_contact_kind} value={request.join_contact} />}
             >
@@ -288,9 +287,10 @@ export function OwnerDetails({
           {nonOwnerMembers.map((member) => (
             <div className="member-block" key={member.id}>
               <OwnerListRow
-                avatar={<UserAvatar name={`@${member.user.username}`} size={36} />}
-                title={`@${member.user.username} · участник`}
-                subtitle={statusText(member.status)}
+                avatar={<UserAvatar name={member.user.public_name || "Участник"} size={36} />}
+                title={member.user.public_name || "Участник"}
+                badge={statusText(member.status)}
+                badgeTone={statusTone(member.status)}
                 description={
                   member.status === "awaiting_access" && member.access_issue_reported_at
                     ? "Пишет, что доступ не работает. Проверьте приглашение и снова нажмите «Доступ выдан»."
@@ -335,9 +335,12 @@ export function OwnerDetails({
                   </AppButton>
                 )}
               </OwnerListRow>
-              {["awaiting_confirmation", "payment_due", "active"].includes(
-                member.status
-              ) && <OwnerMemberRemovalControl member={member} onRemove={onRemove} />}
+              <PaymentList
+                payments={details.paymentsByMemberId[member.id] ?? []}
+                ownerMode
+                onConfirm={(payment) => onConfirmPayment(payment)}
+                onNotReceived={(payment) => onNotReceived(payment)}
+              />
               {member.status === "active" && (
                 <OwnerPrepaymentControl
                   family={family}
@@ -345,12 +348,9 @@ export function OwnerDetails({
                   onRecord={onRecordPrepayment}
                 />
               )}
-              <PaymentList
-                payments={details.paymentsByMemberId[member.id] ?? []}
-                ownerMode
-                onConfirm={(payment) => onConfirmPayment(payment)}
-                onNotReceived={(payment) => onNotReceived(payment)}
-              />
+              {["awaiting_confirmation", "payment_due", "active"].includes(
+                member.status
+              ) && <OwnerMemberRemovalControl member={member} onRemove={onRemove} />}
             </div>
           ))}
         </OwnerPanel>
@@ -368,9 +368,11 @@ export function OwnerDetails({
           {pendingPayments.map(({ member, payment }) => (
             <OwnerListRow
               key={payment.id}
-              avatar={<UserAvatar name={`@${member.user.username}`} size={36} />}
-              title={`@${member.user.username} · ${payment.amount_kzt.toLocaleString("ru-KZ")} ₸`}
-              subtitle={`${paymentKindText(payment.kind)} · ${statusText(payment.status)}`}
+              avatar={<UserAvatar name={member.user.public_name || "Участник"} size={36} />}
+              title={member.user.public_name || "Участник"}
+              subtitle={`${payment.amount_kzt.toLocaleString("ru-KZ")} ₸ — ${paymentKindText(payment.kind)}`}
+              badge={statusText(payment.status)}
+              badgeTone={statusTone(payment.status)}
               description="Проверьте перевод вне SubsMarket и подтвердите вручную."
             >
               <AppButton

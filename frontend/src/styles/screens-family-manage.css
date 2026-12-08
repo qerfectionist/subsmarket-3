@@ -226,7 +226,7 @@
   padding: 3px;
   border-radius: 14px;
   background: var(--app-surface-inset, #131315);
-  border: 1px solid rgba(255, 255, 255, 0.045);
+  border: 0;
   box-sizing: border-box;
   user-select: none;
   -webkit-user-select: none;
@@ -235,7 +235,6 @@
 
 :root.tma-light .family-manage-section .owner-tabs {
   background: var(--app-secondary-bg, #e5e5ea);
-  border-color: rgba(0, 0, 0, 0.06);
 }
 
 .family-manage-section .owner-tabs-glider {
@@ -290,25 +289,153 @@
 .family-manage-section .owner-panel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px;
+  gap: 12px;
+  padding: 14px;
   border-radius: 20px;
   background: var(--app-surface);
   box-shadow: var(--app-shadow-sm);
 }
 
-.family-manage-section .owner-panel > h4 {
-  margin: 0;
-  font-size: var(--app-size-card);
-  font-weight: var(--app-weight-semibold);
+.family-manage-section .member-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.family-manage-section .owner-list-row {
-  padding: 12px 0;
+.family-manage-section .member-block + .member-block {
+  padding-top: 14px;
   border-top: 1px solid color-mix(in srgb, var(--app-text) 8%, transparent);
 }
 
-.family-manage-section .owner-list-row:first-of-type {
-  padding-top: 4px;
-  border-top: 0;
+.family-manage-section .owner-list-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+
+.owner-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.owner-list-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.owner-list-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.owner-list-title {
+  font-size: var(--app-size-body);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner-list-subtitle {
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+}
+
+.owner-list-desc {
+  margin: 0;
+  font-size: var(--app-size-label);
+  line-height: 1.4;
+  color: var(--app-muted);
+}
+
+.family-manage-section .payment-list {
+  margin-top: 0;
+  gap: 8px;
+}
+
+.family-manage-section .payment-row {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--app-surface-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.payment-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.payment-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.payment-row-amount {
+  font-size: var(--app-size-card);
+  font-weight: var(--app-weight-semibold);
+  color: var(--app-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-row-meta,
+.payment-row-note {
+  margin: 0;
+  font-size: var(--app-size-label);
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-row-kind {
+  display: inline-block;
+}
+
+.payment-row-kind::first-letter {
+  text-transform: uppercase;
+}
+
+.owner-removal-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.owner-removal-select select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  min-height: 40px !important;
+  height: 40px;
+  padding: 8px 34px 8px 12px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background-color: var(--app-surface-inset) !important;
+  font-size: var(--app-size-label) !important;
+  color: var(--app-muted) !important;
+}
+
+.family-manage-section button.owner-removal-btn {
+  min-height: 40px !important;
+  height: 40px;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--app-danger-soft) !important;
+  color: var(--app-danger) !important;
+  font-size: var(--app-size-label) !important;
+  font-weight: var(--app-weight-medium) !important;
+  white-space: nowrap;
 }

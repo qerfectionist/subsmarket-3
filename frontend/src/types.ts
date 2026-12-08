@@ -82,7 +82,9 @@ export type FamilyInvite = Omit<Schema["FamilyInviteOut"], "status"> & {
 export type PaymentProof = Schema["PaymentProofOut"];
 export type PaymentProofUploadCreate = Schema["PaymentProofUploadCreate"];
 
-export type RequestUser = Schema["RequestUserOut"];
+export type RequestUser = Schema["RequestUserOut"] & {
+  public_name?: string | null;
+};
 
 export type FamilyRequest = Omit<Schema["FamilyRequestOut"], "family_type"> & {
   family_type: FamilyType;
@@ -96,8 +98,9 @@ export type OwnerFamilyRequest = FamilyRequest & {
 
 export type FamilyMember = Omit<
   Schema["FamilyMemberOut"],
-  "role" | "removal_reason"
+  "role" | "removal_reason" | "user"
 > & {
+  user: RequestUser;
   role: "owner" | "member";
   removal_reason: FamilyMemberRemovalReason | null;
 };
