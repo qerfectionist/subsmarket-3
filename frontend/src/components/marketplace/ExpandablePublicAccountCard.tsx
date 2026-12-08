@@ -30,7 +30,7 @@ function formatKzt(value: number) {
 
 function getDetectedFormat(listing: AccountListing) {
   const description = listing.description?.trim().toLocaleLowerCase();
-  if (listing.delivery === "own_account") return "На свой аккаунт";
+  if (listing.delivery === "own_account") return "На действующий аккаунт";
   if (listing.delivery === "ready_account") return "Готовый аккаунт";
   if (description === "на личный аккаунт") return "На личный аккаунт";
   if (description === "готовый аккаунт") return "Готовый аккаунт";
@@ -39,7 +39,7 @@ function getDetectedFormat(listing: AccountListing) {
 
 function getDeliveryFull(listing: AccountListing) {
   if (listing.is_owner) {
-    return listing.delivery === "ready_account" ? "Готовый аккаунт" : "На аккаунт покупателя";
+    return listing.delivery === "ready_account" ? "Готовый аккаунт" : "На действующий аккаунт";
   }
   return listing.delivery === "ready_account"
     ? "Готовый аккаунт с подпиской"

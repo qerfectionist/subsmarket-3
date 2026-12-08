@@ -222,6 +222,7 @@ export function FamilyChatConnect({
                   data-testid="family-chat-open-whatsapp"
                   onClick={() => openExternalLink("https://wa.me/")}
                 >
+                  <SystemSymbol name="message" size={14} />
                   <span>Открыть WhatsApp</span>
                 </button>
               </div>
@@ -261,7 +262,8 @@ export function FamilyChatConnect({
             disabled={connectWhatsapp.isPending || !link.trim()}
             onClick={() => void saveLink()}
           >
-            Сохранить ссылку
+            <SystemSymbol name="checkmark.circle" size={16} />
+            <span>Сохранить ссылку</span>
           </AppButton>
         </>
       )}

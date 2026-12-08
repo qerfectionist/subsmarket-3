@@ -43,7 +43,8 @@ export function MarketPopularFeed({
         <h3>Не удалось загрузить предложения</h3>
         <p>{error}</p>
         <button className="sm-market-button sm-market-button-secondary" type="button" onClick={onRefresh}>
-          Повторить
+          <SystemSymbol name="repeat" size={15} />
+          <span>Повторить</span>
         </button>
       </div>
     );
@@ -67,7 +68,8 @@ export function MarketPopularFeed({
         <p>Попробуйте другое название сервиса или оператора.</p>
         <div className="sm-market-empty-actions">
           <button type="button" className="sm-market-button sm-market-button-secondary" onClick={() => onSearchTermChange("")}>
-            Сбросить поиск
+            <SystemSymbol name="xmark.circle" size={15} />
+            <span>Сбросить поиск</span>
           </button>
         </div>
       </div>
@@ -130,7 +132,8 @@ export function MarketPopularFeed({
           disabled={isLoadingMoreFamilies}
           onClick={onLoadMoreFamilies}
         >
-          {isLoadingMoreFamilies ? "Загружаем…" : "Показать ещё"}
+          <SystemSymbol name="chevron.down" size={15} />
+          <span>{isLoadingMoreFamilies ? "Загружаем…" : "Показать ещё"}</span>
         </button>
       ) : null}
     </>

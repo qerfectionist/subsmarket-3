@@ -232,7 +232,8 @@ export function FamilyMemberOwnerDrawer({
               className="member-drawer-btn is-secondary"
               onClick={() => setRemoveOpen(false)}
             >
-              Отмена
+              <SystemSymbol name="xmark.circle" size={16} />
+              <span>Отмена</span>
             </button>
             <button
               type="button"

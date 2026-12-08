@@ -9,8 +9,8 @@ import type {
 export const DELIVERY_OPTIONS: { value: AccountDelivery; label: string; helper: string }[] = [
   {
     value: "own_account",
-    label: "На свой аккаунт",
-    helper: "Подписка оформляется на аккаунт покупателя"
+    label: "На действующий аккаунт",
+    helper: "Подписка оформляется на действующий аккаунт покупателя"
   },
   {
     value: "ready_account",

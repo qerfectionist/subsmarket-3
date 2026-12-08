@@ -260,7 +260,7 @@ export function SquareAccountCard({
   const { visibleTitle, hiddenSuffix } = formatAccountCardHeader(listing);
   const { main: mainTitle, period: titlePeriod } = splitTitlePeriod(visibleTitle);
   const isOwn = listing.delivery === "own_account";
-  const subtitle = isOwn ? "На свой аккаунт" : "Готовый аккаунт";
+  const subtitle = isOwn ? "На действующий аккаунт" : "Готовый аккаунт";
   const unit =
     listing.period_months == null
       ? undefined

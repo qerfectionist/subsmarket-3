@@ -335,7 +335,8 @@ export function FamilyCreatedScreen({
               data-testid="family-created-done"
               onClick={onDone}
             >
-              {connected || !chat ? "Готово" : "Подключить позже"}
+              <SystemSymbol name={connected || !chat ? "checkmark.circle" : "clock"} size={16} />
+              <span>{connected || !chat ? "Готово" : "Подключить позже"}</span>
             </AppButton>
           )}
         </div>

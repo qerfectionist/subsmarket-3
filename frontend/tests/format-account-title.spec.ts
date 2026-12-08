@@ -7,6 +7,7 @@ test.describe("formatAccountTitle", () => {
     expect(formatAccountTitle("Canva", "Canva Pro годовая подписка")).toBe("Canva Pro");
     expect(formatAccountTitle("Canva", "Canva Pro - годовая подписка")).toBe("Canva Pro");
     expect(formatAccountTitle("Canva", "Canva Pro · годовая")).toBe("Canva Pro");
+    expect(formatAccountTitle("Canva Pro", "Подписка Canva Pro")).toBe("Canva Pro");
     expect(formatAccountTitle("Canva", "Pro годовая подписка")).toBe("Canva Pro");
     expect(formatAccountTitle("Canva", "Pro")).toBe("Canva Pro");
   });
@@ -22,6 +23,7 @@ test.describe("formatAccountTitle", () => {
   test("formats ChatGPT Plus correctly", () => {
     expect(formatAccountTitle("ChatGPT", "ChatGPT Plus")).toBe("ChatGPT Plus");
     expect(formatAccountTitle("ChatGPT", "ChatGPT Plus на месяц")).toBe("ChatGPT Plus");
+    expect(formatAccountTitle("ChatGPT", "ChatGPT Plus · 1 месяц, на аккаунт покупателя")).toBe("ChatGPT Plus");
     expect(formatAccountTitle("ChatGPT", "Plus на 1 месяц")).toBe("ChatGPT Plus");
     expect(formatAccountTitle("ChatGPT", "Chat gpt pluse")).toBe("Chat gpt pluse");
   });

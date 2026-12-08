@@ -4,7 +4,7 @@ import { Button as AppButton, useToast } from "../ui";
 import { ScrollToTopButton } from "../ScrollToTopButton";
 import { MyExpandableAccountCard, MyExpandableGigabytesCard } from "./MyExpandableListingCard";
 import { MyListingsArchiveSection } from "./MyListingsArchiveSection";
-import { FamilyTradeRequestCard } from "../TradeRequestCard";
+import { FamilyTradeRequestCard, formatTradeGb } from "../TradeRequestCard";
 import { AsyncContent } from "../AsyncContent";
 import { SystemSymbol, type SystemSymbolName } from "../SystemSymbol";
 import { TradeRequestStatusIcon } from "../actions/TradeRequestStatusIcon";
@@ -23,7 +23,7 @@ import {
   useMyAccountListings,
   useMyMarketplaceListings
 } from "../../hooks/useApi";
-import { formatDate, formatError } from "../../format";
+import { formatAccountTitle, formatDate, formatError } from "../../format";
 import { openTelegramUser, showTelegramConfirm, triggerTelegramNotification } from "../../telegram";
 import type {
   AccountListing,
@@ -306,7 +306,7 @@ export function MyHistorySection({
   const mappedRequests: MyTradeRequestPreview[] = isAccounts
     ? (activeRequests as AccountRequest[]).map((request) => ({
         id: request.id,
-        title: request.title,
+        title: formatAccountTitle(request.service_name, request.title),
         subtitle: request.service_name,
         serviceSlug: request.service_slug,
         serviceName: request.service_name,
@@ -324,7 +324,7 @@ export function MyHistorySection({
       }))
     : (activeRequests as MarketplaceListingRequest[]).map((request) => ({
         id: request.id,
-        title: `${request.operator_name} · ${request.amount_gb} ГБ`,
+        title: `${request.operator_name} ${formatTradeGb(request.amount_gb)} ГБ`,
         subtitle: "Пакет ГБ",
         serviceSlug: `${request.operator_slug}-family-tariff`,
         serviceName: request.operator_name,
@@ -616,7 +616,8 @@ export function MyAccountListingsSection({
                 <span>Попробуйте изменить поисковый запрос.</span>
                 {onResetSearch ? (
                   <AppButton type="button" variant="secondary" size="sm" onClick={onResetSearch}>
-                    Сбросить поиск
+                    <SystemSymbol name="xmark.circle" size={15} />
+                    <span>Сбросить поиск</span>
                   </AppButton>
                 ) : null}
               </EmptyState>
@@ -864,7 +865,8 @@ export function MyGigabytesSection({
                 <span>Попробуйте изменить поисковый запрос.</span>
                 {onResetSearch ? (
                   <AppButton type="button" variant="secondary" size="sm" onClick={onResetSearch}>
-                    Сбросить поиск
+                    <SystemSymbol name="xmark.circle" size={15} />
+                    <span>Сбросить поиск</span>
                   </AppButton>
                 ) : null}
               </EmptyState>
@@ -916,7 +918,8 @@ export function MyGigabytesSection({
               disabled={listingsQuery.isFetchingNextPage}
               onClick={() => void listingsQuery.fetchNextPage()}
             >
-              {listingsQuery.isFetchingNextPage ? "Загружаем объявления..." : "Показать ещё объявления"}
+              <SystemSymbol name="chevron.down" size={15} />
+              <span>{listingsQuery.isFetchingNextPage ? "Загружаем объявления..." : "Показать ещё объявления"}</span>
             </AppButton>
           ) : null}
         </div>

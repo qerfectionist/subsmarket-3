@@ -155,7 +155,8 @@ export function ProfileBioSheet({
               disabled={updateBio.isPending}
               onClick={() => void handleSave(null)}
             >
-              Очистить
+              <SystemSymbol name="xmark.circle" size={15} />
+              <span>Очистить</span>
             </button>
           ) : null}
         </div>
@@ -166,7 +167,8 @@ export function ProfileBioSheet({
           disabled={updateBio.isPending}
           onClick={() => void handleSave(text.trim() || null)}
         >
-          {updateBio.isPending ? "Сохраняем..." : "Сохранить"}
+          <SystemSymbol name="checkmark.circle" size={16} />
+          <span>{updateBio.isPending ? "Сохраняем..." : "Сохранить"}</span>
         </button>
       </div>
     </SheetFrame>
@@ -292,7 +294,8 @@ export function ProfilePayoutSheet({
             data-testid="profile-payout-save"
             onClick={handleSubmit}
           >
-            Сохранить
+            <SystemSymbol name="checkmark.circle" size={16} />
+            <span>Сохранить</span>
           </button>
           {initialPayout ? (
             <button
@@ -300,7 +303,8 @@ export function ProfilePayoutSheet({
               className="sm-profile-danger-text-btn"
               onClick={handleClear}
             >
-              Удалить
+              <SystemSymbol name="trash" size={15} />
+              <span>Удалить</span>
             </button>
           ) : null}
         </div>

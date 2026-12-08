@@ -39,7 +39,7 @@ export function AccountsListingDetails({
   const deliveryFull = listing.is_owner
     ? listing.delivery === "ready_account"
       ? "Готовый аккаунт"
-      : "На аккаунт покупателя"
+      : "На действующий аккаунт"
     : listing.delivery === "ready_account"
       ? "Готовый аккаунт с подпиской"
       : "Подписку оформят на ваш аккаунт";
@@ -144,7 +144,8 @@ export function AccountsListingDetails({
             onClick={() => onRequest(listing.id)}
             type="button"
           >
-            Связаться с продавцом
+            <SystemSymbol name="paperplane" size={16} />
+            <span>Связаться с продавцом</span>
           </button>
           <div className="account-buyer-safety">
             <SystemSymbol name="checkmark.shield" size={15} />

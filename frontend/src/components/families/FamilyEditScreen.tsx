@@ -604,7 +604,8 @@ export function FamilyEditScreen({
                   data-testid="family-edit-save"
                   disabled={!canSave}
                 >
-                  {saving ? "Сохраняем..." : "Сохранить"}
+                  <SystemSymbol name="checkmark.circle" size={16} />
+                  <span>{saving ? "Сохраняем..." : "Сохранить"}</span>
                 </AppButton>
               </div>
             </div>

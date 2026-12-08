@@ -222,7 +222,8 @@ export function GigabytesCatalogView({
                   className="sm-market-button sm-market-button-secondary"
                   onClick={() => (searchTerm ? onSearchTerm("") : void onRefresh?.())}
                 >
-                  {searchTerm ? "Сбросить поиск" : "Обновить"}
+                  <SystemSymbol name={searchTerm ? "xmark.circle" : "repeat"} size={15} />
+                  <span>{searchTerm ? "Сбросить поиск" : "Обновить"}</span>
                 </button>
                 {!searchTerm ? (
                   <button
@@ -230,7 +231,8 @@ export function GigabytesCatalogView({
                     className="sm-market-button sm-market-button-primary"
                     onClick={onCreate}
                   >
-                    Продать ГБ
+                    <SystemSymbol name="plus" size={16} />
+                    <span>Продать ГБ</span>
                   </button>
                 ) : null}
               </div>
@@ -262,7 +264,8 @@ export function GigabytesCatalogView({
 
           {hasMore ? (
             <AppButton type="button" variant="tertiary" fullWidth disabled={loadingMore} onClick={onLoadMore}>
-              {loadingMore ? "Загружаем…" : "Показать ещё"}
+              <SystemSymbol name="chevron.down" size={15} />
+              <span>{loadingMore ? "Загружаем…" : "Показать ещё"}</span>
             </AppButton>
           ) : null}
         </div>

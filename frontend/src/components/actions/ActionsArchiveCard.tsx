@@ -1,5 +1,6 @@
 import { ServiceLogo } from "../branding";
 import { SystemSymbol } from "../SystemSymbol";
+import { UserAvatar } from "../UserAvatar";
 import { TradeRequestStatusIcon } from "./TradeRequestStatusIcon";
 import type { ActionsArchiveItem } from "../families";
 import type { ActionsTab } from "./ActionsScopePager";
@@ -85,9 +86,14 @@ export function ActionsArchiveCard({
           className="sm-market-family-owner"
           aria-label={scope === "inbox" ? "Покупатель" : "Продавец"}
         >
-          <span className="sm-market-family-owner-avatar" aria-hidden>
-            {scope === "inbox" ? "П" : "П"}
-          </span>
+          <UserAvatar
+            name={
+              item.counterpartyUsername ||
+              item.counterparty ||
+              (scope === "inbox" ? "Покупатель" : "Продавец")
+            }
+            size={24}
+          />
           <span className="sm-market-family-avatar-name">
             <span className="trade-counterparty-role">
               {scope === "inbox" ? "Покупатель" : "Продавец"}

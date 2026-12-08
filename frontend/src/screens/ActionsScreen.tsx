@@ -214,7 +214,10 @@ export function ActionsScreen({
       {loadError && onRetry && (
         <div className="panel error-panel" data-testid="actions-load-error">
           <p>Не удалось обновить список действий</p>
-          <AppButton type="button" size="sm" onClick={onRetry}>Повторить</AppButton>
+          <AppButton type="button" size="sm" onClick={onRetry}>
+            <SystemSymbol name="repeat" size={15} />
+            <span>Повторить</span>
+          </AppButton>
         </div>
       )}
 

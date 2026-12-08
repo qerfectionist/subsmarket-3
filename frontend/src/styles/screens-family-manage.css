@@ -75,11 +75,12 @@
 }
 
 .app-shell button.family-owner-btn {
-  height: 46px;
-  min-height: 46px !important;
-  padding: 0 12px;
-  border-radius: 14px;
-  background: var(--app-surface);
+  height: 48px;
+  min-height: 48px !important;
+  padding: 0 16px;
+  border-radius: var(--app-radius-pill);
+  background-color: var(--app-secondary-bg);
+  background-image: var(--app-btn-sheen);
   border: none;
   color: var(--app-text);
   font-size: var(--app-size-caption);
@@ -90,40 +91,41 @@
   gap: 6px;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: var(--app-shadow-sm);
+  box-shadow: var(--app-btn-depth);
   user-select: none;
   touch-action: manipulation;
-  transition: transform 0.12s ease, background-color 0.15s ease;
+  transition: transform 0.12s ease, box-shadow 0.14s ease, opacity 0.15s ease;
 }
 
 .app-shell button.family-owner-btn.is-active {
-  background: var(--app-secondary-bg);
+  background-color: var(--app-secondary-bg);
 }
 
 .app-shell button.family-owner-btn:active:not(:disabled) {
-  transform: scale(0.97);
-  background: var(--app-secondary-bg);
+  transform: scale(0.975);
+  box-shadow: var(--app-btn-depth-pressed);
 }
 
 .app-shell button.family-owner-btn-destructive {
-  height: 44px;
-  min-height: 44px !important;
-  padding: 0 16px;
-  border-radius: 14px;
-  background: var(--app-danger-soft);
+  height: 48px;
+  min-height: 48px !important;
+  padding: 0 18px;
+  border-radius: var(--app-radius-pill);
+  background-color: var(--app-danger-soft);
+  background-image: var(--app-btn-sheen);
   border: none;
   color: var(--app-danger);
   font-size: var(--app-size-caption);
-  font-weight: var(--app-weight-medium);
+  font-weight: var(--app-weight-semibold);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   cursor: pointer;
-  box-shadow: none;
+  box-shadow: var(--app-btn-depth);
   user-select: none;
   touch-action: manipulation;
-  transition: transform 0.12s ease, opacity 0.15s ease;
+  transition: transform 0.12s ease, box-shadow 0.14s ease, opacity 0.15s ease;
 }
 
 .app-shell button.family-owner-btn-destructive:active:not(:disabled) {
@@ -430,12 +432,14 @@
 .family-manage-section button.owner-removal-btn {
   min-height: 40px !important;
   height: 40px;
-  padding: 0 14px !important;
+  padding: 0 16px !important;
   border: 0 !important;
-  border-radius: 12px !important;
-  background: var(--app-danger-soft) !important;
+  border-radius: var(--app-radius-pill) !important;
+  background-color: var(--app-danger-soft) !important;
+  background-image: var(--app-btn-sheen) !important;
+  box-shadow: var(--app-btn-depth) !important;
   color: var(--app-danger) !important;
-  font-size: var(--app-size-label) !important;
-  font-weight: var(--app-weight-medium) !important;
+  font-size: var(--app-size-caption) !important;
+  font-weight: var(--app-weight-semibold) !important;
   white-space: nowrap;
 }

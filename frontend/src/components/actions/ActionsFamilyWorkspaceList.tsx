@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Button as AppButton } from "../ui";
+import { SystemSymbol } from "../SystemSymbol";
 import {
   FamilyCard,
   OwnerDetails,
@@ -150,7 +151,8 @@ export function ActionsFamilyWorkspaceList({
                     data-testid="workspace-open-family-button"
                     onClick={() => onOpenFamily(item.family.id)}
                   >
-                    Подробнее
+                    <SystemSymbol name="chevron.forward" size={15} />
+                    <span>Подробнее</span>
                   </AppButton>
                   <AppButton
                     type="button"
@@ -161,7 +163,8 @@ export function ActionsFamilyWorkspaceList({
                       setExpandedFamilyId(null);
                     }}
                   >
-                    Свернуть
+                    <SystemSymbol name="chevron.up" size={15} />
+                    <span>Свернуть</span>
                   </AppButton>
                 </FamilyCard>
                 {item.membership.role === "owner" && (

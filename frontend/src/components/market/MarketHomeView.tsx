@@ -466,7 +466,8 @@ export function MarketHomeView({
                 <h3>Не удалось загрузить предложения</h3>
                 <p>{error}</p>
                 <button className="sm-market-button sm-market-button-secondary" type="button" onClick={onRefresh}>
-                  Повторить
+                  <SystemSymbol name="repeat" size={15} />
+                  <span>Повторить</span>
                 </button>
               </div>
             ) : isLoading && displayed.length === 0 ? (
@@ -478,7 +479,8 @@ export function MarketHomeView({
                 <p>Можно создать своё предложение или вернуться позже.</p>
                 <div className="sm-market-empty-actions">
                   <button type="button" className="sm-market-button sm-market-button-secondary" onClick={() => onRefresh?.()}>
-                    Обновить
+                    <SystemSymbol name="repeat" size={15} />
+                    <span>Обновить</span>
                   </button>
                 </div>
               </div>
@@ -540,7 +542,8 @@ export function MarketHomeView({
                 disabled={isLoadingMoreFamilies}
                 onClick={onLoadMoreFamilies}
               >
-                {isLoadingMoreFamilies ? "Загружаем…" : "Показать ещё"}
+                <SystemSymbol name="chevron.down" size={15} />
+                <span>{isLoadingMoreFamilies ? "Загружаем…" : "Показать ещё"}</span>
               </button>
             ) : null}
           </section>

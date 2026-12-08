@@ -268,7 +268,8 @@ export function GigabytesListingDetails({
               void onBuy(listing.id, selectedAmount);
             }}
           >
-            Отправить заявку
+            <SystemSymbol name="paperplane" size={16} />
+            <span>Отправить заявку</span>
           </button>
           <div className="gigabytes-buyer-safety">
             <SystemSymbol name="checkmark.shield" size={15} />

@@ -106,7 +106,8 @@ function JoinContactLine({ kind, value }: { kind?: string | null; value?: string
           void navigator.clipboard?.writeText(value).then(() => setCopied(true));
         }}
       >
-        {copied ? "Скопировано" : "Копировать"}
+        <SystemSymbol name={copied ? "checkmark.circle" : "copy"} size={14} />
+        <span>{copied ? "Скопировано" : "Копировать"}</span>
       </button>
     </p>
   );

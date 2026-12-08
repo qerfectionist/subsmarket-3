@@ -33,6 +33,7 @@ import musicNoteBold from "@iconify-icons/solar/music-note-bold";
 import pauseCircleBold from "@iconify-icons/solar/pause-circle-bold";
 import penBold from "@iconify-icons/solar/pen-bold";
 import playCircleBold from "@iconify-icons/solar/play-circle-bold";
+import refreshBold from "@iconify-icons/solar/refresh-bold";
 import calendarMarkBold from "@iconify-icons/solar/calendar-mark-bold";
 import roundSortVerticalBold from "@iconify-icons/solar/round-sort-vertical-bold";
 import settingsBold from "@iconify-icons/solar/settings-bold";
@@ -55,13 +56,6 @@ import archiveBold from "@iconify-icons/solar/archive-bold";
 import menuDotsBold from "@iconify-icons/solar/menu-dots-bold";
 import trashBinBold from "@iconify-icons/solar/trash-bin-minimalistic-bold";
 import starsBold from "@iconify-icons/solar/stars-bold";
-
-/** Bundled Iconify data for `emojione-monotone:repeat-button`. */
-const REPEAT_BUTTON_ICON: IconifyIcon = {
-  width: 64,
-  height: 64,
-  body: '<path fill="currentColor" d="M53.214 10.786c-11.715-11.715-30.711-11.715-42.426 0c-11.717 11.717-11.717 30.711 0 42.426c11.715 11.717 30.711 11.717 42.426 0c11.715-11.715 11.715-30.709 0-42.426M14.001 31.548c0-2.865 1.105-5.555 3.114-7.58a10.52 10.52 0 0 1 7.518-3.141h11.771v-3.828l11.598 6.752l-11.598 6.752v-3.828H24.633c-2.665 0-4.831 2.186-4.831 4.873q0 .196.014.393L14.564 35a10.8 10.8 0 0 1-.563-3.452m32.884 8.476a10.54 10.54 0 0 1-7.526 3.143H27.61v3.832l-11.609-6.758l11.609-6.758v3.832h11.748c2.668 0 4.838-2.191 4.838-4.879q0-.189-.015-.371l5.265-3.066c.365 1.094.555 2.25.555 3.438c0 2.867-1.107 5.56-3.116 7.587"/>'
-};
 
 /** Bundled Iconify data for `tabler:diamond-filled`. */
 const DIAMOND_FILLED_ICON: IconifyIcon = {
@@ -131,7 +125,7 @@ const SYSTEM_SYMBOLS = {
   book: bookBold,
   calendar: calendarBold,
   "calendar.mark": calendarMarkBold,
-  repeat: REPEAT_BUTTON_ICON,
+  repeat: refreshBold,
   checkmark: checkCircleBold,
   "checkmark.circle": checkCircleBold,
   "checkmark.shield": shieldCheckBold,

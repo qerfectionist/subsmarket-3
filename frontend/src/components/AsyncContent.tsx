@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "./ui";
 import { Spinner } from "./Spinner";
+import { SystemSymbol } from "./SystemSymbol";
 
 type QueryState = {
   isLoading: boolean;
@@ -25,7 +26,10 @@ export function AsyncContent({
       <div className="ui-feedback ui-feedback-error" role="alert">
         <strong>Не удалось загрузить данные</strong>
         <p>Проверьте соединение и попробуйте ещё раз.</p>
-        <Button variant="secondary" onClick={() => void query.refetch()}>Повторить</Button>
+        <Button variant="secondary" onClick={() => void query.refetch()}>
+          <SystemSymbol name="repeat" size={16} />
+          <span>Повторить</span>
+        </Button>
       </div>
     );
   }

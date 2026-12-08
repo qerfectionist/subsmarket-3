@@ -124,10 +124,12 @@ export function ProfileScreen({
               className="create-quick-btn-primary"
               onClick={() => void activeQuery.refetch()}
             >
-              Повторить
+              <SystemSymbol name="repeat" size={16} />
+              <span>Повторить</span>
             </button>
             <button type="button" className="my-expandable-pill-btn" onClick={onBack}>
-              Назад
+              <SystemSymbol name="chevron.backward" size={16} />
+              <span>Назад</span>
             </button>
           </div>
         </Panel>

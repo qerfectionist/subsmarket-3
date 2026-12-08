@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { Button as AppButton } from "../components/ui";
+import { SystemSymbol } from "../components/SystemSymbol";
 import { CreateShell } from "../components/CreateCategoryPicker";
 import { CreateFamilyServiceStep } from "../components/families/CreateFamilyServiceStep";
 import { CreateFamilyTermsStep } from "../components/families/CreateFamilyTermsStep";
@@ -266,7 +267,8 @@ export function CreateFamilyScreen({
                     data-testid="create-family-submit"
                     disabled={blocked}
                   >
-                    Создать семью
+                    <SystemSymbol name="checkmark.circle" size={16} />
+                    <span>Создать семью</span>
                   </AppButton>
                 ) : (
                   <AppButton
@@ -275,7 +277,8 @@ export function CreateFamilyScreen({
                     data-testid="create-family-next"
                     disabled={blocked}
                   >
-                    {mainLabel}
+                    <SystemSymbol name="chevron.forward" size={16} />
+                    <span>{mainLabel}</span>
                   </AppButton>
                 )}
               </div>

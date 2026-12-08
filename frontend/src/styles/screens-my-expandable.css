@@ -421,42 +421,31 @@
   padding: 0 18px;
   border: 0 !important;
   outline: none !important;
-  border-radius: 9999px !important;
-  background-color: #212124 !important;
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 5%) 0%, transparent 100%) !important;
-  color: #ececef !important;
-  font-size: var(--app-size-label);
-  font-weight: var(--app-weight-medium);
+  border-radius: var(--app-radius-pill) !important;
+  background-color: var(--app-secondary-bg) !important;
+  background-image: var(--app-btn-sheen) !important;
+  color: var(--app-text) !important;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   letter-spacing: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   white-space: nowrap;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 9%),
-    inset 0 -1px 0 rgb(0 0 0 / 28%),
-    0 2px 6px rgb(0 0 0 / 24%) !important;
+  box-shadow: var(--app-btn-depth) !important;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 220ms ease,
-    box-shadow 220ms ease,
-    opacity 200ms ease;
+  transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
 }
 
 .my-expandable-pill-btn:active:not(:disabled),
 .app-shell button.my-expandable-pill-btn:active:not(:disabled),
 .sm-market-screen button.my-expandable-pill-btn:active:not(:disabled),
 .sm-profile-screen button.my-expandable-pill-btn:active:not(:disabled) {
-  transform: scale(0.972);
-  background-color: #19191b !important;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 4%),
-    inset 0 1px 3px rgb(0 0 0 / 34%),
-    0 1px 2px rgb(0 0 0 / 20%) !important;
+  transform: scale(0.975);
+  box-shadow: var(--app-btn-depth-pressed) !important;
   transition-duration: 85ms;
 }
 
@@ -465,11 +454,11 @@
 .sm-market-screen button.my-expandable-pill-btn--primary,
 .sm-profile-screen button.my-expandable-pill-btn--primary {
   width: 100%;
-  background-color: var(--app-text) !important;
+  background-color: var(--app-accent) !important;
   background-image: none !important;
-  color: var(--app-bg, #08080a) !important;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 24%) !important;
+  color: var(--app-accent-text) !important;
+  font-weight: var(--app-weight-semibold);
+  box-shadow: var(--app-btn-depth-primary) !important;
 }
 
 .my-expandable-pill-btn--primary:active:not(:disabled),
@@ -477,7 +466,7 @@
 .sm-market-screen button.my-expandable-pill-btn--primary:active:not(:disabled),
 .sm-profile-screen button.my-expandable-pill-btn--primary:active:not(:disabled) {
   transform: scale(0.976);
-  opacity: 0.88;
+  box-shadow: var(--app-btn-depth-pressed) !important;
   transition-duration: 85ms;
 }
 
@@ -491,24 +480,17 @@
   border: 0 !important;
   outline: none !important;
   border-radius: 50% !important;
-  background-color: #212124 !important;
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 5%) 0%, transparent 100%) !important;
+  background-color: var(--app-secondary-bg) !important;
+  background-image: var(--app-btn-sheen) !important;
   color: var(--app-muted) !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 9%),
-    inset 0 -1px 0 rgb(0 0 0 / 28%),
-    0 2px 6px rgb(0 0 0 / 24%) !important;
+  box-shadow: var(--app-btn-depth) !important;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 220ms ease,
-    box-shadow 220ms ease,
-    color 200ms ease;
+  transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease, color 140ms ease;
 }
 
 .my-expandable-circle-btn:hover:not(:disabled),

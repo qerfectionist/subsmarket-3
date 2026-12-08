@@ -366,7 +366,8 @@ export function AccountsListingForm({
               data-testid={isServiceStep ? "account-wizard-next" : "account-wizard-submit"}
               disabled={mainDisabled}
             >
-              {mainLabel}
+              <SystemSymbol name={isServiceStep ? "chevron.forward" : "checkmark.circle"} size={16} />
+              <span>{mainLabel}</span>
             </AppButton>
           </div>
         )}

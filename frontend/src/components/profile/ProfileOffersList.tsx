@@ -403,7 +403,7 @@ export function ProfileOffersList({
                       const title = formatAccountTitle(offer.service_name, offer.title);
                       const deliveryLabel =
                         offer.delivery === "own_account"
-                          ? "На свой аккаунт"
+                          ? "На действующий аккаунт"
                           : offer.delivery === "ready_account"
                             ? "Готовый аккаунт"
                             : "Доступ к аккаунту";

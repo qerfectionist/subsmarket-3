@@ -407,7 +407,8 @@ export function GigabytesListingForm({
 
       <div className="listing-form-footer">
         <AppButton fullWidth type="submit" disabled={busy || maxInvalid || priceInvalid}>
-          {busy ? "Сохраняем..." : editing ? "Сохранить" : "Опубликовать на 7 дней"}
+          <SystemSymbol name="checkmark.circle" size={16} />
+          <span>{busy ? "Сохраняем..." : editing ? "Сохранить" : "Опубликовать на 7 дней"}</span>
         </AppButton>
       </div>
     </form>

@@ -522,7 +522,8 @@ export function ExpandablePublicFamilyCard({
                   className="my-expandable-pill-btn"
                   onClick={() => void viewQuery.refetch()}
                 >
-                  Повторить загрузку
+                  <SystemSymbol name="repeat" size={15} />
+                  <span>Повторить загрузку</span>
                 </button>
               ) : view?.can_request ? (
                 <div className="my-expandable-actions-row" data-testid="join-request-form">
@@ -549,7 +550,8 @@ export function ExpandablePublicFamilyCard({
                     disabled={busy}
                     onClick={() => void handleCancelRequest()}
                   >
-                    Отменить заявку
+                    <SystemSymbol name="xmark.circle" size={15} />
+                    <span>Отменить заявку</span>
                   </button>
                 </>
               ) : view?.my_membership || view?.my_request?.status === "approved" ? (
@@ -558,7 +560,8 @@ export function ExpandablePublicFamilyCard({
                   className="my-expandable-pill-btn"
                   onClick={() => onOpenFullFamily(preview.id)}
                 >
-                  Открыть семью
+                  <SystemSymbol name="person.2" size={15} />
+                  <span>Открыть семью</span>
                 </button>
               ) : view?.my_request?.status === "rejected" ? (
                 <small className="sm-expandable-helper">

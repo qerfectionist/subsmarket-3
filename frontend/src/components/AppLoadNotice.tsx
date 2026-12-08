@@ -41,7 +41,8 @@ export function AppLoadNotice({
             <li>Вернитесь в SubsMarket и обновите профиль.</li>
           </ol>
           <AppButton type="button" fullWidth onClick={onRefreshProfile}>
-            Я создал username
+            <SystemSymbol name="checkmark.circle" size={16} />
+            <span>Я создал username</span>
           </AppButton>
         </section>
       </Shell>
@@ -61,8 +62,9 @@ export function AppLoadNotice({
         </div>
         <div className="app-notice-actions">
           {requiresTelegram && (
-            <AppButton type="button" fullWidth onClick={openTelegramMiniApp}>
-              Открыть в Telegram
+            <AppButton type="button" variant="telegram" fullWidth onClick={openTelegramMiniApp}>
+              <SystemSymbol name="paperplane" size={16} />
+              <span>Открыть в Telegram</span>
             </AppButton>
           )}
           <AppButton
@@ -71,7 +73,8 @@ export function AppLoadNotice({
             variant={requiresTelegram ? "secondary" : "primary"}
             onClick={onRetry}
           >
-            Повторить
+            <SystemSymbol name="repeat" size={16} />
+            <span>Повторить</span>
           </AppButton>
         </div>
       </section>

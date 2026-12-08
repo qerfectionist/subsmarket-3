@@ -370,7 +370,8 @@ export function MyFamiliesScreen({
                 setSearchTerm("");
               }}
             >
-              Сбросить фильтры
+              <SystemSymbol name="xmark.circle" size={15} />
+              <span>Сбросить фильтры</span>
             </AppButton>
           </EmptyState>
         ) : showFamiliesEmptyState ? (
@@ -402,7 +403,8 @@ export function MyFamiliesScreen({
                 disabled={isLoadingMoreFamilies}
                 onClick={onLoadMoreFamilies}
               >
-                {isLoadingMoreFamilies ? "Загружаем семьи..." : "Показать ещё семьи"}
+                <SystemSymbol name="chevron.down" size={15} />
+                <span>{isLoadingMoreFamilies ? "Загружаем семьи..." : "Показать ещё семьи"}</span>
               </AppButton>
             ) : null}
           </>
@@ -422,7 +424,8 @@ export function MyFamiliesScreen({
         <div className="panel error-panel" data-testid="my-load-error">
           <p>Не удалось обновить список семей</p>
           <AppButton type="button" size="sm" onClick={onRetry}>
-            Повторить
+            <SystemSymbol name="repeat" size={15} />
+            <span>Повторить</span>
           </AppButton>
         </div>
       )}

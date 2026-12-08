@@ -118,35 +118,36 @@
   color: color-mix(in srgb, var(--app-text) 58%, transparent);
 }
 
-/* Clean iOS destructive surface button for closing the family */
+/* Clean iOS destructive surface pill for closing the family */
 .app-shell button.family-edit-close-btn,
 button.family-edit-close-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
   height: 48px;
   min-height: 48px !important;
   margin-top: 2px;
-  padding: 0 16px;
+  padding: 0 20px;
   border: 0;
-  border-radius: var(--app-radius-md, 16px);
-  background: color-mix(in srgb, var(--app-danger, #ff453a) 12%, transparent) !important;
-  box-shadow: none;
-  color: var(--app-danger, #ff453a) !important;
+  border-radius: var(--app-radius-pill);
+  background-color: var(--app-danger-soft) !important;
+  background-image: var(--app-btn-sheen) !important;
+  box-shadow: var(--app-btn-depth);
+  color: var(--app-danger) !important;
   font: inherit;
   font-size: var(--app-size-caption);
   font-weight: var(--app-weight-semibold);
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 0.12s ease, background-color 0.16s ease;
+  transition: transform 0.12s ease, box-shadow 0.14s ease, opacity 0.16s ease;
 }
 
 .app-shell button.family-edit-close-btn:active:not(:disabled),
 button.family-edit-close-btn:active:not(:disabled) {
-  transform: scale(0.985);
-  background: color-mix(in srgb, var(--app-danger, #ff453a) 20%, transparent) !important;
+  transform: scale(0.975);
+  box-shadow: var(--app-btn-depth-pressed);
 }
 
 .family-edit-closing-banner {
@@ -349,22 +350,12 @@ button.family-close-dismiss:active:not(:disabled) {
   min-width: 108px;
   height: 36px;
   padding: 0 14px;
-  border-radius: 11px;
-  background: linear-gradient(180deg, #2d2d31 0%, #232327 100%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 10%),
-    inset 0 -1px 0 rgb(0 0 0 / 28%),
-    0 2px 5px rgb(0 0 0 / 22%);
+  border-radius: var(--app-radius-pill);
+  background: var(--app-secondary-bg);
+  box-shadow: none;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
-}
-
-:root.tma-light .family-close-date-pill {
-  background: linear-gradient(180deg, #ffffff 0%, #f2f2f7 100%);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 1px 3px rgba(15, 23, 42, 0.1);
 }
 
 .family-close-date-text {
@@ -404,46 +395,35 @@ button.family-close-dismiss:active:not(:disabled) {
   margin-top: 2px;
 }
 
-/* Volumetric tactile buttons matching canonical SubsMarket action pills */
+/* Flat HIG action pills matching canonical SubsMarket buttons */
 :is(.app-shell, .market-shell) .family-close-modal-card button.family-owner-btn,
 :is(.app-shell, .market-shell) .family-close-modal-card button.family-owner-btn-destructive {
   position: relative;
   overflow: hidden;
-  height: 46px;
-  min-height: 46px !important;
-  padding: 0 16px;
+  height: 48px;
+  min-height: 48px !important;
+  padding: 0 18px;
   border: 0 !important;
-  border-radius: var(--app-radius-pill, 9999px) !important;
+  border-radius: var(--app-radius-pill) !important;
   font-family: var(--app-font-family);
   font-size: var(--app-size-caption);
   font-weight: var(--app-weight-semibold);
   letter-spacing: -0.01em;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 12%),
-    inset 0 -1px 0 rgb(0 0 0 / 32%),
-    0 3px 8px rgb(0 0 0 / 28%) !important;
+  box-shadow: var(--app-btn-depth) !important;
 }
 
 :is(.app-shell, .market-shell) .family-close-modal-card button.family-owner-btn {
-  background: linear-gradient(180deg, #2b2b2f 0%, #1e1e22 100%) !important;
+  background-color: var(--app-secondary-bg) !important;
+  background-image: var(--app-btn-sheen) !important;
   color: var(--app-text) !important;
 }
 
-:root.tma-light :is(.app-shell, .market-shell) .family-close-modal-card button.family-owner-btn {
-  background: linear-gradient(180deg, #f4f4f8 0%, #e6e6ec 100%) !important;
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 2px 5px rgba(15, 23, 42, 0.08) !important;
-}
-
 :is(.app-shell, .market-shell) .family-close-modal-card button.family-owner-btn-destructive.is-timer-fill {
-  background: linear-gradient(180deg, rgba(255, 69, 58, 0.22) 0%, rgba(255, 69, 58, 0.14) 100%) !important;
-  color: #ff6259 !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 120, 110, 0.22),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.34),
-    0 3px 8px rgba(0, 0, 0, 0.28) !important;
-  transition: color 0.15s ease, transform 0.12s ease;
+  background-color: var(--app-danger-soft) !important;
+  background-image: var(--app-btn-sheen) !important;
+  color: var(--app-danger) !important;
+  box-shadow: var(--app-btn-depth) !important;
+  transition: color 0.15s ease, transform 0.12s ease, box-shadow 0.14s ease;
 }
 
 :is(.app-shell, .market-shell) .family-close-modal-card button.family-owner-btn-destructive.is-timer-fill[data-counting] {
@@ -454,8 +434,8 @@ button.family-close-dismiss:active:not(:disabled) {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, #ff554a 0%, #dc2f24 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  background: var(--app-danger);
+  box-shadow: none;
   transform-origin: left center;
   transform: scaleX(0);
   animation: family-close-red-fill 3000ms linear forwards;

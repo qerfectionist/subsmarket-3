@@ -56,26 +56,44 @@
 .my-trade-request.my-expandable-card .my-expandable-comment,
 :is(.app-shell, .market-shell) .my-trade-request.my-expandable-card p.my-expandable-comment {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 4.5%);
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
   font-size: var(--app-size-label);
-  line-height: var(--app-leading-label);
+  line-height: 1.4;
+  font-weight: var(--app-weight-regular);
+  color: color-mix(in srgb, var(--app-text) 78%, transparent);
+}
+
+.my-trade-request.my-expandable-card .my-expandable-comment > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
   color: var(--app-muted);
 }
 
-.my-trade-request.my-expandable-card .my-expandable-comment.is-danger {
-  background: var(--app-danger-soft, rgba(255, 69, 58, 0.1));
-  color: var(--app-danger, #ff453a);
+.my-trade-request.my-expandable-card .my-expandable-comment.is-danger,
+:is(.app-shell, .market-shell) .my-trade-request.my-expandable-card p.my-expandable-comment.is-danger {
+  background: color-mix(in srgb, var(--app-raspberry) 10%, transparent);
+  color: color-mix(in srgb, var(--app-raspberry) 55%, var(--app-text));
+}
+
+.my-trade-request.my-expandable-card .my-expandable-comment.is-danger > svg {
+  color: var(--app-raspberry);
 }
 
 [data-theme="light"] .my-trade-request.my-expandable-card .my-expandable-comment,
 :root.tma-light .my-trade-request.my-expandable-card .my-expandable-comment {
-  background: rgba(0, 0, 0, 0.04);
+  background: rgb(0 0 0 / 4%);
+  color: color-mix(in srgb, var(--app-text) 76%, transparent);
 }
 
 [data-theme="light"] .my-trade-request.my-expandable-card .my-expandable-comment.is-danger,
 :root.tma-light .my-trade-request.my-expandable-card .my-expandable-comment.is-danger {
-  background: rgba(215, 0, 21, 0.08);
+  background: color-mix(in srgb, var(--app-raspberry) 8%, transparent);
+  color: var(--app-raspberry);
 }
 
 @media (prefers-reduced-motion: reduce) {

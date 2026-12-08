@@ -18,6 +18,27 @@
 /* Optical alignment for icon + text buttons (Apple HIG: cap-height trim & leading offset) */
 :is(
   .ui-button,
+  .sm-market-button,
+  .gb-primary-button,
+  .create-quick-btn-primary,
+  .gb-chat-button,
+  .gb-request-actions button,
+  .family-fact-btn-tg,
+  .member-chat-btn,
+  .family-owner-btn,
+  .family-owner-btn-destructive
+) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+:is(
+  .ui-button,
+  .sm-market-button,
+  .gb-primary-button,
+  .create-quick-btn-primary,
   .gb-chat-button,
   .gb-request-actions button,
   .family-fact-btn-tg,
@@ -31,6 +52,9 @@
 
 :is(
   .ui-button,
+  .sm-market-button,
+  .gb-primary-button,
+  .create-quick-btn-primary,
   .gb-chat-button,
   .gb-request-actions button,
   .family-fact-btn-tg,
@@ -44,6 +68,9 @@
 @supports (text-box-trim: trim-both) {
   :is(
     .ui-button,
+    .sm-market-button,
+    .gb-primary-button,
+    .create-quick-btn-primary,
     .gb-chat-button,
     .gb-request-actions button,
     .family-fact-btn-tg,
@@ -57,7 +84,11 @@
 }
 
 .ui-button:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.975);
+}
+
+.ui-button:not(.ui-button-tertiary):active:not(:disabled) {
+  box-shadow: var(--app-btn-depth-pressed);
 }
 
 .ui-button:focus-visible,
@@ -88,65 +119,60 @@
 .ui-button-primary {
   background: var(--app-accent);
   color: var(--app-accent-text);
+  box-shadow: var(--app-btn-depth-primary);
 }
 
 .ui-button-secondary {
-  background: var(--app-secondary-bg);
+  background-color: var(--app-secondary-bg);
+  background-image: var(--app-btn-sheen);
   color: var(--app-text);
+  box-shadow: var(--app-btn-depth);
 }
 
 .ui-button-tertiary {
   background: transparent;
   color: var(--app-text);
+  box-shadow: none;
 }
 
 .app-shell button.ui-button-telegram,
 .ui-button-telegram {
-  background: var(--app-telegram-soft);
+  background-color: var(--app-telegram-soft);
+  background-image: var(--app-btn-sheen);
   color: var(--app-telegram);
+  box-shadow: var(--app-btn-depth);
 }
 
 .app-shell button.ui-button-danger,
 .ui-button-danger {
-  background: var(--app-danger);
+  background-color: var(--app-danger);
+  background-image: var(--app-btn-sheen);
   color: #ffffff;
+  box-shadow: var(--app-btn-depth);
 }
 
 .app-shell button.ui-button-danger-subtle,
 .ui-button-danger-subtle {
-  background: var(--app-danger-soft);
+  background-color: var(--app-danger-soft);
+  background-image: var(--app-btn-sheen);
   color: var(--app-danger);
+  box-shadow: var(--app-btn-depth);
 }
 
 .ui-button-tactile,
 .btn-tactile {
-  background: linear-gradient(180deg, #252528 0%, #1d1d1f 100%);
-  color: #ececef;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), inset 0 -1px 0 rgb(0 0 0 / 28%), 0 2px 6px rgb(0 0 0 / 24%);
+  background-color: var(--app-secondary-bg);
+  background-image: var(--app-btn-sheen);
+  color: var(--app-text);
+  box-shadow: var(--app-btn-depth);
 }
 
 .app-shell button.ui-button-tactile:active:not(:disabled),
 .app-shell button.btn-tactile:active:not(:disabled),
 .ui-button-tactile:active:not(:disabled),
 .btn-tactile:active:not(:disabled) {
-  transform: scale(0.98);
-  background: #1a1a1c;
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 34%);
-}
-
-[data-theme="light"] .ui-button-tactile,
-[data-theme="light"] .btn-tactile {
-  background: linear-gradient(180deg, #f0f0f3 0%, #e5e5e9 100%);
-  color: #0f0f10;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 75%), inset 0 -1px 0 rgb(0 0 0 / 7%), 0 1px 4px rgb(0 0 0 / 7%);
-}
-
-[data-theme="light"] .app-shell button.ui-button-tactile:active:not(:disabled),
-[data-theme="light"] .app-shell button.btn-tactile:active:not(:disabled),
-[data-theme="light"] .ui-button-tactile:active:not(:disabled),
-[data-theme="light"] .btn-tactile:active:not(:disabled) {
-  background: #e5e7eb;
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 12%);
+  transform: scale(0.975);
+  box-shadow: var(--app-btn-depth-pressed);
 }
 
 .app-shell button.ui-button-tertiary:hover:not(:disabled) {

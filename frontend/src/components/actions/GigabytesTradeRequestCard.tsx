@@ -255,7 +255,7 @@ export function GigabytesTradeRequestCard({
             <strong title={`${formatTradeGb(request.amount_gb)} ГБ`}>
               {formatTradeGb(request.amount_gb)} ГБ
             </strong>
-            <span>{request.role === "seller" ? "Продажа гигабайта" : "Покупка гигабайта"}</span>
+            <span>{request.role === "seller" ? "Продажа ГБ" : "Покупка ГБ"}</span>
           </span>
           <span className="sm-listing-price">
             <strong>{formatTradeKzt(request.total_price_kzt)}</strong>
@@ -307,7 +307,8 @@ export function GigabytesTradeRequestCard({
           </div>
           {note ? (
             <p className={`my-expandable-comment${note.danger ? " is-danger" : ""}`}>
-              {note.text}
+              <SystemSymbol name={note.danger ? "clock" : "info.circle"} size={15} />
+              <span>{note.text}</span>
             </p>
           ) : null}
         </>

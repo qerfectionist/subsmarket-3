@@ -3,6 +3,7 @@ import { SystemSymbol } from "../SystemSymbol";
 import { TradeRequestStatusIcon } from "./TradeRequestStatusIcon";
 import { ServiceLogo } from "../branding";
 import { formatAccountTitle } from "../../format";
+import { formatAccountCardHeader } from "../marketplace/accountPlans";
 import { openTelegramUser } from "../../telegram";
 import type { AccountRequest } from "../../types";
 import { TradeRequestSellerActions, TradeRequestCancelButton } from "../TradeRequestSellerActions";
@@ -32,8 +33,8 @@ function resolveAccountNote(
     return {
       text:
         request.role === "seller"
-          ? "Время ответа истекло, заявка закрылась автоматически. Покупатель может отправить новую."
-          : "Продавец не успел ответить вовремя. Вы можете выбрать другое предложение в Маркете.",
+          ? "Время ответа истекло — заявка закрылась. Покупатель может подать новую."
+          : "Продавец не ответил вовремя. Выберите другое предложение в Маркете.",
       danger: true
     };
   }
@@ -107,7 +108,17 @@ export function AccountTradeRequestCard({
 
   const compactTitle = formatAccountTitle(request.service_name, request.title);
   const rawTitle = request.title.trim();
-  const showFullTitle = Boolean(rawTitle && (rawTitle !== compactTitle || rawTitle.length > 24));
+  const { hiddenSuffix, subtitle: headerSubtitle } = formatAccountCardHeader({ title: rawTitle });
+  const deliveryLabel = /на\s+(?:аккаунт\s+покупателя|действующий\s+аккаунт)/iu.test(rawTitle)
+    ? "На действующий аккаунт"
+    : /готовый\s+аккаунт/iu.test(rawTitle)
+      ? "Готовый аккаунт"
+      : null;
+  const periodMatch = headerSubtitle.match(/^Подписка\s+(на\s+.+)$/iu);
+  const pricePeriodLabel = periodMatch ? periodMatch[1] : null;
+  const subtitle =
+    deliveryLabel ?? (request.role === "seller" ? "Продажа аккаунта" : "Покупка аккаунта");
+  const showFullTitle = Boolean(rawTitle && !hiddenSuffix && rawTitle !== compactTitle);
 
   const createdLabel = formatTradeRequestDateTime(request.created_at);
   const deadlineTime = isPendingTimer
@@ -257,11 +268,15 @@ export function AccountTradeRequestCard({
           />
           <span className="sm-listing-copy">
             <strong title={request.title}>{compactTitle}</strong>
-            <span>{request.role === "seller" ? "Продажа аккаунта" : "Покупка аккаунта"}</span>
+            <span>{subtitle}</span>
           </span>
           <span className="sm-listing-price">
             <strong>{formatTradeKzt(request.price_kzt)}</strong>
-            {timerPrototype === 3 ? <span>разово</span> : null}
+            {pricePeriodLabel ? (
+              <span>{pricePeriodLabel}</span>
+            ) : timerPrototype === 3 ? (
+              <span>разово</span>
+            ) : null}
           </span>
         </>
       }
@@ -281,6 +296,9 @@ export function AccountTradeRequestCard({
           ) : null}
           <div className="my-expandable-facts">
             <TradeRequestFactRow label="Сервис" value={request.service_name} />
+            {deliveryLabel ? (
+              <TradeRequestFactRow label="Формат" value={deliveryLabel} />
+            ) : null}
             <TradeRequestFactRow label="Сумма" value={formatTradeKzt(request.price_kzt)} />
             {createdLabel ? (
               <TradeRequestFactRow
@@ -309,7 +327,8 @@ export function AccountTradeRequestCard({
           </div>
           {note ? (
             <p className={`my-expandable-comment${note.danger ? " is-danger" : ""}`}>
-              {note.text}
+              <SystemSymbol name={note.danger ? "clock" : "info.circle"} size={15} />
+              <span>{note.text}</span>
             </p>
           ) : null}
         </>

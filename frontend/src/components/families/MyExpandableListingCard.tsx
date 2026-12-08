@@ -30,8 +30,8 @@ const DELIVERY_META = {
     note: "Вы передаёте покупателю готовый аккаунт с уже оформленной подпиской. Данные для входа отправляются в чате Telegram после принятия заявки."
   },
   own_account: {
-    label: "На аккаунт покупателя",
-    note: "Вы оформляете подписку на аккаунт покупателя. Способ передачи доступа обсуждается в чате Telegram после принятия заявки."
+    label: "На действующий аккаунт",
+    note: "Вы оформляете подписку на действующий аккаунт покупателя. Способ передачи доступа обсуждается в чате Telegram после принятия заявки."
   }
 } as const;
 
@@ -121,6 +121,7 @@ function formatKzt(value: number) {
 function ExpandableCardShell({
   testId,
   listingId,
+  layout = "square",
   expanded,
   onToggle,
   title,
@@ -137,6 +138,7 @@ function ExpandableCardShell({
 }: {
   testId: string;
   listingId?: string;
+  layout?: "square" | "row";
   expanded: boolean;
   onToggle: () => void;
   title: string;
@@ -151,10 +153,11 @@ function ExpandableCardShell({
   footerAction?: ReactNode;
   children: ReactNode;
 }) {
+  const isRow = layout === "row";
   const cardRef = useRef<HTMLElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const wasExpandedRef = useRef(expanded);
-  const { captureRect } = useSquareCardFlip(cardRef, expanded, true);
+  const { captureRect } = useSquareCardFlip(cardRef, expanded, !isRow);
 
   useOutsideCardDismiss(cardRef, expanded, () => {
     captureRect();
@@ -193,7 +196,7 @@ function ExpandableCardShell({
   return (
     <article
       ref={cardRef}
-      className={`my-expandable-card sm-sq-my${expanded ? " is-expanded" : ""}${footerAction ? " has-footer-action" : ""}`}
+      className={`my-expandable-card ${isRow ? "is-row-layout" : "sm-sq-my"}${expanded ? " is-expanded" : ""}${footerAction ? " has-footer-action" : ""}`}
       data-listing-id={listingId}
       data-expanded={expanded ? "true" : "false"}
     >
@@ -208,7 +211,7 @@ function ExpandableCardShell({
           onToggle();
         }}
       >
-        {!expanded ? (
+        {!expanded && !isRow ? (
           <SquareCatalogCardBody
             serviceSlug={serviceSlug}
             serviceName={serviceName}
@@ -234,17 +237,19 @@ function ExpandableCardShell({
                 {unit ? <span>{unit}</span> : null}
               </span>
             </span>
-            <span className="sm-listing-footer is-owner">
-              <ListingAuthor owner={owner} isOwner ownerLabel="Ваше объявление" />
-              <span className="my-expandable-card-status">
-                <span>{statusLabel}</span>
-                <SystemSymbol
-                  name="chevron.down"
-                  size={14}
-                  className="my-expandable-card-chevron"
-                />
+            {!isRow ? (
+              <span className="sm-listing-footer is-owner">
+                <ListingAuthor owner={owner} isOwner ownerLabel="Ваше объявление" />
+                <span className="my-expandable-card-status">
+                  <span>{statusLabel}</span>
+                  <SystemSymbol
+                    name="chevron.down"
+                    size={14}
+                    className="my-expandable-card-chevron"
+                  />
+                </span>
               </span>
-            </span>
+            ) : null}
           </>
         )}
       </button>
@@ -405,6 +410,7 @@ function renderListingCornerMeta(
 
 export function MyExpandableGigabytesCard({
   listing,
+  layout = "square",
   expanded,
   busy,
   onToggle,
@@ -414,6 +420,7 @@ export function MyExpandableGigabytesCard({
   onRepeat
 }: {
   listing: MarketplaceListing;
+  layout?: "square" | "row";
   expanded: boolean;
   busy: boolean;
   onToggle: () => void;
@@ -441,6 +448,7 @@ export function MyExpandableGigabytesCard({
     <ExpandableCardShell
       testId="my-gigabytes-listing-card"
       listingId={listing.id}
+      layout={layout}
       expanded={expanded}
       onToggle={() => {
         if (expanded) setRulesAnchorRect(null);
@@ -531,6 +539,7 @@ export function MyExpandableGigabytesCard({
 
 export function MyExpandableAccountCard({
   listing,
+  layout = "square",
   expanded,
   busy,
   onToggle,
@@ -540,6 +549,7 @@ export function MyExpandableAccountCard({
   onRepeat
 }: {
   listing: AccountListing;
+  layout?: "square" | "row";
   expanded: boolean;
   busy: boolean;
   onToggle: () => void;
@@ -582,6 +592,7 @@ export function MyExpandableAccountCard({
     <ExpandableCardShell
       testId="my-account-listing-card"
       listingId={listing.id}
+      layout={layout}
       expanded={expanded}
       onToggle={() => {
         if (expanded) setDeliveryAnchorRect(null);

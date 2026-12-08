@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button as AppButton, Typography } from "./ui";
+import { SystemSymbol } from "./SystemSymbol";
 
 import { bankLabels } from "../labels";
 import { triggerTelegramImpact, triggerTelegramNotification } from "../telegram";
@@ -60,18 +61,20 @@ export function RequisiteBox({ requisite }: { requisite: PaymentRequisite }) {
           data-testid="requisite-toggle-button"
           onClick={handleReveal}
         >
-          {revealed ? "Скрыть" : "Показать"}
+          <SystemSymbol name="eye" size={16} />
+          <span>{revealed ? "Скрыть" : "Показать"}</span>
         </AppButton>
         {revealed ? (
           <AppButton
             type="button"
             size="sm"
-            variant="tertiary"
+            variant="secondary"
             fullWidth
             data-testid="requisite-copy-button"
             onClick={handleCopy}
           >
-            {copied ? "Скопировано" : "Копировать"}
+            <SystemSymbol name={copied ? "checkmark.circle" : "copy"} size={16} />
+            <span>{copied ? "Скопировано" : "Копировать"}</span>
           </AppButton>
         ) : null}
       </div>

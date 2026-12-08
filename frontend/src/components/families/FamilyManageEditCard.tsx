@@ -352,7 +352,8 @@ export function FamilyCloseConfirmCard({
             }
           }}
         >
-          Отмена
+          <SystemSymbol name="xmark.circle" size={16} />
+          <span>Отмена</span>
         </button>
         <button
           type="button"
@@ -376,6 +377,7 @@ export function FamilyCloseConfirmCard({
             />
           ) : null}
           <span className="family-close-btn-content">
+            <SystemSymbol name="trash" size={15} />
             <span>Подтвердить</span>
             {isCounting ? (
               <span className="family-close-btn-timer tabular-nums">{secondsLeft}с</span>

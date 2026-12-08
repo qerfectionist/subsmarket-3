@@ -55,6 +55,7 @@ export function MyListingsArchiveSection(props: MyListingsArchiveSectionProps) {
               <MyExpandableAccountCard
                 key={listing.id}
                 listing={listing}
+                layout="row"
                 expanded={expandedId === listing.id}
                 busy={false}
                 onToggle={() =>
@@ -80,6 +81,7 @@ export function MyListingsArchiveSection(props: MyListingsArchiveSectionProps) {
               <MyExpandableGigabytesCard
                 key={listing.id}
                 listing={listing}
+                layout="row"
                 expanded={expandedId === listing.id}
                 busy={false}
                 onToggle={() =>

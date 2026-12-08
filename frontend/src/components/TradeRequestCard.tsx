@@ -187,11 +187,13 @@ export function FamilyTradeRequestCard({
           </div>
           {isPendingTimer ? (
             <p className="my-expandable-comment">
-              Организатор проверит заявку и откроет доступ к семье. До подтверждения её можно отменить.
+              <SystemSymbol name="info.circle" size={15} />
+              <span>Организатор проверит заявку и откроет доступ к семье. До подтверждения её можно отменить.</span>
             </p>
           ) : isExpired ? (
             <p className="my-expandable-comment is-danger">
-              Время ответа истекло. Вы можете выбрать другую семью в Маркете.
+              <SystemSymbol name="clock" size={15} />
+              <span>Время ответа истекло. Вы можете выбрать другую семью в Маркете.</span>
             </p>
           ) : null}
         </>
@@ -332,11 +334,13 @@ export function FamilyCandidateRequestCard({
           </div>
           {isPendingTimer ? (
             <p className="my-expandable-comment">
-              После одобрения кандидат присоединится к семье, и вы сможете передать доступ.
+              <SystemSymbol name="info.circle" size={15} />
+              <span>После одобрения кандидат присоединится к семье, и вы сможете передать доступ.</span>
             </p>
           ) : isExpired ? (
             <p className="my-expandable-comment is-danger">
-              Время ответа истекло, заявка закрылась автоматически.
+              <SystemSymbol name="clock" size={15} />
+              <span>Время ответа истекло — заявка закрылась автоматически.</span>
             </p>
           ) : null}
         </>

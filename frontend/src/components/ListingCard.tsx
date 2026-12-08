@@ -144,7 +144,7 @@ export function AccountListingCard({
   const description = listing.description?.trim().toLocaleLowerCase();
   const detectedFormat =
     listing.delivery === "own_account"
-      ? "На свой аккаунт"
+      ? "На действующий аккаунт"
       : listing.delivery === "ready_account"
         ? "Готовый аккаунт"
         : description === "на личный аккаунт"

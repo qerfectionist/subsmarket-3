@@ -246,7 +246,8 @@ export function OwnerActions({
           disabled={busy !== null || !["active", "full"].includes(family.status)}
           onClick={() => onConfirmAvailability(family.id)}
         >
-          Подтвердить
+          <SystemSymbol name="checkmark.circle" size={15} />
+          <span>Подтвердить</span>
         </button>
       </div>
 
@@ -292,7 +293,7 @@ export function OwnerActions({
             />
             <AppButton
               type="button"
-              variant="secondary"
+              variant="danger-subtle"
               data-testid="close-family-button"
               disabled={
                 busy !== null ||
@@ -302,7 +303,8 @@ export function OwnerActions({
               }
               onClick={() => onCloseFamily(family.id, closeDateDraft)}
             >
-              Закрыть семью
+              <SystemSymbol name="trash" size={16} />
+              <span>Закрыть семью</span>
             </AppButton>
           </div>
           <Typography as="small" variant="body" level={4} className="muted">
@@ -326,7 +328,8 @@ export function OwnerActions({
               onUpdateDescription(family.id, descriptionValue ? descriptionValue : null)
             }
           >
-            Сохранить описание
+            <SystemSymbol name="checkmark.circle" size={16} />
+            <span>Сохранить описание</span>
           </AppButton>
 
           <div className="owner-settings-grid">
@@ -345,7 +348,8 @@ export function OwnerActions({
               disabled={busy !== null || !canSubmitPrice}
               onClick={() => onUpdatePrice(family.id, priceValue)}
             >
-              Изменить цену
+              <SystemSymbol name="pencil" size={15} />
+              <span>Изменить цену</span>
             </AppButton>
           </div>
           <Typography as="small" variant="body" level={4} className="muted">
@@ -378,7 +382,8 @@ export function OwnerActions({
                 onUpdatePaymentDay(family.id, paymentDayValue, nextPaymentDateDraft)
               }
             >
-              Изменить дату оплаты
+              <SystemSymbol name="calendar" size={15} />
+              <span>Изменить дату оплаты</span>
             </AppButton>
           </div>
           <Typography as="small" variant="body" level={4} className="muted">
@@ -433,7 +438,8 @@ export function MemberActions({
           disabled={busy !== null}
           onClick={() => onConfirmAccess(member.id)}
         >
-          Всё работает
+          <SystemSymbol name="checkmark.circle" size={16} />
+          <span>Всё работает</span>
         </AppButton>
       )}
       {member.status === "awaiting_confirmation" && (
@@ -444,7 +450,8 @@ export function MemberActions({
           disabled={busy !== null || reportIssue.isPending}
           onClick={() => void onReportAccessIssue(member.id)}
         >
-          Не работает
+          <SystemSymbol name="exclamationmark.circle" size={16} />
+          <span>Не работает</span>
         </AppButton>
       )}
       {member.access_confirmed_at && (
@@ -455,7 +462,8 @@ export function MemberActions({
           disabled={busy !== null}
           onClick={() => onGetRequisite(member.id)}
         >
-          Показать реквизиты
+          <SystemSymbol name="eye" size={16} />
+          <span>Показать реквизиты</span>
         </AppButton>
       )}
       {member.status === "active" && ["active", "full"].includes(familyStatus) && (
@@ -466,7 +474,8 @@ export function MemberActions({
           disabled={busy !== null}
           onClick={() => onCreatePrepayment(member.id)}
         >
-          Оплатить следующий период заранее
+          <SystemSymbol name="calendar" size={16} />
+          <span>Оплатить следующий период заранее</span>
         </AppButton>
       )}
       {familyStatus === "closing" && (
@@ -476,17 +485,19 @@ export function MemberActions({
           disabled={busy !== null}
           onClick={() => onAcknowledgeClosing(familyId)}
         >
-          Понятно, семья закрывается
+          <SystemSymbol name="checkmark.circle" size={16} />
+          <span>Понятно, семья закрывается</span>
         </AppButton>
       )}
       <AppButton
         type="button"
-        variant="secondary"
+        variant="danger-subtle"
         data-testid="leave-family-button"
         disabled={busy !== null}
         onClick={() => onLeaveFamily(member.id)}
       >
-        Выйти
+        <SystemSymbol name="xmark.circle" size={16} />
+        <span>Выйти</span>
       </AppButton>
     </>
   );

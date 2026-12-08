@@ -49,7 +49,7 @@ export function useActionsArchiveItems({
         const isExpired = !isSuccess && (req.status === "expired" || (req.status !== "rejected" && req.status !== "cancelled" && expired));
         items.push({
           id: `gb-${req.id}`,
-          title: `${formatTradeGb(req.amount_gb)} ГБ · ${req.operator_name}`,
+          title: `${req.operator_name} ${formatTradeGb(req.amount_gb)} ГБ`,
           orderNumber: getOrderNumber(req.id),
           category: "gigabytes",
           categoryLabel: "Трафик",
@@ -190,8 +190,8 @@ export function useActionsArchiveItems({
           id: `gb-${req.id}`,
           originalId: req.id,
           listingId: req.listing_id,
-          amountGb: String(req.amount_gb),
-          title: `${formatTradeGb(req.amount_gb)} ГБ · ${req.operator_name}`,
+          amountGb: formatTradeGb(req.amount_gb),
+          title: `${req.operator_name} ${formatTradeGb(req.amount_gb)} ГБ`,
           orderNumber: getOrderNumber(req.id),
           category: "gigabytes",
           categoryLabel: "Трафик",

@@ -171,7 +171,8 @@ export function CreateHome({
                 className="sm-market-button sm-market-button-secondary"
                 onClick={() => setQuery("")}
               >
-                Сбросить поиск
+                <SystemSymbol name="xmark.circle" size={16} />
+                <span>Сбросить поиск</span>
               </button>
             </div>
           </div>
@@ -199,7 +200,8 @@ export function CreateHome({
                     disabled={smartBusy}
                     onClick={() => void handleSmartPrimary(smartMatch)}
                   >
-                    {smartBusy ? "Публикуем..." : smartMatch.ctaLabel}
+                    <SystemSymbol name="bolt" size={16} />
+                    <span>{smartBusy ? "Публикуем..." : smartMatch.ctaLabel}</span>
                   </button>
                   {smartMatch.kind !== "family" && smartMatch.canPublishDirect ? (
                     <button
@@ -209,7 +211,8 @@ export function CreateHome({
                       disabled={smartBusy}
                       onClick={() => handleSmartConfigure(smartMatch)}
                     >
-                      Настроить
+                      <SystemSymbol name="tuning" size={15} />
+                      <span>Настроить</span>
                     </button>
                   ) : null}
                 </div>

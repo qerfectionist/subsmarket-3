@@ -2,6 +2,7 @@ import {
   Button as AppButton,
   Typography
 } from "../ui";
+import { SystemSymbol } from "../SystemSymbol";
 
 import { formatDate, statusText } from "../../format";
 import { paymentCancelReasonLabels, paymentKindText, statusTone } from "../../labels";
@@ -77,7 +78,8 @@ export function PaymentList({
                     void onReport(payment);
                   }}
                 >
-                  Оплатил
+                  <SystemSymbol name="checkmark.circle" size={16} />
+                  <span>Оплатил</span>
                 </AppButton>
               ) : null}
               {payment.status === "payment_reported" && onCancel ? (
@@ -88,7 +90,8 @@ export function PaymentList({
                   data-testid="cancel-payment-report-button"
                   onClick={() => void onCancel(payment)}
                 >
-                  Отменить
+                  <SystemSymbol name="xmark.circle" size={16} />
+                  <span>Отменить</span>
                 </AppButton>
               ) : null}
             </div>
@@ -101,18 +104,20 @@ export function PaymentList({
                   data-testid="confirm-payment-button"
                   onClick={() => void onConfirm(payment)}
                 >
-                  Подтвердить
+                  <SystemSymbol name="checkmark.circle" size={16} />
+                  <span>Подтвердить</span>
                 </AppButton>
               ) : null}
               {onNotReceived ? (
                 <AppButton
                   type="button"
                   size="sm"
-                  variant="secondary"
+                  variant="danger-subtle"
                   data-testid="payment-not-received-button"
                   onClick={() => void onNotReceived(payment)}
                 >
-                  Не получил
+                  <SystemSymbol name="exclamationmark.circle" size={16} />
+                  <span>Не получил</span>
                 </AppButton>
               ) : null}
             </div>

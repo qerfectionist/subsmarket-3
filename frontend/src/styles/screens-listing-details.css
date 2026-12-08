@@ -220,19 +220,21 @@
 
 .listing-owner-renew-btn {
   width: 100%;
+  height: 48px;
   min-height: 48px;
-  padding: 0 16px;
-  border-radius: var(--app-radius-md, 14px);
-  background: var(--app-text);
+  padding: 0 20px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-accent);
+  box-shadow: var(--app-btn-depth-primary);
   border: none;
-  color: var(--app-bg, #08080a);
+  color: var(--app-accent-text);
   font-size: var(--app-size-caption);
   font-weight: var(--app-weight-semibold);
   letter-spacing: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -257,9 +259,11 @@
   min-width: 0;
   height: 48px;
   min-height: 48px;
-  padding: 0 16px;
-  border-radius: var(--app-radius-md, 14px);
-  background: rgba(255, 255, 255, 0.09);
+  padding: 0 20px;
+  border-radius: var(--app-radius-pill);
+  background-color: var(--app-secondary-bg);
+  background-image: var(--app-btn-sheen);
+  box-shadow: var(--app-btn-depth);
   border: none;
   color: var(--app-text);
   font-size: var(--app-size-caption);
@@ -268,17 +272,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transition: transform 0.12s ease, background-color 0.15s ease;
+  transition: transform 0.12s ease, box-shadow 0.14s ease, opacity 0.15s ease;
 }
 
 .listing-owner-edit-btn:active:not(:disabled) {
-  transform: scale(0.985);
-  background: rgba(255, 255, 255, 0.15);
+  transform: scale(0.975);
+  box-shadow: var(--app-btn-depth-pressed);
 }
 
 .listing-owner-delete-btn {
@@ -287,18 +291,19 @@
   height: 48px;
   min-height: 48px;
   padding: 0;
-  border-radius: var(--app-radius-md, 14px);
-  background: var(--app-surface);
+  border-radius: 50%;
+  background-color: var(--app-danger-soft);
+  background-image: var(--app-btn-sheen);
   border: none;
-  box-shadow: var(--app-shadow-sm);
-  color: var(--app-danger, #ff453a);
+  box-shadow: var(--app-btn-depth);
+  color: var(--app-danger);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  transition: transform 0.12s ease, background-color 0.15s ease;
+  transition: transform 0.12s ease, opacity 0.15s ease;
 }
 
 .listing-owner-delete-btn:hover:not(:disabled) {

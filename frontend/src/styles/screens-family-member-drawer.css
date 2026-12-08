@@ -315,44 +315,47 @@ button.member-drawer-copy-btn {
 
 .app-shell button.member-drawer-icon-btn,
 button.member-drawer-icon-btn {
-  width: 42px;
-  height: 42px;
-  min-height: 42px !important;
+  width: 40px;
+  height: 40px;
+  min-height: 40px !important;
   padding: 0;
   border: 0;
-  border-radius: 13px;
-  background: var(--app-secondary-bg);
+  border-radius: 50%;
+  background-color: var(--app-secondary-bg);
+  background-image: var(--app-btn-sheen);
   color: var(--app-text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: none;
-  transition: transform 120ms ease;
+  box-shadow: var(--app-btn-depth);
+  transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
 .app-shell button.member-drawer-icon-btn:active,
 button.member-drawer-icon-btn:active {
   transform: scale(0.95);
+  box-shadow: var(--app-btn-depth-pressed);
 }
 
 .app-shell button.member-drawer-btn,
 button.member-drawer-btn {
-  min-height: 42px !important;
-  height: 42px;
+  min-height: 40px !important;
+  height: 40px;
   padding: 0 14px;
   border: 0;
-  border-radius: 13px;
+  border-radius: var(--app-radius-pill);
   font-size: var(--app-size-label);
-  font-weight: var(--app-weight-medium);
+  font-weight: var(--app-weight-semibold);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   cursor: pointer;
-  box-shadow: none;
+  background-image: var(--app-btn-sheen);
+  box-shadow: var(--app-btn-depth);
   white-space: nowrap;
-  transition: transform 120ms ease, opacity 140ms ease;
+  transition: transform 120ms ease, box-shadow 120ms ease, opacity 140ms ease;
 }
 
 .member-drawer-btn > svg:first-child:not(:last-child) {
@@ -379,12 +382,15 @@ button.member-drawer-btn {
 .app-shell button.member-drawer-btn:active:not(:disabled),
 button.member-drawer-btn:active:not(:disabled) {
   transform: scale(0.97);
+  box-shadow: var(--app-btn-depth-pressed);
 }
 
 .app-shell button.member-drawer-btn.is-primary,
 button.member-drawer-btn.is-primary {
-  background: var(--app-accent);
+  background-color: var(--app-accent);
+  background-image: none;
   color: var(--app-accent-text);
+  box-shadow: var(--app-btn-depth-primary);
   font-weight: var(--app-weight-semibold);
 }
 
@@ -505,24 +511,26 @@ button.member-drawer-countdown {
   position: relative;
   overflow: hidden;
   width: 100%;
-  min-height: 44px !important;
-  height: 44px;
+  min-height: 40px !important;
+  height: 40px;
   padding: 0 16px;
   border: 0;
-  border-radius: 13px;
+  border-radius: var(--app-radius-pill);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   cursor: pointer;
-  box-shadow: none;
+  background-image: var(--app-btn-sheen);
+  box-shadow: var(--app-btn-depth);
   font-size: var(--app-size-label);
-  transition: transform 120ms ease;
+  transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
 .app-shell button.member-drawer-countdown:active,
 button.member-drawer-countdown:active {
-  transform: scale(0.985);
+  transform: scale(0.975);
+  box-shadow: var(--app-btn-depth-pressed);
 }
 
 .app-shell button.member-drawer-countdown.is-danger,

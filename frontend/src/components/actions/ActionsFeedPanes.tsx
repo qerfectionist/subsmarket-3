@@ -190,7 +190,8 @@ export function ActionsFeedPane({
                     onOpenArchive();
                   }}
                 >
-                  Открыть архив ({inboxArchiveCount})
+                  <SystemSymbol name="archive" size={15} />
+                  <span>Открыть архив ({inboxArchiveCount})</span>
                 </AppButton>
               ) : undefined
             }
@@ -321,7 +322,8 @@ export function ActionsFeedPane({
                   onOpenArchive();
                 }}
               >
-                Открыть архив ({outboxArchiveCount})
+                <SystemSymbol name="archive" size={15} />
+                <span>Открыть архив ({outboxArchiveCount})</span>
               </AppButton>
             ) : undefined
           }
@@ -400,7 +402,8 @@ export function ActionsFeedPane({
                   disabled={isLoadingMoreRequests}
                   onClick={onLoadMoreRequests}
                 >
-                  {isLoadingMoreRequests ? "Загружаем заявки..." : "Показать ещё заявки"}
+                  <SystemSymbol name="chevron.down" size={15} />
+                  <span>{isLoadingMoreRequests ? "Загружаем заявки..." : "Показать ещё заявки"}</span>
                 </AppButton>
               ) : null}
             </>

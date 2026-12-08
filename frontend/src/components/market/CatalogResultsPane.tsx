@@ -64,7 +64,8 @@ export function CatalogResultsPane({
             type="button"
             onClick={onRefresh}
           >
-            Повторить
+            <SystemSymbol name="repeat" size={15} />
+            <span>Повторить</span>
           </button>
         </div>
       ) : isLoading && displayed.length === 0 ? (
@@ -87,7 +88,8 @@ export function CatalogResultsPane({
               className="sm-market-button sm-market-button-secondary"
               onClick={() => (isSearching ? onResetSearch() : onRefresh?.())}
             >
-              {isSearching ? "Сбросить поиск" : "Обновить"}
+              <SystemSymbol name={isSearching ? "xmark.circle" : "repeat"} size={15} />
+              <span>{isSearching ? "Сбросить поиск" : "Обновить"}</span>
             </button>
             {!isSearching ? (
               <button
@@ -96,7 +98,8 @@ export function CatalogResultsPane({
                 className="sm-market-button sm-market-button-primary"
                 onClick={onCreateFamily}
               >
-                Создать семью
+                <SystemSymbol name="plus" size={16} />
+                <span>Создать семью</span>
               </button>
             ) : null}
           </div>

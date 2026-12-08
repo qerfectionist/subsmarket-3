@@ -191,7 +191,8 @@ export function CreateFamilyServiceStep({
                     className="sm-market-button sm-market-button-secondary"
                     onClick={() => setQuery("")}
                   >
-                    Сбросить поиск
+                    <SystemSymbol name="xmark.circle" size={15} />
+                    <span>Сбросить поиск</span>
                   </button>
                 </div>
               </div>

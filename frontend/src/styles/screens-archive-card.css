@@ -90,27 +90,44 @@
 }
 .actions-archive-card .actions-archive-reapply-btn {
   flex: 1;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 14px;
-  background: var(--app-secondary-bg, rgba(255, 255, 255, 0.08));
-  border: none;
-  border-radius: var(--app-radius-sm, 12px);
-  color: var(--app-text, #ffffff);
-  font-size: var(--app-size-label);
-  font-weight: var(--app-weight-medium);
+  height: 40px;
+  min-height: 40px !important;
+  padding: 0 18px;
+  background-color: var(--app-secondary-bg);
+  background-image: var(--app-btn-sheen);
+  box-shadow: var(--app-btn-depth);
+  border: 0;
+  border-radius: var(--app-radius-pill);
+  color: var(--app-text);
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
   cursor: pointer;
-  transition: all 150ms ease;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, opacity 140ms ease;
   -webkit-tap-highlight-color: transparent;
+}
+.actions-archive-card .actions-archive-reapply-btn > svg:first-child:not(:last-child) {
+  margin-left: -2px;
+  flex-shrink: 0;
+}
+.actions-archive-card .actions-archive-reapply-btn > span {
+  line-height: 1;
+}
+@supports (text-box-trim: trim-both) {
+  .actions-archive-card .actions-archive-reapply-btn > span {
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
 }
 .actions-archive-card .actions-archive-reapply-btn:hover {
   background: color-mix(in srgb, var(--app-text) 12%, var(--app-surface));
 }
 .actions-archive-card .actions-archive-reapply-btn:active:not(:disabled) {
-  transform: scale(0.98);
-  background: color-mix(in srgb, var(--app-text) 14%, var(--app-surface));
+  transform: scale(0.975);
+  box-shadow: var(--app-btn-depth-pressed);
 }
 .actions-archive-card .actions-archive-reapply-btn:disabled {
   opacity: 0.5;
@@ -675,7 +692,51 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: var(--app-telegram-soft);
+  background-color: var(--app-telegram-soft);
+  background-image: var(--app-btn-sheen);
+  box-shadow: var(--app-btn-depth);
   color: var(--app-telegram);
 }
+.app-shell button.gb-chat-button:active:not(:disabled),
+.gb-chat-button:active:not(:disabled) {
+  box-shadow: var(--app-btn-depth-pressed);
+}
 .skeleton, .skeleton-card { background: var(--app-secondary-bg); border-color: transparent; }
+
+/* Row layout used in Archive drawer: flush surface, zero stretched square void, flat HIG action pill */
+.my-expandable-card.is-row-layout .my-expandable-card-trigger { padding: 0; }
+.my-expandable-card.is-row-layout .sm-listing-main { padding: 14px 16px; }
+.my-expandable-card.is-row-layout .my-expandable-card-footer-action {
+  padding: 0 14px 14px;
+  background: transparent;
+}
+.my-expandable-card.is-row-layout .my-expandable-pill-btn,
+.app-shell .my-expandable-card.is-row-layout button.my-expandable-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  min-height: 40px !important;
+  background-color: var(--app-secondary-bg) !important;
+  background-image: var(--app-btn-sheen) !important;
+  box-shadow: var(--app-btn-depth) !important;
+  color: var(--app-text) !important;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-semibold);
+}
+.my-expandable-card.is-row-layout .my-expandable-pill-btn:active:not(:disabled),
+.app-shell .my-expandable-card.is-row-layout button.my-expandable-pill-btn:active:not(:disabled) {
+  box-shadow: var(--app-btn-depth-pressed) !important;
+}
+.my-expandable-card.is-row-layout .my-expandable-pill-btn > svg:first-child:not(:last-child) {
+  margin-left: -2px;
+  flex-shrink: 0;
+}
+.my-expandable-card.is-row-layout .my-expandable-pill-btn > span { line-height: 1; }
+@supports (text-box-trim: trim-both) {
+  .my-expandable-card.is-row-layout .my-expandable-pill-btn > span {
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+}

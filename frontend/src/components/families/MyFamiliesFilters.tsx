@@ -231,7 +231,7 @@ export function MyScreenContextAction({
             onToggleArchive();
           }}
         >
-          <SystemSymbol name="archive" size={24} />
+          <SystemSymbol name="archive" size={21} />
           {hasUnreadArchive ? <span className="context-action-dot" aria-hidden="true" /> : null}
         </button>
       ) : null}

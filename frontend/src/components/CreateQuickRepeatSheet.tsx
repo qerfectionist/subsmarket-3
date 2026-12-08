@@ -292,7 +292,8 @@ export function CreateQuickRepeatSheet({
               disabled={busy}
               onClick={() => void handlePublish()}
             >
-              {busy ? "Публикуем..." : "Опубликовать сразу"}
+              <SystemSymbol name="bolt" size={16} />
+              <span>{busy ? "Публикуем..." : "Опубликовать сразу"}</span>
             </button>
           ) : null}
           <button

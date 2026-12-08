@@ -205,8 +205,14 @@ export function FamilyDetailsScreen({
         <div className="ui-feedback ui-feedback-error" role="alert">
           <strong>Не удалось открыть семью</strong>
           <p>Проверьте соединение и повторите загрузку.</p>
-          <AppButton variant="secondary" onClick={onRefresh}>Повторить</AppButton>
-          <AppButton variant="tertiary" onClick={onBack}>Назад</AppButton>
+          <AppButton variant="secondary" onClick={onRefresh}>
+            <SystemSymbol name="repeat" size={16} />
+            <span>Повторить</span>
+          </AppButton>
+          <AppButton variant="tertiary" onClick={onBack}>
+            <SystemSymbol name="chevron.backward" size={16} />
+            <span>Назад</span>
+          </AppButton>
         </div>
       </Panel>
     );
@@ -243,7 +249,8 @@ export function FamilyDetailsScreen({
         description="Откройте семью из поиска или из раздела Мои семьи."
         action={
           <AppButton type="button" size="sm" variant="secondary" onClick={onBack}>
-            Назад
+            <SystemSymbol name="chevron.backward" size={15} />
+            <span>Назад</span>
           </AppButton>
         }
       >

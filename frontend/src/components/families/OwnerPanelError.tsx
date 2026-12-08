@@ -1,4 +1,5 @@
 import { Button as AppButton, Typography } from "../ui";
+import { SystemSymbol } from "../SystemSymbol";
 
 export function OwnerPanelError({
   errors,
@@ -14,7 +15,8 @@ export function OwnerPanelError({
         {message}
       </Typography>
       <AppButton type="button" variant="secondary" onClick={onRetry}>
-        Повторить
+        <SystemSymbol name="repeat" size={16} />
+        <span>Повторить</span>
       </AppButton>
     </div>
   );

@@ -290,7 +290,8 @@ export function AccountsCatalogView({
                   className="sm-market-button sm-market-button-secondary"
                   onClick={() => (searchTerm ? onSearchTerm("") : void onRefresh?.())}
                 >
-                  {searchTerm ? "Сбросить поиск" : "Обновить"}
+                  <SystemSymbol name={searchTerm ? "xmark.circle" : "repeat"} size={15} />
+                  <span>{searchTerm ? "Сбросить поиск" : "Обновить"}</span>
                 </button>
                 {!searchTerm ? (
                   <button
@@ -298,7 +299,8 @@ export function AccountsCatalogView({
                     className="sm-market-button sm-market-button-primary"
                     onClick={onCreate}
                   >
-                    Продать аккаунт
+                    <SystemSymbol name="plus" size={16} />
+                    <span>Продать аккаунт</span>
                   </button>
                 ) : null}
               </div>
@@ -335,7 +337,8 @@ export function AccountsCatalogView({
               disabled={loadingMore}
               onClick={onLoadMore}
             >
-              {loadingMore ? "Загружаем…" : "Показать ещё"}
+              <SystemSymbol name="chevron.down" size={15} />
+              <span>{loadingMore ? "Загружаем…" : "Показать ещё"}</span>
             </AppButton>
           ) : null}
         </div>

@@ -1,4 +1,5 @@
 import { Button as AppButton, Typography } from "../ui";
+import { SystemSymbol } from "../SystemSymbol";
 import { formatDateTime, statusText } from "../../format";
 import { periodLabels } from "../../labels";
 import type { FamilyPayment } from "../../types";
@@ -45,7 +46,8 @@ export function FamilyPaymentSection({
                 data-testid="detail-report-payment-button"
                 onClick={() => void onReportPayment(payment)}
               >
-                Оплатил
+                <SystemSymbol name="checkmark.circle" size={16} />
+                <span>Оплатил</span>
               </AppButton>
             )}
             {payment.status === "payment_reported" && (
@@ -56,7 +58,8 @@ export function FamilyPaymentSection({
                 data-testid="detail-cancel-payment-report-button"
                 onClick={() => void onCancelPaymentReport(payment)}
               >
-                Отменить отметку
+                <SystemSymbol name="xmark.circle" size={16} />
+                <span>Отменить отметку</span>
               </AppButton>
             )}
           </div>

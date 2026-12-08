@@ -286,21 +286,24 @@ export function formatAccountTitle(serviceName?: string | null, title?: string |
 
   let clean = title.trim();
 
+  // 0. Remove leading generic words like "Подписка Canva Pro", "Подписка на Canva Pro", "Аккаунт ChatGPT Plus"
+  clean = clean.replace(/^(?:подписк[а-я]*|аккаунт)\s+(?:на\s+)?/iu, "");
+
   // 1. Remove parentheses with duration info: e.g. "(на 1 месяц)", "(1 год)", "(12 мес)"
   clean = clean.replace(/\s*\([^)]*?(?:месяц|мес|год|дн|week|month|year)[^)]*?\)/gi, "");
 
   // 2. Remove adjectives like "годовая подписка", "годовая", "месячная", "пожизненная", "бессрочная"
   clean = clean.replace(/\s*[-–—|•·/]?\s*(?:годов[а-я]*|месячн[а-я]*|пожизненн[а-я]*|бессрочн[а-я]*)(?:\s+подписк[а-я]*)?(?:\s+на\s+.*)?$/iu, "");
 
-  // 3. Remove period/duration phrases at the end:
-  // e.g. "на 1 месяц", "на 12 месяцев", "на месяц", "на 1 год", "1 месяц", "12 месяцев", "1 год", "3 месяца"
-  clean = clean.replace(/\s*[-–—|•·/]?\s*(?:на\s+)?(?:\d+\s+)?(?:месяц[а-я]*|мес|год[а-я]*|лет|дн[а-я]*)(?:\s.*)?$/iu, "");
+  // 3. Remove period/duration phrases at the end (including trailing ", на аккаунт покупателя" / ", готовый аккаунт"):
+  // e.g. "на 1 месяц", "на 12 месяцев", "1 месяц, на аккаунт покупателя", "1 год", "3 месяца"
+  clean = clean.replace(/\s*[-–—|•·/]?\s*(?:на\s+)?(?:\d+\s+)?(?:месяц[а-я]*|мес|год[а-я]*|лет|дн[а-я]*)(?:[\s,.;:–—-].*)?$/iu, "");
 
   // 4. Remove standalone "подписка" or "подписка на ..."
   clean = clean.replace(/\s*[-–—|•·/]?\s*подписк[а-я]*(?:\s+на\s+.*)?$/iu, "");
 
   // 5. Remove English duration suffixes: "1m", "1y", "1 month", "1 year", "annual", "yearly", "monthly"
-  clean = clean.replace(/\s*[-–—|•·/]?\s*(?:1\s*m|1\s*y|\d+\s*months?|\d+\s*years?|monthly|yearly|annual)(?:\s.*)?$/iu, "");
+  clean = clean.replace(/\s*[-–—|•·/]?\s*(?:1\s*m|1\s*y|\d+\s*months?|\d+\s*years?|monthly|yearly|annual)(?:[\s,.;:–—-].*)?$/iu, "");
 
   // 6. Clean trailing separators/punctuation
   clean = clean.replace(/[\s\-_–—|•·/]+$/, "").trim();
@@ -324,10 +327,10 @@ export function formatAccountTitle(serviceName?: string | null, title?: string |
     return rest ? `${cleanService} ${rest}` : cleanService;
   }
 
-  // Handle special case like ChatGPT vs Chat GPT
+  // Handle special case like ChatGPT vs Chat GPT or service already contained in clean
   const normalizedClean = cleanLower.replace(/\s+/g, "");
   const normalizedService = serviceLower.replace(/\s+/g, "");
-  if (normalizedClean.startsWith(normalizedService)) {
+  if (normalizedClean.startsWith(normalizedService) || cleanLower.includes(serviceLower)) {
     return clean;
   }
 

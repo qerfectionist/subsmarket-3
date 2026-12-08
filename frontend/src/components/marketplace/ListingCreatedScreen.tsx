@@ -94,7 +94,7 @@ export function ListingCreatedScreen(props: ListingCreatedProps) {
       { label: "Цена", value: formatKzt(listing.price_kzt) },
       {
         label: "Передача",
-        value: listing.delivery === "ready_account" ? "Готовый аккаунт" : "На свой аккаунт"
+        value: listing.delivery === "ready_account" ? "Готовый аккаунт" : "На действующий аккаунт"
       },
       { label: "Активно до", value: expiry }
     ];
@@ -199,7 +199,8 @@ export function ListingCreatedScreen(props: ListingCreatedProps) {
               data-testid="listing-created-done"
               onClick={onDone}
             >
-              Готово
+              <SystemSymbol name="checkmark.circle" size={16} />
+              <span>Готово</span>
             </AppButton>
           )}
 

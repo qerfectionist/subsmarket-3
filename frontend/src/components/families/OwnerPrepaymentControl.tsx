@@ -4,6 +4,7 @@ import {
   Select,
   Typography
 } from "../ui";
+import { SystemSymbol } from "../SystemSymbol";
 
 import type { Family, FamilyMember } from "../../types";
 
@@ -38,7 +39,8 @@ export function OwnerPrepaymentControl({
         data-testid="owner-record-prepayment-button"
         onClick={() => void onRecord(member, periods)}
       >
-        Отметить
+        <SystemSymbol name="checkmark.circle" size={16} />
+        <span>Отметить</span>
       </AppButton>
       <Typography as="small" variant="body" level={4}>
         Используйте только после договоренности и фактического перевода вне

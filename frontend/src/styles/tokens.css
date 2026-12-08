@@ -43,6 +43,11 @@
   --app-shadow: 0 12px 40px #00000045;
   --app-shadow-sm: 0 1px 2px #00000014;
   --app-shadow-nav: 0 8px 32px #00000040;
+  /* Tactile depth tokens — inner bevel ONLY (no outer drop shadow) on action buttons */
+  --app-btn-sheen: linear-gradient(180deg, rgb(255 255 255 / 6%) 0%, transparent 100%);
+  --app-btn-depth: inset 0 1px 0 rgb(255 255 255 / 12%), inset 0 -1px 0 rgb(0 0 0 / 26%);
+  --app-btn-depth-primary: inset 0 1px 0 #ffffff;
+  --app-btn-depth-pressed: inset 0 1px 3px rgb(0 0 0 / 32%);
   --app-action-banner-bg: var(--app-surface);
   --app-action-banner-subtitle: rgb(245 245 247 / 68%);
   --app-action-banner-border: rgb(255 255 255 / 12%);
@@ -182,6 +187,10 @@
   --app-glass: rgb(255 255 255 / 88%);
   --app-shadow: 0 12px 40px #00000014;
   --app-shadow-nav: 0 8px 32px #00000015;
+  --app-btn-sheen: linear-gradient(180deg, rgb(255 255 255 / 35%) 0%, transparent 100%);
+  --app-btn-depth: inset 0 1px 0 rgb(255 255 255 / 85%), inset 0 -1px 0 rgb(0 0 0 / 8%);
+  --app-btn-depth-primary: inset 0 1px 0 rgb(255 255 255 / 18%), inset 0 -1px 0 rgb(0 0 0 / 30%);
+  --app-btn-depth-pressed: inset 0 1px 2px rgb(0 0 0 / 16%);
   --app-action-banner-bg: var(--app-surface);
   --app-action-banner-subtitle: rgb(28 28 30 / 68%);
   --app-action-banner-border: rgb(28 28 30 / 12%);

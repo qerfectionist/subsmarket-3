@@ -150,7 +150,8 @@ export function FamilyOnboardingTracker({
               onClick={() => onReportAccessIssue(membership.id)}
               className="step-issue-btn"
             >
-              Не работает
+              <SystemSymbol name="exclamationmark.circle" size={14} />
+              <span>Не работает</span>
             </button>
             {ownerUsername && (
               <button

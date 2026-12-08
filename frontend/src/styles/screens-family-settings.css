@@ -680,37 +680,38 @@ button.family-settings-requisite-bank.is-interactive,
 
 .app-shell button.family-owner-btn-destructive,
 button.family-owner-btn-destructive {
-  height: 46px;
-  min-height: 46px !important;
+  height: 48px;
+  min-height: 48px !important;
   width: 100%;
-  padding: 0 16px;
-  border-radius: 22px;
-  background: rgba(255, 69, 58, 0.1) !important;
-  border: 1px solid rgba(255, 69, 58, 0.14);
-  color: var(--app-danger, #ff453a) !important;
+  padding: 0 18px;
+  border-radius: var(--app-radius-pill);
+  background-color: var(--app-danger-soft) !important;
+  background-image: var(--app-btn-sheen) !important;
+  border: 0;
+  color: var(--app-danger) !important;
   font-size: var(--app-size-caption);
-  font-weight: var(--app-weight-medium);
+  font-weight: var(--app-weight-semibold);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   cursor: pointer;
-  box-shadow: none;
+  box-shadow: var(--app-btn-depth);
   touch-action: manipulation;
-  transition: transform 0.12s ease, background-color 0.15s ease;
+  transition: transform 0.12s ease, box-shadow 0.14s ease, opacity 0.15s ease;
 }
 
 .app-shell button.family-owner-btn-destructive:active:not(:disabled),
 button.family-owner-btn-destructive:active:not(:disabled) {
-  transform: scale(0.985);
-  background: rgba(255, 69, 58, 0.18) !important;
+  transform: scale(0.975);
+  box-shadow: var(--app-btn-depth-pressed);
 }
 
 .family-settings-danger-zone .family-edit-card {
   padding: 14px;
   border-radius: 18px;
   background: var(--app-surface-inset, #131315);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
