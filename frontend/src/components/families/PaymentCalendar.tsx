@@ -1,7 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { Calendar, I18nProvider } from "@heroui/react";
-import { CalendarDate } from "@internationalized/date";
 
 import { ServiceLogo } from "../branding";
 import { SystemSymbol } from "../SystemSymbol";
@@ -10,7 +8,7 @@ import { useCalendarSwipe } from "../../hooks/useCalendarSwipe";
 import { peekTransformTrack, useSwipePeekSchedule } from "../../hooks/useSwipePeekHint";
 import { triggerTelegramImpact } from "../../telegram";
 import type { MyFamily } from "../../types";
-import { CalendarMonthPreview } from "./CalendarMonthPreview";
+import { CalendarMonthGrid, CalendarMonthPreview } from "./CalendarMonthPreview";
 
 export type PaymentCalendarEvent = {
   dateKey: string;
@@ -32,16 +30,6 @@ export function calendarDateKey(year: number, month: number, day: number) {
 
 export function calendarMonthStart(value: Date) {
   return new Date(value.getFullYear(), value.getMonth(), 1);
-}
-
-export function calendarDateValue(value: string | null) {
-  if (!value) return null;
-  const { year, month, day } = parseCalendarDate(value);
-  return new CalendarDate(year, month + 1, day);
-}
-
-export function calendarDateKeyFromValue(value: CalendarDate) {
-  return calendarDateKey(value.year, value.month - 1, value.day);
 }
 
 export function calendarDayLabel(value: string) {
@@ -132,10 +120,6 @@ export function PaymentCalendar({
     return () => motionRef.current?.cancel();
   }, [visibleMonth]);
 
-  const [focusedValue, setFocusedValue] = useState(() => {
-    const initialMonth = getCalendarInitialMonth(families);
-    return new CalendarDate(initialMonth.getFullYear(), initialMonth.getMonth() + 1, 1);
-  });
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
   const [isSelectionOpen, setIsSelectionOpen] = useState(false);
   const [displayEvents, setDisplayEvents] = useState<PaymentCalendarEvent[]>([]);
@@ -161,6 +145,7 @@ export function PaymentCalendar({
       return () => anim.cancel();
     }
   });
+
   const events = getPaymentCalendarEvents(families, visibleMonth);
   const eventsByDate = new Map<string, PaymentCalendarEvent[]>();
 
@@ -203,9 +188,7 @@ export function PaymentCalendar({
   useEffect(() => {
     if (prevJumpNonceRef.current === jumpToNearestNonce) return;
     prevJumpNonceRef.current = jumpToNearestNonce;
-    const target = getCalendarInitialMonth(families);
-    setFocusedValue(new CalendarDate(target.getFullYear(), target.getMonth() + 1, 1));
-    setVisibleMonth(target);
+    setVisibleMonth(getCalendarInitialMonth(families));
     setIsSelectionOpen(false);
     setSelectedDateKey(null);
   }, [families, jumpToNearestNonce]);
@@ -234,16 +217,11 @@ export function PaymentCalendar({
     }
   }, [selectedDateKey, isSelectionOpen, displayEvents.length]);
 
-  function handleCalendarFocusChange(value: CalendarDate) {
-    setFocusedValue(value);
-    const nextMonth = new Date(value.year, value.month - 1, 1);
-    if (calendarMonthKey(nextMonth.getFullYear(), nextMonth.getMonth()) !== calendarMonthKey(year, month)) {
-      setVisibleMonth(nextMonth);
-    }
+  function stepMonth(delta: number) {
+    setVisibleMonth((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1));
   }
 
-  function handleCalendarDayClick(value: CalendarDate) {
-    const dateKey = calendarDateKeyFromValue(value);
+  function handleCalendarDayClick(dateKey: string) {
     const dayEvents = eventsByDate.get(dateKey);
     if (!dayEvents || dayEvents.length === 0) return;
     triggerTelegramImpact("light");
@@ -258,9 +236,7 @@ export function PaymentCalendar({
   }
 
   function handleToday() {
-    const current = new Date();
-    setFocusedValue(new CalendarDate(current.getFullYear(), current.getMonth() + 1, current.getDate()));
-    setVisibleMonth(calendarMonthStart(current));
+    setVisibleMonth(calendarMonthStart(new Date()));
     setIsSelectionOpen(false);
     setSelectedDateKey(null);
   }
@@ -276,9 +252,7 @@ export function PaymentCalendar({
     onSwipeMonth: (direction) => {
       markUsed();
       swipedCommitRef.current = true;
-      handleCalendarFocusChange(
-        new CalendarDate(year, month + 1, 1).add({ months: direction })
-      );
+      stepMonth(direction);
     }
   });
   isDraggingRef.current = calendarSwipe.isDragging;
@@ -291,109 +265,66 @@ export function PaymentCalendar({
       onPointerDownCapture={calendarSwipe.onPointerDownCapture}
       onClickCapture={calendarSwipe.onClickCapture}
     >
-      <I18nProvider locale="ru-KZ">
-        <Calendar
-          className="my-payment-calendar-hero"
-          aria-label="Платежи по семьям"
-          firstDayOfWeek="mon"
-          focusedValue={focusedValue}
-          onFocusChange={handleCalendarFocusChange}
-          value={calendarDateValue(selectedDateKey)}
-          onChange={() => undefined}
-        >
-          <Calendar.Header className="my-payment-calendar-calendar-header">
-            <div className="my-payment-calendar-month-heading">
-              <button
-                type="button"
-                className="my-payment-calendar-month-button"
-                aria-label={`${visibleMonth.toLocaleDateString("ru-KZ", { month: "long", year: "numeric" })}. ${isCurrentMonth ? "Текущий месяц" : "Вернуться к текущему месяцу"}`}
-                onClick={handleToday}
-              >
-                <span className="my-payment-calendar-month-name">{visibleMonth.toLocaleDateString("ru-KZ", { month: "long" })}</span>
-                <span className="my-payment-calendar-year">{year}</span>
-              </button>
-            </div>
-            <div className={`my-payment-calendar-total${events.length ? "" : " is-empty"}`}>
-              <span>Итого</span>
-              <strong>{events.length ? `${total.toLocaleString("ru-KZ")} ₸` : "Нет платежей"}</strong>
-            </div>
-            <Calendar.NavButton slot="previous" aria-label="Предыдущий месяц" />
-            <Calendar.NavButton slot="next" aria-label="Следующий месяц" />
-          </Calendar.Header>
-          <div
-            ref={viewportRef}
-            className="my-calendar-month-viewport"
-            style={viewportHeight ? { height: `${viewportHeight}px` } : undefined}
+      <div className="my-payment-calendar-hero" role="region" aria-label="Платежи по семьям">
+        <header className="calendar__header my-payment-calendar-calendar-header">
+          <div className="my-payment-calendar-month-heading">
+            <button
+              type="button"
+              className="my-payment-calendar-month-button"
+              aria-label={`${visibleMonth.toLocaleDateString("ru-KZ", { month: "long", year: "numeric" })}. ${isCurrentMonth ? "Текущий месяц" : "Вернуться к текущему месяцу"}`}
+              onClick={handleToday}
+            >
+              <span className="my-payment-calendar-month-name">
+                {visibleMonth.toLocaleDateString("ru-KZ", { month: "long" })}
+              </span>
+              <span className="my-payment-calendar-year">{year}</span>
+            </button>
+          </div>
+          <div className={`my-payment-calendar-total${events.length ? "" : " is-empty"}`}>
+            <span>Итого</span>
+            <strong>{events.length ? `${total.toLocaleString("ru-KZ")} ₸` : "Нет платежей"}</strong>
+          </div>
+          <button
+            type="button"
+            className="calendar__nav-button"
+            aria-label="Предыдущий месяц"
+            onClick={() => stepMonth(-1)}
           >
-            <div ref={trackRef} className="my-calendar-month-track">
-              <div className="my-calendar-month-pane" aria-hidden="true">
-                <CalendarMonthPreview monthDate={prevMonthDate} families={families} />
-              </div>
-              <div ref={activePaneRef} className="my-calendar-month-pane">
-              <Calendar.Grid weekdayStyle="short">
-                <Calendar.GridHeader>
-                  {(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}
-                </Calendar.GridHeader>
-                <Calendar.GridBody>
-                  {(date) => {
-                    const dateKey = calendarDateKeyFromValue(date);
-                    const dayEvents = eventsByDate.get(dateKey) ?? [];
-                    const previewEvent = dayEvents.find((event) => {
-                      const serviceSlug = event.family.family.service_slug?.toLowerCase() ?? "";
-                      const serviceName = event.family.family.service_name?.toLowerCase() ?? "";
-                      return serviceSlug.includes("youtube") || serviceName.includes("youtube");
-                    }) ?? dayEvents[0];
-                    const dayLabel = dayEvents.length
-                      ? `${calendarDayLabel(dateKey)}: ${dayEvents.map((event) => familyTitle(event.family.family)).join(", ")}`
-                      : calendarDayLabel(dateKey);
-                    const eventDescriptionId = `my-payment-calendar-date-${dateKey}`;
-
-                    const isSelected = selectedDateKey === dateKey;
-                    return (
-                      <Calendar.Cell
-                        date={date}
-                        className={`my-payment-calendar-hero-cell${dayEvents.length ? " has-event" : ""}${isSelected ? " is-active-day" : ""}`}
-                        aria-label={dayLabel}
-                        aria-describedby={dayEvents.length ? eventDescriptionId : undefined}
-                        onClick={() => handleCalendarDayClick(date)}
-                      >
-                        {({ formattedDate, isOutsideMonth }) => (
-                          <>
-                            <span className="my-payment-calendar-event-logos">
-                              {previewEvent ? (
-                                <ServiceLogo
-                                  key={previewEvent.family.family.id}
-                                  serviceSlug={previewEvent.family.family.service_slug}
-                                  serviceName={previewEvent.family.family.service_name}
-                                  familyType={previewEvent.family.family.family_type}
-                                  size={32}
-                                />
-                              ) : null}
-                            </span>
-                            {dayEvents.length > 1 ? <small className="my-payment-calendar-extra-count">{dayEvents.length - 1}</small> : null}
-                            <span className="my-payment-calendar-day-number">
-                              {isOutsideMonth ? "" : formattedDate}
-                            </span>
-                            {dayEvents.length ? (
-                              <span id={eventDescriptionId} className="sr-only">
-                                {dayEvents.map((event) => familyTitle(event.family.family)).join(", ")}
-                              </span>
-                            ) : null}
-                          </>
-                        )}
-                      </Calendar.Cell>
-                    );
-                  }}
-                </Calendar.GridBody>
-              </Calendar.Grid>
-              </div>
-              <div className="my-calendar-month-pane" aria-hidden="true">
-                <CalendarMonthPreview monthDate={nextMonthDate} families={families} />
-              </div>
+            <SystemSymbol name="chevron.backward" size={16} className="calendar__nav-button-icon" />
+          </button>
+          <button
+            type="button"
+            className="calendar__nav-button"
+            aria-label="Следующий месяц"
+            onClick={() => stepMonth(1)}
+          >
+            <SystemSymbol name="chevron.forward" size={16} className="calendar__nav-button-icon" />
+          </button>
+        </header>
+        <div
+          ref={viewportRef}
+          className="my-calendar-month-viewport"
+          style={viewportHeight ? { height: `${viewportHeight}px` } : undefined}
+        >
+          <div ref={trackRef} className="my-calendar-month-track">
+            <div className="my-calendar-month-pane" aria-hidden="true">
+              <CalendarMonthPreview monthDate={prevMonthDate} families={families} />
+            </div>
+            <div ref={activePaneRef} className="my-calendar-month-pane">
+              <CalendarMonthGrid
+                monthDate={visibleMonth}
+                families={families}
+                interactive
+                selectedDateKey={selectedDateKey}
+                onSelectDay={handleCalendarDayClick}
+              />
+            </div>
+            <div className="my-calendar-month-pane" aria-hidden="true">
+              <CalendarMonthPreview monthDate={nextMonthDate} families={families} />
             </div>
           </div>
-        </Calendar>
-      </I18nProvider>
+        </div>
+      </div>
 
       <div
         className={`cal-week-events-wrap${isSelectionOpen && displayEvents.length > 0 ? " is-open" : ""}`}

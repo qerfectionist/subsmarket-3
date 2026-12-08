@@ -6,23 +6,6 @@
   width: 100%;
 }
 
-.request-card-heading {
-  align-items: flex-start;
-  display: flex;
-  gap: 10px;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.request-card-heading > div {
-  display: grid;
-  gap: 8px;
-}
-
-.request-card-heading strong {
-  font-size: var(--app-size-card);
-}
-
 .member-block,
 .payment-list {
   display: grid;
@@ -94,15 +77,6 @@
   }
 }
 
-.skeleton-card {
-  background: var(--app-surface);
-  border: none;
-  border-radius: var(--app-radius-lg);
-  display: grid;
-  gap: 12px;
-  padding: 16px;
-}
-
 .skeleton-line {
   border-radius: var(--app-radius-sm);
   height: 14px;
@@ -115,14 +89,6 @@
 .skeleton-line.skeleton-line-sm {
   height: 10px;
   width: 60%;
-}
-
-.skeleton-line.skeleton-line-metrics {
-  border-radius: var(--app-radius-md);
-  display: grid;
-  gap: 8px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  height: 56px;
 }
 
 .skeleton-block {
@@ -158,33 +124,6 @@ body {
     calc(14px + var(--app-content-safe-area-right) + env(safe-area-inset-right))
     calc(104px + var(--app-safe-area-bottom) + env(safe-area-inset-bottom))
     calc(14px + var(--app-content-safe-area-left) + env(safe-area-inset-left));
-}
-
-.app-topbar {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  margin-bottom: 14px;
-  padding: 0 2px;
-}
-
-.app-user-avatar {
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-  color: var(--app-accent);
-  font-size: var(--app-size-label);
-  height: 48px;
-  width: 48px;
-}
-
-.app-settings-button {
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-  color: var(--app-text);
-  height: 48px;
-  min-height: 48px;
-  width: 48px;
 }
 
 .app-panel {
@@ -417,30 +356,6 @@ body {
     calc(12px + var(--app-content-safe-area-left) + env(safe-area-inset-left));
 }
 
-.app-topbar {
-  margin-bottom: 12px;
-  padding: 0 4px;
-}
-
-.app-user-avatar,
-.app-settings-button {
-  background: var(--app-surface);
-  box-shadow: var(--app-shadow-sm);
-  height: 46px;
-  min-height: 46px;
-  width: 46px;
-}
-
-.app-user-avatar {
-  color: var(--app-text);
-  font-size: var(--app-size-caption);
-}
-
-.app-user-status {
-  background: var(--app-accent);
-  border-color: transparent;
-}
-
 .app-panel {
   gap: 12px;
 }
@@ -494,10 +409,4 @@ body {
   border: 0;
   border-radius: var(--app-radius-lg);
   box-shadow: var(--app-shadow-sm);
-}
-
-.wallet-list-group {
-  display: grid;
-  gap: 0;
-  overflow: hidden;
 }

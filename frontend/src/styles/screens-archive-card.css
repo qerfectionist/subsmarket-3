@@ -669,9 +669,13 @@
 .gb-request-list { display: grid; gap: 10px; background: transparent; border: 0; overflow: visible; }
 .gb-request-list > * { border-bottom: 0 !important; }
 .gb-request-counterparty { padding: 0 16px 10px; }
+.app-shell button.gb-chat-button,
 .gb-chat-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  background: var(--app-telegram-soft);
+  color: var(--app-telegram);
 }
 .skeleton, .skeleton-card { background: var(--app-secondary-bg); border-color: transparent; }

@@ -18,6 +18,7 @@ import { ownerMemberHint, paymentKindText, statusTone } from "../../labels";
 import { OwnerMemberRemovalControl } from "./OwnerMemberRemovalControl";
 import { OwnerPrepaymentControl } from "./OwnerPrepaymentControl";
 import { PaymentList } from "./PaymentList";
+import { SystemSymbol } from "../SystemSymbol";
 import { UserAvatar } from "../UserAvatar";
 
 function OwnerPanel({
@@ -237,7 +238,7 @@ export function OwnerDetails({
 
       {ownerTab === "requests" && (
         <OwnerPanel
-          title={`Заявки · ${details.requests.length}`}
+          title={`Заявки (${details.requests.length})`}
           empty={
             details.requests.length === 0
               ? "Новых заявок нет."
@@ -259,7 +260,8 @@ export function OwnerDetails({
                 data-testid="approve-request-button"
                 onClick={() => void onApprove(request)}
               >
-                Принять
+                <SystemSymbol name="checkmark.circle" size={16} />
+                <span>Принять</span>
               </AppButton>
               <AppButton
                 type="button"
@@ -268,7 +270,8 @@ export function OwnerDetails({
                 data-testid="reject-request-button"
                 onClick={() => void onReject(request)}
               >
-                Отклонить
+                <SystemSymbol name="xmark.circle" size={16} />
+                <span>Отклонить</span>
               </AppButton>
             </OwnerListRow>
           ))}
@@ -277,7 +280,7 @@ export function OwnerDetails({
 
       {ownerTab === "members" && (
         <OwnerPanel
-          title={`Участники · ${nonOwnerMembers.length}`}
+          title={`Участники (${nonOwnerMembers.length})`}
           empty={
             nonOwnerMembers.length === 0
               ? "У вас пока нет участников. Создайте приглашение или ожидайте заявки."
@@ -310,16 +313,18 @@ export function OwnerDetails({
                       data-testid="access-provided-button"
                       onClick={() => void onAccessProvided(member)}
                     >
-                      Доступ выдан
+                      <SystemSymbol name="key" size={15} />
+                      <span>Доступ выдан</span>
                     </AppButton>
                     <AppButton
                       type="button"
-                      variant="secondary"
+                      variant="danger-subtle"
                       size="sm"
                       data-testid="cancel-before-access-button"
                       onClick={() => void onCancelBeforeAccess(member)}
                     >
-                      Отменить до доступа
+                      <SystemSymbol name="xmark.circle" size={16} />
+                      <span>Отменить до доступа</span>
                     </AppButton>
                   </>
                 )}
@@ -331,7 +336,8 @@ export function OwnerDetails({
                     data-testid="remind-access-button"
                     onClick={() => void onRemindAccess(member)}
                   >
-                    Напомнить
+                    <SystemSymbol name="bell" size={15} />
+                    <span>Напомнить</span>
                   </AppButton>
                 )}
               </OwnerListRow>
@@ -358,7 +364,7 @@ export function OwnerDetails({
 
       {ownerTab === "payments" && (
         <OwnerPanel
-          title={`Оплаты на подтверждение · ${pendingPayments.length}`}
+          title={`Оплаты на подтверждение (${pendingPayments.length})`}
           empty={
             pendingPayments.length === 0
               ? "Нет оплат, которые ждут подтверждения."
@@ -381,16 +387,18 @@ export function OwnerDetails({
                 data-testid="confirm-payment-button"
                 onClick={() => void onConfirmPayment(payment)}
               >
-                Подтвердить
+                <SystemSymbol name="checkmark.circle" size={16} />
+                <span>Подтвердить</span>
               </AppButton>
               <AppButton
                 type="button"
-                variant="secondary"
+                variant="danger-subtle"
                 size="sm"
                 data-testid="payment-not-received-button"
                 onClick={() => void onNotReceived(payment)}
               >
-                Не получил
+                <SystemSymbol name="xmark.circle" size={16} />
+                <span>Не получил</span>
               </AppButton>
             </OwnerListRow>
           ))}

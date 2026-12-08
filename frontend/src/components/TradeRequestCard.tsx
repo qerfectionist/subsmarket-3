@@ -92,6 +92,7 @@ export function FamilyTradeRequestCard({
       {request.owner_username ? (
         <button
           type="button"
+          className="gb-chat-button"
           disabled={busy || isCancellingCountdown}
           data-testid="request-owner-chat-button"
           onClick={() =>
@@ -103,7 +104,7 @@ export function FamilyTradeRequestCard({
             )
           }
         >
-          <SystemSymbol name="message" size={17} />
+          <SystemSymbol name="paperplane" size={16} />
           <span>Написать</span>
         </button>
       ) : null}

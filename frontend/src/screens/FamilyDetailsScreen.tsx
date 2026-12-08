@@ -366,6 +366,7 @@ export function FamilyDetailsScreen({
         family={family}
         invite={invite}
         isOwner={isOwner}
+        showSlotsRow={!isOwner && !isMember}
         ownerUsername={view.owner_username}
         rules={view.join?.rules ?? []}
         busy={busy}

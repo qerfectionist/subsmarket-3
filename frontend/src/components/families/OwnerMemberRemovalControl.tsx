@@ -3,6 +3,7 @@ import {
   Button as AppButton,
   Select
 } from "../ui";
+import { SystemSymbol } from "../SystemSymbol";
 
 import type { FamilyMember, FamilyMemberRemovalReason } from "../../types";
 import { memberRemovalReasonLabels } from "../../labels";
@@ -34,12 +35,14 @@ export function OwnerMemberRemovalControl({
       </div>
       <AppButton
         type="button"
-        variant="secondary"
+        variant="danger-subtle"
+        size="sm"
         className="owner-removal-btn"
         data-testid="remove-member-button"
         onClick={() => void onRemove(member, reason)}
       >
-        Удалить
+        <SystemSymbol name="xmark.circle" size={16} />
+        <span>Удалить</span>
       </AppButton>
     </div>
   );

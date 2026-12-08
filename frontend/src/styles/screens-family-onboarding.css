@@ -203,9 +203,9 @@
   height: 38px;
   width: 38px;
   border-radius: 50%;
-  background: rgba(36, 161, 222, 0.15);
+  background: var(--app-telegram-soft);
   border: none;
-  color: #24a1de;
+  color: var(--app-telegram);
   display: flex;
   align-items: center;
   justify-content: center;

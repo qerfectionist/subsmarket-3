@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { sileo } from "sileo";
-import { SystemSymbol } from "../SystemSymbol";
+import { SystemSymbol, type SystemSymbolName } from "../SystemSymbol";
 import { UserAvatar } from "../UserAvatar";
 import { FamilyMemberOwnerDrawer } from "./FamilyMemberOwnerDrawer";
 import type {
@@ -79,6 +79,14 @@ function getMemberStatusLabel(member: FamilyMember, payments: FamilyPayment[]): 
   if (member.status === "awaiting_access") return "Нужен доступ";
   if (member.status === "awaiting_confirmation") return "Проверяет доступ";
   return "Участник";
+}
+
+function getMemberStatusIcon(member: FamilyMember, payments: FamilyPayment[]): SystemSymbolName {
+  if (payments.some((p) => p.status === "payment_reported")) return "clock";
+  if (payments.some((p) => p.status === "overdue")) return "exclamationmark.circle";
+  if (member.status === "active") return "checkmark.circle";
+  if (member.status === "awaiting_access") return "key";
+  return "clock";
 }
 
 function getMemberSubtitle(member: FamilyMember, payments: FamilyPayment[]): string {
@@ -225,6 +233,9 @@ export function FamilyMembersList({
           >
             <span className="member-seat-avatar-wrap member-seat-avatar-wrap--owner">
               <UserAvatar name={ownerDisplayName} photoUrl={ownerPhotoUrl} size={44} />
+              <span className="member-seat-owner-badge" aria-hidden="true">
+                <SystemSymbol name="crown.minimalistic" size={10} />
+              </span>
             </span>
           </button>
 
@@ -293,7 +304,8 @@ export function FamilyMembersList({
                 <div className="member-seat-detail-top">
                   <span className="member-seat-detail-name">{ownerDisplayName}</span>
                   <span className="member-seat-detail-status is-neutral">
-                    {isOwner ? "Вы" : "Организатор"}
+                    <SystemSymbol name="crown.minimalistic" size={12} />
+                    <span>{isOwner ? "Вы" : "Организатор"}</span>
                   </span>
                 </div>
                 <span className="member-seat-detail-sub">
@@ -308,13 +320,14 @@ export function FamilyMembersList({
                       className="member-drawer-btn is-secondary"
                       onClick={() => onOpenProfile(ownerPublicName)}
                     >
-                      Профиль
+                      <SystemSymbol name="person.crop.circle" size={14} />
+                      <span>Профиль</span>
                     </button>
                   ) : null}
                   {onOpenChat ? (
                     <button
                       type="button"
-                      className="member-drawer-btn is-primary"
+                      className="member-drawer-btn is-telegram"
                       onClick={() => onOpenChat(ownerName)}
                     >
                       <SystemSymbol name="paperplane" size={14} />
@@ -366,7 +379,8 @@ export function FamilyMembersList({
                     disabled={busy}
                     onClick={onCreateInvite}
                   >
-                    Создать инвайт-код
+                    <SystemSymbol name="person.2.badge.plus" size={14} />
+                    <span>Создать инвайт-код</span>
                   </button>
                 </div>
               ) : null}
@@ -383,7 +397,8 @@ export function FamilyMembersList({
                         {selectedMember.user?.public_name || "Участник"}
                       </span>
                       <span className={`member-seat-detail-status is-${selectedTone}`}>
-                        {getMemberStatusLabel(selectedMember, selectedPayments)}
+                        <SystemSymbol name={getMemberStatusIcon(selectedMember, selectedPayments)} size={12} />
+                        <span>{getMemberStatusLabel(selectedMember, selectedPayments)}</span>
                       </span>
                     </div>
                     <span className="member-seat-detail-sub">

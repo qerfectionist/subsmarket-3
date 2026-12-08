@@ -91,7 +91,7 @@ export function FamilyActionInbox({
             onClick={() => onReject(primaryRequest.id)}
             className="applicant-reject-btn"
           >
-            <SystemSymbol name="xmark" size={15} />
+            <SystemSymbol name="xmark.circle" size={15} />
             <span>Отклонить</span>
           </button>
         </div>

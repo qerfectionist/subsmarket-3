@@ -186,7 +186,7 @@ export function AccountTradeRequestCard({
                 openTelegramUser(request.counterparty_username!, request.telegram_draft ?? undefined);
               }}
             >
-              <SystemSymbol name="message" size={17} />
+              <SystemSymbol name="paperplane" size={16} />
               <span>Написать</span>
             </button>
           ) : null}
@@ -230,7 +230,7 @@ export function AccountTradeRequestCard({
               className="trade-request-not-sold-btn"
               data-testid="account-close-not-sold-btn"
             >
-              <SystemSymbol name="xmark" size={17} />
+              <SystemSymbol name="xmark.circle" size={17} />
               <span>Не продано</span>
             </button>
           </>

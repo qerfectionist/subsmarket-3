@@ -9,8 +9,6 @@ export {
   calendarMonthKey,
   calendarDateKey,
   calendarMonthStart,
-  calendarDateValue,
-  calendarDateKeyFromValue,
   calendarDayLabel,
   getCalendarInitialMonth,
   getPaymentCalendarEvents,

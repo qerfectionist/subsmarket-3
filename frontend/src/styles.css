@@ -1,11 +1,8 @@
 /**
  * styles.css - Legacy Application Stylesheet Hub
- * Split into modular domain stylesheets (~400-600 lines each).
+ * Reduced to active operational layout rules while dead v1 stylesheets are removed.
  */
 @import "./styles/legacy/styles-gb.css";
 @import "./styles/legacy/styles-accounts.css";
 @import "./styles/legacy/styles-family-management.css";
 @import "./styles/legacy/styles-mobile-shell.css";
-@import "./styles/legacy/styles-surfaces.css";
-@import "./styles/legacy/styles-viewport-typography.css";
-@import "./styles/legacy/styles-wizards-details.css";

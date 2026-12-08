@@ -35,7 +35,7 @@ export const actionsArchiveFilterOptions: readonly {
 }[] = [
   { value: "all", label: "Все", icon: "archive" },
   { value: "successful", label: "Успешные", icon: "checkmark" },
-  { value: "cancelled", label: "Отклонённые", icon: "xmark" }
+  { value: "cancelled", label: "Отклонённые", icon: "xmark.circle" }
 ];
 
 import { isRequestExpired } from "./useRequestTimeRemaining";

@@ -16,6 +16,8 @@
   --app-link: #f5f5f7;
   --app-info: #64d2ff;
   --app-info-soft: #08264a;
+  --app-telegram: #2aabee;
+  --app-telegram-soft: rgb(42 171 238 / 16%);
   --app-success: #30d158;
   --app-success-soft: #193822;
   --app-warning: #ffd60a;
@@ -154,6 +156,8 @@
   --app-link: #1c1c1e;
   --app-info: #007aff;
   --app-info-soft: #e4f0ff;
+  --app-telegram: #0088cc;
+  --app-telegram-soft: rgb(0 136 204 / 12%);
   --app-success: #248a3d;
   --app-success-soft: #e4f5e8;
   --app-warning: #9a6700;

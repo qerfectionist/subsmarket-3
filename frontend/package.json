@@ -12,22 +12,14 @@
     "openapi:types": "openapi-typescript openapi.json -o src/api/openapi.ts"
   },
   "dependencies": {
-    "@heroui/react": "^3.2.5",
-    "@heroui/styles": "^3.2.5",
     "@iconify-icons/fluent-emoji": "^2.0.0",
     "@iconify-icons/solar": "^2.0.1",
     "@iconify/react": "^6.0.2",
-    "@internationalized/date": "^3.12.4",
-    "@react-aria/i18n": "^3.13.1",
-    "@react-aria/ssr": "^3.10.1",
-    "@react-aria/utils": "^3.34.1",
     "@sentry/react": "^11.4.0",
     "@tanstack/react-query": "^5.101.0",
     "gsap": "^3.15.0",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
-    "react-aria": "^3.52.1",
-    "react-aria-components": "^1.21.1",
     "react-dom": "^19.0.0",
     "sileo": "^0.1.6"
   },
@@ -35,14 +27,12 @@
     "@emnapi/core": "1.11.1",
     "@emnapi/runtime": "1.11.1",
     "@playwright/test": "^1.61.0",
-    "@tailwindcss/vite": "^4.3.3",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
     "@vitejs/plugin-react": "^6.0.2",
     "agentation": "^3.1.2",
     "openapi-typescript": "^7.13.0",
     "rollup-plugin-visualizer": "^7.1.1",
-    "tailwindcss": "^4.3.3",
     "typescript": "^5.7.2",
     "vite": "^8.0.16"
   }

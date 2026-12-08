@@ -5,7 +5,6 @@ import { App } from "./App";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 
 initFrontendObservability();
-import "@heroui/styles";
 import "sileo/styles.css";
 import "./styles/tokens.css";
 import "./styles.css";

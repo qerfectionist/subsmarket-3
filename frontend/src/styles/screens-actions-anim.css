@@ -221,6 +221,9 @@
   flex-shrink: 0;
   transition: opacity var(--app-duration-press);
 }
+.my-trade-request-chat-btn {
+  color: var(--app-telegram);
+}
 .my-trade-request-chat-btn::before,
 .my-trade-request-notify-btn::before {
   content: "";

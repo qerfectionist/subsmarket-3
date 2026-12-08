@@ -218,7 +218,7 @@ export function TradeRequestSellerActions({
           </>
         ) : (
           <>
-            <SystemSymbol name="xmark" size={17} />
+            <SystemSymbol name="xmark.circle" size={17} />
             <span>Отклонить</span>
           </>
         )}
@@ -384,7 +384,7 @@ export function TradeRequestCancelButton({
         </>
       ) : (
         <>
-          <SystemSymbol name="xmark" size={17} />
+          <SystemSymbol name="xmark.circle" size={17} />
           <span>{label}</span>
         </>
       )}

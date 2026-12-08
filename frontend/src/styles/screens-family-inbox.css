@@ -121,7 +121,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #24a1de;
+  background: var(--app-telegram);
   border: 0;
   color: #ffffff;
   cursor: pointer;

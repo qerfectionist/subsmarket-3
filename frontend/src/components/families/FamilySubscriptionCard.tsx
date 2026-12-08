@@ -12,6 +12,7 @@ interface FamilySubscriptionCardProps {
   family: Family;
   invite: FamilyInvite | null;
   isOwner: boolean;
+  showSlotsRow?: boolean;
   ownerUsername: string | null;
   rules?: string[];
   busy: string | null;
@@ -25,6 +26,7 @@ interface FamilySubscriptionCardProps {
 export function FamilySubscriptionCard({
   family,
   isOwner,
+  showSlotsRow = true,
   ownerUsername,
   rules = [],
   onUpdateVisibility,
@@ -137,56 +139,54 @@ export function FamilySubscriptionCard({
 
       <div className="family-sub-divider" />
 
-      {/* 2. Inset Grouped Facts List */}
+      {/* 2. Inset Grouped Facts List (Variant 4 — streamlined 3-row inset) */}
       <div className="family-sub-facts">
-        {/* Row 1: Свободные места (или Набор закрыт при закрытии) */}
-        <div className="family-sub-fact-row">
-          <span className="family-fact-label">Свободные места</span>
-          <div className="family-fact-value">
-            {isClosingOrClosed ? (
-              <span className="family-fact-locked-text">Набор закрыт</span>
-            ) : (
-              <>
-                <CapacityDots total={capacity} free={free} />
-                <span className="family-fact-capacity-text">{free} из {capacity}</span>
-              </>
-            )}
+        {/* Free slots only when roster strip isn't shown directly below, or when locked */}
+        {(showSlotsRow || isClosingOrClosed) && (
+          <div className="family-sub-fact-row">
+            <span className="family-fact-label">Свободные места</span>
+            <div className="family-fact-value">
+              {isClosingOrClosed ? (
+                <span className="family-fact-locked-text">Набор закрыт</span>
+              ) : (
+                <>
+                  <CapacityDots total={capacity} free={free} />
+                  <span className="family-fact-capacity-text">{free} из {capacity}</span>
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Row 2: Оплата тарифа / Оплачено до (скрывается при закрытии) */}
-        {isClosingOrClosed ? null : family.period === "yearly" ? (
+        {/* Single unified billing / expiry row (zero parentheses) */}
+        {isClosingOrClosed && closesDateFormatted ? (
+          <div className="family-sub-fact-row">
+            <span className="family-fact-label">Доступ работает до</span>
+            <span className="family-fact-value">{closesDateFormatted}</span>
+          </div>
+        ) : !isClosingOrClosed && family.period === "yearly" ? (
           <div className="family-sub-fact-row">
             <span className="family-fact-label">Оплачено до</span>
             <span className="family-fact-value">
               {formatDate(family.next_payment_date)}
             </span>
           </div>
-        ) : (
+        ) : !isClosingOrClosed ? (
           <div className="family-sub-fact-row">
-            <span className="family-fact-label">Оплата тарифа</span>
-            <span className="family-fact-value">
-              Каждого {family.payment_day}-го числа
+            <span className="family-fact-label">
+              {family.next_payment_date
+                ? `Списание ${family.payment_day}-го числа`
+                : "Оплата тарифа"}
             </span>
-          </div>
-        )}
-
-        {/* Row 3: Следующее списание / Доступ работает до */}
-        {isClosingOrClosed && closesDateFormatted ? (
-          <div className="family-sub-fact-row">
-            <span className="family-fact-label">Доступ работает до</span>
-            <span className="family-fact-value">{closesDateFormatted}</span>
-          </div>
-        ) : family.period !== "yearly" && family.next_payment_date ? (
-          <div className="family-sub-fact-row">
-            <span className="family-fact-label">Следующее списание</span>
             <span className="family-fact-value">
-              {formatDate(family.next_payment_date)}
+              {family.next_payment_date
+                ? formatDate(family.next_payment_date)
+                : `Каждого ${family.payment_day}-го числа`}
             </span>
           </div>
         ) : null}
 
-        {/* Row 3: Общая стоимость тарифа (единообразный формат без слэша) */}
+        {/* Total price */}
         <div className="family-sub-fact-row">
           <span className="family-fact-label">Общая стоимость</span>
           <span className="family-fact-value">
@@ -194,10 +194,10 @@ export function FamilySubscriptionCard({
           </span>
         </div>
 
-        {/* Row 4: Видимость в Маркете (для владельца) */}
+        {/* Market visibility toggle (owner only) */}
         {isOwner && (
           <div className="family-sub-fact-row">
-            <span className="family-fact-label">Видимость в Маркете</span>
+            <span className="family-fact-label">В Маркете</span>
             <div className="family-fact-value">
               {isClosingOrClosed ? (
                 <span className="family-fact-locked-text">

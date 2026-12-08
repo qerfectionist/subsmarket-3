@@ -1,5 +1,4 @@
 import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
 import ts from "typescript";
 import { defineConfig, type PluginOption } from "vite";
 import { visualizer } from "rollup-plugin-visualizer";
@@ -36,7 +35,7 @@ function stripDataTestIdPlugin(): PluginOption {
 }
 
 export default defineConfig(({ mode }) => {
-  const plugins: PluginOption[] = [stripDataTestIdPlugin(), react(), tailwindcss()];
+  const plugins: PluginOption[] = [stripDataTestIdPlugin(), react()];
 
   if (mode === "analyze" || process.env.ANALYZE === "true") {
     plugins.push(

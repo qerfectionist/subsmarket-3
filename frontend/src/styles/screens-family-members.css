@@ -243,9 +243,9 @@
   height: 28px;
   padding: 0 10px;
   border-radius: var(--app-radius-pill);
-  background: rgba(36, 161, 222, 0.18);
+  background: var(--app-telegram-soft);
   border: none;
-  color: #24a1de;
+  color: var(--app-telegram);
   font-size: var(--app-size-micro);
   font-weight: var(--app-weight-medium);
   cursor: pointer;

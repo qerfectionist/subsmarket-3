@@ -14,16 +14,16 @@
 /* Top Avatar Seat Strip */
 .member-seat-strip {
   display: grid;
-  gap: 4px;
-  padding: 12px 10px 10px;
+  gap: 6px;
+  padding: 16px 14px 14px;
 }
 
 .member-seat-strip.is-scrollable {
   display: flex;
   overflow-x: auto;
   scrollbar-width: none;
-  gap: 4px;
-  padding: 12px 12px 10px;
+  gap: 6px;
+  padding: 16px 14px 14px;
 }
 
 .member-seat-strip.is-scrollable::-webkit-scrollbar {
@@ -38,9 +38,9 @@ button.member-seat-slot {
   min-width: 0;
   min-height: 0 !important;
   height: auto;
-  padding: 6px 2px;
+  padding: 7px 3px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 16px;
   background: transparent;
   color: var(--app-muted);
   cursor: pointer;
@@ -87,6 +87,24 @@ button.member-seat-slot.is-selected {
   place-items: center;
 }
 
+.member-seat-owner-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--app-secondary-bg);
+  color: var(--app-text);
+  box-shadow: 0 0 0 2px var(--app-surface);
+  display: grid;
+  place-items: center;
+}
+
+.member-seat-slot.is-selected .member-seat-owner-badge {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-text) 9%, var(--app-surface));
+}
+
 .member-seat-dot {
   position: absolute;
   right: -1px;
@@ -126,42 +144,62 @@ button.member-seat-slot.is-selected {
 /* Flush Selected Detail Surface (mirrors .family-sub-facts) */
 .member-seat-detail {
   background: var(--app-surface-inset);
-  padding: 14px 16px;
+  padding: 18px;
 }
 
 .member-seat-detail-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .member-seat-detail-head {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
+}
+
+.member-seat-detail-head:not(:last-child) {
+  padding-bottom: 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--app-text) 7%, transparent);
 }
 
 .member-seat-detail-top {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 
 .member-seat-detail-name {
-  font-size: var(--app-size-caption);
-  line-height: var(--app-leading-caption);
+  font-size: var(--app-size-section);
+  line-height: var(--app-leading-section);
   font-weight: var(--app-weight-semibold);
   color: var(--app-text);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .member-seat-detail-status {
-  font-size: var(--app-size-label);
-  line-height: var(--app-leading-label);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-surface);
+  font-size: var(--app-size-micro);
+  line-height: 1;
   font-weight: var(--app-weight-medium);
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+.member-seat-detail-status > svg:first-child:not(:last-child) {
+  margin-left: -1px;
+  flex-shrink: 0;
+}
+
+.member-seat-detail-status > span {
+  line-height: 1;
 }
 
 .member-seat-detail-status.is-success { color: var(--app-success); }
@@ -180,17 +218,17 @@ button.member-seat-slot.is-selected {
 .member-drawer-embedded {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .member-drawer-panel {
   margin: 0;
-  padding: 12px 16px 14px;
+  padding: 16px 18px 18px;
   border-radius: 0;
   background: var(--app-surface-inset);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .member-drawer-hint {
@@ -204,7 +242,7 @@ button.member-seat-slot.is-selected {
 .member-drawer-facts {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .member-drawer-fact {
@@ -232,6 +270,7 @@ button.member-seat-slot.is-selected {
 }
 
 .member-drawer-value--amount {
+  font-size: var(--app-size-caption);
   font-weight: var(--app-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
@@ -263,23 +302,25 @@ button.member-drawer-copy-btn {
 .member-drawer-actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
+  padding-top: 2px;
 }
 
 .member-drawer-actions-bar {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 38px;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 8px;
+  padding-top: 2px;
 }
 
 .app-shell button.member-drawer-icon-btn,
 button.member-drawer-icon-btn {
-  width: 38px;
-  height: 38px;
-  min-height: 38px !important;
+  width: 42px;
+  height: 42px;
+  min-height: 42px !important;
   padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: 13px;
   background: var(--app-secondary-bg);
   color: var(--app-text);
   display: inline-flex;
@@ -297,11 +338,11 @@ button.member-drawer-icon-btn:active {
 
 .app-shell button.member-drawer-btn,
 button.member-drawer-btn {
-  min-height: 38px !important;
-  height: 38px;
-  padding: 0 12px;
+  min-height: 42px !important;
+  height: 42px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 13px;
   font-size: var(--app-size-label);
   font-weight: var(--app-weight-medium);
   display: inline-flex;
@@ -312,6 +353,27 @@ button.member-drawer-btn {
   box-shadow: none;
   white-space: nowrap;
   transition: transform 120ms ease, opacity 140ms ease;
+}
+
+.member-drawer-btn > svg:first-child:not(:last-child) {
+  margin-left: -2px;
+  flex-shrink: 0;
+}
+
+.member-drawer-btn > span,
+.member-drawer-countdown-left > span,
+.member-drawer-countdown-undo {
+  line-height: 1;
+}
+
+@supports (text-box-trim: trim-both) {
+  .member-drawer-btn > span,
+  .member-seat-detail-status > span,
+  .member-drawer-countdown-left > span,
+  .member-drawer-countdown-undo {
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
 }
 
 .app-shell button.member-drawer-btn:active:not(:disabled),
@@ -345,10 +407,17 @@ button.member-drawer-btn.is-danger-subtle {
   color: var(--app-danger);
 }
 
+.app-shell button.member-drawer-btn.is-telegram,
+button.member-drawer-btn.is-telegram {
+  background: var(--app-telegram-soft);
+  color: var(--app-telegram);
+  font-weight: var(--app-weight-semibold);
+}
+
 .member-drawer-subblock {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .member-drawer-sublabel {
@@ -357,36 +426,145 @@ button.member-drawer-btn.is-danger-subtle {
   font-weight: var(--app-weight-medium);
 }
 
-.member-drawer-chips {
+/* Apple HIG Inset Radio List for removal reasons */
+.member-reason-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--app-surface);
+  overflow: hidden;
 }
 
-.app-shell button.member-drawer-chip,
-button.member-drawer-chip {
-  min-height: 32px !important;
-  height: 32px;
-  padding: 0 12px;
+.app-shell button.member-reason-row,
+button.member-reason-row {
+  width: 100%;
+  min-height: 44px !important;
+  height: 44px;
+  padding: 0 14px;
   border: 0;
-  border-radius: var(--app-radius-pill);
-  background: var(--app-secondary-bg);
+  border-radius: 0;
+  background: transparent;
   color: var(--app-muted);
-  font-size: var(--app-size-label);
-  font-weight: var(--app-weight-medium);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-size: var(--app-size-caption);
+  font-weight: var(--app-weight-regular);
   cursor: pointer;
   box-shadow: none;
-  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
-.app-shell button.member-drawer-chip.is-selected,
-button.member-drawer-chip.is-selected {
-  background: var(--app-accent);
-  color: var(--app-accent-text);
+.app-shell button.member-reason-row + button.member-reason-row,
+button.member-reason-row + button.member-reason-row {
+  border-top: 1px solid color-mix(in srgb, var(--app-text) 6%, transparent);
+}
+
+.app-shell button.member-reason-row:active,
+button.member-reason-row:active {
+  background: color-mix(in srgb, var(--app-text) 5%, transparent);
+}
+
+.app-shell button.member-reason-row.is-selected,
+button.member-reason-row.is-selected {
+  color: var(--app-text);
+  font-weight: var(--app-weight-medium);
+}
+
+.member-reason-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-reason-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--app-accent);
+}
+
+/* 5-second undo countdown bar */
+@keyframes memberCountdownProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.app-shell button.member-drawer-countdown,
+button.member-drawer-countdown {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 44px !important;
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: none;
+  font-size: var(--app-size-label);
+  transition: transform 120ms ease;
+}
+
+.app-shell button.member-drawer-countdown:active,
+button.member-drawer-countdown:active {
+  transform: scale(0.985);
+}
+
+.app-shell button.member-drawer-countdown.is-danger,
+button.member-drawer-countdown.is-danger {
+  background: color-mix(in srgb, var(--app-danger) 12%, transparent);
+  color: var(--app-danger);
+}
+
+.app-shell button.member-drawer-countdown.is-primary,
+button.member-drawer-countdown.is-primary {
+  background: color-mix(in srgb, var(--app-success) 14%, transparent);
+  color: var(--app-success);
+}
+
+.app-shell button.member-drawer-countdown.is-neutral,
+button.member-drawer-countdown.is-neutral {
+  background: var(--app-secondary-bg);
+  color: var(--app-text);
+}
+
+.member-drawer-countdown-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: currentColor;
+  opacity: 0.14;
+  animation: memberCountdownProgress 5s linear forwards;
+  pointer-events: none;
+}
+
+.member-drawer-countdown-left {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: var(--app-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.member-drawer-countdown-undo {
+  position: relative;
+  z-index: 1;
   font-weight: var(--app-weight-semibold);
-}
-
-.app-shell button.member-drawer-chip:active,
-button.member-drawer-chip:active {
-  transform: scale(0.96);
 }

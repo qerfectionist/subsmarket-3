@@ -233,7 +233,7 @@ export function MyTradeRequestsSection({
                       className="my-trade-request-chat-btn"
                       onClick={() => openTelegramUser(request.counterparty!, request.telegramDraft ?? undefined)}
                     >
-                      <SystemSymbol name="message" size={13} />
+                      <SystemSymbol name="paperplane" size={13} />
                       <span>Написать</span>
                     </button>
                   ) : null}

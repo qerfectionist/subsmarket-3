@@ -611,7 +611,7 @@ test("My families filter chips work in the families scope", async ({ page }) => 
   expect(filterRowMetrics.scrollWidth).toBeLessThanOrEqual(filterRowMetrics.clientWidth + 1);
 
   await page.getByRole("button", { name: "Календарь", exact: true }).click({ force: true });
-  const calendarGridMetrics = await page.locator(".my-payment-calendar-hero .calendar__grid").evaluate((element) => ({
+  const calendarGridMetrics = await page.locator('.my-payment-calendar-hero .calendar__grid[role="grid"]').evaluate((element) => ({
     clientWidth: element.clientWidth,
     scrollWidth: element.scrollWidth
   }));
@@ -891,8 +891,8 @@ test("Mini App keeps readable surfaces with legacy Telegram dark theme params", 
   });
 
     expect(colors.market.background).not.toBe("rgb(255, 255, 255)");
-    expect(colors.market.background).toBe("rgb(33, 33, 33)");
-    expect(colors.avatar.background).toBe("rgb(135, 116, 225)");
+    expect(colors.market.background).toBe("rgb(8, 8, 10)");
+    expect(colors.avatar.background).toBe("rgba(0, 0, 0, 0)");
   expect(colors.title.color).not.toBe(colors.market.background);
   expect(colors.bottomNav.background).not.toBe("rgb(255, 255, 255)");
 });

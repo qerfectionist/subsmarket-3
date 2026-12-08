@@ -174,7 +174,7 @@ export function FamilyManageSection({
             disabled={busy !== null}
             onClick={() => onLeaveFamily(membership.id)}
           >
-            <SystemSymbol name="xmark" size={15} />
+            <SystemSymbol name="xmark.circle" size={15} />
             <span>Выйти из семьи</span>
           </button>
         )}

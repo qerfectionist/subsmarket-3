@@ -16,7 +16,6 @@ import chatRoundLineBold from "@iconify-icons/solar/chat-round-line-bold";
 import clipboardListBold from "@iconify-icons/solar/clipboard-list-bold";
 import copyLinear from "@iconify-icons/solar/copy-linear";
 import cloudBold from "@iconify-icons/solar/cloud-bold";
-import closeBold from "@iconify-icons/solar/close-bold";
 import closeCircleBold from "@iconify-icons/solar/close-circle-bold";
 import crownBold from "@iconify-icons/solar/crown-bold";
 import dangerCircleBold from "@iconify-icons/solar/danger-circle-bold";
@@ -33,7 +32,6 @@ import magnifierBold from "@iconify-icons/solar/magnifier-bold";
 import musicNoteBold from "@iconify-icons/solar/music-note-bold";
 import pauseCircleBold from "@iconify-icons/solar/pause-circle-bold";
 import penBold from "@iconify-icons/solar/pen-bold";
-import plainBold from "@iconify-icons/solar/plain-bold";
 import playCircleBold from "@iconify-icons/solar/play-circle-bold";
 import calendarMarkBold from "@iconify-icons/solar/calendar-mark-bold";
 import roundSortVerticalBold from "@iconify-icons/solar/round-sort-vertical-bold";
@@ -107,6 +105,20 @@ const SIGNAL_WAVES_DUOTONE_ICON: IconifyIcon = {
   body: '<path fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round" d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/>'
 };
 
+/** Bundled official-silhouette Telegram paperplane icon (replaces generic solar/plain-bold). */
+const TELEGRAM_PAPERPLANE_ICON: IconifyIcon = {
+  width: 24,
+  height: 24,
+  body: '<path fill="currentColor" d="M21.93 4.28a1.25 1.25 0 0 0-1.33-.2L2.97 10.97c-.98.39-.96 1.78.03 2.13l4.28 1.51 1.66 5.19c.21.66 1.04.88 1.54.4l2.43-2.34 4.55 3.38c.66.49 1.61.14 1.79-.67l2.92-15.11c.09-.47-.08-.95-.24-1.18Zm-4.09 3.63-7.66 6.84a.75.75 0 0 0-.24.46l-.34 2.52-.97-3.03a.75.75 0 0 1 .33-.87l8.67-5.43c.27-.17.56.19.21.51Z"/>'
+};
+
+/** Bundled crisp SF-style rounded close mark (replaces blurry solar/close-bold). */
+const CRISP_XMARK_ICON: IconifyIcon = {
+  width: 24,
+  height: 24,
+  body: '<path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5"/>'
+};
+
 const SYSTEM_SYMBOLS = {
   archive: archiveBold,
   archivebox: archiveBold,
@@ -160,7 +172,7 @@ const SYSTEM_SYMBOLS = {
   magnifyingglass: magnifierBold,
   message: chatRoundLineBold,
   "music.note": musicNoteBold,
-  paperplane: plainBold,
+  paperplane: TELEGRAM_PAPERPLANE_ICON,
   "pause.circle": pauseCircleBold,
   "person.2": usersGroupTwoRoundedBold,
   "person.2.duotone": usersGroupTwoRoundedBoldDuotone,
@@ -178,7 +190,7 @@ const SYSTEM_SYMBOLS = {
   gear: settingsBold,
   sort: sortBold,
   tuning: tuning2Bold,
-  xmark: closeBold,
+  xmark: CRISP_XMARK_ICON,
   "xmark.circle": closeCircleBold
 } as const;
 

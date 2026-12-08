@@ -1,7 +1,7 @@
 .ui-button {
   align-items: center;
   display: inline-flex;
-  gap: 8px;
+  gap: 6px;
   justify-content: center;
   min-height: var(--app-touch-min);
   padding: 12px 20px;
@@ -13,6 +13,47 @@
   font-weight: var(--app-weight-semibold);
   line-height: var(--app-leading-caption);
   transition: transform 140ms ease, opacity 140ms ease;
+}
+
+/* Optical alignment for icon + text buttons (Apple HIG: cap-height trim & leading offset) */
+:is(
+  .ui-button,
+  .gb-chat-button,
+  .gb-request-actions button,
+  .family-fact-btn-tg,
+  .member-chat-btn,
+  .family-owner-btn,
+  .family-owner-btn-destructive
+) > svg:first-child:not(:last-child) {
+  margin-left: -2px;
+  flex-shrink: 0;
+}
+
+:is(
+  .ui-button,
+  .gb-chat-button,
+  .gb-request-actions button,
+  .family-fact-btn-tg,
+  .member-chat-btn,
+  .family-owner-btn,
+  .family-owner-btn-destructive
+) > span {
+  line-height: 1;
+}
+
+@supports (text-box-trim: trim-both) {
+  :is(
+    .ui-button,
+    .gb-chat-button,
+    .gb-request-actions button,
+    .family-fact-btn-tg,
+    .member-chat-btn,
+    .family-owner-btn,
+    .family-owner-btn-destructive
+  ) > span {
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
 }
 
 .ui-button:active:not(:disabled) {
@@ -59,6 +100,24 @@
   color: var(--app-text);
 }
 
+.app-shell button.ui-button-telegram,
+.ui-button-telegram {
+  background: var(--app-telegram-soft);
+  color: var(--app-telegram);
+}
+
+.app-shell button.ui-button-danger,
+.ui-button-danger {
+  background: var(--app-danger);
+  color: #ffffff;
+}
+
+.app-shell button.ui-button-danger-subtle,
+.ui-button-danger-subtle {
+  background: var(--app-danger-soft);
+  color: var(--app-danger);
+}
+
 .ui-button-tactile,
 .btn-tactile {
   background: linear-gradient(180deg, #252528 0%, #1d1d1f 100%);
@@ -96,7 +155,10 @@
 
 .app-shell button.ui-button-tertiary:disabled,
 .app-shell button.ui-button-secondary:disabled,
-.app-shell button.ui-button-primary:disabled {
+.app-shell button.ui-button-primary:disabled,
+.app-shell button.ui-button-telegram:disabled,
+.app-shell button.ui-button-danger:disabled,
+.app-shell button.ui-button-danger-subtle:disabled {
   opacity: 0.62;
 }
 

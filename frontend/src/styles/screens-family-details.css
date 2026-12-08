@@ -72,7 +72,7 @@
 .family-details-body {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
   animation: familyDetailsBodyReveal 200ms ease-out backwards;
 }
 
@@ -294,7 +294,7 @@
   grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding: 16px;
+  padding: 14px 16px;
 }
 
 .family-sub-hero-titles {
@@ -624,10 +624,11 @@ button.family-card-rules-close:active {
   display: none;
 }
 
-/* Inset Grouped Facts Rows */
+/* Inset Grouped Facts Rows (compact 3-row rhythm) */
 .family-sub-facts {
   display: flex;
   flex-direction: column;
+  padding: 6px 0;
   background: var(--app-surface-inset);
 }
 
@@ -635,8 +636,8 @@ button.family-card-rules-close:active {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  min-height: 44px;
+  padding: 7px 16px;
+  min-height: 36px;
   gap: 12px;
   border-bottom: none;
 }
@@ -716,9 +717,9 @@ button.family-card-rules-close:active {
   height: 28px;
   padding: 0 10px;
   border-radius: var(--app-radius-pill);
-  background: rgba(36, 161, 222, 0.18);
+  background: var(--app-telegram-soft);
   border: none;
-  color: #24a1de;
+  color: var(--app-telegram);
   font-size: var(--app-size-micro);
   font-weight: var(--app-weight-medium);
   cursor: pointer;

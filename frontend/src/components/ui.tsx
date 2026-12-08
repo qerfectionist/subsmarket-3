@@ -13,7 +13,7 @@ import {
 } from "react";
 import { sileo } from "sileo";
 
-type ButtonVariant = "primary" | "secondary" | "tertiary";
+type ButtonVariant = "primary" | "secondary" | "tertiary" | "telegram" | "danger" | "danger-subtle";
 type ButtonSize = "md" | "sm" | "icon";
 
 export type ButtonProps = Omit<ComponentPropsWithoutRef<"button">, "className"> & {
