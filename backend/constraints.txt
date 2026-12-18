@@ -5,7 +5,7 @@
 # Versions match the local development environment (Python 3.12).
 # To upgrade: bump the version here, run `npm run check`, commit both together.
 alembic==1.18.4
-annotated-doc==0.0.4
+annotated-doc==0.0.7
 annotated-types==0.7.0
 anyio==4.14.0
 certifi==2026.5.20
