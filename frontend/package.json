@@ -32,7 +32,7 @@
     "@vitejs/plugin-react": "^6.0.2",
     "agentation": "^3.1.2",
     "openapi-typescript": "^7.13.0",
-    "rollup-plugin-visualizer": "^7.1.1",
+    "rollup-plugin-visualizer": "^7.3.0",
     "typescript": "^5.7.2",
     "vite": "^8.0.16"
   }
