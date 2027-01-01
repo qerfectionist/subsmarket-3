@@ -135,18 +135,25 @@ test("inside Telegram screens have no arrow and its «Назад» steps back on
   await expect(page.getByTestId("my-screen")).toBeVisible();
 });
 
-for (const width of [390, 360, 320]) {
+// A wide font stands in for other phones and for a large system text size.
+for (const { width, inTelegram } of [
+  { width: 390, inTelegram: false },
+  { width: 360, inTelegram: false },
+  { width: 320, inTelegram: true }
+]) {
   test(`titles start at the left edge and fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto(appUrl);
+    if (inTelegram) await openInTelegram(page);
+    else await page.goto(appUrl);
     await expect(page.getByTestId("market-screen")).toBeVisible();
+    await page.addStyleTag({ content: ':root { --app-font-family: Verdana, "DejaVu Sans" !important; }' });
 
-    const expectTitle = async (name: string, left?: number) => {
+    const expectTitle = async (name: string | RegExp, left?: number) => {
       const title = page.getByRole("heading", { name, level: 1 });
       await expect(title).toBeVisible();
       const metrics = await title.evaluate((element) => ({
         left: element.getBoundingClientRect().left,
-        cut: element.scrollWidth > element.clientWidth + 1
+        cut: element.scrollWidth > element.clientWidth
       }));
       expect(metrics.cut, `${name} is cut off`).toBe(false);
       if (left !== undefined) expect(metrics.left).toBe(left);
@@ -158,8 +165,9 @@ for (const width of [390, 360, 320]) {
     // A plain browser has no «Назад» of its own, so the arrow stays beside the title.
     await openTab(page, "Маркет");
     await page.getByTestId("market-buy-gigabytes").click();
-    await expect(page.getByTestId("catalog-back-btn")).toBeVisible();
-    await expectTitle("Гигабайты");
+    await expect(page.getByTestId("catalog-search-toggle")).toBeVisible();
+    await expect(page.getByTestId("catalog-back-btn")).toHaveCount(inTelegram ? 0 : 1);
+    await expectTitle(/^Гигабайты/, inTelegram ? 16 : undefined);
     for (const button of await page.locator(".screen-header button").all()) {
       const box = (await button.boundingBox())!;
       expect([box.width, box.height]).toEqual([40, 40]);

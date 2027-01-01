@@ -50,31 +50,22 @@
   gap: var(--app-space-2);
 }
 
-/* Narrow phones: the title steps down a size instead of being cut by the actions beside it. */
-@media (max-width: 389px) {
-  .screen-header:has(> button) .screen-header-title {
-    font-size: var(--app-size-section);
-    line-height: var(--app-leading-section);
-  }
+/* A title that does not fit steps down a size (1), then gives up its counter (2). */
+.screen-header:is([data-fit="1"], [data-fit="2"]) {
+  gap: 6px;
 }
 
-@media (max-width: 359px) {
-  .screen-header:has(.screen-header-actions > :nth-child(3)) {
-    gap: 6px;
-  }
+.screen-header:is([data-fit="1"], [data-fit="2"]) .screen-header-actions {
+  gap: var(--app-space-1);
+}
 
-  .screen-header:has(.screen-header-actions > :nth-child(3)) .screen-header-title {
-    font-size: var(--app-size-section);
-    line-height: var(--app-leading-section);
-  }
+.screen-header:is([data-fit="1"], [data-fit="2"]) .screen-header-title {
+  font-size: var(--app-size-section);
+  line-height: var(--app-leading-section);
+}
 
-  .screen-header:has(.screen-header-actions > :nth-child(3)) .screen-header-actions {
-    gap: var(--app-space-1);
-  }
-
-  .screen-header:has(> button):has(.screen-header-actions > :nth-child(3)) .screen-header-count {
-    display: none;
-  }
+.screen-header[data-fit="2"] .screen-header-count {
+  display: none;
 }
 
 .screen-header-filter {

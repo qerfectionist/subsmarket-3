@@ -1,7 +1,26 @@
-import { forwardRef, useId, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithoutRef,
+  type ReactNode
+} from "react";
 import { canUseTelegramBackButton, triggerTelegramImpact } from "../telegram";
 import { FilterMenuOptions, FilterMenuSurface, type FilterMenuOption } from "./FilterMenu";
 import { SystemSymbol, type SystemSymbolName } from "./SystemSymbol";
+
+/** Picks the largest title that fits beside the actions: it depends on the phone's font, not only its width. */
+function fitTitle(header: HTMLElement | null) {
+  const title = header?.querySelector<HTMLElement>(".screen-header-title");
+  if (!header || !title) return;
+  for (const level of ["0", "1", "2"]) {
+    header.dataset.fit = level;
+    if (title.scrollWidth <= title.clientWidth) return;
+  }
+}
 
 /**
  * The one top line of every screen: the title on the left, round actions on the right.
@@ -23,9 +42,20 @@ export function ScreenHeader({
   children?: ReactNode;
 }) {
   const [nativeBack] = useState(canUseTelegramBackButton);
+  const headerRef = useRef<HTMLElement | null>(null);
+
+  // The actions beside the title come and go, so every render may change the room it has.
+  useLayoutEffect(() => fitTitle(headerRef.current));
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => fitTitle(header));
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <header className={["screen-header", className ?? ""].filter(Boolean).join(" ")}>
+    <header ref={headerRef} className={["screen-header", className ?? ""].filter(Boolean).join(" ")}>
       {onBack && !nativeBack ? (
         <HeaderButton icon="chevron.backward" label="Назад" data-testid={backTestId} onClick={onBack} />
       ) : null}
