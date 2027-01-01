@@ -31,7 +31,7 @@ from subsmarket.families.service import (
 def get_family_detail_view(
     family_id: UUID,
     invite_code: str | None = Depends(optional_invite_code),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyViewOut:
     return get_family_view(db, user, family_id, invite_code=invite_code)
@@ -41,7 +41,7 @@ def get_family_audit_log(
     family_id: UUID,
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> list[FamilyAuditLogOut]:
     return [
@@ -60,7 +60,7 @@ def get_family_audit_log_page(
         min_length=1,
         max_length=MAX_CURSOR_LENGTH,
     ),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyAuditLogPageOut:
     items, next_cursor = list_family_audit_logs_page(
@@ -79,7 +79,7 @@ def get_family_audit_log_page(
 def get_family(
     family_id: UUID,
     invite_code: str | None = Depends(optional_invite_code),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyOut:
     family = get_visible_family(db, user, family_id, invite_code=invite_code)

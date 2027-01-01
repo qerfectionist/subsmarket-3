@@ -18,6 +18,7 @@ import {
 import { FamilyPaymentSection } from "../components/families/FamilyPaymentSection";
 import type {
   FamilyAuditLog,
+  FamilyChat,
   FamilyInvite,
   FamilyMember,
   FamilyMemberRemovalReason,
@@ -39,6 +40,7 @@ import { useEventIndicator } from "../hooks/useEventIndicator";
 
 export function FamilyDetailsScreen({
   view,
+  chat = null,
   requisite,
   busy,
   isLoading,
@@ -73,14 +75,13 @@ export function FamilyDetailsScreen({
   onRemoveMember,
   onConfirmPayment,
   onNotReceived,
-  onRecordPrepayment,
   onAcknowledgeClosing,
   onLeaveFamily,
-  onCreatePrepayment,
   onClosingChange,
   onOpenProfile
 }: {
   view: FamilyView | null;
+  chat?: FamilyChat | null;
   requisite: PaymentRequisite | null;
   auditLogs: FamilyAuditLog[];
   invite: FamilyInvite | null;
@@ -115,10 +116,8 @@ export function FamilyDetailsScreen({
   onRemoveMember?: (familyId: string, member: FamilyMember, reason: FamilyMemberRemovalReason) => Promise<unknown>;
   onConfirmPayment?: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
   onNotReceived?: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
-  onRecordPrepayment?: (familyId: string, member: FamilyMember, periods: number) => Promise<unknown>;
   onAcknowledgeClosing?: (familyId: string) => void;
   onLeaveFamily?: (memberId: string) => void;
-  onCreatePrepayment?: (memberId: string) => void;
   onClosingChange?: (closing: boolean) => void;
   onOpenProfile?: (publicName: string) => void;
 }) {
@@ -372,6 +371,7 @@ export function FamilyDetailsScreen({
         <FamilySubscriptionCard
         family={family}
         invite={invite}
+        chat={isOwner || isMember ? chat : null}
         isOwner={isOwner}
         showSlotsRow={!isOwner && !isMember}
         ownerUsername={view.owner_username}
@@ -477,11 +477,6 @@ export function FamilyDetailsScreen({
           onNotReceived={
             isOwner && onNotReceived ? (p) => onNotReceived(family.id, p) : undefined
           }
-          onRecordPrepayment={
-            isOwner && onRecordPrepayment
-              ? (m, periods) => onRecordPrepayment(family.id, m, periods)
-              : undefined
-          }
         />
       )}
 
@@ -531,11 +526,9 @@ export function FamilyDetailsScreen({
           onRemoveMember={onRemoveMember}
           onConfirmPayment={onConfirmPayment}
           onNotReceived={onNotReceived}
-          onRecordPrepayment={onRecordPrepayment}
           onGetRequisite={onGetRequisite}
           onAcknowledgeClosing={onAcknowledgeClosing}
           onLeaveFamily={onLeaveFamily}
-          onCreatePrepayment={onCreatePrepayment}
         />
       )}
       </div>

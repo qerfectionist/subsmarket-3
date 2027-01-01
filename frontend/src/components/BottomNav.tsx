@@ -75,7 +75,7 @@ function NavIcon({
     return <SystemSymbol name="clipboard.list" {...common} size={size} />;
   }
 
-  return <SystemSymbol name={active ? "person.crop.circle.fill" : "person.crop.circle"} {...common} size={size} />;
+  return <SystemSymbol name="checklist" {...common} size={size} />;
 }
 
 function MarketNavItem({

@@ -7,6 +7,7 @@ import { TermsRow } from "../families/createTermsParts";
 import { formatKzt } from "../families/createFamilyForm";
 import { useTelegramMainButton } from "../../hooks/useTelegramAppEffects";
 import { canUseTelegramMainButton, triggerTelegramSelection } from "../../telegram";
+import { spotlightElement } from "../../utils/spotlightElement";
 import type { AccountListing, AccountListingCreate, AccountService } from "../../types";
 import { CreateAccountServiceStep } from "./CreateAccountServiceStep";
 import { SlidingSegment } from "./SlidingSegment";
@@ -84,6 +85,25 @@ export function AccountsListingForm({
   const submitLabel = busy ? "Сохраняем..." : editing ? "Сохранить" : "Опубликовать на 30 дней";
   const mainLabel = isServiceStep ? "Далее" : submitLabel;
   const mainDisabled = isServiceStep ? !activeService : busy || !ready || priceInvalid;
+  const blockedInteractive = mainDisabled && !busy;
+
+  function focusBlockedTarget() {
+    const formEl = formRef.current;
+    if (!formEl) return;
+    if (isServiceStep) {
+      const grid = formEl.querySelector<HTMLElement>(".create-service-grid");
+      spotlightElement(grid, { tone: "warning" });
+      return;
+    }
+    if (priceInvalid) {
+      const amount = formEl.querySelector<HTMLElement>(".create-amount");
+      const input = amount?.querySelector<HTMLElement>('[data-testid="account-price-input"]') ?? null;
+      spotlightElement(amount, { tone: "warning", focusTarget: input });
+      return;
+    }
+    const group = formEl.querySelector<HTMLElement>(".create-terms-group");
+    spotlightElement(group, { tone: "warning" });
+  }
 
   useTelegramMainButton({
     visible: nativeMainButton && !inactive,
@@ -222,9 +242,9 @@ export function AccountsListingForm({
                 label="Тариф"
                 hint={
                   editing
-                    ? `${plan.full_name} · зафиксирован после публикации`
+                    ? "Зафиксирован после публикации"
                     : plan.periods.length === 1
-                      ? `${plan.full_name} · ${periodTitle(form.period_months)}`
+                      ? `${plan.full_name} — ${periodTitle(form.period_months)}`
                       : plan.full_name
                 }
               >
@@ -359,7 +379,11 @@ export function AccountsListingForm({
           </div>
         )}
         {nativeMainButton ? null : (
-          <div className="wizard-nav" data-single>
+          <div
+            className={`wizard-nav${blockedInteractive ? " is-blocked-action" : ""}`}
+            data-single
+            onClick={blockedInteractive ? focusBlockedTarget : undefined}
+          >
             <AppButton
               key={isServiceStep ? "next" : "submit"}
               type="submit"

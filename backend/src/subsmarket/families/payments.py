@@ -11,15 +11,15 @@ from subsmarket.core.database import kz_today, utcnow
 from subsmarket.core.idempotency import claim_idempotency, complete_idempotency
 from subsmarket.families._internal import (
     ACTIVE_MEMBER_STATUSES,
-    _get_member_for_update,
     _get_owned_family_for_update,
     _get_payment_for_update,
-    _period_count_label,
+    ensure_payment_phone_not_farmed,
     normalize_payment_phone,
 )
 from subsmarket.families.audit import record_family_audit_event
-from subsmarket.families.calendar import add_payment_period, payment_due_at
+from subsmarket.families.calendar import add_payment_period
 from subsmarket.families.crypto import (
+    compute_payment_phone_hmac,
     decrypt_payment_requisite,
     encrypt_payment_requisite,
 )
@@ -35,7 +35,6 @@ from subsmarket.families.schemas import (
     FamilyPaymentRequisiteUpdate,
     PaymentConfirmationResult,
     PaymentRequisiteOut,
-    PrepaymentPeriodsCreate,
 )
 from subsmarket.identity.models import User
 from subsmarket.notifications.models import NotificationJob
@@ -239,9 +238,14 @@ def update_family_payment_requisite(
     if requisite is None:
         raise HTTPException(status_code=500, detail="PAYMENT_REQUISITE_NOT_FOUND")
     payment_phone = normalize_payment_phone(data.phone)
+    phone_hmac = compute_payment_phone_hmac(payment_phone)
+    ensure_payment_phone_not_farmed(
+        db, user.id, phone_hmac, payment_phone=payment_phone
+    )
     if data.bank is not None:
         requisite.bank = data.bank
     requisite.encrypted_phone = encrypt_payment_requisite(payment_phone)
+    requisite.phone_hmac = phone_hmac
     if data.recipient_name is not None:
         cleaned = " ".join(data.recipient_name.split())
         requisite.encrypted_recipient_name = (
@@ -260,213 +264,6 @@ def update_family_payment_requisite(
         phone=decrypt_payment_requisite(requisite.encrypted_phone),
         recipient_name=_recipient_name(requisite),
     )
-
-
-def create_member_prepayment(db: Session, user: User, member_id: UUID) -> FamilyPayment:
-    member = _get_member_for_update(db, member_id)
-    if member.user_id != user.id:
-        raise HTTPException(status_code=403, detail="ONLY_MEMBER_CAN_PREPAY")
-    if member.role == "owner" or member.status != "active":
-        raise HTTPException(
-            status_code=409,
-            detail="MEMBER_NOT_ELIGIBLE_FOR_PREPAYMENT",
-        )
-
-    family = db.get(Family, member.family_id)
-    if family is None:
-        raise HTTPException(status_code=404, detail="FAMILY_NOT_FOUND")
-    if family.status not in {"active", "full"}:
-        raise HTTPException(
-            status_code=409,
-            detail="FAMILY_NOT_ELIGIBLE_FOR_PREPAYMENT",
-        )
-
-    period_start = family.next_payment_date
-    period_end = add_payment_period(period_start, family.period)
-    existing_payment = db.scalar(
-        select(FamilyPayment)
-        .where(FamilyPayment.member_id == member.id)
-        .where(FamilyPayment.status != "cancelled")
-        .where(FamilyPayment.period_start == period_start)
-        .where(FamilyPayment.period_end == period_end)
-    )
-
-    now = utcnow()
-    if existing_payment is not None:
-        if existing_payment.status == "scheduled":
-            existing_payment.kind = "prepaid"
-            existing_payment.status = "due"
-            existing_payment.requisites_opened_at = now
-            record_family_audit_event(
-                db,
-                family_id=family.id,
-                action="family_prepayment_created",
-                actor_user_id=user.id,
-                target_user_id=member.user_id,
-                target_member_id=member.id,
-                target_payment_id=existing_payment.id,
-                new_status=existing_payment.status,
-                details={
-                    "period_start": period_start.isoformat(),
-                    "period_end": period_end.isoformat(),
-                    "amount_kzt": existing_payment.amount_kzt,
-                    "converted_from_scheduled": True,
-                },
-            )
-            db.flush()
-            db.refresh(existing_payment)
-            return existing_payment
-        raise HTTPException(status_code=409, detail="MEMBER_PREPAYMENT_LIMIT_REACHED")
-
-    payment = FamilyPayment(
-        family_id=family.id,
-        member_id=member.id,
-        kind="prepaid",
-        status="due",
-        amount_kzt=family.member_share_kzt,
-        period=family.period,
-        period_start=period_start,
-        period_end=period_end,
-        due_at=payment_due_at(period_start),
-        requisites_opened_at=now,
-    )
-    db.add(payment)
-    db.flush()
-    record_family_audit_event(
-        db,
-        family_id=family.id,
-        action="family_prepayment_created",
-        actor_user_id=user.id,
-        target_user_id=member.user_id,
-        target_member_id=member.id,
-        target_payment_id=payment.id,
-        new_status=payment.status,
-        details={
-            "period_start": period_start.isoformat(),
-            "period_end": period_end.isoformat(),
-            "amount_kzt": payment.amount_kzt,
-        },
-    )
-    db.flush()
-    db.refresh(payment)
-    return payment
-
-
-def record_owner_prepaid_periods(
-    db: Session,
-    user: User,
-    member_id: UUID,
-    data: PrepaymentPeriodsCreate,
-) -> list[FamilyPayment]:
-    member = _get_member_for_update(db, member_id)
-    family = db.get(Family, member.family_id)
-    if family is None:
-        raise HTTPException(status_code=404, detail="FAMILY_NOT_FOUND")
-    if family.owner_user_id != user.id:
-        raise HTTPException(status_code=403, detail="ONLY_OWNER_CAN_RECORD_PREPAYMENT")
-    if member.role == "owner" or member.status != "active":
-        raise HTTPException(
-            status_code=409,
-            detail="MEMBER_NOT_ELIGIBLE_FOR_PREPAYMENT",
-        )
-    if family.status not in {"active", "full"}:
-        raise HTTPException(
-            status_code=409,
-            detail="FAMILY_NOT_ELIGIBLE_FOR_PREPAYMENT",
-        )
-    if family.period == "yearly" and data.periods > 1:
-        raise HTTPException(status_code=409, detail="YEARLY_PREPAYMENT_LIMIT_REACHED")
-    if family.period == "monthly" and data.periods > 12:
-        raise HTTPException(status_code=409, detail="MONTHLY_PREPAYMENT_LIMIT_REACHED")
-
-    now = utcnow()
-    created: list[FamilyPayment] = []
-    period_start = family.next_payment_date
-    while len(created) < data.periods:
-        period_end = add_payment_period(period_start, family.period)
-        existing_payment = db.scalar(
-            select(FamilyPayment)
-            .where(FamilyPayment.member_id == member.id)
-            .where(FamilyPayment.status != "cancelled")
-            .where(FamilyPayment.period_start == period_start)
-            .where(FamilyPayment.period_end == period_end)
-        )
-        if existing_payment is not None:
-            if existing_payment.status == "scheduled":
-                existing_payment.kind = "prepaid"
-                existing_payment.status = "paid"
-                existing_payment.reported_paid_at = now
-                existing_payment.confirmed_paid_at = now
-                record_family_audit_event(
-                    db,
-                    family_id=family.id,
-                    action="family_prepayment_recorded_by_owner",
-                    actor_user_id=user.id,
-                    target_user_id=member.user_id,
-                    target_member_id=member.id,
-                    target_payment_id=existing_payment.id,
-                    new_status=existing_payment.status,
-                    details={
-                        "period_start": period_start.isoformat(),
-                        "period_end": period_end.isoformat(),
-                        "amount_kzt": existing_payment.amount_kzt,
-                        "converted_from_scheduled": True,
-                    },
-                )
-                created.append(existing_payment)
-        else:
-            payment = FamilyPayment(
-                family_id=family.id,
-                member_id=member.id,
-                kind="prepaid",
-                status="paid",
-                amount_kzt=family.member_share_kzt,
-                period=family.period,
-                period_start=period_start,
-                period_end=period_end,
-                due_at=payment_due_at(period_start),
-                requisites_opened_at=now,
-                reported_paid_at=now,
-                confirmed_paid_at=now,
-            )
-            db.add(payment)
-            db.flush()
-            record_family_audit_event(
-                db,
-                family_id=family.id,
-                action="family_prepayment_recorded_by_owner",
-                actor_user_id=user.id,
-                target_user_id=member.user_id,
-                target_member_id=member.id,
-                target_payment_id=payment.id,
-                new_status=payment.status,
-                details={
-                    "period_start": period_start.isoformat(),
-                    "period_end": period_end.isoformat(),
-                    "amount_kzt": payment.amount_kzt,
-                },
-            )
-            created.append(payment)
-        period_start = period_end
-
-    enqueue_notification(
-        db,
-        recipient_user_id=member.user_id,
-        event_type="family_prepayment_recorded_member",
-        payload={
-            "family_id": str(family.id),
-            "member_id": str(member.id),
-            "payment_ids": [str(payment.id) for payment in created],
-            "message": (
-                f"Владелец отметил предоплату: {len(created)} "
-                f"{_period_count_label(len(created), family.period)}."
-            ),
-        },
-    )
-    db.flush()
-    for payment in created:
-        db.refresh(payment)
-    return created
 
 
 def report_payment_paid(

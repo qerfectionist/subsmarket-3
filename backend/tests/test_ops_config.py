@@ -269,3 +269,39 @@ def test_production_config_checker_rejects_invalid_sentry_sample_rate(
     failed = {check.key: check.problem for check in checks if not check.ok}
 
     assert failed["SENTRY_TRACES_SAMPLE_RATE"] == "must be between 0 and 1"
+
+
+def test_settings_default_to_production_fail_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from subsmarket.core.config import Settings
+
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.delenv("CORS_ALLOWED_ORIGINS", raising=False)
+    fresh = Settings(_env_file=None)
+    assert fresh.app_env == "production"
+    assert fresh.is_development is False
+    assert fresh.cors_origins == []
+
+
+def test_runtime_settings_reject_default_job_token_and_empty_cors_in_production(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from subsmarket.core.config import DEFAULT_INTERNAL_JOB_TOKEN
+    from subsmarket.main import create_app
+
+    monkeypatch.setattr(settings, "app_env", "production")
+    monkeypatch.setattr(settings, "dev_auth_enabled", False)
+    monkeypatch.setattr(settings, "cors_allowed_origins", "")
+    monkeypatch.setattr(settings, "telegram_webhook_secret", "webhook-secret")
+    monkeypatch.setattr(settings, "payment_requisite_secret", "prod-secret")
+    monkeypatch.setattr(settings, "internal_job_token", "job-secret")
+
+    with pytest.raises(RuntimeError, match="CORS_ALLOWED_ORIGINS"):
+        create_app()
+
+    monkeypatch.setattr(settings, "cors_allowed_origins", "https://mini.example.com")
+    monkeypatch.setattr(settings, "internal_job_token", DEFAULT_INTERNAL_JOB_TOKEN)
+
+    with pytest.raises(RuntimeError, match="INTERNAL_JOB_TOKEN"):
+        create_app()

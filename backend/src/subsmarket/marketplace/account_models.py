@@ -77,6 +77,27 @@ class MarketplaceAccountListing(Base):
             "updated_at",
         ),
         Index("marketplace_account_listing_expiry_idx", "status", "expires_at"),
+        Index(
+            "marketplace_account_listing_active_terms_uq",
+            "seller_user_id",
+            "service_id",
+            "plan_code",
+            "period_months",
+            "delivery",
+            unique=True,
+            postgresql_where=text(
+                "status in ('active', 'paused', 'expired') "
+                "and plan_code is not null "
+                "and period_months is not null "
+                "and delivery is not null"
+            ),
+            sqlite_where=text(
+                "status in ('active', 'paused', 'expired') "
+                "and plan_code is not null "
+                "and period_months is not null "
+                "and delivery is not null"
+            ),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)

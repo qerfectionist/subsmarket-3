@@ -9,7 +9,7 @@ export const actionsCategoryFilterOptions: readonly {
   icon: SystemSymbolName;
 }[] = [
   { value: "all", label: "Все", icon: "sort" },
-  { value: "families", label: "Подписки", icon: "person.2" },
+  { value: "families", label: "Семьи", icon: "person.2" },
   { value: "accounts", label: "Аккаунты", icon: "person.crop.circle" },
   { value: "gigabytes", label: "Гигабайты", icon: "globe" }
 ];
@@ -44,12 +44,13 @@ export function isTradeRequestStatusMatch(
   status: string,
   filter: ActionsStatusFilter,
   createdAt?: string | null,
-  expiresAt?: string | null
+  expiresAt?: string | null,
+  ttlMs?: number
 ) {
-  const isExpired = status === "expired" || isRequestExpired(status, createdAt, expiresAt);
-  const isFresh = !isExpired && ["pending", "accepted"].includes(status);
-  if (filter === "all") return isFresh || status === "expired" || isExpired;
-  return filter === "pending" ? isFresh : (isExpired || !["pending", "accepted"].includes(status));
+  const isExpired = isRequestExpired(status, createdAt, expiresAt, ttlMs);
+  const isActive = !isExpired && ["pending", "accepted"].includes(status);
+  if (filter === "all") return isActive;
+  return filter === "pending" ? isActive : !isActive;
 }
 
 export function isFamilyRequestStatusMatch(

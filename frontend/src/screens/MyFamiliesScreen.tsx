@@ -85,7 +85,6 @@ export type MyFamiliesScreenProps = {
   onGetRequisite: (memberId: string) => void;
   onAcknowledgeClosing: (familyId: string) => void;
   onLeaveFamily: (memberId: string) => void;
-  onCreatePrepayment: (memberId: string) => void;
   onReportPayment: (payment: FamilyPayment) => Promise<unknown>;
   onCancelPaymentReport: (payment: FamilyPayment) => Promise<unknown>;
   onApproveRequest: (familyId: string, request: FamilyRequest) => Promise<unknown>;
@@ -100,11 +99,6 @@ export type MyFamiliesScreenProps = {
   ) => Promise<unknown>;
   onConfirmPayment: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
   onNotReceived: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
-  onRecordPrepayment: (
-    familyId: string,
-    member: FamilyMember,
-    periods: number
-  ) => Promise<unknown>;
   onChangeProductScope: (scope: MyProductScope) => void;
   onOpenAccountListing: (listingId: string) => void;
   onEditAccountListing?: (listing: AccountListing) => void;
@@ -144,7 +138,6 @@ export function MyFamiliesScreen({
   onGetRequisite,
   onAcknowledgeClosing,
   onLeaveFamily,
-  onCreatePrepayment,
   onReportPayment,
   onCancelPaymentReport,
   onApproveRequest,
@@ -155,7 +148,6 @@ export function MyFamiliesScreen({
   onRemoveMember,
   onConfirmPayment,
   onNotReceived,
-  onRecordPrepayment,
   onChangeProductScope,
   onOpenAccountListing,
   onEditAccountListing,
@@ -473,7 +465,7 @@ export function MyFamiliesScreen({
           <ProductScopeSwitch
             ref={scopeSwitchRef}
             value={myProductScope}
-            familiesLabel="Подписки"
+            familiesLabel="Семьи"
             imperativePosition
             onChange={onChangeProductScope}
           />

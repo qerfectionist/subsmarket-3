@@ -1,0 +1,129 @@
+/* Living Aurora Horizon GPU-composited ambient background for SubsMarket PRO. */
+
+.sm-pro-bg-layer,
+.sm-pro-bg-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sm-pro-bg-layer {
+  z-index: 0;
+  contain: layout style paint;
+}
+
+.sm-pro-bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 8, 10, 0.56) 0%,
+    rgba(8, 8, 10, 0) 22%,
+    rgba(8, 8, 10, 0) 72%,
+    rgba(8, 8, 10, 0.94) 93%
+  );
+}
+
+.sm-pro-bg-grain {
+  z-index: 0;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+.sm-pro-horizon-wave-a {
+  position: absolute;
+  left: -24%;
+  top: 52%;
+  width: 148%;
+  height: 250px;
+  border-radius: 46% 54% 39% 61% / 64% 42% 58% 36%;
+  background: radial-gradient(
+    ellipse 68% 58% at 50% 48%,
+    rgba(52, 215, 123, 0.32) 0%,
+    rgba(16, 128, 78, 0.2) 46%,
+    transparent 78%
+  );
+  filter: blur(28px);
+  will-change: transform, opacity;
+  animation: smProHorizonWaveA 17s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.sm-pro-horizon-wave-b {
+  position: absolute;
+  left: -18%;
+  top: 56%;
+  width: 136%;
+  height: 196px;
+  border-radius: 62% 38% 55% 45% / 44% 66% 34% 56%;
+  background: radial-gradient(
+    ellipse 54% 52% at 44% 50%,
+    rgba(167, 243, 208, 0.24) 0%,
+    rgba(20, 184, 166, 0.16) 44%,
+    transparent 76%
+  );
+  filter: blur(22px);
+  will-change: transform, opacity;
+  animation: smProHorizonWaveB 23s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.sm-pro-horizon-plume {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 260px;
+  height: 300px;
+  margin-left: -130px;
+  border-radius: 38% 62% 52% 48% / 68% 34% 66% 32%;
+  background: radial-gradient(
+    ellipse 58% 58% at 50% 62%,
+    rgba(52, 215, 123, 0.22) 0%,
+    rgba(110, 231, 183, 0.1) 48%,
+    transparent 76%
+  );
+  filter: blur(32px);
+  will-change: transform, opacity;
+  animation: smProHorizonPlume 15s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@keyframes smProHorizonWaveA {
+  0%, 100% {
+    transform: translate3d(-6%, 8px, 0) rotate(-3.5deg) scale(1.04, 0.94);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(6%, -10px, 0) rotate(2.8deg) scale(0.98, 1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes smProHorizonWaveB {
+  0%, 100% {
+    transform: translate3d(7%, -6px, 0) rotate(3.2deg) scale(0.96, 1.06);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(-7%, 8px, 0) rotate(-3.6deg) scale(1.08, 0.94);
+    opacity: 0.98;
+  }
+}
+
+@keyframes smProHorizonPlume {
+  0%, 100% {
+    transform: translate3d(-14px, 14px, 0) rotate(-6deg) scale(0.94, 1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(14px, -12px, 0) rotate(6deg) scale(1.08, 1.05);
+    opacity: 0.95;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-pro-horizon-wave-a,
+  .sm-pro-horizon-wave-b,
+  .sm-pro-horizon-plume {
+    animation: none !important;
+  }
+}

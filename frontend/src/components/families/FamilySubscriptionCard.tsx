@@ -6,11 +6,14 @@ import { UserAvatar } from "../UserAvatar";
 import { CapacityDots } from "../ui";
 import { familyTitle, formatDate } from "../../format";
 import { triggerTelegramImpact } from "../../telegram";
-import type { Family, FamilyInvite } from "../../types";
+import type { Family, FamilyChat, FamilyInvite } from "../../types";
+import { FamilyChatButton } from "./FamilyChatPanel";
 
 interface FamilySubscriptionCardProps {
   family: Family;
   invite: FamilyInvite | null;
+  /** The server sends the link only to the owner and added members. */
+  chat?: FamilyChat | null;
   isOwner: boolean;
   showSlotsRow?: boolean;
   ownerUsername: string | null;
@@ -25,6 +28,7 @@ interface FamilySubscriptionCardProps {
 
 export function FamilySubscriptionCard({
   family,
+  chat = null,
   isOwner,
   showSlotsRow = true,
   ownerUsername,
@@ -279,6 +283,15 @@ export function FamilySubscriptionCard({
             </div>
           </div>
         )}
+
+        {chat?.invite_url ? (
+          <div className="family-sub-fact-row">
+            <span className="family-fact-label">Чат семьи</span>
+            <div className="family-fact-value">
+              <FamilyChatButton chat={chat} />
+            </div>
+          </div>
+        ) : null}
       </div>
     </article>
   );

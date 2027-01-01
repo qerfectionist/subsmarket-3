@@ -190,7 +190,77 @@ def expire_marketplace_listings(db: Session) -> tuple[int, int]:
     return len(listings) + len(account_listings), notification_count
 
 
+def expire_marketplace_requests(db: Session) -> tuple[int, int]:
+    now = utcnow()
+    gb_cutoff = now - timedelta(minutes=settings.marketplace_gb_request_ttl_minutes)
+    account_cutoff = now - timedelta(
+        minutes=settings.marketplace_account_request_ttl_minutes
+    )
+    gb_requests = list(
+        db.scalars(
+            select(MarketplaceListingRequest)
+            .where(MarketplaceListingRequest.status == "pending")
+            .where(MarketplaceListingRequest.created_at <= gb_cutoff)
+            .order_by(MarketplaceListingRequest.created_at.asc())
+            .limit(settings.job_batch_size)
+            .with_for_update(skip_locked=True)
+        ).all()
+    )
+    notification_count = 0
+    for request in gb_requests:
+        request.status = "expired"
+        request.decided_at = now
+        enqueue_notification(
+            db,
+            recipient_user_id=request.buyer_user_id,
+            event_type="marketplace_request_expired",
+            payload={
+                "listing_id": str(request.listing_id),
+                "request_id": str(request.id),
+                "message": (
+                    "Продавец не успел ответить на заявку по гигабайтам. "
+                    "Вы можете выбрать другое предложение."
+                ),
+            },
+        )
+        notification_count += 1
+
+    account_requests = list(
+        db.scalars(
+            select(MarketplaceAccountRequest)
+            .where(MarketplaceAccountRequest.status == "pending")
+            .where(MarketplaceAccountRequest.created_at <= account_cutoff)
+            .order_by(MarketplaceAccountRequest.created_at.asc())
+            .limit(settings.job_batch_size)
+            .with_for_update(skip_locked=True)
+        ).all()
+    )
+    for request in account_requests:
+        request.status = "expired"
+        request.decided_at = now
+        enqueue_notification(
+            db,
+            recipient_user_id=request.buyer_user_id,
+            event_type="account_request_expired",
+            payload={
+                "listing_id": str(request.listing_id),
+                "request_id": str(request.id),
+                "message": (
+                    "Продавец не успел ответить на заявку по аккаунту. "
+                    "Вы можете выбрать другое предложение."
+                ),
+            },
+        )
+        notification_count += 1
+
+    total = len(gb_requests) + len(account_requests)
+    if total:
+        db.flush()
+    return total, notification_count
+
+
 __all__ = [
     "expire_marketplace_listings",
+    "expire_marketplace_requests",
     "send_marketplace_listing_expiry_reminders",
 ]

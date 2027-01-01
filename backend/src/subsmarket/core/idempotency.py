@@ -18,6 +18,7 @@ from subsmarket.core.database import utcnow
 from subsmarket.core.models import IdempotencyRecord
 
 IDEMPOTENCY_KEY_RE = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
+STALE_IN_PROGRESS_SECONDS = 300
 
 
 @dataclass(frozen=True)
@@ -52,6 +53,9 @@ def claim_idempotency(
         idempotency_key=idempotency_key,
     )
     if existing is not None:
+        reclaimed = _reclaim_if_stale(db, existing, request_hash)
+        if reclaimed is not None:
+            return reclaimed
         return _validate_existing(existing, request_hash, resource_type)
 
     record = IdempotencyRecord(
@@ -123,6 +127,25 @@ def _get_record(
         .where(IdempotencyRecord.operation == operation)
         .where(IdempotencyRecord.idempotency_key == idempotency_key)
     )
+
+
+def _reclaim_if_stale(
+    db: Session,
+    record: IdempotencyRecord,
+    request_hash: str,
+) -> IdempotencyClaim | None:
+    if record.resource_id is not None or record.request_hash != request_hash:
+        return None
+    now = utcnow()
+    created_at = record.created_at
+    if created_at.tzinfo is None:
+        now = now.replace(tzinfo=None)
+    if created_at >= now - timedelta(seconds=STALE_IN_PROGRESS_SECONDS):
+        return None
+    record.created_at = utcnow()
+    record.resource_type = None
+    db.flush()
+    return IdempotencyClaim(record=record)
 
 
 def _validate_existing(

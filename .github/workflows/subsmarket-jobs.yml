@@ -1,8 +1,8 @@
 name: SubsMarket jobs
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
+  # Primary 5-minute scheduler is Cloudflare Worker (ops/cloudflare-jobs-scheduler).
+  # Keep manual dispatch only to avoid duplicate job execution and lock contention.
   workflow_dispatch:
 
 jobs:

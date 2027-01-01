@@ -31,7 +31,7 @@ test("viewport and shells are strictly locked to 100vh with zero outer scroll", 
   expect(marketMetrics.htmlScrollHeight).toBeLessThanOrEqual(marketMetrics.windowInnerHeight + 1);
 
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_verify_market_locked.png"
+    path: test.info().outputPath("screen_verify_market_locked.png")
   });
 
   // 2. Navigate to "Заявки" (Actions)
@@ -55,7 +55,7 @@ test("viewport and shells are strictly locked to 100vh with zero outer scroll", 
   expect(actionsMetrics.htmlScrollHeight).toBeLessThanOrEqual(actionsMetrics.windowInnerHeight + 1);
 
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_verify_actions_locked.png"
+    path: test.info().outputPath("screen_verify_actions_locked.png")
   });
 
   // 3. Navigate to "Мои" (My)
@@ -79,6 +79,6 @@ test("viewport and shells are strictly locked to 100vh with zero outer scroll", 
   expect(myMetrics.htmlScrollHeight).toBeLessThanOrEqual(myMetrics.windowInnerHeight + 1);
 
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_verify_my_locked.png"
+    path: test.info().outputPath("screen_verify_my_locked.png")
   });
 });

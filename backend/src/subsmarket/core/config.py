@@ -8,6 +8,7 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_PAYMENT_REQUISITE_SECRET = "dev-payment-requisite-secret-change-me"
+DEFAULT_INTERNAL_JOB_TOKEN = "dev-internal-job-token-change-me"
 
 
 def normalize_sqlalchemy_database_url(url: str) -> str:
@@ -26,7 +27,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_env: str = Field(default="development", alias="APP_ENV")
+    app_env: str = Field(default="production", alias="APP_ENV")
     dev_auth_enabled: bool = Field(default=False, alias="DEV_AUTH_ENABLED")
     database_url: str = Field(
         default="postgresql+psycopg://subsmarket:subsmarket@localhost:5432/subsmarket",
@@ -95,7 +96,7 @@ class Settings(BaseSettings):
         alias="SENTRY_SEND_DEFAULT_PII",
     )
     sentry_release: str | None = Field(default=None, alias="SENTRY_RELEASE")
-    cors_allowed_origins: str = Field(default="*", alias="CORS_ALLOWED_ORIGINS")
+    cors_allowed_origins: str = Field(default="", alias="CORS_ALLOWED_ORIGINS")
     notification_max_attempts: int = Field(default=5, alias="NOTIFICATION_MAX_ATTEMPTS")
     notification_retry_base_seconds: int = Field(
         default=60, alias="NOTIFICATION_RETRY_BASE_SECONDS"
@@ -147,10 +148,16 @@ class Settings(BaseSettings):
         alias="MARKETPLACE_ACCOUNT_LISTING_DAYS",
     )
     marketplace_account_max_active_listings_per_seller: int = Field(
-        default=10,
+        default=20,
         ge=1,
         le=100,
         alias="MARKETPLACE_ACCOUNT_MAX_ACTIVE_LISTINGS_PER_SELLER",
+    )
+    marketplace_gb_max_active_listings_per_operator: int = Field(
+        default=3,
+        ge=1,
+        le=20,
+        alias="MARKETPLACE_GB_MAX_ACTIVE_LISTINGS_PER_OPERATOR",
     )
     marketplace_listing_days: int = Field(
         default=7,
@@ -164,6 +171,18 @@ class Settings(BaseSettings):
         le=30,
         alias="MARKETPLACE_LISTING_EXPIRY_REMINDER_DAYS",
     )
+    marketplace_gb_request_ttl_minutes: int = Field(
+        default=15,
+        ge=1,
+        le=1440,
+        alias="MARKETPLACE_GB_REQUEST_TTL_MINUTES",
+    )
+    marketplace_account_request_ttl_minutes: int = Field(
+        default=60,
+        ge=1,
+        le=1440,
+        alias="MARKETPLACE_ACCOUNT_REQUEST_TTL_MINUTES",
+    )
     marketplace_request_reminder_delay_seconds: int = Field(
         default=3600,
         ge=60,
@@ -174,6 +193,42 @@ class Settings(BaseSettings):
         ge=60,
         alias="MARKETPLACE_REQUEST_REMINDER_COOLDOWN_SECONDS",
     )
+    marketplace_recreate_cooldown_hours: int = Field(
+        default=24,
+        ge=0,
+        le=168,
+        alias="MARKETPLACE_RECREATE_COOLDOWN_HOURS",
+    )
+    owner_free_open_family_limit: int = Field(
+        default=1,
+        ge=1,
+        le=20,
+        alias="OWNER_FREE_OPEN_FAMILY_LIMIT",
+    )
+    owner_pro_open_family_limit: int = Field(
+        default=5,
+        ge=1,
+        le=50,
+        alias="OWNER_PRO_OPEN_FAMILY_LIMIT",
+    )
+    owner_free_total_family_limit: int = Field(
+        default=5,
+        ge=1,
+        le=50,
+        alias="OWNER_FREE_TOTAL_FAMILY_LIMIT",
+    )
+    owner_pro_total_family_limit: int = Field(
+        default=10,
+        ge=1,
+        le=100,
+        alias="OWNER_PRO_TOTAL_FAMILY_LIMIT",
+    )
+    max_owners_per_payment_phone: int = Field(
+        default=2,
+        ge=1,
+        le=100,
+        alias="MAX_OWNERS_PER_PAYMENT_PHONE",
+    )
 
     demo_telegram_user_id: int = Field(default=100001, alias="DEMO_TELEGRAM_USER_ID")
     demo_telegram_username: str = Field(
@@ -182,7 +237,7 @@ class Settings(BaseSettings):
     demo_telegram_first_name: str = Field(
         default="Demo", alias="DEMO_TELEGRAM_FIRST_NAME"
     )
-    demo_activate_catalog: bool = Field(default=True, alias="DEMO_ACTIVATE_CATALOG")
+    demo_activate_catalog: bool = Field(default=False, alias="DEMO_ACTIVATE_CATALOG")
 
     @property
     def project_root(self) -> Path:
@@ -234,11 +289,14 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins(self) -> list[str]:
-        return [
+        origins = [
             origin.strip()
             for origin in self.cors_allowed_origins.split(",")
             if origin.strip()
         ]
+        if not origins and self.is_development:
+            return ["*"]
+        return origins
 
 
 @lru_cache

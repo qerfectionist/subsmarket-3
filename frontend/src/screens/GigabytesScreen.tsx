@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AsyncContent } from "../components/AsyncContent";
+import { AnchoredTooltip } from "../components/AnchoredTooltip";
 import { SystemSymbol } from "../components/SystemSymbol";
 import { CREATE_TITLES, CreateShell } from "../components/CreateCategoryPicker";
 import { useToast } from "../components/ui";
@@ -35,6 +36,12 @@ import {
 } from "../components/marketplace";
 
 type ScreenMode = "catalog" | "detail" | "create" | "created" | "mine";
+
+const BUYER_OPERATOR_NOTES: Record<string, string> = {
+  activ: "Перевод приходит только на номера activ и Kcell — до 20 ГБ за раз.",
+  tele2: "Перевод работает только на номера Tele2 — до 50 ГБ в месяц на один номер. Продлить полученные ГБ на 7 дней у оператора — 290 ₸.",
+  beeline: "Перевод приходит через приложение Janymda. Услуга оператора действует до 10.12.2026."
+};
 
 const emptyForm: MarketplaceListingCreate = {
   operator_slug: "tele2",
@@ -98,8 +105,12 @@ export function GigabytesScreen({
   const [operator, setOperator] = useState<string | null>(null);
   const [sort, setSort] = useState<MarketplaceSort | "all">("all");
   const [searchTerm, setSearchTerm] = useState("");
-  const [isInfoOpen, setIsInfoOpen] = useState(false);
-  const [isDetailConditionsOpen, setIsDetailConditionsOpen] = useState(false);
+  const [infoAnchorRect, setInfoAnchorRect] = useState<DOMRect | null>(null);
+  const infoTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const isInfoOpen = infoAnchorRect !== null;
+  const [conditionsAnchorRect, setConditionsAnchorRect] = useState<DOMRect | null>(null);
+  const conditionsTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const isDetailConditionsOpen = conditionsAnchorRect !== null;
   const [isScreenClosing, setIsScreenClosing] = useState(false);
   const staggeredEntryRef = useRef<string | null>(null);
   const transitionTimerRef = useRef<number | null>(null);
@@ -380,7 +391,7 @@ export function GigabytesScreen({
 
   useTelegramBackButton(mode !== "created", goBack);
   useEffect(() => {
-    setIsDetailConditionsOpen(false);
+    setConditionsAnchorRect(null);
     document.querySelector(".app-shell")?.scrollTo({ top: 0, behavior: "auto" });
   }, [mode, selectedId]);
 
@@ -452,8 +463,6 @@ export function GigabytesScreen({
             loading={listingQuery.isLoading}
             busy={busy}
             onOpenProfile={onOpenProfile}
-            conditionsOpen={isDetailConditionsOpen}
-            onCloseConditions={() => setIsDetailConditionsOpen(false)}
             onBuy={handleBuy}
             onEdit={startEdit}
             onRenew={(id) =>
@@ -561,47 +570,35 @@ export function GigabytesScreen({
             </button>
             <h1>Гигабайты</h1>
             <button
+              ref={infoTriggerRef}
               type="button"
               className={`sm-market-catalog-info${isInfoOpen ? " is-active" : ""}`}
               aria-label="О сделках"
               aria-expanded={isInfoOpen}
               aria-controls="gigabytes-safety-disclosure"
               data-testid="gigabytes-safety-note"
-              onClick={() => {
+              onClick={(event) => {
                 triggerTelegramImpact("light");
-                setIsInfoOpen((prev) => !prev);
+                const rect = event.currentTarget.getBoundingClientRect();
+                setInfoAnchorRect((prev) => (prev ? null : rect));
               }}
             >
               <SystemSymbol name="info.circle" size={20} />
             </button>
           </header>
-          <div
+          <AnchoredTooltip
+            anchorRect={infoAnchorRect}
+            anchorContainerRef={infoTriggerRef}
             id="gigabytes-safety-disclosure"
-            className={`sm-market-info-disclosure${isInfoOpen ? " is-open" : ""}`}
-            aria-hidden={!isInfoOpen}
-            inert={!isInfoOpen}
+            testId="gigabytes-safety-alert"
+            autoHideMs={0}
+            maxWidth={276}
+            onClose={() => setInfoAnchorRect(null)}
           >
-            <div className="sm-market-info-disclosure-content">
-              <div className="sm-market-alert-disclosure" data-testid="gigabytes-safety-alert">
-                <div className="sm-market-alert-content">
-                  <p>
-                    Передача происходит напрямую между номерами. SubsMarket не принимает оплату, не хранит реквизиты и не несёт ответственности за сделки.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="sm-market-alert-close"
-                  aria-label="Закрыть памятку"
-                  onClick={() => {
-                    triggerTelegramImpact("light");
-                    setIsInfoOpen(false);
-                  }}
-                >
-                  <SystemSymbol name="xmark" size={14} />
-                </button>
-              </div>
-            </div>
-          </div>
+            <p className="sm-badge-tooltip-text">
+              Передача происходит напрямую между номерами. SubsMarket не принимает оплату, не хранит реквизиты и не несёт ответственности за сделки.
+            </p>
+          </AnchoredTooltip>
         </>
       ) : (
         <header className="gb-header">
@@ -617,29 +614,61 @@ export function GigabytesScreen({
             ? selectedListing.operator.conditions || selectedListing.operator.fee_note
             : selectedListing.operator.conditions ||
               ["activ", "tele2", "beeline"].includes(selectedListing.operator.slug)) ? (
-            <button
-              type="button"
-              className={`settings-icon-btn gb-detail-conditions-btn${isDetailConditionsOpen ? " is-active" : ""}`}
-              data-testid="gb-conditions-trigger"
-              aria-label={
-                selectedListing.is_owner
-                  ? `Условия перевода ${selectedListing.operator.name}`
-                  : `Условия получения ${selectedListing.operator.name}`
-              }
-              aria-expanded={isDetailConditionsOpen}
-              aria-controls="gb-detail-conditions-disclosure"
-              title={
-                selectedListing.is_owner
-                  ? `Условия перевода ${selectedListing.operator.name}`
-                  : `Условия получения ${selectedListing.operator.name}`
-              }
-              onClick={() => {
-                triggerTelegramImpact("light");
-                setIsDetailConditionsOpen((prev) => !prev);
-              }}
-            >
-              <SystemSymbol name="exclamationmark.circle" size={20} />
-            </button>
+            <>
+              <button
+                ref={conditionsTriggerRef}
+                type="button"
+                className={`settings-icon-btn gb-detail-conditions-btn${isDetailConditionsOpen ? " is-active" : ""}`}
+                data-testid="gb-conditions-trigger"
+                aria-label={
+                  selectedListing.is_owner
+                    ? `Условия перевода ${selectedListing.operator.name}`
+                    : `Условия получения ${selectedListing.operator.name}`
+                }
+                aria-expanded={isDetailConditionsOpen}
+                aria-controls="gb-detail-conditions-disclosure"
+                title={
+                  selectedListing.is_owner
+                    ? `Условия перевода ${selectedListing.operator.name}`
+                    : `Условия получения ${selectedListing.operator.name}`
+                }
+                onClick={(event) => {
+                  triggerTelegramImpact("light");
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  setConditionsAnchorRect((prev) => (prev ? null : rect));
+                }}
+              >
+                <SystemSymbol name="exclamationmark.circle" size={20} />
+              </button>
+              <AnchoredTooltip
+                anchorRect={conditionsAnchorRect}
+                anchorContainerRef={conditionsTriggerRef}
+                id="gb-detail-conditions-disclosure"
+                testId="gb-detail-conditions-alert"
+                autoHideMs={0}
+                maxWidth={276}
+                onClose={() => setConditionsAnchorRect(null)}
+              >
+                <strong className="sm-badge-tooltip-title">
+                  {selectedListing.is_owner ? "Условия перевода" : "Условия получения"}{" "}
+                  {selectedListing.operator.name}
+                </strong>
+                {selectedListing.is_owner ? (
+                  <>
+                    {selectedListing.operator.conditions ? (
+                      <p className="sm-badge-tooltip-text">{selectedListing.operator.conditions}</p>
+                    ) : null}
+                    {selectedListing.operator.fee_note ? (
+                      <p className="sm-badge-tooltip-text">{selectedListing.operator.fee_note}</p>
+                    ) : null}
+                  </>
+                ) : (
+                  <p className="sm-badge-tooltip-text">
+                    {BUYER_OPERATOR_NOTES[selectedListing.operator.slug] ?? selectedListing.operator.conditions}
+                  </p>
+                )}
+              </AnchoredTooltip>
+            </>
           ) : (
             <span aria-hidden="true" />
           )}

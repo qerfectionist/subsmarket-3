@@ -37,7 +37,7 @@ def get_family_members(
     family_id: UUID,
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> list[FamilyMemberOut]:
     return [
@@ -54,7 +54,7 @@ def get_family_members_page(
         min_length=1,
         max_length=MAX_CURSOR_LENGTH,
     ),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyMemberPageOut:
     items, next_cursor = list_family_members_page(
@@ -73,7 +73,7 @@ def get_family_members_page(
 def post_member_access_provided(
     member_id: UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyMemberOut:
     member = mark_access_provided(
@@ -87,7 +87,7 @@ def post_member_access_provided(
 
 def post_member_access_confirmation_reminder(
     member_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyMemberOut:
     member = remind_access_confirmation(db, user, member_id)
@@ -96,7 +96,7 @@ def post_member_access_confirmation_reminder(
 
 def post_member_access_issue(
     member_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyMemberOut:
     member = report_access_issue(db, user, member_id)
@@ -105,7 +105,7 @@ def post_member_access_issue(
 
 def post_member_cancel_before_access(
     member_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyMemberOut:
     member = cancel_member_before_access(db, user, member_id)
@@ -114,7 +114,7 @@ def post_member_cancel_before_access(
 
 def post_member_leave(
     member_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyMemberOut:
     member = leave_family(db, user, member_id)
@@ -125,7 +125,7 @@ def post_member_remove(
     member_id: UUID,
     payload: FamilyMemberRemovalCreate,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyMemberOut:
     member = remove_member(
@@ -141,7 +141,7 @@ def post_member_remove(
 def post_member_access_confirmed(
     member_id: UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> AccessConfirmationResult:
     return confirm_access_received(
@@ -154,7 +154,7 @@ def post_member_access_confirmed(
 
 def get_member_payment_requisite(
     member_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> PaymentRequisiteOut:
     return get_open_payment_requisite(db, user, member_id)

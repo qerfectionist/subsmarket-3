@@ -15,6 +15,7 @@ import {
   formatTradeRequestDateTime
 } from "./ExpandableTradeRequestShell";
 import {
+  ACCOUNT_REQUEST_TTL_MS,
   formatTradeKzt,
   resolveRequestExpiresAt,
   useRequestTimeRemaining,
@@ -84,7 +85,7 @@ export function AccountTradeRequestCard({
   onClose?: (id: string, outcome: "sold" | "not_sold") => void;
   onRemind?: (id: string) => void;
 }) {
-  const timeRemaining = useRequestTimeRemaining(request.created_at, null, request.id);
+  const timeRemaining = useRequestTimeRemaining(request.created_at, request.expires_at, ACCOUNT_REQUEST_TTL_MS);
   const { hasContacted, markContacted } = useRequestContacted(request.id);
   const [isCancellingCountdown, setIsCancellingCountdown] = useState(false);
 
@@ -122,7 +123,7 @@ export function AccountTradeRequestCard({
 
   const createdLabel = formatTradeRequestDateTime(request.created_at);
   const deadlineTime = isPendingTimer
-    ? formatTradeDeadlineTime(resolveRequestExpiresAt(request.created_at, null, request.id))
+    ? formatTradeDeadlineTime(resolveRequestExpiresAt(request.created_at, request.expires_at, ACCOUNT_REQUEST_TTL_MS))
     : null;
   const decidedLabel = formatTradeRequestDateTime(request.decided_at);
   const closedLabel = formatTradeRequestDateTime(request.closed_at ?? request.cancelled_at);

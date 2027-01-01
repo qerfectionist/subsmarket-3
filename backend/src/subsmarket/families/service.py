@@ -67,10 +67,8 @@ from subsmarket.families.payments import (  # noqa: F401
     cancel_scheduled_payments,
     confirm_access_received,
     confirm_payment_received,
-    create_member_prepayment,
     get_open_payment_requisite,
     mark_payment_not_received,
-    record_owner_prepaid_periods,
     report_payment_paid,
     update_family_payment_requisite,
 )

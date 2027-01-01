@@ -404,8 +404,7 @@ export function MemberActions({
   onConfirmAccess,
   onGetRequisite,
   onAcknowledgeClosing,
-  onLeaveFamily,
-  onCreatePrepayment
+  onLeaveFamily
 }: {
   familyId: string;
   member: FamilyMember;
@@ -415,7 +414,6 @@ export function MemberActions({
   onGetRequisite: (memberId: string) => void;
   onAcknowledgeClosing: (familyId: string) => void;
   onLeaveFamily: (memberId: string) => void;
-  onCreatePrepayment: (memberId: string) => void;
 }) {
   const reportIssue = useReportAccessIssue();
   const { toast } = useToast();
@@ -464,18 +462,6 @@ export function MemberActions({
         >
           <SystemSymbol name="eye" size={16} />
           <span>Показать реквизиты</span>
-        </AppButton>
-      )}
-      {member.status === "active" && ["active", "full"].includes(familyStatus) && (
-        <AppButton
-          type="button"
-          variant="secondary"
-          data-testid="create-prepayment-button"
-          disabled={busy !== null}
-          onClick={() => onCreatePrepayment(member.id)}
-        >
-          <SystemSymbol name="calendar" size={16} />
-          <span>Оплатить следующий период заранее</span>
         </AppButton>
       )}
       {familyStatus === "closing" && (

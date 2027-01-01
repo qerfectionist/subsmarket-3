@@ -49,7 +49,6 @@ export interface ActionsFamilyWorkspaceListProps {
   onGetRequisite: (memberId: string) => void;
   onAcknowledgeClosing: (familyId: string) => void;
   onLeaveFamily: (memberId: string) => void;
-  onCreatePrepayment: (memberId: string) => void;
   onReportPayment: (payment: FamilyPayment) => Promise<unknown>;
   onCancelPaymentReport: (payment: FamilyPayment) => Promise<unknown>;
   onApproveRequest: (familyId: string, request: OwnerFamilyRequest) => Promise<unknown>;
@@ -64,11 +63,6 @@ export interface ActionsFamilyWorkspaceListProps {
   ) => Promise<unknown>;
   onConfirmPayment: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
   onNotReceived: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
-  onRecordPrepayment: (
-    familyId: string,
-    member: FamilyMember,
-    periods: number
-  ) => Promise<unknown>;
 }
 
 export function ActionsFamilyWorkspaceList({
@@ -89,7 +83,6 @@ export function ActionsFamilyWorkspaceList({
   onGetRequisite,
   onAcknowledgeClosing,
   onLeaveFamily,
-  onCreatePrepayment,
   onReportPayment,
   onCancelPaymentReport,
   onApproveRequest,
@@ -99,8 +92,7 @@ export function ActionsFamilyWorkspaceList({
   onCancelBeforeAccess,
   onRemoveMember,
   onConfirmPayment,
-  onNotReceived,
-  onRecordPrepayment
+  onNotReceived
 }: ActionsFamilyWorkspaceListProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
 
@@ -200,7 +192,6 @@ export function ActionsFamilyWorkspaceList({
                       onGetRequisite={onGetRequisite}
                       onAcknowledgeClosing={onAcknowledgeClosing}
                       onLeaveFamily={onLeaveFamily}
-                      onCreatePrepayment={onCreatePrepayment}
                     />
                   )}
                 </div>
@@ -239,9 +230,6 @@ export function ActionsFamilyWorkspaceList({
                       onConfirmPayment(item.family.id, payment)
                     }
                     onNotReceived={(payment) => onNotReceived(item.family.id, payment)}
-                    onRecordPrepayment={(member, periods) =>
-                      onRecordPrepayment(item.family.id, member, periods)
-                    }
                   />
                 )}
               </>

@@ -55,14 +55,11 @@ test("cancelled request smoothly animates into archive", async ({ page }) => {
   await page.locator(".product-scope-switch").getByRole("button", { name: "ГБ" }).click({ force: true });
   await expect(page.getByTestId("my-gigabytes-screen")).toBeVisible();
 
-  const createButton = page.getByTestId("my-gigabytes-create-button");
-  if (await createButton.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await createButton.click({ force: true });
-    await expect(page.getByTestId("gigabytes-screen")).toBeVisible();
-    await page.getByLabel("Цена за 1 ГБ, ₸").fill("150");
-    await page.getByRole("button", { name: "Опубликовать на 7 дней" }).click({ force: true });
-    await waitForNetworkQuiet(page);
-  }
+  await page.getByTestId("my-gigabytes-create-button").click();
+  await expect(page.getByTestId("gigabytes-screen")).toBeVisible();
+  await page.getByLabel("Цена за 1 ГБ, ₸").fill("150");
+  await page.getByRole("button", { name: "Опубликовать на 7 дней" }).click({ force: true });
+  await waitForNetworkQuiet(page);
 
   // 2. Buyer sends request
   await page.locator('nav[aria-label="Главная навигация"] button').nth(0).click({ force: true });
@@ -70,7 +67,6 @@ test("cancelled request smoothly animates into archive", async ({ page }) => {
   await page.getByTestId("market-buy-gigabytes").click({ force: true });
   const publicListing = page.getByTestId("gigabytes-listing-card").first();
   await publicListing.click({ force: true });
-  await page.getByRole("button", { name: "5 ГБ" }).click({ force: true });
   const submitRequest = page.getByTestId("marketplace-submit-request");
   await expect(submitRequest).toBeEnabled();
   await submitRequest.click();
@@ -91,7 +87,7 @@ test("cancelled request smoothly animates into archive", async ({ page }) => {
   // 4. Capture 3 sequential frames of the real cancellation
   // Frame 1: Before click
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/real_cancel_step1_before.png"
+    path: test.info().outputPath("real_cancel_step1_before.png")
   });
 
   // Frame 2: Actively dissolving (Variant 3)
@@ -104,7 +100,7 @@ test("cancelled request smoothly animates into archive", async ({ page }) => {
     }
   });
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/real_cancel_step2_dissolving.png"
+    path: test.info().outputPath("real_cancel_step2_dissolving.png")
   });
   await page.evaluate(() => {
     const card = document.querySelector('.my-trade-request');
@@ -125,15 +121,15 @@ test("cancelled request smoothly animates into archive", async ({ page }) => {
 
   // Frame 3: After complete collapse
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/real_cancel_step3_after.png"
+    path: test.info().outputPath("real_cancel_step3_after.png")
   });
 
   await expect(page.getByTestId("gigabytes-request-card")).toHaveCount(0);
   await expect(page.getByText("Нет активных заявок")).toBeVisible();
-  await expect(page.getByText("Завершённые и отменённые заявки")).toBeVisible();
+  await expect(page.getByText("Старые заявки лежат в архиве.")).toBeVisible();
 
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_after_cancel_empty_with_archive.png"
+    path: test.info().outputPath("screen_after_cancel_empty_with_archive.png")
   });
   await page.evaluate(() => {
     document.documentElement.classList.remove("tma-dark");
@@ -141,7 +137,7 @@ test("cancelled request smoothly animates into archive", async ({ page }) => {
   });
   await page.waitForTimeout(200);
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_after_cancel_empty_with_archive_light.png"
+    path: test.info().outputPath("screen_after_cancel_empty_with_archive_light.png")
   });
   await page.evaluate(() => {
     document.documentElement.classList.remove("tma-light");
@@ -149,7 +145,7 @@ test("cancelled request smoothly animates into archive", async ({ page }) => {
   });
 
   // 5. Open archive and verify cancelled request is in the archive
-  await archiveTrigger.click({ force: true });
+  await archiveTrigger.click();
   await page.waitForTimeout(400);
 
   await expect(page.locator("#actions-archive-disclosure")).toHaveClass(/is-open/);
@@ -157,7 +153,7 @@ test("cancelled request smoothly animates into archive", async ({ page }) => {
   await expect(page.getByTestId("actions-archive-item").getByText("Отменена")).toBeVisible();
 
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_archive_with_cancelled.png"
+    path: test.info().outputPath("screen_archive_with_cancelled.png")
   });
   await page.evaluate(() => {
     document.documentElement.classList.remove("tma-dark");
@@ -165,7 +161,7 @@ test("cancelled request smoothly animates into archive", async ({ page }) => {
   });
   await page.waitForTimeout(200);
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_archive_with_cancelled_light.png"
+    path: test.info().outputPath("screen_archive_with_cancelled_light.png")
   });
   await page.evaluate(() => {
     document.documentElement.classList.remove("tma-light");
@@ -182,6 +178,6 @@ test("cancelled request smoothly animates into archive", async ({ page }) => {
   await expect(page.locator("#actions-archive-disclosure")).not.toHaveClass(/is-open/);
   await expect(page.getByTestId("gigabytes-request-card")).toBeVisible();
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_after_reapply_restored.png"
+    path: test.info().outputPath("screen_after_reapply_restored.png")
   });
 });

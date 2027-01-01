@@ -25,7 +25,6 @@ from subsmarket.families.queries import family_visible_to_user
 from subsmarket.families.schemas import (
     FamilyCreate,
     FamilyPaymentDayUpdate,
-    PrepaymentPeriodsCreate,
 )
 from subsmarket.families.service import (
     approve_join_request,
@@ -33,7 +32,6 @@ from subsmarket.families.service import (
     create_family,
     create_join_request,
     get_family_invite,
-    record_owner_prepaid_periods,
     update_family_payment_day,
 )
 from subsmarket.identity.models import User
@@ -256,6 +254,7 @@ def test_yearly_family_creation_and_moderation(
                 payment_phone="+77001234567",
                 payment_proof_id=proof.id,
             ),
+            bypass_owner_limit=True,
         )
     assert exc.value.status_code == 409
     assert exc.value.detail == "PAYMENT_PROOF_ALREADY_USED"
@@ -325,29 +324,6 @@ def test_yearly_family_creation_and_moderation(
     # 9. Now invite resolves for outsiders
     resolved = resolve_family_invite(db, outsider, invite.code)
     assert resolved.family.id == family.id
-
-    # 10. Yearly prepayment limit: cannot prepay > 1 period
-    req = create_join_request(db, outsider, family.id)
-    approve_join_request(db, owner, req.id)
-    member = db.scalar(
-        select(FamilyMember).where(
-            FamilyMember.family_id == family.id,
-            FamilyMember.user_id == outsider.id,
-        )
-    )
-    assert member is not None
-    member.status = "active"
-    db.flush()
-
-    with pytest.raises(HTTPException) as exc:
-        record_owner_prepaid_periods(
-            db,
-            owner,
-            member.id,
-            PrepaymentPeriodsCreate(periods=2),
-        )
-    assert exc.value.status_code == 409
-    assert exc.value.detail == "YEARLY_PREPAYMENT_LIMIT_REACHED"
 
 
 def test_yearly_family_recruitment_closes_permanently_once_full(

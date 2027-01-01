@@ -24,6 +24,7 @@ class RunDueJobsResult(BaseModel):
     closed_families: int
     marketplace_listing_expiry_reminders_sent: int
     expired_marketplace_listings: int
+    expired_marketplace_requests: int = 0
     idempotency_records_deleted: int
     notification_jobs_created: int
     job_errors: list[RunDueJobError] = Field(default_factory=list)

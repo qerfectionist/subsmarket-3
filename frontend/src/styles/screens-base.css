@@ -180,8 +180,7 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .app-shell select::-ms-expand { display: none; }
 .app-shell input::placeholder, .app-shell textarea::placeholder { color: var(--app-placeholder); opacity: 1; }
 .app-shell :is(input, select, textarea):focus { border-color: transparent; box-shadow: none; outline: none; }
-.ui-field, .form-grid label, .gb-form label, .gb-buy-box label, .owner-settings-card label,
-.owner-prepayment-control label { display: grid; gap: 8px; font-size: var(--app-size-caption); font-weight: 500; line-height: var(--app-leading-caption); color: var(--app-text); }
+.ui-field, .form-grid label, .gb-form label, .gb-buy-box label, .owner-settings-card label { display: grid; gap: 8px; font-size: var(--app-size-caption); font-weight: 500; line-height: var(--app-leading-caption); color: var(--app-text); }
 .ui-field > span { font-size: inherit; font-weight: inherit; color: inherit; }
 .form-grid { column-gap: 12px; row-gap: 20px; }
 .app-shell button.ui-button { border: 0; border-radius: var(--app-radius-pill); min-height: 48px; padding: 12px 20px; font-size: var(--app-size-caption); line-height: var(--app-leading-caption); font-weight: 600; }

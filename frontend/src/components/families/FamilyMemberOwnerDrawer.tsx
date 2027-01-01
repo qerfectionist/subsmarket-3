@@ -43,7 +43,6 @@ export interface FamilyMemberOwnerDrawerProps {
   onRemoveMember?: (member: FamilyMember, reason: FamilyMemberRemovalReason) => Promise<unknown>;
   onConfirmPayment?: (payment: FamilyPayment) => Promise<unknown>;
   onNotReceived?: (payment: FamilyPayment) => Promise<unknown>;
-  onRecordPrepayment?: (member: FamilyMember, periods: number) => Promise<unknown>;
 }
 
 export function FamilyMemberOwnerDrawer({

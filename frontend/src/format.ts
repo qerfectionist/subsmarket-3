@@ -167,6 +167,13 @@ export function formatError(error: unknown) {
     return "Неизвестная ошибка";
   }
 
+  if (error.message === "NETWORK_OFFLINE") {
+    return "Нет подключения к интернету. Проверьте сеть и попробуйте ещё раз.";
+  }
+  if (error.message === "API_TIMEOUT") {
+    return "Сервер отвечает слишком долго. Попробуйте повторить чуть позже.";
+  }
+
   const validationMessage = extractApiValidationMessage(error.message);
   if (validationMessage) {
     return validationMessage;
@@ -325,6 +332,13 @@ export function formatAccountTitle(serviceName?: string | null, title?: string |
   if (cleanLower.startsWith(serviceLower)) {
     const rest = clean.slice(serviceLower.length).replace(/^[\s\-–—|•·:]+/, "").trim();
     return rest ? `${cleanService} ${rest}` : cleanService;
+  }
+
+  // Handle common brand abbreviations so "PlayStation Plus" + "PS Plus Deluxe" doesn't duplicate
+  const serviceClean = cleanService.replace(/\s+/g, " ");
+  if (serviceLower === "playstation plus" && /^ps\s*plus\b/iu.test(clean)) {
+    const rest = clean.replace(/^ps\s*plus\b[\s\-–—|•·:]*/iu, "").trim();
+    return rest ? `${serviceClean} ${rest}` : serviceClean;
   }
 
   // Handle special case like ChatGPT vs Chat GPT or service already contained in clean

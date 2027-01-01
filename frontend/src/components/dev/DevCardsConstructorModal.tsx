@@ -106,7 +106,7 @@ export function DevCardsConstructorModal({
     triggerTelegramImpact("light");
     const role = scope === "inbox" ? "seller" : "buyer";
     addDevGbCard(role);
-    toast.success({ title: `Трафик ГБ (${scope === "inbox" ? "продажа" : "покупка"}) добавлен` });
+    toast.success({ title: `Гигабайты (${scope === "inbox" ? "продажа" : "покупка"}) добавлены` });
   };
 
   const handleAddAll = () => {
@@ -143,7 +143,7 @@ export function DevCardsConstructorModal({
       toast.success({ title: `Создан аккаунт: ${customSlug}` });
     } else {
       addDevGbCard(scope === "inbox" ? "seller" : "buyer", { operatorSlug: customSlug });
-      toast.success({ title: `Создан трафик ГБ: ${customSlug}` });
+      toast.success({ title: `Созданы гигабайты: ${customSlug}` });
     }
   };
 
@@ -328,7 +328,7 @@ export function DevCardsConstructorModal({
               </button>
               <button type="button" className="dev-action-card-btn" onClick={handleAddGb}>
                 <span className="dev-card-btn-icon">📶</span>
-                <span>+ Трафик ГБ</span>
+                <span>+ Гигабайты</span>
               </button>
               <button type="button" className="dev-action-card-btn" onClick={handleAddAll}>
                 <span className="dev-card-btn-icon">⚡</span>
@@ -353,7 +353,7 @@ export function DevCardsConstructorModal({
               </button>
               <button type="button" className="dev-action-card-btn is-danger-soft" onClick={() => handleAddRejected("gb")}>
                 <span className="dev-card-btn-icon">❌</span>
-                <span>Трафик ГБ</span>
+                <span>Гигабайты</span>
               </button>
               <button type="button" className="dev-action-card-btn is-danger-soft" onClick={handleAddAllRejected}>
                 <span className="dev-card-btn-icon">📦</span>
@@ -399,7 +399,7 @@ export function DevCardsConstructorModal({
               >
                 <option value="family">Семья</option>
                 <option value="account">Аккаунт</option>
-                <option value="gb">Трафик ГБ</option>
+                <option value="gb">Гигабайты</option>
               </select>
 
               <select

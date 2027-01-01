@@ -2,7 +2,6 @@ import { test } from "@playwright/test";
 
 const appUrl = process.env.TMA_APP_URL ?? "http://127.0.0.1:5174/";
 const apiUrl = process.env.TMA_API_URL ?? "http://127.0.0.1:8001";
-const outDir = "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212";
 
 test.use({
   deviceScaleFactor: 2,
@@ -17,35 +16,35 @@ test.beforeEach(async ({ page }) => {
 
 test("capture 1: market home", async ({ page }) => {
   await page.goto(appUrl, { waitUntil: "networkidle" });
-  await page.screenshot({ path: `${outDir}/screen_1_market_home.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_1_market_home.png") });
 });
 
 test("capture 2: catalog subscriptions", async ({ page }) => {
   await page.goto(appUrl, { waitUntil: "networkidle" });
   await page.getByTestId("family-type-subscription").click({ force: true });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `${outDir}/screen_2_catalog_subs.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_2_catalog_subs.png") });
 });
 
 test("capture 3: catalog tariffs", async ({ page }) => {
   await page.goto(appUrl, { waitUntil: "networkidle" });
   await page.getByTestId("family-type-tariff").click({ force: true });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `${outDir}/screen_3_catalog_tariffs.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_3_catalog_tariffs.png") });
 });
 
 test("capture 4: accounts catalog", async ({ page }) => {
   await page.goto(appUrl, { waitUntil: "networkidle" });
   await page.getByTestId("market-buy-accounts").click({ force: true });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `${outDir}/screen_4_accounts.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_4_accounts.png") });
 });
 
 test("capture 5: gigabytes catalog", async ({ page }) => {
   await page.goto(appUrl, { waitUntil: "networkidle" });
   await page.getByTestId("market-buy-gigabytes").click({ force: true });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `${outDir}/screen_5_gigabytes.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_5_gigabytes.png") });
 });
 
 test("capture 6: my screen subscriptions", async ({ page }) => {
@@ -54,7 +53,7 @@ test("capture 6: my screen subscriptions", async ({ page }) => {
     .getByRole("button", { name: "Мои", exact: true })
     .click({ force: true });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `${outDir}/screen_6_my_subs.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_6_my_subs.png") });
 });
 
 test("capture 7: my screen accounts", async ({ page }) => {
@@ -64,7 +63,7 @@ test("capture 7: my screen accounts", async ({ page }) => {
     .click({ force: true });
   await page.locator(".product-scope-switch").getByRole("button", { name: "Аккаунты" }).click({ force: true });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `${outDir}/screen_7_my_accounts.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_7_my_accounts.png") });
 });
 
 test("capture 8: my screen gb", async ({ page }) => {
@@ -74,7 +73,7 @@ test("capture 8: my screen gb", async ({ page }) => {
     .click({ force: true });
   await page.locator(".product-scope-switch").getByRole("button", { name: "ГБ" }).click({ force: true });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `${outDir}/screen_8_my_gb.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_8_my_gb.png") });
 });
 
 test("capture 9: actions screen", async ({ page }) => {
@@ -83,7 +82,7 @@ test("capture 9: actions screen", async ({ page }) => {
     .getByRole("button", { name: "Заявки", exact: true })
     .click({ force: true });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `${outDir}/screen_actions_fixed.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_actions_fixed.png") });
 });
 
 test("capture 10: actions screen with archive open", async ({ page }) => {
@@ -93,7 +92,7 @@ test("capture 10: actions screen with archive open", async ({ page }) => {
     .click({ force: true });
   await page.getByTestId("actions-archive-trigger").click({ force: true });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `${outDir}/screen_actions_archive_open.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_actions_archive_open.png") });
 });
 
 test("capture 11: actions screen with populated archive", async ({ page }) => {
@@ -164,31 +163,31 @@ test("capture 11: actions screen with populated archive", async ({ page }) => {
     .click({ force: true });
   await page.getByTestId("actions-archive-trigger").click({ force: true });
   await page.waitForTimeout(500);
-  await page.screenshot({ path: `${outDir}/screen_actions_archive_populated.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_actions_archive_populated.png") });
 
   // Click on a calendar day that has events to test week mode collapse
   const eventDayCell = page.locator(".my-payment-calendar-hero-cell.has-event").first();
   if (await eventDayCell.count() > 0) {
     await eventDayCell.click();
     await page.waitForTimeout(400);
-    await page.screenshot({ path: `${outDir}/screen_actions_archive_week_mode.png` });
+    await page.screenshot({ path: test.info().outputPath("screen_actions_archive_week_mode.png") });
   }
 
   // Click first archive item to test expand
   await page.getByTestId("actions-archive-item").first().click();
   await page.waitForTimeout(300);
-  await page.screenshot({ path: `${outDir}/screen_actions_archive_expanded.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_actions_archive_expanded.png") });
 
   // Light theme capture
   await page.evaluate(() => document.documentElement.classList.add("tma-light"));
   await page.waitForTimeout(200);
-  await page.screenshot({ path: `${outDir}/screen_actions_archive_light.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_actions_archive_light.png") });
   await page.evaluate(() => document.documentElement.classList.remove("tma-light"));
 
   // Switch to outbox tab and capture outbox archive (Покупок / Потрачено)
   await page.getByRole("button", { name: "Исходящие", exact: true }).click({ force: true });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `${outDir}/screen_actions_archive_outbox.png` });
+  await page.screenshot({ path: test.info().outputPath("screen_actions_archive_outbox.png") });
 
 
 
@@ -199,7 +198,7 @@ test("capture 11: actions screen with populated archive", async ({ page }) => {
       el.scrollTop = 80;
     });
     await page.waitForTimeout(300);
-    await page.screenshot({ path: `${outDir}/screen_actions_archive_scrolled.png` });
+    await page.screenshot({ path: test.info().outputPath("screen_actions_archive_scrolled.png") });
   }
 
   // Switch back to "Входящие" and test real horizontal swipe gesture
@@ -219,12 +218,12 @@ test("capture 11: actions screen with populated archive", async ({ page }) => {
     await page.mouse.down();
     await page.mouse.move(midX, y, { steps: 5 });
     await page.waitForTimeout(100);
-    await page.screenshot({ path: `${outDir}/screen_actions_archive_swipe_midway.png` });
+    await page.screenshot({ path: test.info().outputPath("screen_actions_archive_swipe_midway.png") });
 
     // Release drag with inertia
     await page.mouse.move(endX, y, { steps: 5 });
     await page.mouse.up();
     await page.waitForTimeout(450); // wait for spring physics
-    await page.screenshot({ path: `${outDir}/screen_actions_archive_swipe_completed.png` });
+    await page.screenshot({ path: test.info().outputPath("screen_actions_archive_swipe_completed.png") });
   }
 });

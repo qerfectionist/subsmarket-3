@@ -40,7 +40,7 @@ const KIND_ICONS: Record<
   accounts: "key.duotone"
 };
 
-const KINDS: CreateCategory[] = ["tariff", "subscription", "gigabytes", "accounts"];
+const KINDS: CreateCategory[] = ["subscription", "tariff", "gigabytes", "accounts"];
 
 const CREATE_TITLES: Record<CreateCategory, string> = {
   tariff: "Тарифы",
@@ -50,10 +50,10 @@ const CREATE_TITLES: Record<CreateCategory, string> = {
 };
 
 const CREATE_SUBTITLES: Record<CreateCategory, string> = {
-  tariff: "Делить тариф",
-  subscription: "Делить сервис",
-  gigabytes: "Продать пакет",
-  accounts: "Продать доступ"
+  tariff: "Семейный тариф",
+  subscription: "Семейная подписка",
+  gigabytes: "Продать гигабайты",
+  accounts: "Продать аккаунт"
 };
 
 /**

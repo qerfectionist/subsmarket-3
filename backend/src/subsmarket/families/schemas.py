@@ -115,12 +115,6 @@ class FamilyPaymentRequisiteUpdate(BaseModel):
     recipient_name: str | None = Field(default=None, max_length=40)
 
 
-class PrepaymentPeriodsCreate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    periods: int = Field(ge=1, le=12)
-
-
 class FamilyMemberRemovalCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

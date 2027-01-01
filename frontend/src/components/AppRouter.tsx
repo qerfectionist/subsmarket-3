@@ -1,24 +1,48 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import type { useAppNavigation } from "../hooks/useAppNavigation";
 import type { useCreateFlow } from "../hooks/useCreateFlow";
 import type { useAppQueries } from "../hooks/useAppQueries";
 import type { useFamilyActionHandlers } from "../hooks/useFamilyActionHandlers";
 import { AsyncContent } from "./AsyncContent";
-import { CreateHome } from "./CreateHome";
-import { CreateFamilyScreen } from "../screens/CreateFamilyScreen";
-import { FamilyCreatedScreen } from "../screens/FamilyCreatedScreen";
-import { AccountsScreen } from "../screens/AccountsScreen";
-import { ActionsScreen } from "../screens/ActionsScreen";
-import { FamilyDetailsScreen } from "../screens/FamilyDetailsScreen";
-import { GigabytesScreen } from "../screens/GigabytesScreen";
-import { MyFamiliesScreen } from "../screens/MyFamiliesScreen";
-import { ProfileScreen } from "../screens/ProfileScreen";
 import { SearchScreen } from "../screens/SearchScreen";
-import { MasterFamilyCard } from "./cards-showcase/MasterFamilyCard";
 import { showTelegramConfirm } from "../telegram";
 import { HINT_LABEL_CREATION_LIMIT, readCreatedFamilyCount } from "../utils/savedPayout";
 import type { AccountListing, MarketplaceListing } from "../types";
 import type { MarketBannerActionTarget } from "./market";
+
+const CreateHome = lazy(() =>
+  import("./CreateHome").then((m) => ({ default: m.CreateHome }))
+);
+const CreateFamilyScreen = lazy(() =>
+  import("../screens/CreateFamilyScreen").then((m) => ({ default: m.CreateFamilyScreen }))
+);
+const FamilyCreatedScreen = lazy(() =>
+  import("../screens/FamilyCreatedScreen").then((m) => ({ default: m.FamilyCreatedScreen }))
+);
+const AccountsScreen = lazy(() =>
+  import("../screens/AccountsScreen").then((m) => ({ default: m.AccountsScreen }))
+);
+const ActionsScreen = lazy(() =>
+  import("../screens/ActionsScreen").then((m) => ({ default: m.ActionsScreen }))
+);
+const FamilyDetailsScreen = lazy(() =>
+  import("../screens/FamilyDetailsScreen").then((m) => ({ default: m.FamilyDetailsScreen }))
+);
+const GigabytesScreen = lazy(() =>
+  import("../screens/GigabytesScreen").then((m) => ({ default: m.GigabytesScreen }))
+);
+const MyFamiliesScreen = lazy(() =>
+  import("../screens/MyFamiliesScreen").then((m) => ({ default: m.MyFamiliesScreen }))
+);
+const ProfileScreen = lazy(() =>
+  import("../screens/ProfileScreen").then((m) => ({ default: m.ProfileScreen }))
+);
+const ProScreen = lazy(() =>
+  import("../screens/ProScreen").then((m) => ({ default: m.ProScreen }))
+);
+const MasterFamilyCard = lazy(() =>
+  import("./cards-showcase/MasterFamilyCard").then((m) => ({ default: m.MasterFamilyCard }))
+);
 
 export interface AppRouterProps {
   nav: ReturnType<typeof useAppNavigation>;
@@ -177,6 +201,7 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
   }, [tab]);
 
   const isFamilyOverlay = tab === "family";
+  // The pushed screen is `inert`: that alone hides it from focus and assistive technology.
   const isUnderlayPushed = isFamilyOverlay && !isFamilyClosing;
   const showMarketBase =
     tab === "home" ||
@@ -197,11 +222,10 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
         : "market";
 
   return (
-    <>
+    <Suspense fallback={null}>
       {showMarketBase && (
         <div
           className={`nav-push-underlay nav-push-underlay--market${isUnderlayPushed ? " is-pushed" : ""}`}
-          aria-hidden={isUnderlayPushed || undefined}
           inert={isUnderlayPushed || undefined}
         >
           <SearchScreen
@@ -428,7 +452,6 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
       {showMineBase && (
         <div
           className={`nav-push-underlay nav-push-underlay--app${isUnderlayPushed ? " is-pushed" : ""}`}
-          aria-hidden={isUnderlayPushed || undefined}
           inert={isUnderlayPushed || undefined}
         >
           <MyFamiliesScreen
@@ -525,7 +548,6 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
       {showRequestsBase && (
         <div
           className={`nav-push-underlay nav-push-underlay--app${isUnderlayPushed ? " is-pushed" : ""}`}
-          aria-hidden={isUnderlayPushed || undefined}
           inert={isUnderlayPushed || undefined}
         >
           <ActionsScreen
@@ -563,6 +585,7 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
           <FamilyDetailsScreen
             loadError={familyViewQuery.isError}
             view={selectedFamilyView}
+            chat={myFamilies.find((item) => item.family.id === selectedFamilyId)?.chat}
             requisite={
               selectedFamilyView?.my_membership
                 ? requisites[selectedFamilyView.my_membership.id] ?? null
@@ -686,10 +709,8 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
           onRemoveMember={familyActionHandlers.onRemoveMember}
           onConfirmPayment={familyActionHandlers.onConfirmPayment}
           onNotReceived={familyActionHandlers.onNotReceived}
-          onRecordPrepayment={familyActionHandlers.onRecordPrepayment}
           onAcknowledgeClosing={familyActionHandlers.onAcknowledgeClosing}
           onLeaveFamily={familyActionHandlers.onLeaveFamily}
-          onCreatePrepayment={familyActionHandlers.onCreatePrepayment}
           onOpenProfile={(publicName) => openPublicProfile(publicName, "family")}
           />
         </div>
@@ -698,7 +719,6 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
       {showProfileBase && profileTarget && (
         <div
           className={`nav-push-underlay nav-push-underlay--profile${isUnderlayPushed ? " is-pushed" : ""}`}
-          aria-hidden={isUnderlayPushed || undefined}
           inert={isUnderlayPushed || undefined}
         >
           <ProfileScreen
@@ -763,9 +783,13 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
         />
       )}
 
+      {import.meta.env.DEV && tab === "pro" && (
+        <ProScreen onBack={() => setTab(nav.proBackTab)} />
+      )}
+
       {tab === "cards-showcase" && (
         <MasterFamilyCard onBack={() => setTab("home")} />
       )}
-    </>
+    </Suspense>
   );
 }

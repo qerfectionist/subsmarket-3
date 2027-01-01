@@ -3,7 +3,11 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 
-from subsmarket.core.config import DEFAULT_PAYMENT_REQUISITE_SECRET, settings
+from subsmarket.core.config import (
+    DEFAULT_INTERNAL_JOB_TOKEN,
+    DEFAULT_PAYMENT_REQUISITE_SECRET,
+    settings,
+)
 
 
 @dataclass(frozen=True)
@@ -52,6 +56,11 @@ def check_production_config() -> list[ConfigCheck]:
             DEFAULT_PAYMENT_REQUISITE_SECRET,
         ),
         _present("INTERNAL_JOB_TOKEN", settings.internal_job_token),
+        _not_default(
+            "INTERNAL_JOB_TOKEN",
+            settings.internal_job_token or "",
+            DEFAULT_INTERNAL_JOB_TOKEN,
+        ),
         _production_redis_url(settings.app_env, settings.rate_limit_redis_url),
         _bounded_int(
             "RATE_LIMIT_TRUSTED_PROXY_HOPS",

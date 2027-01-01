@@ -8,12 +8,6 @@ import type { MarketplaceListing } from "../../types";
 
 const MINIMUM_GB_ORDER = 1;
 
-const BUYER_OPERATOR_NOTES: Record<string, string> = {
-  activ: "Перевод приходит только на номера activ и Kcell — до 20 ГБ за раз.",
-  tele2: "Перевод работает только на номера Tele2 — до 50 ГБ в месяц на один номер. Продлить полученные ГБ на 7 дней у оператора — 290 ₸.",
-  beeline: "Перевод приходит через приложение Janymda. Услуга оператора действует до 10.12.2026."
-};
-
 function formatKzt(value: number) {
   return `${value.toLocaleString("ru-KZ")} ₸`;
 }
@@ -22,8 +16,6 @@ export function GigabytesListingDetails({
   listing,
   loading,
   busy,
-  conditionsOpen = false,
-  onCloseConditions,
   onBuy,
   onEdit,
   onRenew,
@@ -33,8 +25,6 @@ export function GigabytesListingDetails({
   listing: MarketplaceListing | null;
   loading: boolean;
   busy: string | null;
-  conditionsOpen?: boolean;
-  onCloseConditions?: () => void;
   onBuy: (id: string, amountGb: string) => Promise<void>;
   onEdit: (listing: MarketplaceListing) => void;
   onRenew: (id: string) => void;
@@ -83,52 +73,8 @@ export function GigabytesListingDetails({
     ? listing.bundle_price_kzt
     : Math.round(Number(selectedAmount) * listing.price_per_gb_kzt);
 
-  const hasConditions = listing.is_owner
-    ? Boolean(listing.operator.conditions || listing.operator.fee_note)
-    : Boolean(BUYER_OPERATOR_NOTES[listing.operator.slug] || listing.operator.conditions);
-
   return (
     <section className="gb-stack gigabytes-detail-view">
-      {hasConditions ? (
-        <div
-          id="gb-detail-conditions-disclosure"
-          className={`sm-market-info-disclosure${conditionsOpen ? " is-open" : ""}`}
-          aria-hidden={!conditionsOpen}
-          inert={!conditionsOpen}
-        >
-          <div className="sm-market-info-disclosure-content">
-            <div className="sm-market-alert-disclosure gb-detail-conditions-alert">
-              <div className="sm-market-alert-content">
-                <strong>
-                  {listing.is_owner ? "Условия перевода" : "Условия получения"} {listing.operator.name}
-                </strong>
-                {listing.is_owner ? (
-                  <>
-                    {listing.operator.conditions ? <p>{listing.operator.conditions}</p> : null}
-                    {listing.operator.fee_note ? <p>{listing.operator.fee_note}</p> : null}
-                  </>
-                ) : (
-                  <p>{BUYER_OPERATOR_NOTES[listing.operator.slug] ?? listing.operator.conditions}</p>
-                )}
-              </div>
-              {onCloseConditions ? (
-                <button
-                  type="button"
-                  className="sm-market-alert-close"
-                  aria-label="Закрыть условия"
-                  onClick={() => {
-                    triggerTelegramImpact("light");
-                    onCloseConditions();
-                  }}
-                >
-                  <SystemSymbol name="xmark" size={14} />
-                </button>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      ) : null}
-
       {/* 1. Main Inset Grouped Detail Card (Stageshow & Apple HIG Standard) */}
       <article
         className="gb-detail-card family-sub-card gigabytes-detail-hero-card"
@@ -144,7 +90,7 @@ export function GigabytesListingDetails({
           <div className="family-sub-hero-titles">
             <h2>{listing.operator.name}</h2>
             <span className="family-sub-hero-subtitle">
-              {isBundle ? `Пакет ${listing.max_gb} ГБ` : "Интернет-трафик"}
+              {isBundle ? `Пакет ${listing.max_gb} ГБ` : "Гигабайты"}
             </span>
           </div>
           <div className="family-sub-hero-price">

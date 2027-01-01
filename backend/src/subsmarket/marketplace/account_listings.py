@@ -5,6 +5,7 @@ from uuid import UUID
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from subsmarket.core.config import settings
@@ -52,7 +53,24 @@ def create_account_listing(
     _ensure_active_listings_limit(db, user.id)
     service = _get_active_service(db, data.service_slug)
     title = _plan_title(service, data.plan_code, data.period_months, data.delivery)
+    _ensure_no_duplicate_terms(
+        db,
+        user.id,
+        service.id,
+        plan_code=data.plan_code,
+        period_months=data.period_months,
+        delivery=data.delivery,
+    )
     now = utcnow()
+    published_at = _effective_recreate_published_at(
+        db,
+        user,
+        service.id,
+        plan_code=data.plan_code,
+        period_months=data.period_months,
+        delivery=data.delivery,
+        now=now,
+    )
     listing = MarketplaceAccountListing(
         seller_user_id=user.id,
         service_id=service.id,
@@ -64,12 +82,18 @@ def create_account_listing(
         delivery=data.delivery,
         status="active",
         expires_at=now + timedelta(days=settings.marketplace_account_listing_days),
-        published_at=now,
+        published_at=published_at,
     )
     listing.seller = user
     listing.service = service
-    db.add(listing)
-    db.flush()
+    try:
+        with db.begin_nested():
+            db.add(listing)
+            db.flush()
+    except IntegrityError as exc:
+        raise HTTPException(
+            status_code=409, detail="ACCOUNT_LISTING_DUPLICATE_EXISTS"
+        ) from exc
     complete_idempotency(claim, resource_type="account_listing", resource_id=listing.id)
     return to_account_listing_out(listing, user.id)
 
@@ -120,6 +144,15 @@ def update_account_listing(
         delivery = data.delivery if "delivery" in plan_fields else listing.delivery
         if plan_code is None or months is None or delivery is None:
             raise HTTPException(status_code=422, detail="ACCOUNT_PLAN_REQUIRED")
+        _ensure_no_duplicate_terms(
+            db,
+            user.id,
+            listing.service_id,
+            plan_code=plan_code,
+            period_months=months,
+            delivery=delivery,
+            exclude_listing_id=listing.id,
+        )
         listing.title = _plan_title(listing.service, plan_code, months, delivery)
         listing.plan_code = plan_code
         listing.period_months = months
@@ -131,8 +164,14 @@ def update_account_listing(
             raise HTTPException(status_code=422, detail="ACCOUNT_PRICE_REQUIRED")
         listing.price_kzt = data.price_kzt
     listing.updated_at = utcnow()
+    try:
+        with db.begin_nested():
+            db.flush()
+    except IntegrityError as exc:
+        raise HTTPException(
+            status_code=409, detail="ACCOUNT_LISTING_DUPLICATE_EXISTS"
+        ) from exc
     complete_idempotency(claim, resource_type="account_listing", resource_id=listing.id)
-    db.flush()
     return to_account_listing_out(listing, user.id)
 
 
@@ -346,6 +385,64 @@ def _expire_pending_requests(db: Session, listing_id: UUID, *, message: str) -> 
             },
         )
     return len(requests)
+
+
+def _effective_recreate_published_at(
+    db: Session,
+    user: User,
+    service_id: UUID,
+    *,
+    plan_code: str,
+    period_months: int,
+    delivery: str,
+    now,
+):
+    """Prevent free top-bumping by archiving and recreating within the cooldown."""
+    cooldown_hours = settings.marketplace_recreate_cooldown_hours
+    if cooldown_hours <= 0 or user.has_active_pro:
+        return now
+    cutoff = now - timedelta(hours=cooldown_hours)
+    recent_prev = db.scalar(
+        select(MarketplaceAccountListing.published_at)
+        .where(MarketplaceAccountListing.seller_user_id == user.id)
+        .where(MarketplaceAccountListing.service_id == service_id)
+        .where(MarketplaceAccountListing.plan_code == plan_code)
+        .where(MarketplaceAccountListing.period_months == period_months)
+        .where(MarketplaceAccountListing.delivery == delivery)
+        .where(MarketplaceAccountListing.status.in_({"archived", "expired"}))
+        .where(MarketplaceAccountListing.updated_at >= cutoff)
+        .order_by(MarketplaceAccountListing.updated_at.desc())
+        .limit(1)
+    )
+    if recent_prev is None:
+        return now
+    prev_utc = as_utc(recent_prev)
+    return prev_utc if prev_utc < now else now
+
+
+def _ensure_no_duplicate_terms(
+    db: Session,
+    seller_user_id: UUID,
+    service_id: UUID,
+    *,
+    plan_code: str,
+    period_months: int,
+    delivery: str,
+    exclude_listing_id: UUID | None = None,
+) -> None:
+    stmt = (
+        select(MarketplaceAccountListing.id)
+        .where(MarketplaceAccountListing.seller_user_id == seller_user_id)
+        .where(MarketplaceAccountListing.service_id == service_id)
+        .where(MarketplaceAccountListing.plan_code == plan_code)
+        .where(MarketplaceAccountListing.period_months == period_months)
+        .where(MarketplaceAccountListing.delivery == delivery)
+        .where(MarketplaceAccountListing.status.in_({"active", "paused", "expired"}))
+    )
+    if exclude_listing_id is not None:
+        stmt = stmt.where(MarketplaceAccountListing.id != exclude_listing_id)
+    if db.scalar(stmt) is not None:
+        raise HTTPException(status_code=409, detail="ACCOUNT_LISTING_DUPLICATE_EXISTS")
 
 
 def _ensure_active_listings_limit(db: Session, seller_user_id: UUID) -> None:

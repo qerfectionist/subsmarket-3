@@ -24,6 +24,7 @@ Telegram Mini App и инфраструктура доверия для совм
 
 - [Продуктовое видение](docs/product-vision.md)
 - [Правила продукта](docs/product-invariants.md)
+- [Монетизация и анти-абьюз](docs/monetization.md)
 - [Дизайн-система](docs/design-system.md)
 - [Архитектура](docs/architecture.md)
 - [Спецификация MVP](docs/mvp-spec.md)

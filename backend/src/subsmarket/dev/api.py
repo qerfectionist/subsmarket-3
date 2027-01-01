@@ -28,7 +28,7 @@ def require_development() -> None:
 
 @router.post("/reset-demo-data")
 def reset_demo_data(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     _: None = Depends(require_development),
 ) -> dict[str, int]:
     reset_rate_limiter()
@@ -37,7 +37,7 @@ def reset_demo_data(
 
 @router.post("/seed-account-orders")
 def seed_account_orders(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     _: None = Depends(require_development),
 ) -> dict[str, int]:
     return seed_demo_account_orders(db)
@@ -45,7 +45,7 @@ def seed_account_orders(
 
 @router.post("/clear-archive")
 def clear_archive_endpoint(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     _: None = Depends(require_development),
 ) -> dict[str, int]:
     reset_rate_limiter()
@@ -54,7 +54,7 @@ def clear_archive_endpoint(
 
 @router.post("/clean-all")
 def clean_all_endpoint(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     _: None = Depends(require_development),
 ) -> dict[str, int]:
     reset_rate_limiter()
@@ -63,7 +63,7 @@ def clean_all_endpoint(
 
 @router.post("/purge-all")
 def purge_all_endpoint(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     _: None = Depends(require_development),
 ) -> dict[str, int]:
     reset_rate_limiter()
@@ -72,7 +72,7 @@ def purge_all_endpoint(
 
 @router.post("/reset-and-seed")
 def reset_and_seed_endpoint(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     _: None = Depends(require_development),
 ) -> dict[str, int]:
     reset_rate_limiter()
@@ -82,7 +82,7 @@ def reset_and_seed_endpoint(
 @router.delete("/families/{family_id}")
 def delete_family_dev_endpoint(
     family_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     _: None = Depends(require_development),
 ) -> dict[str, int]:
     reset_rate_limiter()
@@ -91,7 +91,7 @@ def delete_family_dev_endpoint(
 
 @router.post("/families/delete-all")
 def delete_all_families_dev_endpoint(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     _: None = Depends(require_development),
 ) -> dict[str, int]:
     reset_rate_limiter()

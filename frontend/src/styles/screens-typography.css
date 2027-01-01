@@ -86,8 +86,7 @@ body, #root {
 .app-shell .gb-chip-row button,
 .app-shell .gb-form label,
 .app-shell .gb-buy-box label,
-.app-shell .owner-settings-card label,
-.app-shell .owner-prepayment-control label {
+.app-shell .owner-settings-card label {
   font-weight: var(--app-weight-medium);
 }
 

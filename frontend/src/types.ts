@@ -164,7 +164,9 @@ export type MarketplaceOperator = Schema["MarketplaceOperatorOut"];
 export type MarketplaceListing = Schema["MarketplaceListingOut"];
 export type MarketplaceListingCreate = Schema["MarketplaceListingCreate"];
 export type MarketplaceListingUpdate = Schema["MarketplaceListingUpdate"];
-export type MarketplaceListingRequest = Schema["MarketplaceListingRequestOut"];
+export type MarketplaceListingRequest = Schema["MarketplaceListingRequestOut"] & {
+  expires_at?: string | null;
+};
 export type MarketplaceActionSummary = Schema["MarketplaceActionSummaryOut"];
 export type MarketplacePriceInsight = Schema["MarketplacePriceInsightOut"];
 export type MarketplaceRequestRole = "buyer" | "seller";
@@ -178,4 +180,6 @@ export type AccountDelivery = AccountListingCreate["delivery"];
 export type AccountListing = Schema["AccountListingOut"];
 export type AccountListingCreate = Schema["AccountListingCreate"];
 export type AccountListingUpdate = Schema["AccountListingUpdate"];
-export type AccountRequest = Schema["AccountRequestOut"];
+export type AccountRequest = Schema["AccountRequestOut"] & {
+  expires_at?: string | null;
+};

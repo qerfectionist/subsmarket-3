@@ -99,9 +99,13 @@ export function App() {
         <ViewportMetrics
           devUser={devUser}
           onSwitchDevUser={(id) => void switchDevUser(id)}
+          isProScreenOpen={nav.tab === "pro"}
+          onOpenProScreen={() =>
+            nav.tab === "pro" ? nav.setTab(nav.proBackTab) : nav.openProScreen(nav.tab)
+          }
         />
       )}
-      {isDevUserSwitchVisible() && devUser && !nav.isMarket && nav.tab !== "create" && nav.tab !== "created" && nav.tab !== "family" && nav.tab !== "profile" && (
+      {isDevUserSwitchVisible() && devUser && !nav.isMarket && nav.tab !== "create" && nav.tab !== "created" && nav.tab !== "family" && nav.tab !== "profile" && nav.tab !== "pro" && (
         <DevUserSwitch value={devUser} onChange={(id) => void switchDevUser(id)} />
       )}
 
@@ -118,43 +122,45 @@ export function App() {
         handlers={handlers}
       />
 
-      <BottomNav
-        active={nav.bottomNavTab}
-        onChange={(nextTab) => {
-          if (nextTab === "home") {
-            try {
-              window.sessionStorage.removeItem("subsmarket.marketViewState.v1");
-            } catch {}
-            nav.setMarketResetToken((current) => current + 1);
-          }
-          if (nextTab === "requests") {
-            nav.setActionsTab(null);
-          }
-          if (nextTab === "create") {
-            nav.setCreateBackTab("home");
-            createFlow.setCreateScope("home");
-          }
-          nav.setTab(nextTab);
-        }}
-        onReselect={(selectedTab) => {
-          if (selectedTab === "create") createFlow.setCreateScope("home");
-          if (selectedTab === "home") {
-            try {
-              window.sessionStorage.removeItem("subsmarket.marketViewState.v1");
-            } catch {}
-            if (nav.tab !== "home") nav.setTab("home");
-            nav.setMarketResetToken((current) => current + 1);
-          }
-        }}
-        badges={{
-          requests: queries.counts.familyPendingActionsCount + queries.counts.marketplacePendingActionsCount,
-          mine: queries.myFamilies.filter(
-            (item) =>
-              item.pending_requests_count > 0 ||
-              item.payments.some((p) => p.status === "payment_reported")
-          ).length
-        }}
-      />
+      {nav.tab !== "pro" && (
+        <BottomNav
+          active={nav.bottomNavTab}
+          onChange={(nextTab) => {
+            if (nextTab === "home") {
+              try {
+                window.sessionStorage.removeItem("subsmarket.marketViewState.v1");
+              } catch {}
+              nav.setMarketResetToken((current) => current + 1);
+            }
+            if (nextTab === "requests") {
+              nav.setActionsTab(null);
+            }
+            if (nextTab === "create") {
+              nav.setCreateBackTab("home");
+              createFlow.setCreateScope("home");
+            }
+            nav.setTab(nextTab);
+          }}
+          onReselect={(selectedTab) => {
+            if (selectedTab === "create") createFlow.setCreateScope("home");
+            if (selectedTab === "home") {
+              try {
+                window.sessionStorage.removeItem("subsmarket.marketViewState.v1");
+              } catch {}
+              if (nav.tab !== "home") nav.setTab("home");
+              nav.setMarketResetToken((current) => current + 1);
+            }
+          }}
+          badges={{
+            requests: queries.counts.familyPendingActionsCount + queries.counts.marketplacePendingActionsCount,
+            mine: queries.myFamilies.filter(
+              (item) =>
+                item.pending_requests_count > 0 ||
+                item.payments.some((p) => p.status === "payment_reported")
+            ).length
+          }}
+        />
+      )}
 
       {import.meta.env.DEV && nav.tab !== "cards-showcase" && (
         <DevCardsConstructorModal

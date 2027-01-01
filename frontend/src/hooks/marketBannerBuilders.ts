@@ -1,9 +1,9 @@
 import {
+  ACCOUNT_REQUEST_TTL_MS,
+  GB_REQUEST_TTL_MS,
   formatTradeGb,
   formatTradeKzt,
-  isRequestExpired,
-  parseTimestamp,
-  resolveRequestExpiresAt
+  isRequestExpired
 } from "../components/actions/useRequestTimeRemaining";
 import type { MarketBanner } from "../components/market";
 import type {
@@ -57,15 +57,13 @@ export function buildTradeRequestBanners({
   let hasSellerTradeBanners = false;
   let hasBuyerTradeBanners = false;
 
-  const isTradeActive = (r: { status: string; created_at?: string | null }) =>
-    !isRequestExpired(r.status, r.created_at) &&
+  const isGbTradeActive = (r: { status: string; created_at?: string | null; expires_at?: string | null }) =>
+    !isRequestExpired(r.status, r.created_at, r.expires_at, GB_REQUEST_TTL_MS) &&
     (r.status === "pending" || r.status === "accepted");
 
-  const isPendingTradeTimedOut = (r: { id: string; status: string; created_at?: string | null }) => {
-    if (r.status !== "pending") return false;
-    const expiresIso = resolveRequestExpiresAt(r.created_at, null, r.id);
-    return Boolean(expiresIso && parseTimestamp(expiresIso) <= Date.now());
-  };
+  const isAccountTradeActive = (r: { status: string; created_at?: string | null; expires_at?: string | null }) =>
+    !isRequestExpired(r.status, r.created_at, r.expires_at, ACCOUNT_REQUEST_TTL_MS) &&
+    (r.status === "pending" || r.status === "accepted");
 
   for (const { family, request } of candidates) {
     if (
@@ -100,101 +98,74 @@ export function buildTradeRequestBanners({
     });
   }
 
-  for (const req of buyerGb.filter(isTradeActive)) {
+  for (const req of buyerGb.filter(isGbTradeActive)) {
     hasBuyerTradeBanners = true;
     const handle = cleanHandle(req.counterparty_username);
     const gbTitle = `${formatTradeGb(req.amount_gb)} ГБ`;
     const priceText = formatTradeKzt(req.total_price_kzt);
     const isAccepted = req.status === "accepted";
-    const isTimedOut = isPendingTradeTimedOut(req);
     items.push({
       id: `buyer-gb-${req.id}`,
       priority: isAccepted ? 1 : 2,
-      title: isAccepted
-        ? "Можно написать"
-        : isTimedOut
-          ? "Продавец не ответил"
-          : "Заявка отправлена",
+      title: isAccepted ? "Можно написать" : "Заявка отправлена",
       headline: `${gbTitle} ${req.operator_name}`,
       detail: `${gbTitle}, ${priceText}`,
-      detailNote: isAccepted
-        ? "Напишите продавцу"
-        : isTimedOut
-          ? "Можно выбрать другое"
-          : "Ждём ответа",
+      detailNote: isAccepted ? "Напишите продавцу" : "Ждём ответа",
       bodyParts: isAccepted
         ? handle
           ? [{ bold: handle }]
           : ["Напишите продавцу"]
-        : isTimedOut
-          ? handle
-            ? [{ bold: handle }]
-            : ["Срок ответа истёк"]
-          : handle
-            ? ["У\u00A0", { bold: handle }]
-            : ["Ждём ответ продавца"],
-      meta: isAccepted ? "Принято" : isTimedOut ? "Истекло" : "Ожидает",
+        : handle
+          ? ["У\u00A0", { bold: handle }]
+          : ["Ждём ответ продавца"],
+      meta: isAccepted ? "Принято" : "Ожидает",
       timeLabel: formatRelativeMinutes(req.created_at) ?? (isAccepted ? "принято" : "ожидает"),
       priceLabel: priceText,
       personName: handle,
       serviceName: req.operator_name,
       serviceSlug: req.operator_slug,
-      icon: isAccepted ? "message" : isTimedOut ? "alert" : "send",
-      tone: isAccepted ? "success" : isTimedOut ? "danger" : "info",
+      icon: isAccepted ? "message" : "send",
+      tone: isAccepted ? "success" : "info",
       pulse: isAccepted ? "accepted" : undefined,
       targetTab: "outbox",
       targetRequestId: req.id
     });
   }
 
-  for (const req of buyerAccounts.filter(isTradeActive)) {
+  for (const req of buyerAccounts.filter(isAccountTradeActive)) {
     hasBuyerTradeBanners = true;
     const handle = cleanHandle(req.counterparty_username);
     const priceText = formatTradeKzt(req.price_kzt);
     const isAccepted = req.status === "accepted";
-    const isTimedOut = isPendingTradeTimedOut(req);
     items.push({
       id: `buyer-acc-${req.id}`,
       priority: isAccepted ? 1 : 2,
-      title: isAccepted
-        ? "Заявка принята"
-        : isTimedOut
-          ? "Продавец не ответил"
-          : "Заявка отправлена",
+      title: isAccepted ? "Заявка принята" : "Заявка отправлена",
       headline: req.service_name,
       detail: `${req.service_name}, ${priceText}`,
-      detailNote: isAccepted
-        ? "Напишите продавцу"
-        : isTimedOut
-          ? "Можно выбрать другое"
-          : "Ждём ответа",
+      detailNote: isAccepted ? "Напишите продавцу" : "Ждём ответа",
       bodyParts: isAccepted
         ? handle
           ? [{ bold: handle }]
           : ["Напишите продавцу"]
-        : isTimedOut
-          ? handle
-            ? [{ bold: handle }]
-            : ["Срок ответа истёк"]
-          : handle
-            ? ["У\u00A0", { bold: handle }]
-            : ["Ждём ответ продавца"],
-      meta: isAccepted ? "Принято" : isTimedOut ? "Истекло" : "Ожидает",
+        : handle
+          ? ["У\u00A0", { bold: handle }]
+          : ["Ждём ответ продавца"],
+      meta: isAccepted ? "Принято" : "Ожидает",
       timeLabel: formatRelativeMinutes(req.created_at) ?? (isAccepted ? "принято" : "ожидает"),
       priceLabel: priceText,
       personName: handle,
       serviceName: req.service_name,
       serviceSlug: req.service_slug,
-      icon: isAccepted ? "payment" : isTimedOut ? "alert" : "send",
-      tone: isAccepted ? "success" : isTimedOut ? "danger" : "info",
+      icon: isAccepted ? "payment" : "send",
+      tone: isAccepted ? "success" : "info",
       pulse: isAccepted ? "accepted" : undefined,
       targetTab: "outbox",
       targetRequestId: req.id
     });
   }
 
-  for (const req of sellerGb.filter(isTradeActive)) {
-    if (isPendingTradeTimedOut(req)) continue;
+  for (const req of sellerGb.filter(isGbTradeActive)) {
     hasSellerTradeBanners = true;
     const handle = cleanHandle(req.counterparty_username);
     const gbTitle = `${formatTradeGb(req.amount_gb)} ГБ`;
@@ -222,8 +193,7 @@ export function buildTradeRequestBanners({
     });
   }
 
-  for (const req of sellerAccounts.filter(isTradeActive)) {
-    if (isPendingTradeTimedOut(req)) continue;
+  for (const req of sellerAccounts.filter(isAccountTradeActive)) {
     hasSellerTradeBanners = true;
     const handle = cleanHandle(req.counterparty_username);
     const priceText = formatTradeKzt(req.price_kzt);

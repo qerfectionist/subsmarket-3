@@ -97,7 +97,7 @@ export function CalendarNearestChip({
 export const myFamilyFilterOptions: readonly { value: MyFamilyFilter; label: string }[] = [
   { value: "all", label: "Все" },
   { value: "tariff", label: "Тарифы" },
-  { value: "subscription", label: "Сервисы" }
+  { value: "subscription", label: "Подписки" }
 ];
 
 export function FamilyRoleChip({

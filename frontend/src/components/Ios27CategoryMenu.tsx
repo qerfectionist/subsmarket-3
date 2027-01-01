@@ -28,7 +28,7 @@ export function Ios27CategoryMenu({
       id: "subscription",
       testId: "family-type-subscription",
       title: "Подписки",
-      subtitle: "Складчина",
+      subtitle: "Семейная подписка",
       iconName: "person.2.duotone",
       action: () => onOpenFamilyCatalog("subscription")
     },
@@ -36,7 +36,7 @@ export function Ios27CategoryMenu({
       id: "tariff",
       testId: "family-type-tariff",
       title: "Тарифы",
-      subtitle: "На группу",
+      subtitle: "Семейный тариф",
       iconName: "antenna.duotone",
       action: () => onOpenFamilyCatalog("tariff")
     },
@@ -44,7 +44,7 @@ export function Ios27CategoryMenu({
       id: "gigabytes",
       testId: "market-buy-gigabytes",
       title: "Гигабайты",
-      subtitle: "Пакеты ГБ",
+      subtitle: "Купить гигабайты",
       iconName: "globe.duotone",
       action: () => onOpenGigabytes()
     },
@@ -52,7 +52,7 @@ export function Ios27CategoryMenu({
       id: "accounts",
       testId: "market-buy-accounts",
       title: "Аккаунты",
-      subtitle: "Доступы",
+      subtitle: "Купить аккаунт",
       iconName: "key.duotone",
       action: () => onOpenAccounts()
     }

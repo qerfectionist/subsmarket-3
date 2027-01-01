@@ -79,14 +79,27 @@ DEFAULT_RATE_LIMIT_RULES: tuple[RateLimitRule, ...] = (
         key_by_telegram_user=True,
     ),
     RateLimitRule(
-        "family_member_prepayments",
+        "family_payment_proof_upload",
         "POST",
-        re.compile(
-            r"/api/families/members/[0-9a-fA-F-]{36}/prepayments"
-            r"(?:/record-paid)?"
-        ),
-        20,
+        re.compile(r"/api/families/payment-proofs"),
+        10,
+        600,
+        key_by_telegram_user=True,
+    ),
+    RateLimitRule(
+        "profile_view",
+        "GET",
+        re.compile(r"/api/(?:me/profile|profiles/[^/]+)"),
         60,
+        60,
+        key_by_telegram_user=True,
+    ),
+    RateLimitRule(
+        "profile_rating_submit",
+        "POST",
+        re.compile(r"/api/profiles/[^/]+/ratings"),
+        20,
+        600,
         key_by_telegram_user=True,
     ),
     RateLimitRule(

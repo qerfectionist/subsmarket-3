@@ -91,7 +91,7 @@ export function useFeedSnap({
     if (container.dataset.closingScroll || container.dataset.autoScrolling) return;
     const cards = container.querySelectorAll<HTMLElement>(cardSelector);
     if (cards.length === 0) {
-      container.style.paddingBottom = "0px";
+      container.style.paddingBottom = "";
       return;
     }
     const firstCard = cards[0];

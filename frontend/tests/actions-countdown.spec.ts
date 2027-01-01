@@ -64,7 +64,7 @@ test("seller has undo countdown on accept and reject buttons", async ({ page }) 
   await page.locator(".product-scope-switch").getByRole("button", { name: "ГБ" }).click({ force: true });
   await expect(page.getByTestId("my-gigabytes-screen")).toBeVisible();
 
-  await page.getByTestId("my-gigabytes-create-button").click({ force: true });
+  await page.getByTestId("my-gigabytes-create-button").click();
   await expect(page.getByTestId("gigabytes-screen")).toBeVisible();
   await page.getByLabel("Цена за 1 ГБ, ₸").fill("150");
   await page.getByRole("button", { name: "Опубликовать на 7 дней" }).click({ force: true });
@@ -76,7 +76,6 @@ test("seller has undo countdown on accept and reject buttons", async ({ page }) 
   await page.getByTestId("market-buy-gigabytes").click({ force: true });
   const publicListing = page.getByTestId("gigabytes-listing-card").first();
   await publicListing.click({ force: true });
-  await page.getByRole("button", { name: "5 ГБ" }).click({ force: true });
   const submitRequest = page.getByTestId("marketplace-submit-request");
   await expect(submitRequest).toBeEnabled();
   await submitRequest.click();
@@ -89,7 +88,7 @@ test("seller has undo countdown on accept and reject buttons", async ({ page }) 
   await waitForNetworkQuiet(page);
   await page.waitForTimeout(450);
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/hybrid_buyer_purchases_dark.png"
+    path: test.info().outputPath("hybrid_buyer_purchases_dark.png")
   });
   await page.evaluate(() => {
     document.documentElement.classList.remove("tma-dark");
@@ -97,7 +96,7 @@ test("seller has undo countdown on accept and reject buttons", async ({ page }) 
   });
   await page.waitForTimeout(200);
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/hybrid_buyer_purchases_light.png"
+    path: test.info().outputPath("hybrid_buyer_purchases_light.png")
   });
   await page.evaluate(() => {
     document.documentElement.classList.remove("tma-light");
@@ -120,7 +119,7 @@ test("seller has undo countdown on accept and reject buttons", async ({ page }) 
 
   // Screenshot initial buttons
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/hybrid_seller_sales_dark.png",
+    path: test.info().outputPath("hybrid_seller_sales_dark.png"),
   });
   await page.evaluate(() => {
     document.documentElement.classList.remove("tma-dark");
@@ -128,7 +127,7 @@ test("seller has undo countdown on accept and reject buttons", async ({ page }) 
   });
   await page.waitForTimeout(200);
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/hybrid_seller_sales_light.png",
+    path: test.info().outputPath("hybrid_seller_sales_light.png"),
   });
   await page.evaluate(() => {
     document.documentElement.classList.remove("tma-light");
@@ -146,7 +145,7 @@ test("seller has undo countdown on accept and reject buttons", async ({ page }) 
 
   // Screenshot reject countdown active
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_actions_reject_active.png",
+    path: test.info().outputPath("screen_actions_reject_active.png"),
   });
 
   // Cancel reject countdown
@@ -167,7 +166,7 @@ test("seller has undo countdown on accept and reject buttons", async ({ page }) 
 
   // Screenshot accept countdown active
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_actions_accept_active.png",
+    path: test.info().outputPath("screen_actions_accept_active.png"),
   });
 
   // In test mode (webdriver=true), effectiveDuration is 350ms, so it completes automatically
@@ -178,7 +177,7 @@ test("seller has undo countdown on accept and reject buttons", async ({ page }) 
 
   // Screenshot Step 1 accepted state (Написать покупателю)
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_actions_accepted_done.png",
+    path: test.info().outputPath("screen_actions_accepted_done.png"),
   });
 
   // 6. Click "Написать покупателю" to transition into Step 2: Deal resolution buttons
@@ -192,7 +191,7 @@ test("seller has undo countdown on accept and reject buttons", async ({ page }) 
 
   // Screenshot Step 2 in dark mode
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_actions_step2_deal_dark.png",
+    path: test.info().outputPath("screen_actions_step2_deal_dark.png"),
   });
 
   // Screenshot Step 2 in light mode
@@ -202,7 +201,7 @@ test("seller has undo countdown on accept and reject buttons", async ({ page }) 
   });
   await page.waitForTimeout(200);
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_actions_step2_deal_light.png",
+    path: test.info().outputPath("screen_actions_step2_deal_light.png"),
   });
   await page.evaluate(() => {
     document.documentElement.classList.remove("tma-light");
@@ -226,6 +225,6 @@ test("seller has undo countdown on accept and reject buttons", async ({ page }) 
 
   // Screenshot final empty / resolved state
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_actions_deal_closed_done.png",
+    path: test.info().outputPath("screen_actions_deal_closed_done.png"),
   });
 });

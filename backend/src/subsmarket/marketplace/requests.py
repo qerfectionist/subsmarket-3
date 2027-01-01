@@ -21,7 +21,7 @@ from subsmarket.marketplace.schemas import (
     MarketplaceListingRequestOut,
     MarketplaceRequestCreate,
 )
-from subsmarket.marketplace.time import as_utc
+from subsmarket.marketplace.time import as_utc, is_gb_request_expired
 from subsmarket.notifications.service import enqueue_notification
 
 
@@ -72,13 +72,22 @@ def create_marketplace_request(
     amount = _validate_requested_amount(listing, data.amount_gb)
 
     existing = db.scalar(
-        select(MarketplaceListingRequest.id)
+        select(MarketplaceListingRequest)
         .where(MarketplaceListingRequest.listing_id == listing.id)
         .where(MarketplaceListingRequest.buyer_user_id == user.id)
         .where(MarketplaceListingRequest.status.in_({"pending", "accepted"}))
+        .with_for_update()
     )
     if existing is not None:
-        raise HTTPException(status_code=409, detail="MARKETPLACE_ACTIVE_REQUEST_EXISTS")
+        if is_gb_request_expired(existing, now):
+            # Re-applying commits a new request, so retiring the stale row here is safe.
+            existing.status = "expired"
+            existing.decided_at = now
+            db.flush()
+        else:
+            raise HTTPException(
+                status_code=409, detail="MARKETPLACE_ACTIVE_REQUEST_EXISTS"
+            )
 
     total_price = (
         listing.bundle_price_kzt
@@ -374,6 +383,13 @@ def _decide_request(
             status_code=409, detail="MARKETPLACE_REQUEST_STATUS_CONFLICT"
         )
     now = utcnow()
+    # Expiration persistence is owned by expire_marketplace_requests (which also
+    # notifies the buyer) and by create_marketplace_request on buyer reapply.
+    # Rejecting here must stay side-effect-free because HTTPException rolls back get_db.
+    if is_gb_request_expired(request, now):
+        raise HTTPException(
+            status_code=409, detail="MARKETPLACE_REQUEST_STATUS_CONFLICT"
+        )
     if target_status == "accepted" and (
         listing.status not in {"active", "paused"} or as_utc(listing.expires_at) <= now
     ):

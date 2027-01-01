@@ -225,7 +225,7 @@ export function FamilyCandidateRequestCard({
   onAccept?: (familyId: string, request: OwnerFamilyRequest) => void;
   onReject?: (familyId: string, request: OwnerFamilyRequest) => void;
 }) {
-  const timeRemaining = useRequestTimeRemaining(request.created_at, request.expires_at, request.id);
+  const timeRemaining = useRequestTimeRemaining(request.created_at, request.expires_at);
   const candidate = request.candidate;
   const candidateUsername = candidate?.username?.replace(/^@/, "");
   const candidateName = candidate?.first_name || (candidateUsername ? `@${candidateUsername}` : "Кандидат");

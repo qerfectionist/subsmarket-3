@@ -44,7 +44,7 @@ test("swiping directly on the segment switch toggles between inbox and outbox", 
 
   // Visual screenshot after swipe to Outbox
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_actions_swiped_to_outbox.png"
+    path: test.info().outputPath("screen_actions_swiped_to_outbox.png")
   });
 
   // 2. Swipe left on the switch: from outbox area (75% width) to inbox area (25% width)
@@ -60,7 +60,7 @@ test("swiping directly on the segment switch toggles between inbox and outbox", 
 
   // Visual screenshot after swipe back to Inbox
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_actions_swiped_to_inbox.png"
+    path: test.info().outputPath("screen_actions_swiped_to_inbox.png")
   });
 });
 

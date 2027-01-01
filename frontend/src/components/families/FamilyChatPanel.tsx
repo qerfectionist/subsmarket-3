@@ -8,6 +8,7 @@ import { queryKeys } from "../../hooks/api/queryKeys";
 import {
   openExternalLink,
   openTelegramLink,
+  triggerTelegramImpact,
   triggerTelegramNotification
 } from "../../telegram";
 import type { FamilyChat } from "../../types";
@@ -26,17 +27,23 @@ export function openFamilyChat(chat: FamilyChat) {
 /** «Чат семьи» for the owner and added members once the chat is connected. */
 export function FamilyChatButton({ chat }: { chat: FamilyChat | null | undefined }) {
   if (!chat?.invite_url) return null;
+  const isTelegram = chat.kind === "telegram";
+  const messenger = isTelegram ? "Telegram" : "WhatsApp";
   return (
-    <AppButton
+    <button
       type="button"
-      variant="secondary"
-      size="sm"
+      className={`family-fact-btn-tg${isTelegram ? "" : " is-whatsapp"}`}
       data-testid="family-chat-button"
       data-chat-url={chat.invite_url}
-      onClick={() => openFamilyChat(chat)}
+      aria-label={`Открыть чат семьи в ${messenger}`}
+      onClick={() => {
+        triggerTelegramImpact("light");
+        openFamilyChat(chat);
+      }}
     >
-      {chat.kind === "telegram" ? "Чат в Telegram" : "Чат в WhatsApp"}
-    </AppButton>
+      <SystemSymbol name={isTelegram ? "paperplane" : "message"} size={14} />
+      <span>{messenger}</span>
+    </button>
   );
 }
 

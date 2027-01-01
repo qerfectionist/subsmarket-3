@@ -15,13 +15,11 @@ import {
   createFamily,
   createFamilyInvite,
   createFamilyRequest,
-  createMemberPrepayment,
   disableFamilyInvite,
   getPaymentRequisite,
   leaveFamily,
   markAccessProvided,
   markPaymentNotReceived,
-  recordOwnerPrepaidPeriods,
   remindAccessConfirmation,
   rejectFamilyRequest,
   reportPaymentPaid,
@@ -180,6 +178,9 @@ export function useCloseFamily() {
       qc.invalidateQueries({ queryKey: queryKeys.myFamilies });
       qc.invalidateQueries({ queryKey: queryKeys.familyView(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyAuditLog(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.ownerRequests(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.familyMembers(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.familyMemberPayments(familyId) });
     }
   });
 }
@@ -231,6 +232,7 @@ export function useCreateFamilyRequest() {
     onSuccess: (_data, { familyId }) => {
       qc.invalidateQueries({ queryKey: queryKeys.myRequests });
       qc.invalidateQueries({ queryKey: queryKeys.familyView(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.ownerRequests(familyId) });
     }
   });
 }
@@ -239,7 +241,10 @@ export function useCancelFamilyRequest() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (requestId: string) => cancelFamilyRequest(requestId),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.myRequests })
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.myRequests });
+      qc.invalidateQueries({ queryKey: ["ownerRequests"] });
+    }
   });
 }
 
@@ -251,7 +256,9 @@ export function useApproveFamilyRequest() {
     onSuccess: (_data, { familyId }) => {
       qc.invalidateQueries({ queryKey: queryKeys.ownerRequests(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyMembers(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.familyMemberPayments(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyView(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.myFamilies });
     }
   });
 }
@@ -265,6 +272,7 @@ export function useRejectFamilyRequest() {
       qc.invalidateQueries({ queryKey: queryKeys.ownerRequests(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyMembers(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyView(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.myFamilies });
     }
   });
 }
@@ -278,6 +286,7 @@ export function useMarkAccessProvided() {
       qc.invalidateQueries({ queryKey: queryKeys.ownerRequests(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyMembers(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyView(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.myFamilies });
     }
   });
 }
@@ -300,6 +309,9 @@ export function useCancelMemberBeforeAccess() {
     onSuccess: (_data, { familyId }) => {
       qc.invalidateQueries({ queryKey: queryKeys.ownerRequests(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyMembers(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.familyMemberPayments(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.familyView(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.myFamilies });
     }
   });
 }
@@ -327,7 +339,11 @@ export function useLeaveFamily() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (memberId: string) => leaveFamily(memberId),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.myFamilies })
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.myFamilies });
+      qc.invalidateQueries({ queryKey: ["familyMembers"] });
+      qc.invalidateQueries({ queryKey: ["familyMemberPayments"] });
+    }
   });
 }
 
@@ -345,7 +361,9 @@ export function useRemoveMember() {
     onSuccess: (_data, { familyId }) => {
       qc.invalidateQueries({ queryKey: queryKeys.ownerRequests(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyMembers(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.familyMemberPayments(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyView(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.myFamilies });
     }
   });
 }
@@ -355,33 +373,6 @@ export function useAcknowledgeFamilyClosing() {
   return useMutation({
     mutationFn: (familyId: string) => acknowledgeFamilyClosing(familyId),
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.myFamilies })
-  });
-}
-
-export function useCreateMemberPrepayment() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (memberId: string) => createMemberPrepayment(memberId),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.myFamilies })
-  });
-}
-
-export function useRecordOwnerPrepaidPeriods() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      memberId,
-      periods
-    }: {
-      familyId: string;
-      memberId: string;
-      periods: number;
-    }) => recordOwnerPrepaidPeriods(memberId, periods),
-    onSuccess: (_data, { familyId }) => {
-      qc.invalidateQueries({ queryKey: queryKeys.ownerRequests(familyId) });
-      qc.invalidateQueries({ queryKey: queryKeys.familyMembers(familyId) });
-      qc.invalidateQueries({ queryKey: queryKeys.familyMemberPayments(familyId) });
-    }
   });
 }
 
@@ -423,6 +414,7 @@ export function useConfirmPaymentReceived() {
       qc.invalidateQueries({ queryKey: queryKeys.familyMembers(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyMemberPayments(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyView(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.myFamilies });
     }
   });
 }
@@ -437,6 +429,7 @@ export function useMarkPaymentNotReceived() {
       qc.invalidateQueries({ queryKey: queryKeys.familyMembers(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyMemberPayments(familyId) });
       qc.invalidateQueries({ queryKey: queryKeys.familyView(familyId) });
+      qc.invalidateQueries({ queryKey: queryKeys.myFamilies });
     }
   });
 }

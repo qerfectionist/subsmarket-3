@@ -6,7 +6,9 @@ const apiUrl = process.env.TMA_API_URL ?? "http://127.0.0.1:8001";
 const ownerHeaders = {
   "X-Dev-Telegram-User-Id": "200001",
   "X-Dev-Telegram-Username": "demo_owner",
-  "X-Dev-Telegram-First-Name": "Demo Owner"
+  "X-Dev-Telegram-First-Name": "Demo Owner",
+  // A free owner may recruit in one family at a time; these tests need two.
+  "X-Dev-Pro-Mode": "1"
 };
 
 test.use({ isMobile: true, viewport: { width: 390, height: 844 } });
@@ -223,8 +225,8 @@ test("Чужая семья в Маркете и Профиле раскрыва
       height: Math.round(el.getBoundingClientRect().height)
     };
   });
-  expect(btnStyle.bg).toBe("rgb(33, 33, 36)");
-  expect(btnStyle.color).toBe("rgb(236, 236, 239)");
+  expect(btnStyle.bg).toBe("rgb(44, 44, 46)");
+  expect(btnStyle.color).toBe("rgb(245, 245, 247)");
   expect(btnStyle.height).toBe(40);
   await sendBtn.click();
   await expect(expandCard.getByTestId("cancel-request-button")).toBeVisible();
@@ -286,23 +288,19 @@ test("Чужая семья в Маркете и Профиле раскрыва
   );
   expect(noHorizontalOverflow).toBe(true);
 
-  // Catalog heading «Семейные подписки» stays single-line on 390px and 360px
+  // Catalog heading «Семейные подписки» keeps its size and wraps once when a wide font or a narrow phone needs it.
   await page.getByRole("navigation", { name: "Главная навигация" }).getByRole("button", { name: "Маркет", exact: true }).click({ force: true });
   await expect(page.getByTestId("family-type-subscription")).toBeVisible();
   await page.getByTestId("family-type-subscription").click();
   const catalogHeading = page.locator(".sm-market-catalog-header h1");
   await expect(catalogHeading).toHaveText("Семейные подписки");
 
-  const headingMetrics390 = await catalogHeading.evaluate((el) => {
-    const cs = getComputedStyle(el);
-    return {
-      height: el.getBoundingClientRect().height,
-      lineHeight: parseFloat(cs.lineHeight),
-      overflows: el.scrollWidth > el.clientWidth + 1
-    };
-  });
-  expect(headingMetrics390.overflows).toBe(false);
-  expect(headingMetrics390.height).toBeLessThanOrEqual(headingMetrics390.lineHeight * 1.35);
+  const headingMetrics = await catalogHeading.evaluate((el) => ({
+    lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)),
+    overflows: el.scrollWidth > el.clientWidth + 1
+  }));
+  expect(headingMetrics.overflows).toBe(false);
+  expect(headingMetrics.lines).toBeLessThanOrEqual(2);
 
   const catalogBackBtn = page.getByTestId("catalog-back-btn");
   await expect(catalogBackBtn).toBeVisible();

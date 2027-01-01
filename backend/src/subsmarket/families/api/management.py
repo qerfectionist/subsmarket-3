@@ -3,7 +3,7 @@ from __future__ import annotations
 import hmac
 from uuid import UUID
 
-from fastapi import Depends, Header, HTTPException, Request, Response
+from fastapi import BackgroundTasks, Depends, Header, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -14,6 +14,7 @@ from subsmarket.families.models import FamilyChat
 from subsmarket.families.moderation import (
     get_family_payment_proof_for_viewer,
     moderate_yearly_family,
+    notify_admins_for_yearly_family_background,
     parse_admin_telegram_ids,
     upload_payment_proof,
 )
@@ -66,9 +67,10 @@ from subsmarket.identity.telegram import parse_telegram_user
 
 def post_family(
     payload: FamilyCreate,
+    background_tasks: BackgroundTasks,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     dev_pro_mode: str | None = Header(default=None, alias="X-Dev-Pro-Mode"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyCreateResult:
     bypass_owner_limit = bool(
@@ -82,7 +84,10 @@ def post_family(
         payload,
         idempotency_key=idempotency_key,
         bypass_owner_limit=bypass_owner_limit,
+        notify_admins=False,
     )
+    if family.period == "yearly" and payload.payment_proof_id is not None:
+        background_tasks.add_task(notify_admins_for_yearly_family_background, family.id)
     invite = get_family_invite(db, user, family.id)
     chat = db.scalar(select(FamilyChat).where(FamilyChat.family_id == family.id))
     return FamilyCreateResult(
@@ -93,7 +98,7 @@ def post_family(
 
 
 def post_pending_family_chat(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> PendingFamilyChatOut:
     pending = create_or_reuse_pending_telegram_chat(db, user)
@@ -102,7 +107,7 @@ def post_pending_family_chat(
 
 def get_pending_family_chat_status(
     token: str,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> PendingFamilyChatOut:
     pending = get_pending_telegram_chat(db, user, token)
@@ -112,7 +117,7 @@ def get_pending_family_chat_status(
 def patch_family_description(
     family_id: UUID,
     payload: FamilyDescriptionUpdate,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyOut:
     return to_family_out(
@@ -124,7 +129,7 @@ def patch_family_description(
 def patch_family_price(
     family_id: UUID,
     payload: FamilyPriceUpdate,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyOut:
     return to_family_out(
@@ -136,7 +141,7 @@ def patch_family_price(
 def patch_family_payment_day(
     family_id: UUID,
     payload: FamilyPaymentDayUpdate,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyOut:
     return to_family_out(
@@ -148,7 +153,7 @@ def patch_family_payment_day(
 def patch_family_visibility(
     family_id: UUID,
     payload: FamilyVisibilityUpdate,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyOut:
     return to_family_out(
@@ -160,7 +165,7 @@ def patch_family_visibility(
 def patch_family_payment_requisite(
     family_id: UUID,
     payload: FamilyPaymentRequisiteUpdate,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> PaymentRequisiteOut:
     return update_family_payment_requisite(db, user, family_id, payload)
@@ -168,7 +173,7 @@ def patch_family_payment_requisite(
 
 def post_family_availability_confirmed(
     family_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyOut:
     return to_family_out(
@@ -179,7 +184,7 @@ def post_family_availability_confirmed(
 
 def get_owner_family_invite(
     family_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyInviteOut | None:
     invite = get_family_invite(db, user, family_id)
@@ -188,7 +193,7 @@ def get_owner_family_invite(
 
 def post_owner_family_invite(
     family_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyInviteOut:
     return FamilyInviteOut.model_validate(create_family_invite(db, user, family_id))
@@ -196,7 +201,7 @@ def post_owner_family_invite(
 
 def post_owner_family_invite_rotation(
     family_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyInviteOut:
     return FamilyInviteOut.model_validate(rotate_family_invite(db, user, family_id))
@@ -204,7 +209,7 @@ def post_owner_family_invite_rotation(
 
 def post_owner_family_invite_disabled(
     family_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> Response:
     disable_family_invite(db, user, family_id)
@@ -215,7 +220,7 @@ def post_family_close(
     family_id: UUID,
     payload: FamilyCloseCreate,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyOut:
     return to_family_out(
@@ -232,7 +237,7 @@ def post_family_close(
 
 def post_family_closing_acknowledged(
     family_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyMemberOut:
     member = acknowledge_family_closing(db, user, family_id)
@@ -242,7 +247,7 @@ def post_family_closing_acknowledged(
 def post_family_chat_kind(
     family_id: UUID,
     payload: FamilyChatKindUpdate,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyChatOut:
     chat = change_family_chat_kind(db, user, family_id, payload.kind)
@@ -255,7 +260,7 @@ def post_family_chat_kind(
 def post_family_chat_whatsapp(
     family_id: UUID,
     payload: FamilyChatWhatsappUpdate,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyChatOut:
     chat = connect_whatsapp_chat(db, user, family_id, payload.url)
@@ -267,7 +272,7 @@ def post_family_chat_whatsapp(
 
 def post_payment_proof(
     payload: PaymentProofUploadCreate,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> PaymentProofOut:
     proof = upload_payment_proof(
@@ -281,7 +286,7 @@ def post_payment_proof(
 
 def get_family_payment_proof(
     family_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> Response:
     proof = get_family_payment_proof_for_viewer(db, user, family_id)
@@ -318,7 +323,7 @@ def post_family_moderation(
     family_id: UUID,
     payload: FamilyModerationCreate,
     moderator_telegram_id: int | None = Depends(_require_moderator_telegram_id),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> FamilyOut:
     family = moderate_yearly_family(
         db,

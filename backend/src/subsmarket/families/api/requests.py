@@ -35,7 +35,7 @@ def post_family_request(
     payload: FamilyRequestCreate | None = Body(default=None),
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     invite_code: str | None = Depends(optional_invite_code),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyRequestOut:
     request = create_join_request(
@@ -52,7 +52,7 @@ def post_family_request(
 
 def cancel_my_family_request(
     request_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyRequestOut:
     request = cancel_join_request(db, user, request_id)
@@ -63,7 +63,7 @@ def get_owner_family_requests(
     family_id: UUID,
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> list[OwnerFamilyRequestOut]:
     return [
@@ -82,7 +82,7 @@ def get_owner_family_requests_page(
         min_length=1,
         max_length=MAX_CURSOR_LENGTH,
     ),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> OwnerFamilyRequestPageOut:
     items, next_cursor = list_owner_family_requests_page(
@@ -100,7 +100,7 @@ def get_owner_family_requests_page(
 
 def approve_family_request(
     request_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyRequestOut:
     request = approve_join_request(db, user, request_id)
@@ -109,7 +109,7 @@ def approve_family_request(
 
 def reject_family_request(
     request_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyRequestOut:
     request = reject_join_request(db, user, request_id)

@@ -227,7 +227,7 @@ test("capture visual prototypes for trade card timer", async ({ page }) => {
   await page.waitForTimeout(300);
 
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_prototypes.png",
+    path: test.info().outputPath("screen_prototypes.png"),
     fullPage: true
   });
 });

@@ -87,14 +87,17 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-:is(.app-shell, .market-shell) .account-slider-option {
+:is(.app-shell, .market-shell, .gb-screen) .account-slider-option {
   position: relative;
   z-index: 1;
-  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
   min-width: 0;
   height: 38px;
   min-height: 38px !important;
-  padding: 0 8px;
+  padding: 0 10px;
   border: 0;
   border-radius: 11px;
   background: transparent !important;
@@ -102,26 +105,28 @@
   outline: none;
   color: var(--app-muted);
   font: inherit;
-  font-size: var(--app-size-caption);
+  font-size: var(--app-size-label);
   font-weight: var(--app-weight-medium);
   letter-spacing: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
   touch-action: pan-y;
   transition: color 0.15s ease, opacity 0.15s ease;
 }
 
-:is(.app-shell, .market-shell) .account-slider[data-many="true"] .account-slider-option {
+:is(.app-shell, .market-shell, .gb-screen) .account-slider[data-many="true"] .account-slider-option {
   flex: 1 0 auto;
   padding: 0 10px;
   font-size: var(--app-size-label);
 }
 
-:is(.app-shell, .market-shell) .account-slider-option:hover:not([aria-checked="true"]):not(:disabled) {
+:is(.app-shell, .market-shell, .gb-screen) .account-slider-option:hover:not([aria-checked="true"]):not(:disabled) {
   color: color-mix(in srgb, var(--app-text) 78%, transparent);
 }
 
-:is(.app-shell, .market-shell) .account-slider-option[aria-checked="true"] {
+:is(.app-shell, .market-shell, .gb-screen) .account-slider-option[aria-checked="true"] {
   color: var(--app-text);
   font-weight: var(--app-weight-semibold);
 }

@@ -18,6 +18,7 @@ import {
 } from "../components/families/createFamilyForm";
 import { useTelegramBackButton, useTelegramMainButton } from "../hooks/useTelegramAppEffects";
 import { canUseTelegramMainButton } from "../telegram";
+import { spotlightElement } from "../utils/spotlightElement";
 import type { FamilyCreate, FamilyService, FamilyType } from "../types";
 
 /** The title of each step is the question it asks. */
@@ -110,6 +111,7 @@ export function CreateFamilyScreen({
     stepHasErrors(step, errors) ||
     tariffStepNeedsPlan ||
     (isLast && (busy !== null || !payoutDone(payoutProgress)));
+  const blockedInteractive = blocked && busy === null;
   const hint = fixHint(stepErrorFields(step, errors), isLast ? "создать семью" : "продолжить");
 
   function goTo(next: CreateStep) {
@@ -126,6 +128,80 @@ export function CreateFamilyScreen({
   useTelegramBackButton(true, goBack);
 
   const formRef = useRef<HTMLFormElement | null>(null);
+
+  function focusBlockedTarget() {
+    const form = formRef.current;
+    if (!form) return;
+
+    if (step === "service") {
+      if (tariffStepNeedsPlan) {
+        const input = form.querySelector<HTMLElement>('[data-testid="create-tariff-custom-input"]');
+        const field = input?.closest<HTMLElement>(".create-payout-field") ?? input;
+        if (field) {
+          spotlightElement(field, { tone: "warning", focusTarget: input });
+          return;
+        }
+      }
+      const grid = form.querySelector<HTMLElement>(".create-service-grid, .create-tariff-grid");
+      spotlightElement(grid, { tone: "warning" });
+      return;
+    }
+
+    if (step === "terms") {
+      if (errors.total_price_kzt) {
+        const amount = form.querySelector<HTMLElement>(".create-amount");
+        const input = amount?.querySelector<HTMLElement>("input") ?? null;
+        spotlightElement(amount, { tone: "warning", focusTarget: input });
+        return;
+      }
+      if (errors.next_payment_date) {
+        const input = form.querySelector<HTMLElement>("#create-yearly-next-date");
+        const row = input?.closest<HTMLElement>(".create-terms-row") ?? input;
+        spotlightElement(row, { tone: "warning", focusTarget: input });
+        return;
+      }
+      if (errors.payment_proof_id) {
+        const uploader = form.querySelector<HTMLElement>('[data-testid="payment-proof-upload"], .payment-proof-box');
+        const row = uploader?.closest<HTMLElement>(".create-terms-row") ?? uploader;
+        spotlightElement(row, { tone: "warning" });
+        return;
+      }
+      const invalidRow = form.querySelector<HTMLElement>(".create-terms-row:has(.field-error), .create-terms-group");
+      spotlightElement(invalidRow, { tone: "warning" });
+      return;
+    }
+
+    // Step 3 «Выплата»: highlight first unfinished section in order (bank -> phone -> name -> chat/bot).
+    if (payoutProgress.stage < 1) {
+      const bankSeg = form.querySelector<HTMLElement>('section[aria-label="Банк"] .create-segment');
+      spotlightElement(bankSeg, { tone: "warning" });
+      return;
+    }
+    if (errors.payment_phone || !createForm.payment_phone.trim()) {
+      const phoneInput = form.querySelector<HTMLElement>("#create-payment-phone");
+      const field = phoneInput?.closest<HTMLElement>(".create-payout-field") ?? phoneInput;
+      spotlightElement(field, { tone: "warning", focusTarget: phoneInput });
+      return;
+    }
+    if (errors.payment_recipient_name) {
+      const nameInput = form.querySelector<HTMLElement>("#create-recipient-name");
+      const field = nameInput?.closest<HTMLElement>(".create-payout-field") ?? nameInput;
+      spotlightElement(field, { tone: "warning", focusTarget: nameInput });
+      return;
+    }
+    if (!chatReady) {
+      const target = form.querySelector<HTMLElement>(
+        '[data-testid="create-payout-connect-telegram"], [data-testid="create-payout-open-whatsapp"], [data-testid="create-whatsapp-url-input"]'
+      );
+      if (!target) return;
+      const card =
+        target.closest<HTMLElement>(
+          ".create-payout-tg-card, .create-payout-wa-card, .create-payout-field"
+        ) ?? target;
+      const tone = createForm.chat_kind === "whatsapp" ? "success" : "telegram";
+      spotlightElement(card, { tone });
+    }
+  }
   function advance() {
     if (stepHasErrors(step, errors)) {
       setAttempted((current) => new Set(current).add(step));
@@ -258,7 +334,11 @@ export function CreateFamilyScreen({
               </p>
             ) : null}
             {nativeMainButton ? null : (
-              <div className="wizard-nav" data-single>
+              <div
+                className={`wizard-nav${blockedInteractive ? " is-blocked-action" : ""}`}
+                data-single
+                onClick={blockedInteractive ? focusBlockedTarget : undefined}
+              >
                 {/* One way on; going back is the arrow in the header. */}
                 {isLast ? (
                   <AppButton

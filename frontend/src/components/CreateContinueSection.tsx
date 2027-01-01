@@ -39,7 +39,7 @@ type ContinueCardItem = {
   footerLeftText?: string;
   footerRightText: string;
   ctaLabel: string;
-  ctaIcon?: "repeat";
+  ctaIcon?: "repeat" | "pencil";
   busy?: boolean;
   testId: string;
   onAction: () => void;
@@ -55,7 +55,7 @@ const DRAFT_STEP_NUMBER: Record<CreateFamilyDraft["step"], number> = {
 };
 
 function cleanAccountTitle(title: string) {
-  return title.replace(/,\s*(?:на аккаунт покупателя|готовый аккаунт)$/i, "").trim();
+  return title.replace(/,\s*(?:на аккаунт покупателя|на действующий аккаунт|готовый аккаунт)$/i, "").trim();
 }
 
 /**
@@ -150,6 +150,7 @@ export function CreateContinueSection({
         footerLeftText: "Черновик",
         footerRightText: `Шаг ${DRAFT_STEP_NUMBER[draft.step]} из 3`,
         ctaLabel: "Продолжить",
+        ctaIcon: "pencil",
         testId: `create-continue-draft-${draft.id}`,
         onAction: () => onResumeDraft(draft),
         onDelete: onDiscardDraft ? () => onDiscardDraft(draft) : undefined,
@@ -194,7 +195,12 @@ export function CreateContinueSection({
       key,
       category: "expired",
       title: cleanAccountTitle(listing.title),
-      subtitle: "Подписка",
+      subtitle:
+        listing.delivery === "own_account"
+          ? "На действующий аккаунт"
+          : listing.delivery === "ready_account"
+            ? "Готовый аккаунт"
+            : "Аккаунт",
       price: listing.price_kzt,
       logoSlug: listing.service.slug,
       logoName: listing.service.name,

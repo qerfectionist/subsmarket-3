@@ -73,7 +73,7 @@ export function AccountsListingDetails({
           />
           <div className="family-sub-hero-titles">
             <h2 title={listing.title}>{heroTitle}</h2>
-            <span className="family-sub-hero-subtitle">Подписка</span>
+            <span className="family-sub-hero-subtitle">Аккаунт</span>
           </div>
           <div className="family-sub-hero-price">
             <strong>{formatKzt(listing.price_kzt)}</strong>

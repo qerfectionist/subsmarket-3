@@ -90,7 +90,6 @@ export function ActionsScreen({
   onGetRequisite,
   onAcknowledgeClosing,
   onLeaveFamily,
-  onCreatePrepayment,
   onReportPayment,
   onCancelPaymentReport,
   onApproveRequest,
@@ -101,7 +100,6 @@ export function ActionsScreen({
   onRemoveMember,
   onConfirmPayment,
   onNotReceived,
-  onRecordPrepayment,
   onCancelRequest
 }: ActionsScreenProps) {
   const [actionsCategory, setActionsCategory] = useState<ActionsCategoryFilter>("all");
@@ -416,7 +414,6 @@ export function ActionsScreen({
                   onGetRequisite,
                   onAcknowledgeClosing,
                   onLeaveFamily,
-                  onCreatePrepayment,
                   onReportPayment,
                   onCancelPaymentReport,
                   onApproveRequest,
@@ -426,8 +423,7 @@ export function ActionsScreen({
                   onCancelBeforeAccess,
                   onRemoveMember,
                   onConfirmPayment,
-                  onNotReceived,
-                  onRecordPrepayment
+                  onNotReceived
                 }}
               />
             )}

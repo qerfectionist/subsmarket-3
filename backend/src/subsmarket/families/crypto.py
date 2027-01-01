@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
+import re
 from collections.abc import Callable
 from functools import lru_cache
 
@@ -54,6 +56,44 @@ def encrypt_payment_requisite(value: str) -> str:
         .decode("ascii")
     )
     return f"{V3_PREFIX}:{encrypted}"
+
+
+def canonicalize_payment_phone(value: str) -> str:
+    """Return canonical E.164-like +7XXXXXXXXXX form before blind-index hashing."""
+    normalized = re.sub(r"[\s()\\-]", "", value.strip())
+    if re.fullmatch(r"7\d{10}", normalized):
+        return f"+{normalized}"
+    return normalized
+
+
+def compute_payment_phone_hmac(
+    normalized_phone: str,
+    *,
+    secret: str | None = None,
+) -> str:
+    """Return a keyed blind-index HMAC for anti-multi-account phone checks."""
+    canonical_phone = canonicalize_payment_phone(normalized_phone)
+    key = (secret if secret is not None else settings.payment_requisite_secret).encode()
+    msg = f"phone-hmac-v1:{canonical_phone}".encode()
+    return hmac.new(key, msg, hashlib.sha256).hexdigest()
+
+
+def compute_payment_phone_hmac_candidates(phone: str) -> tuple[str, ...]:
+    """Return HMACs for current and previous secrets for zero-downtime key rotation."""
+    canonical_phone = canonicalize_payment_phone(phone)
+    candidates: list[str] = []
+    for secret in _decryption_secrets():
+        digest = compute_payment_phone_hmac(canonical_phone, secret=secret)
+        if digest not in candidates:
+            candidates.append(digest)
+    return tuple(candidates)
+
+
+def payment_phone_advisory_lock_key(phone_or_seed: str) -> int:
+    """Return a deterministic signed 64-bit PostgreSQL advisory lock key."""
+    seed = canonicalize_payment_phone(phone_or_seed)
+    digest = hashlib.sha256(f"payment-phone-lock-v1:{seed}".encode()).digest()
+    return int.from_bytes(digest[:8], "big", signed=True)
 
 
 def _decrypt_v2_payment_requisite(value: str, secret: str) -> str:

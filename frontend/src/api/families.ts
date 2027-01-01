@@ -345,20 +345,6 @@ export function getMemberPayments(memberId: string): Promise<FamilyPayment[]> {
   return collectCursorItems((cursor) => getMemberPaymentsPage(memberId, cursor));
 }
 
-export function createMemberPrepayment(memberId: string): Promise<FamilyPayment> {
-  return post<FamilyPayment>(`/api/families/members/${memberId}/prepayments`);
-}
-
-export function recordOwnerPrepaidPeriods(
-  memberId: string,
-  periods: number
-): Promise<FamilyPayment[]> {
-  return post<FamilyPayment[]>(
-    `/api/families/members/${memberId}/prepayments/record-paid`,
-    { periods }
-  );
-}
-
 export function reportPaymentPaid(paymentId: string): Promise<FamilyPayment> {
   return postIdempotent<FamilyPayment>(
     `family_payment.report_paid:${paymentId}`,

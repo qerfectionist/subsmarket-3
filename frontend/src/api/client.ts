@@ -1,17 +1,61 @@
 import { authHeaders } from "./dev";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
+const DEFAULT_TIMEOUT_MS = 15_000;
+const UPLOAD_TIMEOUT_MS = 45_000;
 const pendingIdempotency = new Map<string, { fingerprint: string; key: string }>();
 
+function timeoutForPath(path: string): number {
+  if (path.includes("/payment-proofs")) {
+    return UPLOAD_TIMEOUT_MS;
+  }
+  return DEFAULT_TIMEOUT_MS;
+}
+
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...authHeaders(),
-      ...(init?.headers ?? {})
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    throw new Error("NETWORK_OFFLINE");
+  }
+
+  const controller = new AbortController();
+  const timeoutMs = timeoutForPath(path);
+  let timedOut = false;
+  const timerId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  const externalSignal = init?.signal;
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      clearTimeout(timerId);
+      controller.abort();
+    } else {
+      externalSignal.addEventListener("abort", onExternalAbort, { once: true });
     }
-  });
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        ...authHeaders(),
+        ...(init?.headers ?? {})
+      }
+    });
+  } catch (err) {
+    if (timedOut) {
+      throw new Error("API_TIMEOUT");
+    }
+    throw err;
+  } finally {
+    clearTimeout(timerId);
+    externalSignal?.removeEventListener("abort", onExternalAbort);
+  }
 
   if (!response.ok) {
     let detail = await response.text();

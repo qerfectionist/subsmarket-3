@@ -18,7 +18,7 @@ from subsmarket.marketplace.account_models import (
 )
 from subsmarket.marketplace.account_queries import to_account_request_out
 from subsmarket.marketplace.account_schemas import AccountRequestOut
-from subsmarket.marketplace.time import as_utc
+from subsmarket.marketplace.time import as_utc, is_account_request_expired
 from subsmarket.notifications.service import enqueue_notification
 
 
@@ -53,20 +53,28 @@ def create_account_request(
         raise HTTPException(status_code=404, detail="ACCOUNT_LISTING_NOT_FOUND")
     if listing.seller_user_id == user.id:
         raise HTTPException(status_code=409, detail="ACCOUNT_SELF_REQUEST_FORBIDDEN")
+    now = utcnow()
     if (
         listing.status != "active"
-        or as_utc(listing.expires_at) <= utcnow()
+        or as_utc(listing.expires_at) <= now
         or not listing.service.is_active
     ):
         raise HTTPException(status_code=409, detail="ACCOUNT_LISTING_UNAVAILABLE")
     existing = db.scalar(
-        select(MarketplaceAccountRequest.id)
+        select(MarketplaceAccountRequest)
         .where(MarketplaceAccountRequest.listing_id == listing.id)
         .where(MarketplaceAccountRequest.buyer_user_id == user.id)
         .where(MarketplaceAccountRequest.status.in_({"pending", "accepted"}))
+        .with_for_update()
     )
     if existing is not None:
-        raise HTTPException(status_code=409, detail="ACCOUNT_ACTIVE_REQUEST_EXISTS")
+        if is_account_request_expired(existing, now):
+            # Re-applying commits a new request, so retiring the stale row here is safe.
+            existing.status = "expired"
+            existing.decided_at = now
+            db.flush()
+        else:
+            raise HTTPException(status_code=409, detail="ACCOUNT_ACTIVE_REQUEST_EXISTS")
     request = MarketplaceAccountRequest(
         listing_id=listing.id,
         buyer_user_id=user.id,
@@ -280,9 +288,15 @@ def _decide_request(
         raise HTTPException(status_code=403, detail="ACCOUNT_REQUEST_SELLER_REQUIRED")
     if request.status != "pending":
         raise HTTPException(status_code=409, detail="ACCOUNT_REQUEST_STATUS_CONFLICT")
+    now = utcnow()
+    # Expiration persistence is owned by expire_marketplace_requests (which also
+    # notifies the buyer) and by create_account_request on buyer reapply.
+    # Rejecting here must stay side-effect-free because HTTPException rolls back get_db.
+    if is_account_request_expired(request, now):
+        raise HTTPException(status_code=409, detail="ACCOUNT_REQUEST_STATUS_CONFLICT")
     if target_status == "accepted" and (
         listing.status not in {"active", "paused"}
-        or as_utc(listing.expires_at) <= utcnow()
+        or as_utc(listing.expires_at) <= now
     ):
         raise HTTPException(status_code=409, detail="ACCOUNT_LISTING_UNAVAILABLE")
     request.status = target_status

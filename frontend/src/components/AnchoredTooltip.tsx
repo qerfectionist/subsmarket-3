@@ -154,6 +154,7 @@ export function AnchoredTooltip({
       id={id}
       role="tooltip"
       data-testid={testId}
+      data-open="true"
       className={`sm-badge-tooltip${placement.above ? " is-above" : ""}${isClosing ? " is-closing" : ""}`}
       style={
         {

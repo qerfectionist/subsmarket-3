@@ -61,7 +61,7 @@ router = APIRouter(
 
 @router.get("/operators", response_model=list[MarketplaceOperatorOut])
 def get_marketplace_operators(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     _telegram_user=Depends(parse_telegram_user),
 ) -> list[MarketplaceOperatorOut]:
     return list_active_operators(db)
@@ -70,7 +70,7 @@ def get_marketplace_operators(
 @router.get("/price-insight", response_model=MarketplacePriceInsightOut)
 def get_marketplace_listing_price_insight(
     operator: str = Query(min_length=1, max_length=40),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplacePriceInsightOut:
     return get_marketplace_price_insight(db, user, operator_slug=operator)
@@ -82,7 +82,7 @@ def get_marketplace_listings(
     sort: Literal["recent", "price_asc", "price_desc"] = Query(default="recent"),
     limit: int = Query(default=20, ge=1, le=50),
     cursor: str | None = Query(default=None, max_length=512),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingPageOut:
     items, next_cursor = list_marketplace_listings_page(
@@ -100,7 +100,7 @@ def get_marketplace_listings(
 def get_my_marketplace_listings(
     limit: int = Query(default=20, ge=1, le=50),
     cursor: str | None = Query(default=None, max_length=512),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingPageOut:
     items, next_cursor = list_my_marketplace_listings(
@@ -116,7 +116,7 @@ def get_my_marketplace_listings(
 def post_marketplace_listing(
     data: MarketplaceListingCreate,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingOut:
     return create_marketplace_listing(
@@ -130,7 +130,7 @@ def post_marketplace_listing(
 @router.get("/listings/{listing_id}", response_model=MarketplaceListingOut)
 def get_marketplace_listing(
     listing_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingOut:
     return get_listing_view(db, user, listing_id)
@@ -141,7 +141,7 @@ def patch_marketplace_listing(
     listing_id: UUID,
     data: MarketplaceListingUpdate,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingOut:
     return update_marketplace_listing(
@@ -157,7 +157,7 @@ def patch_marketplace_listing(
 def post_marketplace_listing_pause(
     listing_id: UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingOut:
     return pause_marketplace_listing(
@@ -172,7 +172,7 @@ def post_marketplace_listing_pause(
 def post_marketplace_listing_resume(
     listing_id: UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingOut:
     return resume_marketplace_listing(
@@ -187,7 +187,7 @@ def post_marketplace_listing_resume(
 def post_marketplace_listing_renew(
     listing_id: UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingOut:
     return renew_marketplace_listing(
@@ -202,7 +202,7 @@ def post_marketplace_listing_renew(
 def post_marketplace_listing_archive(
     listing_id: UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingOut:
     return archive_marketplace_listing(
@@ -222,7 +222,7 @@ def post_marketplace_request(
     listing_id: UUID,
     data: MarketplaceRequestCreate,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingRequestOut:
     return create_marketplace_request(
@@ -239,7 +239,7 @@ def get_my_marketplace_requests(
     role: Literal["buyer", "seller"] = Query(default="buyer"),
     limit: int = Query(default=20, ge=1, le=50),
     cursor: str | None = Query(default=None, max_length=512),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingRequestPageOut:
     items, next_cursor = list_my_marketplace_requests_page(
@@ -254,7 +254,7 @@ def get_my_marketplace_requests(
 
 @router.get("/actions/me", response_model=MarketplaceActionSummaryOut)
 def get_my_marketplace_actions(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceActionSummaryOut:
     return get_marketplace_action_summary(db, user)
@@ -266,7 +266,7 @@ def get_my_marketplace_actions(
 def post_marketplace_request_accept(
     request_id: UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingRequestOut:
     return accept_marketplace_request(
@@ -284,7 +284,7 @@ def post_marketplace_request_reject(
     request_id: UUID,
     data: MarketplaceRequestAction,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingRequestOut:
     return reject_marketplace_request(
@@ -303,7 +303,7 @@ def post_marketplace_request_cancel(
     request_id: UUID,
     data: MarketplaceRequestAction,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingRequestOut:
     return cancel_marketplace_request(
@@ -322,7 +322,7 @@ def post_marketplace_request_close(
     request_id: UUID,
     data: MarketplaceRequestClose,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingRequestOut:
     return close_marketplace_request(
@@ -341,7 +341,7 @@ def post_marketplace_request_close(
 def post_marketplace_request_remind(
     request_id: UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MarketplaceListingRequestOut:
     return remind_marketplace_request(

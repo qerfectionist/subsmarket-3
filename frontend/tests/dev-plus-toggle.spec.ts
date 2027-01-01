@@ -39,7 +39,7 @@ test("dev panel collapses into plus button on top and opens on click", async ({ 
 
   // 1. Screenshot collapsed plus button at top
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/dev_top_plus_collapsed.png",
+    path: test.info().outputPath("dev_top_plus_collapsed.png"),
   });
 
   // 2. Click plus button to expand
@@ -50,7 +50,7 @@ test("dev panel collapses into plus button on top and opens on click", async ({ 
 
   // 3. Screenshot expanded dev panel
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/dev_top_plus_expanded.png",
+    path: test.info().outputPath("dev_top_plus_expanded.png"),
   });
 
   // 4. Click collapse button (xmark) to close it again

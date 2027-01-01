@@ -95,7 +95,7 @@ def get_families(
     family_type: str | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> list[FamilyOut]:
     items = list_searchable_families(
@@ -116,7 +116,7 @@ def get_families_page(
         min_length=1,
         max_length=MAX_CURSOR_LENGTH,
     ),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyPageOut:
     items, next_cursor = list_searchable_families_page(
@@ -139,7 +139,7 @@ def get_families_page(
 def get_my_families(
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> list[MyFamilyOut]:
     items = list_my_families(db, user, limit=limit, offset=offset)
@@ -153,7 +153,7 @@ def get_my_families_page(
         min_length=1,
         max_length=MAX_CURSOR_LENGTH,
     ),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> MyFamilyPageOut:
     items, next_cursor = list_my_families_page(
@@ -171,7 +171,7 @@ def get_my_families_page(
 def get_my_payments(
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> list[FamilyPaymentOut]:
     return [
@@ -187,7 +187,7 @@ def get_my_payments_page(
         min_length=1,
         max_length=MAX_CURSOR_LENGTH,
     ),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyPaymentPageOut:
     items, next_cursor = list_my_payments_page(
@@ -204,7 +204,7 @@ def get_my_payments_page(
 
 def get_family_by_invite_code(
     code: str,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyViewOut:
     return resolve_family_invite(db, user, code)
@@ -213,7 +213,7 @@ def get_family_by_invite_code(
 def get_my_family_requests(
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> list[FamilyRequestOut]:
     return [
@@ -229,7 +229,7 @@ def get_my_family_requests_page(
         min_length=1,
         max_length=MAX_CURSOR_LENGTH,
     ),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyRequestPageOut:
     items, next_cursor = list_my_join_requests_page(

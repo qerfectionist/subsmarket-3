@@ -53,7 +53,7 @@ test("capture archive cards without username", async ({ page }) => {
     .getByRole("button", { name: "Мои", exact: true })
     .click({ force: true });
   await page.locator(".product-scope-switch").getByRole("button", { name: "ГБ" }).click({ force: true });
-  await page.getByTestId("my-gigabytes-create-button").click({ force: true });
+  await page.getByTestId("my-gigabytes-create-button").click();
   await page.getByLabel("Цена за 1 ГБ, ₸").fill("200");
   await page.getByRole("button", { name: "Опубликовать на 7 дней" }).click({ force: true });
   await waitForNetworkQuiet(page);
@@ -64,7 +64,6 @@ test("capture archive cards without username", async ({ page }) => {
   await page.getByTestId("market-buy-gigabytes").click({ force: true });
   const listing = page.getByTestId("gigabytes-listing-card").first();
   await listing.click({ force: true });
-  await page.getByRole("button", { name: "5 ГБ" }).click({ force: true });
   const submitRequest = page.getByTestId("marketplace-submit-request");
   await expect(submitRequest).toBeEnabled();
   await submitRequest.click();
@@ -88,7 +87,7 @@ test("capture archive cards without username", async ({ page }) => {
   await page.waitForTimeout(500);
 
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_archive_no_username.png",
+    path: test.info().outputPath("screen_archive_no_username.png"),
   });
 
   // Verify no @username is visible in archive cards

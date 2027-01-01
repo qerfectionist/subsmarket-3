@@ -40,7 +40,7 @@ def require_internal_job_token(
 )
 def post_run_due_jobs(
     _: None = Depends(require_internal_job_token),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> RunDueJobsResult | JSONResponse:
     result = run_due_jobs(db)
     if result.job_errors:
@@ -51,7 +51,7 @@ def post_run_due_jobs(
 @router.post("/dispatch-notifications", response_model=DispatchNotificationsResult)
 def post_dispatch_notifications(
     _: None = Depends(require_internal_job_token),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> DispatchNotificationsResult:
     return dispatch_pending_notifications(db)
 
@@ -59,7 +59,7 @@ def post_dispatch_notifications(
 @router.get("/status", response_model=JobsStatusResult)
 def get_internal_jobs_status(
     _: None = Depends(require_internal_job_token),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> JobsStatusResult:
     return get_jobs_status(db)
 
@@ -71,7 +71,7 @@ def get_internal_jobs_status(
 )
 def get_internal_jobs_health(
     _: None = Depends(require_internal_job_token),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> JobsStatusResult | JSONResponse:
     status = get_jobs_status(db)
     if status.status == "ok":

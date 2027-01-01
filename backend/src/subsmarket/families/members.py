@@ -54,7 +54,7 @@ def cancel_member_before_access(
     old_status = member.status
     member.status = "cancelled_before_access"
     member.cancelled_at = now
-    _release_family_slot(family)
+    _release_family_slot(family, db)
     record_family_audit_event(
         db,
         family_id=family.id,
@@ -111,7 +111,7 @@ def leave_family(db: Session, user: User, member_id: UUID) -> FamilyMember:
     old_status = member.status
     member.status = "left"
     member.left_at = utcnow()
-    _release_family_slot(family)
+    _release_family_slot(family, db)
     cancel_scheduled_payments(
         db,
         family_id=family.id,
@@ -191,7 +191,7 @@ def remove_member(
     member.status = "removed"
     member.removal_reason = reason
     member.removed_at = now
-    _release_family_slot(family)
+    _release_family_slot(family, db)
     cancel_scheduled_payments(
         db,
         family_id=family.id,

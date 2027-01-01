@@ -1,0 +1,208 @@
+/* SubsMarket PRO — Open frameless stage with exact Market banner green pulse keyframes. */
+@import "./screens-pro-phone.css";
+
+.sm-pro-stage-outer {
+  position: relative;
+  width: 100%;
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sm-pro-stage-spotlight {
+  position: absolute;
+  inset: -64px -32px -36px;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 86% 64% at 50% 48%,
+    rgba(52, 215, 123, 0.085) 0%,
+    rgba(52, 215, 123, 0.025) 44%,
+    transparent 74%
+  );
+  transition: background 480ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.sm-pro-stage-spotlight.is-analytics,
+.sm-pro-stage-spotlight.is-families {
+  background: radial-gradient(
+    ellipse 88% 64% at 50% 48%,
+    rgba(52, 215, 123, 0.1) 0%,
+    rgba(255, 255, 255, 0.02) 46%,
+    transparent 74%
+  );
+}
+
+.sm-pro-stage-frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-top: 6px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sm-pro-stage-track {
+  display: flex;
+  align-items: flex-start;
+  width: 400%;
+  transform: translate3d(calc(var(--pro-active-idx, 0) * -25%), 0, 0);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.sm-pro-stage-panel {
+  flex: 0 0 25%;
+  width: 25%;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  opacity: 0.22;
+  transform: scale(0.975);
+  transition:
+    opacity 460ms cubic-bezier(0.37, 0, 0.63, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.sm-pro-stage-panel.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-pro-stage-track,
+  .sm-pro-stage-panel {
+    transition: none !important;
+  }
+}
+
+.sm-pro-scene {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.sm-pro-app-viewport {
+  width: 388px;
+  flex-shrink: 0;
+  transform: scale(0.76);
+  transform-origin: top center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.sm-pro-app-viewport .sm-market-section-heading h2,
+.sm-pro-app-viewport .my-family-section-title {
+  margin: 0;
+  font-size: var(--app-size-section);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--app-text);
+}
+
+.sm-pro-app-viewport .my-family-filter-row {
+  margin: 0;
+  padding-inline: 2px;
+}
+
+.sm-pro-gb-insight-screen {
+  padding: 0 !important;
+  min-height: 0 !important;
+  background: transparent !important;
+}
+
+.sm-pro-gb-insight-screen .sm-pro-gb-insight-form {
+  min-height: 0 !important;
+  padding: 2px 0 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  gap: 0 !important;
+}
+
+.sm-pro-gb-insight-screen .create-amount {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding-block: 4px 0 !important;
+}
+
+.sm-pro-real-grid {
+  width: 100%;
+  align-items: stretch !important;
+}
+
+.sm-pro-real-grid > .sm-listing,
+.sm-pro-real-grid > .my-expandable-card,
+.sm-pro-real-grid > .sm-sq-card,
+.sm-pro-real-grid > .my-family-preview > .sm-sq-card {
+  position: relative;
+  border: 0 !important;
+  outline: none !important;
+  border-radius: 20px;
+  will-change: transform, opacity;
+}
+
+.sm-pro-real-grid > .my-expandable-card.is-closing {
+  background: color-mix(in srgb, var(--app-surface) 74%, var(--app-bg));
+}
+
+/* Libraries.dev BorderBeam layout + rich SubsMarket emerald tuning inside square Market cards */
+.sm-pro-real-grid [data-beam].sm-pro-card-beam {
+  --beam-stroke-opacity: 3.6;
+  --beam-inner-opacity: 2.15;
+  --beam-bloom-opacity: 2.35;
+}
+
+.sm-pro-real-grid [data-beam].sm-pro-card-beam,
+.sm-pro-real-grid [data-beam].sm-pro-card-beam > .sm-family-expandable-header {
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: inherit;
+}
+
+.sm-pro-real-grid [data-beam].sm-pro-card-beam::after {
+  padding: 1.5px;
+  background-color: rgba(44, 214, 120, 0.92);
+}
+
+.sm-pro-real-grid [data-beam].sm-pro-card-beam::before {
+  box-shadow: inset 0 0 18px 2px rgba(44, 214, 120, 0.36);
+}
+
+.sm-pro-real-grid [data-beam].sm-pro-card-beam [data-beam-bloom] {
+  padding: 2px;
+  filter: blur(11px) sepia(1) hue-rotate(102deg) saturate(4.8) brightness(1.15);
+}
+
+.sm-pro-badge-slot {
+  display: inline-flex;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-pro-real-grid [data-beam].sm-pro-card-beam {
+    opacity: 0.72;
+  }
+}

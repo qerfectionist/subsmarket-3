@@ -36,7 +36,7 @@ def verify_webhook_secret(secret_header: str | None) -> None:
 def post_telegram_webhook(
     update: dict[str, Any],
     x_telegram_bot_api_secret_token: str | None = Header(default=None),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> dict[str, Any]:
     verify_webhook_secret(x_telegram_bot_api_secret_token)
     return handle_telegram_update(update, db=db)

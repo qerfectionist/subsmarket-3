@@ -10,7 +10,11 @@ from subsmarket.bot.api import router as bot_router
 from subsmarket.bot.set_webhook import ensure_webhook_on_startup
 from subsmarket.catalog.api import router as catalog_router
 from subsmarket.core.api import router as core_router
-from subsmarket.core.config import DEFAULT_PAYMENT_REQUISITE_SECRET, settings
+from subsmarket.core.config import (
+    DEFAULT_INTERNAL_JOB_TOKEN,
+    DEFAULT_PAYMENT_REQUISITE_SECRET,
+    settings,
+)
 from subsmarket.core.observability import configure_sentry
 from subsmarket.core.rate_limit import RateLimitMiddleware
 from subsmarket.core.security_headers import (
@@ -31,9 +35,10 @@ def validate_runtime_settings() -> None:
         raise RuntimeError("DEV_AUTH_ENABLED must be false outside development")
     if settings.is_development:
         return
-    if "*" in settings.cors_origins:
+    if not settings.cors_origins or "*" in settings.cors_origins:
         raise RuntimeError(
-            "CORS_ALLOWED_ORIGINS must not include '*' outside development"
+            "CORS_ALLOWED_ORIGINS must be explicitly configured without '*' "
+            "outside development"
         )
     if not settings.telegram_webhook_secret:
         raise RuntimeError("TELEGRAM_WEBHOOK_SECRET is required outside development")
@@ -42,8 +47,14 @@ def validate_runtime_settings() -> None:
             "PAYMENT_REQUISITE_SECRET must not use the development default "
             "outside development"
         )
-    if not settings.internal_job_token:
-        raise RuntimeError("INTERNAL_JOB_TOKEN is required outside development")
+    if (
+        not settings.internal_job_token
+        or settings.internal_job_token == DEFAULT_INTERNAL_JOB_TOKEN
+    ):
+        raise RuntimeError(
+            "INTERNAL_JOB_TOKEN is required and must not use the development "
+            "default outside development"
+        )
 
 
 @asynccontextmanager

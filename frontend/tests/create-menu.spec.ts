@@ -8,6 +8,12 @@ const ownerHeaders = {
   "X-Dev-Telegram-First-Name": "Demo Owner"
 };
 
+// Operators without an end date: an offer on a closed one is rejected.
+const gigabyteOffers = [
+  { operator_slug: "tele2", price_per_gb_kzt: 150, max_gb: 5, description: null },
+  { operator_slug: "activ", price_per_gb_kzt: 160, max_gb: 5, description: null }
+];
+
 test.use({ isMobile: true, viewport: { width: 390, height: 844 } });
 
 test.beforeEach(async ({ page }) => {
@@ -38,7 +44,7 @@ test("«Создать» finds anything that can be created", async ({ page }) =
   await openCreate(page);
   const home = page.getByTestId("create-home");
   await expect(page.getByTestId("create-kind-subscription")).toContainText("Подписки");
-  await expect(page.getByTestId("create-kind-subscription")).toContainText("Делить сервис");
+  await expect(page.getByTestId("create-kind-subscription")).toContainText("Семейная подписка");
   await expect(page.getByTestId("create-kind-tariff")).toContainText("Тарифы");
 
   // One search across all four kinds; the menu steps aside while it is in use.
@@ -50,15 +56,18 @@ test("«Создать» finds anything that can be created", async ({ page }) =
   await expect(page.getByTestId("create-kind-subscription")).toHaveCount(0);
   expect(await page.evaluate(() => document.querySelector(".app-shell")!.scrollTop)).toBe(0);
 
-  await search.fill("beeline");
-  await expect(results.getByTestId("create-row-tariff-beeline-family-tariff")).toBeVisible();
-  await results.getByTestId("create-row-gigabytes-beeline").click();
-  await expect(page.getByTestId("gb-operator-beeline")).toHaveAttribute("aria-checked", "true");
+  await search.fill("tele2");
+  await expect(results.getByTestId("create-row-tariff-tele2-family-tariff")).toBeVisible();
+  await results.getByTestId("create-row-gigabytes-tele2").click();
+  await expect(page.getByTestId("gb-operator-tele2")).toHaveAttribute("aria-checked", "true");
   await page.getByTestId("create-form-back").click();
   await expect(page.getByTestId("create-kind-subscription")).toBeVisible();
 
   await search.fill("telegram");
   await results.getByTestId("create-row-accounts-telegram-premium").click();
+  // The service is already chosen, so the form opens on the terms; back shows it on step 1.
+  await expect(page.getByTestId("account-listing-form")).toHaveAttribute("data-step", "terms");
+  await page.getByTestId("create-form-back").click();
   await expect(page.getByTestId("account-service-telegram-premium")).toHaveAttribute("aria-checked", "true");
   await page.getByTestId("create-form-back").click();
 
@@ -91,14 +100,14 @@ test("«Создать» finds anything that can be created", async ({ page }) =
 test("«Недавние» repeats what was created before with the same terms", async ({ page }) => {
   const created = await page.request.post(`${apiUrl}/api/marketplace/listings`, {
     headers: { ...ownerHeaders, "Idempotency-Key": `create-menu-${Date.now()}` },
-    data: { operator_slug: "beeline", price_per_gb_kzt: 230, max_gb: 7, description: null }
+    data: { operator_slug: "tele2", price_per_gb_kzt: 230, max_gb: 7, description: null }
   });
   expect(created.ok(), await created.text()).toBeTruthy();
 
   await openCreate(page);
   const recent = page.getByTestId("create-recent");
   await expect(recent).toBeVisible();
-  const row = recent.getByTestId("create-row-gigabytes-beeline");
+  const row = recent.getByTestId("create-row-gigabytes-tele2");
   await expect(row).toContainText("230 ₸ за ГБ");
 
   await row.click();
@@ -106,7 +115,7 @@ test("«Недавние» repeats what was created before with the same terms",
   await expect(quickSheet).toBeVisible();
   await expect(quickSheet).toContainText("230 ₸");
   await page.getByTestId("create-quick-repeat-form").click();
-  await expect(page.getByTestId("gb-operator-beeline")).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("gb-operator-tele2")).toHaveAttribute("aria-checked", "true");
   await expect(page.getByTestId("gb-price-input")).toHaveValue("230");
 });
 
@@ -150,8 +159,8 @@ test("«Повторить» rail scrolls horizontally and filters by category",
       headers: { ...ownerHeaders, "Idempotency-Key": crypto.randomUUID() },
       data
     });
-  for (const operator of ["beeline", "tele2", "activ"]) {
-    const response = await post("/api/marketplace/listings", { operator_slug: operator, price_per_gb_kzt: 200, max_gb: 5, description: null });
+  for (const offer of gigabyteOffers) {
+    const response = await post("/api/marketplace/listings", offer);
     expect(response.ok(), await response.text()).toBeTruthy();
   }
   const services = (await (await page.request.get(`${apiUrl}/api/marketplace/accounts/services`)).json()) as {
@@ -159,7 +168,7 @@ test("«Повторить» rail scrolls horizontally and filters by category",
     plans?: { code: string; periods: number[] }[];
     deliveries?: ("own_account" | "ready_account")[];
   }[];
-  for (const service of services.filter((item) => item.plans?.length).slice(0, 4)) {
+  for (const service of services.filter((item) => item.plans?.length).slice(0, 5)) {
     const plan = service.plans![0];
     const response = await post("/api/marketplace/accounts/listings", {
       service_slug: service.slug,
@@ -187,11 +196,11 @@ test("«Повторить» rail scrolls horizontally and filters by category",
   await expect(page.getByTestId("create-recent-count")).toHaveText("7");
   await page.getByTestId("create-recent-filter").click();
   await expect(page.getByTestId("create-recent-filter")).toContainText("Аккаунты");
-  await expect(page.getByTestId("create-recent-count")).toHaveText("4");
+  await expect(page.getByTestId("create-recent-count")).toHaveText("5");
   await page.getByTestId("create-recent-filter").click();
   await expect(page.getByTestId("create-recent-filter")).toContainText("Гигабайты");
-  await expect(page.getByTestId("create-recent-count")).toHaveText("3");
-  await expect(rail.locator(".create-recent-pill")).toHaveCount(3);
+  await expect(page.getByTestId("create-recent-count")).toHaveText("2");
+  await expect(rail.locator(".create-recent-pill")).toHaveCount(2);
   await expect(rail.getByTestId("create-row-accounts-chatgpt")).toHaveCount(0);
   await page.getByTestId("create-recent-filter").click();
   await expect(page.getByTestId("create-recent-filter")).toContainText("Все");
@@ -230,8 +239,8 @@ test("categories are pages that swipe like folders, with a line that follows", a
   await openCreate(page);
   await page.getByTestId("create-kind-subscription").click();
   const tabs = page.locator('.create-category-tabs [role="tab"]');
+  await expect(tabs.nth(2)).toBeVisible();
   const tabCount = await tabs.count();
-  expect(tabCount).toBeGreaterThan(2);
   await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
   // No section titles: the tab says which category is on screen.
   await expect(page.locator(".create-service-section-title")).toHaveCount(0);
@@ -374,22 +383,31 @@ test("step 2 shows the Market card and updates it from the price and places", as
 });
 
 test("«Повторить» snaps middle cards flush to the left edge without previous-card peeking", async ({ page }) => {
-  for (const [idx, slug] of ["tele2", "activ", "beeline"].entries()) {
+  for (const [idx, offer] of gigabyteOffers.entries()) {
     const res = await page.request.post(`${apiUrl}/api/marketplace/listings`, {
       headers: { ...ownerHeaders, "Idempotency-Key": `recent-snap-${idx}-${Date.now()}` },
-      data: { operator_slug: slug, price_per_gb_kzt: 150 + idx * 10, max_gb: 5, description: null }
+      data: offer
     });
     expect(res.ok(), await res.text()).toBeTruthy();
   }
-  const acc = await page.request.post(`${apiUrl}/api/marketplace/accounts/listings`, {
-    headers: { ...ownerHeaders, "Idempotency-Key": `recent-snap-acc-${Date.now()}` },
-    data: { service_slug: "chatgpt", plan_code: "plus", period_months: 1, delivery: "own_account", price_kzt: 3500 }
-  });
-  expect(acc.ok(), await acc.text()).toBeTruthy();
+  for (const account of [{ service_slug: "chatgpt", plan_code: "plus" }, { service_slug: "claude", plan_code: "pro" }]) {
+    const acc = await page.request.post(`${apiUrl}/api/marketplace/accounts/listings`, {
+      headers: { ...ownerHeaders, "Idempotency-Key": `recent-snap-${account.service_slug}-${Date.now()}` },
+      data: { ...account, period_months: 1, delivery: "own_account", price_kzt: 3500 }
+    });
+    expect(acc.ok(), await acc.text()).toBeTruthy();
+  }
 
   await openCreate(page);
   const pills = page.locator(".create-recent-pill");
   await expect(pills).toHaveCount(4);
+
+  // Only the rail moves sideways: the screen around it has nowhere to slide.
+  const shift = await page.locator(".create-recent-dot").nth(1).evaluate((dot) => {
+    dot.scrollIntoView({ inline: "start" });
+    return document.querySelector(".create-home .app-panel-body")!.scrollLeft;
+  });
+  expect(shift).toBe(0);
 
   await page.locator(".create-recent-dot").nth(1).click();
   await expect.poll(async () =>

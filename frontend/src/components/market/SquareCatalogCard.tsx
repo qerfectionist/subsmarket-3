@@ -202,7 +202,7 @@ export function SquareGigabytesCard({
     ? isBundle
       ? `${listing.max_gb} ГБ`
       : `до ${listing.max_gb} ГБ`
-    : "Гигабайты";
+    : undefined;
   const isPro = isSquareProOwner(listing.owner);
   const serviceSlug = `${listing.operator.slug}-family-tariff`;
   const showSalesBadges =
@@ -220,7 +220,7 @@ export function SquareGigabytesCard({
         serviceName={listing.operator.name}
         familyType="tariff"
         title={listing.operator.name}
-        subtitle="Передача гигабайтов"
+        subtitle="Гигабайты"
         price={price}
         unit={unit}
         owner={listing.owner}

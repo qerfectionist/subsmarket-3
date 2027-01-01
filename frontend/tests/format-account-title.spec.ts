@@ -32,6 +32,7 @@ test.describe("formatAccountTitle", () => {
     expect(formatAccountTitle("Telegram", "Telegram Premium на 1 год")).toBe("Telegram Premium");
     expect(formatAccountTitle("Spotify", "Premium (1 месяц)")).toBe("Spotify Premium");
     expect(formatAccountTitle("YouTube", "YouTube Premium подписка")).toBe("YouTube Premium");
+    expect(formatAccountTitle("PlayStation Plus", "PS Plus Deluxe")).toBe("PlayStation Plus Deluxe");
     expect(formatAccountTitle("Netflix", "Standard 4K на 3 месяца")).toBe("Netflix Standard 4K");
   });
 

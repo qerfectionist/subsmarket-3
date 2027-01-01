@@ -34,6 +34,13 @@ frontend/.tmp-*.png
 .DS_Store
 Thumbs.db
 .gemini/
+.agents/
+.kilo/
+frontend/public/*-prototype*.html
+frontend/public/mobbin*
+frontend/public/app-skeleton.html
+frontend/public/loaders-showcase.html
+frontend/public/xai-*.html
 fix.js
 add_test_requests*.py
 scripts/cockpit-*

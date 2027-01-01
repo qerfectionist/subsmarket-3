@@ -41,7 +41,6 @@ export type ActionsScreenProps = {
   onGetRequisite: (memberId: string) => void;
   onAcknowledgeClosing: (familyId: string) => void;
   onLeaveFamily: (memberId: string) => void;
-  onCreatePrepayment: (memberId: string) => void;
   onReportPayment: (payment: FamilyPayment) => Promise<unknown>;
   onCancelPaymentReport: (payment: FamilyPayment) => Promise<unknown>;
   onApproveRequest: (familyId: string, request: OwnerFamilyRequest) => Promise<unknown>;
@@ -56,11 +55,6 @@ export type ActionsScreenProps = {
   ) => Promise<unknown>;
   onConfirmPayment: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
   onNotReceived: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
-  onRecordPrepayment: (
-    familyId: string,
-    member: FamilyMember,
-    periods: number
-  ) => Promise<unknown>;
   onCancelRequest: (requestId: string) => void;
   marketplaceSalesActionCount?: number;
   marketplacePurchaseActionCount?: number;

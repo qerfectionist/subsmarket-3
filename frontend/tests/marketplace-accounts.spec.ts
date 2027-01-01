@@ -32,7 +32,7 @@ test("seller publishes an account offer and accepts a buyer", async ({ page }) =
   await expect(page.getByTestId("my-accounts-screen")).toBeVisible();
   await expect(page.getByTestId("accounts-screen")).toHaveCount(0);
   await expect(page.locator(".gb-nav")).toHaveCount(0);
-  await page.getByTestId("my-account-create-button").click({ force: true });
+  await page.getByTestId("my-account-create-button").click();
   await expect(page.getByTestId("accounts-screen")).toBeVisible();
   await expect(page.getByTestId("account-listing-form")).toBeVisible();
   // Search by a Russian word, then pick a service on step 1 and configure plan on step 2.
@@ -45,7 +45,7 @@ test("seller publishes an account offer and accepts a buyer", async ({ page }) =
   await expect(page.getByTestId("account-wizard-next")).toBeEnabled();
   await page.getByTestId("account-wizard-next").click({ force: true });
   await expect(page.getByTestId("account-plan-pro")).toHaveText("Pro");
-  await page.getByTestId("account-period-increase").click({ force: true });
+  await page.getByTestId("account-period-increase").click();
   await expect(page.getByTestId("account-preview-title")).toHaveText("Claude Pro · 1 год, на аккаунт покупателя");
   await page.getByTestId("create-form-back").click({ force: true });
   await page.getByTestId("account-service-chatgpt").click({ force: true });
@@ -114,7 +114,7 @@ test("owner sees status, view counter and owner delivery wording without Авт�
     .getByRole("button", { name: "Мои", exact: true })
     .click({ force: true });
   await page.locator(".product-scope-switch").getByRole("button", { name: "Аккаунты" }).click({ force: true });
-  await page.getByTestId("my-account-create-button").click({ force: true });
+  await page.getByTestId("my-account-create-button").click();
   await page.getByTestId("account-service-chatgpt").click({ force: true });
   await page.getByTestId("account-wizard-next").click({ force: true });
   await expect(page.getByTestId("account-plan-plus")).toHaveText("Plus");
@@ -127,7 +127,7 @@ test("owner sees status, view counter and owner delivery wording without Авт�
   await page.getByTestId("market-buy-accounts").click({ force: true });
   await page.getByTestId("accounts-screen").getByText(title, { exact: true }).click({ force: true });
   await expect(page.getByTestId("account-detail-delivery")).toHaveText("Подписку оформят на ваш аккаунт");
-  await expect(page.getByTestId("account-detail-card").getByText("Продавец")).toBeVisible();
+  await expect(page.getByTestId("listing-author-profile-btn")).toBeVisible();
 
   await page.locator('nav[aria-label="Главная навигация"] button').nth(0).click({ force: true });
   await switchDevUser(page, "200001", "Owner · @demo_owner");
@@ -138,7 +138,7 @@ test("owner sees status, view counter and owner delivery wording without Авт�
   const myCard = page.getByTestId("my-account-listing-card").filter({ hasText: title }).first();
   await myCard.click({ force: true });
   await expect(myCard).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByTestId("account-detail-delivery")).toHaveText("На аккаунт покупателя");
+  await expect(page.getByTestId("account-detail-delivery")).toHaveText("На действующий аккаунт");
   await expect(page.getByText("Автор")).toHaveCount(0);
   await expect(page.getByTestId("listing-owner-status")).toHaveText("В поиске");
   await expect(page.getByTestId("listing-views-count")).toHaveText("1");

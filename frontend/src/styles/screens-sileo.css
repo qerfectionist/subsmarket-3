@@ -15,7 +15,8 @@
   outline: none !important;
   color: #ffffff !important;
   font-family: inherit !important;
-  cursor: pointer !important;
+  /* Text only: taps go through to the header. The hit area is wider than the pill and covered «Назад». */
+  pointer-events: none !important;
   /* Dynamic Island Elevation: deep elevation shadow separating toast from cards */
   filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.95))
           drop-shadow(0 2px 8px rgba(0, 0, 0, 0.8)) !important;

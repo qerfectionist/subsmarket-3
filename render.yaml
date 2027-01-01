@@ -87,4 +87,4 @@ services:
       - key: IDEMPOTENCY_RETENTION_DAYS
         value: 30
       - key: DEMO_ACTIVATE_CATALOG
-        value: true
+        value: false

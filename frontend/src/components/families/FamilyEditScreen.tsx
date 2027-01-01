@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEditFormMagnet } from "../../hooks/useEditFormMagnet";
+import { spotlightElement } from "../../utils/spotlightElement";
 import { Button as AppButton, useToast } from "../ui";
 import { SystemSymbol } from "../SystemSymbol";
 import { CreateShell } from "../CreateCategoryPicker";
@@ -178,6 +179,28 @@ export function FamilyEditScreen({
 
   const hasChanges = priceChanged || scheduleChanged || descChanged || visibilityChanged || requisiteChanged;
   const canSave = !saving && !priceInvalid && !dayInvalid && !phoneInvalid;
+  const saveBlocked = !saving && (priceInvalid || dayInvalid || phoneInvalid);
+
+  function focusBlockedTarget() {
+    const formEl = formRef.current;
+    if (!formEl) return;
+    if (priceInvalid) {
+      const amount = formEl.querySelector<HTMLElement>(".create-amount");
+      const input = amount?.querySelector<HTMLElement>('[data-testid="owner-price-input"]') ?? null;
+      spotlightElement(amount, { tone: "warning", focusTarget: input });
+      return;
+    }
+    if (dayInvalid) {
+      const row = formEl.querySelector<HTMLElement>('[data-testid="owner-payment-day-increase"]')?.closest<HTMLElement>(".create-terms-row");
+      spotlightElement(row, { tone: "warning" });
+      return;
+    }
+    if (phoneInvalid) {
+      const input = formEl.querySelector<HTMLElement>('input[inputmode="tel"]');
+      const field = input?.closest<HTMLElement>(".create-payout-field") ?? input;
+      spotlightElement(field, { tone: "warning", focusTarget: input });
+    }
+  }
 
   const priceError = priceLockedThisMonth
     ? undefined
@@ -598,7 +621,11 @@ export function FamilyEditScreen({
 
           {nativeMainButton ? null : (
             <div className="create-wizard-footer">
-              <div className="wizard-nav" data-single>
+              <div
+                className={`wizard-nav${saveBlocked ? " is-blocked-action" : ""}`}
+                data-single
+                onClick={saveBlocked ? focusBlockedTarget : undefined}
+              >
                 <AppButton
                   type="submit"
                   data-testid="family-edit-save"

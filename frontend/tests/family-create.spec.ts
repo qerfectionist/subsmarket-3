@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 import {
   openCreateKind,
   fillCreateField,
@@ -109,8 +109,9 @@ test("payout step leads one question at a time: bank, phone, name, chat", async 
   await expect(chat).toHaveAttribute("aria-checked", "true");
 
   // Swiping horizontally across the bank segmented control switches the active bank cleanly.
+  // Telegram is preselected but not linked yet, so only the bank counts as answered.
   const payoutBar = page.getByTestId("create-progress-payout");
-  await expect(payoutBar).toHaveAttribute("data-fill", "2");
+  await expect(payoutBar).toHaveAttribute("data-fill", "1");
   const bankSegment = page.locator('div[aria-label="Банк"]');
   await bankSegment.scrollIntoViewIfNeeded();
   const bankBox = await bankSegment.boundingBox();
@@ -123,7 +124,7 @@ test("payout step leads one question at a time: bank, phone, name, chat", async 
 
   await page.getByTestId("create-bank-halyk").evaluate((element) => (element as HTMLElement).click());
   await expect(page.getByTestId("create-bank-halyk")).toHaveAttribute("aria-checked", "true");
-  await expect(payoutBar).toHaveAttribute("data-fill", "2");
+  await expect(payoutBar).toHaveAttribute("data-fill", "1");
   await expect(phone).toBeEnabled();
   await expect(name).toBeDisabled();
 
@@ -131,14 +132,14 @@ test("payout step leads one question at a time: bank, phone, name, chat", async 
   await phone.fill("+77001234567");
   await expect(name).toBeEnabled();
 
-  // «(!) Зачем указывать имя» by the «Получатель» caption opens its answer under the caption.
+  // «(!) Зачем указывать имя» by the «Получатель» caption opens its answer in a tooltip.
   const nameInfo = page.getByTestId("create-name-info-panel");
-  await expect(nameInfo).toHaveAttribute("aria-hidden", "true");
+  await expect(nameInfo).toHaveCount(0);
   await page.getByTestId("create-name-info").click();
-  await expect(nameInfo).toHaveAttribute("data-open", "true");
+  await expect(nameInfo).toBeVisible();
   await expect(page.getByTestId("create-name-info-text")).toContainText("уверен, что платит именно вам");
   await page.getByTestId("create-name-info").click();
-  await expect(nameInfo).toHaveAttribute("aria-hidden", "true");
+  await expect(nameInfo).toHaveCount(0);
 
   // Swiping across the chat segmented control switches from Telegram to «Без чата» cleanly.
   const chatSegment = page.locator('div[aria-label="Чат семьи"]');
@@ -150,10 +151,15 @@ test("payout step leads one question at a time: bank, phone, name, chat", async 
   await page.mouse.move(chatBox.x + chatBox.width * 0.84, chatBox.y + chatBox.height / 2, { steps: 6 });
   await page.mouse.up();
   await expect(page.getByTestId("create-chat-none")).toHaveAttribute("aria-checked", "true");
-  await chat.evaluate((element) => (element as HTMLElement).click());
-  await expect(chat).toHaveAttribute("aria-checked", "true");
   await expect(submit).toBeEnabled();
   await expect(payoutBar).toHaveAttribute("data-fill", "3");
+  // Back to Telegram: the group has to be linked first, so the button waits again.
+  await chat.evaluate((element) => (element as HTMLElement).click());
+  await expect(chat).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("create-payout-connect-telegram")).toBeVisible();
+  await expect(submit).toBeDisabled();
+  await page.getByTestId("create-chat-none").evaluate((element) => (element as HTMLElement).click());
+  await expect(submit).toBeEnabled();
 
   // Under the chat: whether the Market shows the family.
   const visibility = page.getByTestId("create-visibility-switch");
@@ -167,26 +173,25 @@ test("payout step leads one question at a time: bank, phone, name, chat", async 
   await goToCreateStep(page, "terms");
   await goToCreateStep(page, "payout");
   await expect(page.getByTestId("create-bank-halyk")).toHaveAttribute("aria-checked", "true");
-  await expect(chat).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("create-chat-none")).toHaveAttribute("aria-checked", "true");
   await expect(submit).toBeEnabled();
 });
 
 test("a family can be created without a chat, and the hint explains what the chat is for", async ({ page }) => {
+  // Creates the family and edits it twice, so it needs more than the default time.
+  test.setTimeout(60_000);
   await page.goto(appUrl, { waitUntil: "domcontentloaded" });
   await openCreate(page);
   await fillCreateField(page, "create-payment-phone-input", "+77001234567");
   await revealPayout(page, "chat");
 
-  // The text stays in the page so it can unfold smoothly; closed, it is folded and inert.
   const panel = page.getByTestId("create-chat-info-panel");
-  await expect(panel).toHaveAttribute("aria-hidden", "true");
+  await expect(panel).toHaveCount(0);
   await page.getByTestId("create-chat-info").evaluate((element) => (element as HTMLElement).click());
-  await expect(panel).toHaveAttribute("data-open", "true");
   await expect(page.getByTestId("create-chat-info-text")).toContainText("будет напоминать об оплате");
   await expect(page.getByTestId("create-chat-info-text")).toBeVisible();
   await page.getByTestId("create-chat-info").evaluate((element) => (element as HTMLElement).click());
-  await expect(panel).toHaveAttribute("aria-hidden", "true");
-  await expect(panel).not.toHaveAttribute("data-open");
+  await expect(panel).toHaveCount(0);
 
   await page.getByTestId("create-chat-none").evaluate((element) => (element as HTMLElement).click());
   await expect(page.getByTestId("create-chat-none")).toHaveAttribute("aria-checked", "true");
@@ -215,14 +220,12 @@ test("a family can be created without a chat, and the hint explains what the cha
   await expect(page.getByTestId("family-edit-screen")).toHaveCount(0);
   await expect(page.getByTestId("family-created-screen")).toContainText("1 000 ₸");
 
-  // Done takes owner to «Мои» -> opening the family -> Gear -> «Изменить» opens «Редактировать».
+  // Done takes owner to «Мои» -> opening the family -> the pencil opens «Редактировать».
   await page.getByTestId("family-created-done").click();
   await expect(page.getByTestId("my-screen")).toBeVisible();
   await page.getByTestId("family-card").first().click();
   await expect(page.getByTestId("owner-settings-toggle")).toBeVisible();
   await page.getByTestId("owner-settings-toggle").click();
-  await expect(page.getByTestId("family-settings-drawer")).toHaveAttribute("data-state", "open");
-  await page.getByTestId("family-settings-edit-button").click();
   await expect(page.getByTestId("family-edit-screen")).toBeVisible();
   await expect(page.getByTestId("owner-price-input")).toBeDisabled();
   await expect(page.getByTestId("family-edit-screen")).toContainText("Цену уже меняли в этом месяце");
@@ -231,10 +234,10 @@ test("a family can be created without a chat, and the hint explains what the cha
   await page.getByTestId("family-edit-save").click();
   await waitForNetworkQuiet(page);
   await expect(page.getByTestId("family-edit-screen")).toHaveCount(0);
-  await expect(page.getByTestId("family-card")).toContainText("1 000 ₸");
-  await expect(page.getByTestId("family-card")).toContainText("Каждого 16-го числа");
+  const familyScreen = page.locator(".family-details-container");
+  await expect(familyScreen.getByTestId("family-card")).toContainText("1 000 ₸");
+  await expect(familyScreen.getByTestId("family-card")).toContainText("Списание 16-го числа");
   await page.getByTestId("owner-settings-toggle").click();
-  await page.getByTestId("family-settings-edit-button").click();
   await expect(page.getByTestId("owner-description-input")).toHaveValue("Правила для участников");
 });
 
@@ -306,9 +309,9 @@ test("create family form validates payout fields in real time", async ({ page })
   await expect(page.getByTestId("create-recipient-name-input")).toHaveValue("Айгерим Б.");
   await expect(page.locator(".field-error")).toHaveCount(0);
   await expect(page.getByTestId("create-fix-hint")).toHaveCount(0);
-  // Kaspi and Telegram are selected by default, so once phone & name are valid the form is ready.
-  await expect(page.getByTestId("create-family-submit")).toBeEnabled();
-  await page.getByTestId("create-chat-telegram").evaluate((element) => (element as HTMLElement).click());
+  // Telegram is selected by default and has to be linked; without a chat the form is ready.
+  await expect(page.getByTestId("create-family-submit")).toBeDisabled();
+  await page.getByTestId("create-chat-none").evaluate((element) => (element as HTMLElement).click());
   await expect(page.getByTestId("create-family-submit")).toBeEnabled();
 
   await fillCreateField(page, "create-total-price-input", "0");
@@ -374,18 +377,17 @@ test("create family enter key moves to the next step, not the family", async ({ 
 test("inside Telegram the native main button drives family creation", async ({ page }) => {
   await page.route("https://telegram.org/js/telegram-web-app.js*", (route) => route.abort());
   // The fake initData switches the app into Telegram mode; API calls keep using dev auth.
-  await page.route(`${apiUrl}/**`, (route) => {
+  const devHeaders = (route: Route) => {
     const headers = { ...route.request().headers() };
     delete headers["x-telegram-init-data"];
-    route.continue({
-      headers: {
-        ...headers,
-        "X-Dev-Telegram-User-Id": "200001",
-        "X-Dev-Telegram-Username": "demo_owner",
-        "X-Dev-Telegram-First-Name": "Demo Owner"
-      }
-    });
-  });
+    return {
+      ...headers,
+      "X-Dev-Telegram-User-Id": "200001",
+      "X-Dev-Telegram-Username": "demo_owner",
+      "X-Dev-Telegram-First-Name": "Demo Owner"
+    };
+  };
+  await page.route(`${apiUrl}/**`, (route) => route.continue({ headers: devHeaders(route) }));
   await page.addInitScript(() => {
     const noop = () => {};
     const state = { text: "", visible: false, enabled: true, handlers: [] as (() => void)[] };
@@ -458,10 +460,16 @@ test("inside Telegram the native main button drives family creation", async ({ p
   await revealPayout(page, "name");
   await page.getByTestId("create-payment-phone-input").fill("+77001234567");
   await page.getByTestId("create-recipient-name-input").fill("Айгерим Б.");
-  // Telegram is selected by default, so MainButton enables immediately once phone & name are filled.
-  await expect.poll(mainButton).toMatchObject({ text: "Создать семью", enabled: true });
+  // Telegram is selected by default: the native button waits until the group is linked.
   await revealPayout(page, "chat");
-  await page.getByTestId("create-chat-telegram").evaluate((element) => (element as HTMLElement).click());
+  await expect.poll(mainButton).toMatchObject({ text: "Создать семью", enabled: false });
+  // The bot is not part of this test: the next status check answers that the group is linked.
+  await page.route("**/api/families/pending-chats/*", async (route) => {
+    const response = await route.fetch({ headers: devHeaders(route) });
+    await route.fulfill({ response, json: { ...(await response.json()), status: "connected" } });
+  });
+  await page.getByTestId("create-payout-connect-telegram").click();
+  await expect(page.getByTestId("create-payout-telegram-connected")).toBeVisible({ timeout: 10_000 });
   await expect.poll(mainButton).toMatchObject({ text: "Создать семью", enabled: true, handlers: 1 });
   await pressMainButton();
   await waitForNetworkQuiet(page);

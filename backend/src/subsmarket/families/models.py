@@ -218,6 +218,7 @@ class FamilyPaymentRequisite(Base):
     )
     bank: Mapped[str] = mapped_column(Text)
     encrypted_phone: Mapped[str] = mapped_column(Text)
+    phone_hmac: Mapped[str | None] = mapped_column(Text, nullable=True, index=True)
     encrypted_recipient_name: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow

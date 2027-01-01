@@ -39,7 +39,7 @@ test("swiping works on all switches across the application", async ({ page }) =>
     await page.waitForTimeout(350);
 
     await page.screenshot({
-      path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_my_switch_swiped_to_accounts.png"
+      path: test.info().outputPath("screen_my_switch_swiped_to_accounts.png")
     });
 
     // Swipe from accounts (50%) towards gigabytes (83%)
@@ -52,7 +52,7 @@ test("swiping works on all switches across the application", async ({ page }) =>
     await page.waitForTimeout(350);
 
     await page.screenshot({
-      path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_my_switch_swiped_to_gb.png"
+      path: test.info().outputPath("screen_my_switch_swiped_to_gb.png")
     });
   }
 
@@ -89,7 +89,7 @@ test("swiping works on all switches across the application", async ({ page }) =>
       await expect(tariffBtn).toHaveAttribute("aria-pressed", "true");
 
       await page.screenshot({
-        path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_market_switch_swiped_to_tariff.png"
+        path: test.info().outputPath("screen_market_switch_swiped_to_tariff.png")
       });
     }
   }
@@ -114,7 +114,7 @@ test("swiping works on all switches across the application", async ({ page }) =>
     await expect(outboxBtn).toHaveAttribute("aria-pressed", "true");
 
     await page.screenshot({
-      path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_actions_swiped_to_outbox_all.png"
+      path: test.info().outputPath("screen_actions_swiped_to_outbox_all.png")
     });
   }
 

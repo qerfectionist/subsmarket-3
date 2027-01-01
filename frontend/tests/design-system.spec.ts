@@ -6,7 +6,9 @@ const apiUrl = process.env.TMA_API_URL ?? "http://127.0.0.1:8001";
 const ownerHeaders = {
   "X-Dev-Telegram-User-Id": "200001",
   "X-Dev-Telegram-Username": "demo_owner",
-  "X-Dev-Telegram-First-Name": "Demo Owner"
+  "X-Dev-Telegram-First-Name": "Demo Owner",
+  // A free owner may recruit in one family at a time; these tests need two.
+  "X-Dev-Pro-Mode": "1"
 };
 const accountTitle = "ChatGPT Pro 500 · 1 месяц, на аккаунт покупателя";
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true });
@@ -82,17 +84,15 @@ test("own families and actions use the same surfaces", async ({ page }, info) =>
   await page.getByRole("navigation", { name: "Главная навигация" }).getByRole("button", { name: "Мои", exact: true }).click();
   await expect(page.getByTestId("family-workspace")).toHaveCount(1);
   await page.screenshot({ path: info.outputPath("my-owner.png") });
-  if ((await page.getByTestId("owner-details-button").count()) === 0) {
-    await page.getByTestId("family-card").first().click();
-  }
-  await page.getByTestId("owner-details-button").click();
-  await page.getByRole("tablist", { name: "Управление семьёй" }).scrollIntoViewIfNeeded();
+  await page.getByTestId("family-card").first().click();
+  await expect(page.getByRole("region", { name: "Входящие действия владельца" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Состав семьи" })).toBeVisible();
   await page.screenshot({ path: info.outputPath("manage-family.png") });
 });
 
 async function assertNoOverflow(page: Page) {
   const overflow = await page.evaluate(() => {
-    const elements = [...document.querySelectorAll<HTMLElement>(".sm-listing, .sm-listing-copy, .sm-listing-main, .gb-form, .family-overview-card, .subs-dock-surface")];
+    const elements = [...document.querySelectorAll<HTMLElement>(".sm-sq-card, .sm-listing, .sm-listing-copy, .sm-listing-main, .gb-form, .family-overview-card, .subs-dock-surface")];
     return elements.filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className);
   });
   expect(overflow).toEqual([]);
@@ -101,46 +101,18 @@ async function assertNoOverflow(page: Page) {
 
 test("market cards; mobile search opens the selected offer", async ({ page }, info) => {
   await seedOffers(page.request);
-  await page.goto(appUrl + "?theme=dark&menu=classic");
+  await page.goto(appUrl + "?theme=dark");
   await expect(page.getByRole("heading", { name: "Популярное сейчас" })).toBeVisible();
-  await expect(page.locator(".sm-listing")).toHaveCount(4);
-  await expect(page.locator(".sm-listing-footer .sm-market-family-owner")).toHaveCount(4);
-  await expect(page.locator(".sm-market-owner-presence")).toHaveCount(4);
-  await expect(page.locator(".sm-market-family-owner-indicator, .sm-market-owner-verified")).toHaveCount(0);
+  const cards = page.locator(".sm-sq-card");
+  await expect(cards).toHaveCount(4);
+  await expect(page.locator(".sm-sq-card .sm-sq-owner")).toHaveCount(4);
   const headingAlignment = await page.locator(".sm-market-section-heading").evaluate(el => {
     const title = el.querySelector(".sm-market-section-heading-copy h2")!.getBoundingClientRect();
     const filter = el.querySelector(":scope > .sm-market-filter-actions > .sm-market-filter-chip")!.getBoundingClientRect();
     return Math.abs((title.top + title.height / 2) - (filter.top + filter.height / 2));
   });
   expect(headingAlignment).toBeLessThanOrEqual(1);
-  await expect(page.locator(".sm-market-section-heading > .sm-market-icon-button")).toHaveCount(0);
-  await expect(page.locator(".sm-market-section-heading > .sm-market-filter-actions > .sm-market-filter-chip")).toHaveCount(1);
-  await expect(page.locator(".sm-market-filter-chip > .sm-system-symbol")).toHaveCount(1);
-  await expect(page.getByTestId("market-popular-account")).toContainText("Готовый аккаунт");
-  await expect(page.getByTestId("market-popular-account")).not.toContainText("Подробные условия");
-  const categoryMenu = await page.locator(".sm-market-service-grid").evaluate((element) => ({
-    columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
-    background: getComputedStyle(element).backgroundColor,
-    border: getComputedStyle(element).borderTopWidth,
-    shadow: getComputedStyle(element).boxShadow,
-    radius: getComputedStyle(element).borderRadius
-  }));
-  expect(categoryMenu.columns).toBe(2);
-  expect(categoryMenu.background).not.toBe("rgba(0, 0, 0, 0)");
-  expect(categoryMenu.border).toBe("1px");
-  expect(categoryMenu.shadow).toBe("none");
-  expect(categoryMenu.radius).toBe("20px");
-  const categoryTile = await page.locator(".sm-market-service-tile").first().evaluate((element) => ({
-    tileBackground: getComputedStyle(element).backgroundColor,
-    tileBorder: getComputedStyle(element).borderTopWidth,
-    iconBackground: getComputedStyle(element.querySelector(":scope > span")!).backgroundColor,
-    iconShadow: getComputedStyle(element.querySelector(":scope > span")!).boxShadow
-  }));
-  expect(categoryTile.tileBackground).not.toBe("rgba(0, 0, 0, 0)");
-  expect(categoryTile.tileBorder).toBe("0px");
-  expect(categoryTile.iconBackground).toBe("rgba(0, 0, 0, 0)");
-  expect(categoryTile.iconShadow).toBe("none");
-  await expect(page.locator(".sm-market-service-tile small")).toHaveCount(0);
+  await expect(page.getByTestId("market-popular-account")).toContainText("На действующий аккаунт");
   const marketFilterButton = page.getByTestId("market-filter-button");
   const marketFilterLabel = page.getByTestId("market-filter-label");
   await expect(marketFilterButton).toHaveAttribute("aria-label", "Фильтр объявлений: Все");
@@ -165,25 +137,25 @@ test("market cards; mobile search opens the selected offer", async ({ page }, in
   }
   await marketFilterButton.click();
   await expect(marketFilterLabel).toHaveText("Семьи");
-  await expect(page.locator(".sm-listing")).toHaveCount(2);
+  await expect(cards).toHaveCount(2);
   await marketFilterButton.click();
   await expect(marketFilterLabel).toHaveText("Гигабайты");
-  await expect(page.locator(".sm-listing")).toHaveCount(1);
+  await expect(cards).toHaveCount(1);
   await expect(page.getByTestId("market-popular-gigabytes")).toBeVisible();
   await marketFilterButton.click();
   await expect(marketFilterLabel).toHaveText("Аккаунты");
-  await expect(page.locator(".sm-listing")).toHaveCount(1);
+  await expect(cards).toHaveCount(1);
   await expect(page.getByTestId("market-popular-account")).toBeVisible();
   await marketFilterButton.click();
   await expect(marketFilterLabel).toHaveText("Все");
-  await expect(page.locator(".sm-listing")).toHaveCount(4);
+  await expect(cards).toHaveCount(4);
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     await assertNoOverflow(page);
-    const cardShapes = await page.locator(".sm-listing").evaluateAll(cards => cards.map(card => ({
+    const cardShapes = await cards.evaluateAll(items => items.map(card => ({
       radius: getComputedStyle(card).borderRadius,
       bottom: Math.round(card.getBoundingClientRect().bottom),
-      footer: Math.round(card.querySelector(".sm-listing-footer")!.getBoundingClientRect().bottom)
+      footer: Math.round(card.querySelector(".sm-sq-foot")!.getBoundingClientRect().bottom)
     })));
     expect(cardShapes.every(shape => shape.radius === "20px" && shape.bottom === shape.footer)).toBeTruthy();
   }
@@ -236,8 +208,7 @@ test("market cards; mobile search opens the selected offer", async ({ page }, in
   await page.screenshot({ path: info.outputPath("account-detail.png") });
   await page.getByRole("navigation", { name: "Главная навигация" }).getByRole("button", { name: "Маркет", exact: true }).click();
   await page.getByTestId("market-popular-gigabytes").click();
-  await expect(page.getByLabel("Сколько ГБ")).toBeVisible();
-  await expect(page.locator(".gb-detail-card")).not.toContainText("числа");
+  await expect(page.getByLabel("Количество ГБ", { exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath("gigabytes-detail.png") });
   await page.getByRole("navigation", { name: "Главная навигация" }).getByRole("button", { name: "Маркет", exact: true }).click();
   await page.getByTestId("family-type-subscription").click();
@@ -265,9 +236,9 @@ test("market cards; mobile search opens the selected offer", async ({ page }, in
   await expect(catalogPriceLabel).toHaveText("По умолчанию");
   await page.getByTestId("family-card").click();
   await expect(page.getByTestId("detail-send-request-button")).toBeVisible();
-  await page.screenshot({ path: info.outputPath("family-detail.png") });
-  await page.getByRole("button", { name: "Назад", exact: true }).click();
+  // The family opens right in the catalog, without a separate screen.
   await expect(page.getByTestId("family-catalog-screen")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("family-detail.png") });
   await page.goto(appUrl + "?theme=light");
   await expect(page.getByTestId("market-popular-account")).toBeVisible();
   await page.getByTestId("market-popular-account").scrollIntoViewIfNeeded();
@@ -393,7 +364,10 @@ test("keyboard viewport keeps fields visible and hides the dock", async ({ page 
   await expect(page.locator("html")).toHaveAttribute("data-keyboard-open", "");
   await expect(page.locator(".subs-dock")).toBeHidden();
   await expect(page.getByTestId("market-search-input")).toBeInViewport();
-  expect(await page.locator(".subs-screen-scroll").evaluate(el => el.clientHeight)).toBe(420);
+  // The feed shrinks to the visible area, so nothing scrolls under the keyboard.
+  const feed = await page.locator(".subs-screen-scroll").evaluate(el => el.getBoundingClientRect().toJSON());
+  expect(feed.bottom).toBeLessThanOrEqual(420);
+  expect(feed.height).toBeGreaterThan(360);
   await page.screenshot({ path: info.outputPath("keyboard.png") });
   await page.evaluate(() => (window as any).__setKeyboard(844));
   await expect(page.locator(".subs-dock")).toBeVisible();

@@ -127,7 +127,7 @@ test("Публичный профиль автора из карточки то�
   const listingRes = await page.request.post(`${apiUrl}/api/marketplace/listings`, {
     headers: { ...ownerHeaders, "Idempotency-Key": `gb-${Date.now()}` },
     data: {
-      operator_slug: "beeline",
+      operator_slug: "tele2",
       sale_mode: "per_gb",
       price_per_gb_kzt: 180,
       max_gb: 15
@@ -158,7 +158,7 @@ test("Публичный профиль автора из карточки то�
   });
 
   await page.goto(appUrl);
-  await page.locator(".sm-listing", { hasText: "Beeline" }).first().click();
+  await page.getByTestId("market-popular-gigabytes").click();
   await expect(page.getByTestId("gigabytes-detail-card")).toBeVisible();
   await page.getByTestId("listing-author-profile-btn").click();
 
