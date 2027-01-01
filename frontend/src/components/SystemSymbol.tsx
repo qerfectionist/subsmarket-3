@@ -55,7 +55,6 @@ import verifiedCheckBold from "@iconify-icons/solar/verified-check-bold";
 import archiveBold from "@iconify-icons/solar/archive-bold";
 import menuDotsBold from "@iconify-icons/solar/menu-dots-bold";
 import trashBinBold from "@iconify-icons/solar/trash-bin-minimalistic-bold";
-import starBold from "@iconify-icons/solar/star-bold";
 import starsBold from "@iconify-icons/solar/stars-bold";
 
 /** Bundled Iconify data for `tabler:diamond-filled`. */
@@ -178,7 +177,6 @@ const SYSTEM_SYMBOLS = {
   "play.rectangle": playCircleBold,
   plus: addBold,
   minus: minusBold,
-  "star.fill": starBold,
   sparkles: starsBold,
   "square.grid.2x2": widget2Bold,
   "square.grid.2x2.fill": widget2Bold,

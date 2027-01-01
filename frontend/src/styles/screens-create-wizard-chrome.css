@@ -8,7 +8,7 @@
   --create-header-top: calc(24px + var(--app-inset-top, 0px));
 }
 
-.create-form-screen > .create-form-header.screen-header {
+.create-form-screen > .create-form-header.gb-header {
   position: sticky;
   top: 0;
   z-index: 6;
@@ -18,8 +18,13 @@
     -16px calc(-1 * var(--create-header-top)) var(--app-bg), 16px calc(-1 * var(--create-header-top)) var(--app-bg);
 }
 
+/* Long form titles («Продать гигабайты») scale down slightly so they leave breathing room beside «Назад». */
+:is(.app-shell, .market-shell) .create-form-header h1[data-long] {
+  font-size: var(--app-size-section);
+}
+
 /* Content fades out as it slides under the header. */
-.create-form-screen > .create-form-header.screen-header::after {
+.create-form-screen > .create-form-header.gb-header::after {
   content: "";
   position: absolute;
   top: 100%;

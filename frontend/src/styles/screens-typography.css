@@ -22,6 +22,7 @@
   filter: brightness(0);
 }
 @media (max-width: 360px) {
+  .app-shell .gb-header h1 { font-size: var(--app-size-screen); }
   .gb-detail-card, .gb-form, .gb-buy-box { padding: 20px; }
   .app-shell .gb-nav button { padding-inline: 8px; }
 }
@@ -63,7 +64,7 @@ body, #root {
   text-wrap: pretty;
 }
 
-.app-shell h1, .app-shell .app-panel-head h1, .app-shell .family-detail-heading h1 {
+.app-shell h1, .app-shell .app-panel-head h1, .app-shell .family-detail-heading h1, .app-shell .gb-header h1 {
   font-weight: var(--app-weight-semibold);
 }
 
@@ -79,6 +80,7 @@ body, #root {
   font-weight: var(--app-weight-regular);
 }
 
+.app-shell .gb-header span,
 .app-shell .gb-nav button,
 .app-shell .gb-role-switch button,
 .app-shell .gb-chip-row button,

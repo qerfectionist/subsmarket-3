@@ -241,8 +241,8 @@ test("subscription and tariff families stay in separate storefronts", async ({
   await expect(page.getByTestId("family-card")).toHaveCount(1);
   await expect(page.locator('[data-family-type="tariff"] [data-testid="family-card"]')).toHaveCount(1);
 
-  // Счётчик в активной вкладке совпадает с количеством предложений.
-  const sectionCount = page.getByTestId("family-type-tariff").locator(".segment-count");
+  // Счётчик рядом с заголовком раздела совпадает с количеством предложений.
+  const sectionCount = page.locator(".sm-market-section-heading-copy .sm-market-section-count");
   await expect(sectionCount).toContainText("1");
 
   await selectMarketSubscriptions(page);

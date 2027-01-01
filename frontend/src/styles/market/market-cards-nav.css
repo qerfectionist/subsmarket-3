@@ -334,6 +334,8 @@
   .my-trade-request-main { grid-template-columns: 32px minmax(0, 1fr) minmax(64px, max-content); gap: 8px; padding-inline: 12px; }
   .sm-listing .service-logo,
   .my-trade-request .service-logo { width: 32px !important; height: 32px !important; }
+  .sm-market-section-heading-catalog { grid-template-columns: 1fr; gap: 10px; }
+  .sm-market-section-heading-catalog .sm-market-filter-actions { justify-self: end; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sm-listing, .subs-dock-item { transition: none; transform: none !important; }

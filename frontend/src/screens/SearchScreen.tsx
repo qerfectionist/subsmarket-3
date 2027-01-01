@@ -219,8 +219,7 @@ export function SearchScreen({
     myFamilies.filter(item => item.membership.role === "owner").map(item => item.family.id)
   );
   const pending = new Set(myRequests.filter(item => item.status === "pending").map(item => item.family_id));
-  // The tabs below name the kind of family, so the title does not repeat it.
-  const catalogTitle = "Семьи";
+  const catalogTitle = familyType === "tariff" ? "Семейные тарифы" : "Семейные подписки";
   const catalogSectionTitle = "Доступные";
   const catalogSearchPlaceholder = familyType === "tariff" ? "Оператор или тариф" : "Сервис или подписка";
 

@@ -321,7 +321,7 @@
 .family-overview-facts div + div { border-color: var(--app-border); }
 .family-detail-topbar { gap: 12px; }
 .family-detail-heading { min-width: 0; }
-.family-detail-icon-button { background: var(--app-surface); color: var(--app-text); border: 0; }
+.family-detail-icon-button, .gb-back { background: var(--app-surface); color: var(--app-text); border: 0; }
 .workspace-actions, .row-actions, .card-actions, .family-detail-actions .workspace-actions { gap: 12px; }
 .family-detail-actions button { min-height: 48px; }
 .family-details-page-public .family-detail-actions:has(button) {
@@ -371,6 +371,24 @@
 .wizard-step-current, .wizard-step-done { color: var(--app-text); }
 .wizard-step-current .wizard-step-index, .wizard-step-done .wizard-step-index { background: var(--app-accent); color: var(--app-accent-text); }
 .wizard-nav { padding-top: 16px; border: 0; }
+
+.gb-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  min-height: 48px;
+  padding: 0;
+}
+.gb-header-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  text-align: center;
+}
 .gb-header-eyebrow {
   font-size: var(--app-size-micro);
   font-weight: var(--app-weight-semibold);
@@ -378,6 +396,44 @@
   color: var(--app-muted);
   text-transform: uppercase;
 }
+.gb-header h1,
+.app-shell .gb-header h1,
+.market-shell .gb-header h1 {
+  margin: 0;
+  font-size: var(--app-size-screen);
+  font-weight: var(--app-weight-semibold);
+  line-height: var(--app-leading-screen);
+  color: var(--app-text);
+  letter-spacing: -0.018em;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.gb-back,
+.app-shell button.gb-back,
+.market-shell button.gb-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px !important;
+  flex: 0 0 44px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50% !important;
+  background: var(--app-surface);
+  color: var(--app-text);
+  box-shadow: var(--app-shadow-sm);
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+.gb-back:active,
+.app-shell button.gb-back:active,
+.market-shell button.gb-back:active { transform: scale(0.92); }
 
 .gb-nav { display: grid; grid-template-columns: 1fr 1fr 1fr; }
 .gb-role-switch {

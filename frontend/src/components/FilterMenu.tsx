@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { usePopoverPresence } from "../hooks/usePopoverPresence";
 import { SystemSymbol } from "./SystemSymbol";
 import { triggerTelegramSelection } from "../telegram";
@@ -22,22 +22,17 @@ export type FilterMenuProps = {
   onClose?: () => void;
 };
 
-/** The popover itself: opens from its trigger, closes on an outside tap or Escape. */
-export function FilterMenuSurface({
+export function FilterMenu({
   id,
   label,
-  open,
+  options,
+  selectedValue,
+  open = true,
+  testIdPrefix,
   align = "right",
-  onClose,
-  children
-}: {
-  id: string;
-  label: string;
-  open: boolean;
-  align?: "right" | "left";
-  onClose?: () => void;
-  children: ReactNode;
-}) {
+  onSelect,
+  onClose
+}: FilterMenuProps) {
   const menuRef = useRef<HTMLDivElement | null>(null);
   const rendered = usePopoverPresence(menuRef, open, align);
 
@@ -73,6 +68,11 @@ export function FilterMenuSurface({
 
   if (!rendered) return null;
 
+  const handleSelect = (value: string) => {
+    triggerTelegramSelection();
+    onSelect(value);
+  };
+
   return (
     <div
       ref={menuRef}
@@ -82,24 +82,6 @@ export function FilterMenuSurface({
       aria-label={label}
       aria-hidden={!open || undefined}
     >
-      {children}
-    </div>
-  );
-}
-
-export function FilterMenuOptions({
-  options,
-  selectedValue,
-  testIdPrefix,
-  onSelect
-}: {
-  options: readonly FilterMenuOption[];
-  selectedValue: string;
-  testIdPrefix?: string;
-  onSelect: (value: string) => void;
-}) {
-  return (
-    <>
       {options.map((option) => (
         <button
           key={option.value}
@@ -108,10 +90,7 @@ export function FilterMenuOptions({
           aria-checked={option.value === selectedValue}
           data-testid={testIdPrefix ? `${testIdPrefix}-${option.value}` : undefined}
           disabled={option.disabled}
-          onClick={() => {
-            triggerTelegramSelection();
-            onSelect(option.value);
-          }}
+          onClick={() => handleSelect(option.value)}
         >
           <span className="sm-market-filter-menu-label">{option.label}</span>
           {typeof option.count === "number" ? (
@@ -122,29 +101,6 @@ export function FilterMenuOptions({
           ) : null}
         </button>
       ))}
-    </>
-  );
-}
-
-export function FilterMenu({
-  id,
-  label,
-  options,
-  selectedValue,
-  open = true,
-  testIdPrefix,
-  align = "right",
-  onSelect,
-  onClose
-}: FilterMenuProps) {
-  return (
-    <FilterMenuSurface id={id} label={label} open={open} align={align} onClose={onClose}>
-      <FilterMenuOptions
-        options={options}
-        selectedValue={selectedValue}
-        testIdPrefix={testIdPrefix}
-        onSelect={onSelect}
-      />
-    </FilterMenuSurface>
+    </div>
   );
 }

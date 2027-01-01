@@ -5,8 +5,7 @@ import { ScrollToTopButton } from "../ScrollToTopButton";
 import { SquareCardSkeletonGrid } from "../skeleton";
 import { ExpandablePublicGigabytesCard } from "./ExpandablePublicGigabytesCard";
 import { getDevPreviewSalesCount } from "./SellerTierBadge";
-import type { FilterMenuOption } from "../FilterMenu";
-import { CatalogHeader } from "../market/CatalogHeader";
+import { FilterMenu, type FilterMenuOption } from "../FilterMenu";
 import { SystemSymbol } from "../SystemSymbol";
 import type { MarketplaceListing, MarketplaceOperator, MarketplaceSort } from "../../types";
 
@@ -19,7 +18,6 @@ const sortOptions: FilterMenuOption[] = [
 export function GigabytesCatalogView({
   operators,
   listings,
-  onBack,
   searchTerm,
   onSearchTerm,
   operator,
@@ -43,7 +41,6 @@ export function GigabytesCatalogView({
 }: {
   operators: MarketplaceOperator[] | undefined;
   listings: MarketplaceListing[];
-  onBack: () => void;
   searchTerm: string;
   onSearchTerm: (value: string) => void;
   operator: string | null;
@@ -65,6 +62,13 @@ export function GigabytesCatalogView({
   onCreate: () => void;
   onRefresh?: () => void;
 }) {
+  const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
+  const [isOperatorMenuOpen, setIsOperatorMenuOpen] = useState(false);
+  const activeSortOption = useMemo(
+    () => sortOptions.find((opt) => opt.value === sort) ?? sortOptions[0],
+    [sort]
+  );
+
   const operatorOptions: FilterMenuOption[] = useMemo(() => {
     return [
       { value: "all", label: "Все операторы", count: listings.length },
@@ -75,6 +79,14 @@ export function GigabytesCatalogView({
       }))
     ];
   }, [listings, operators]);
+
+  const activeOperatorOption = useMemo(
+    () =>
+      operatorOptions.find((opt) =>
+        operator === null ? opt.value === "all" : opt.value === operator
+      ) ?? operatorOptions[0],
+    [operator, operatorOptions]
+  );
 
   const displayedListings = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
@@ -93,43 +105,97 @@ export function GigabytesCatalogView({
 
   return (
     <section className="gb-stack sm-market-catalog-stack">
-      <CatalogHeader
-        title="Гигабайты"
-        count={displayedListings.length}
-        onBack={onBack}
-        search={{
-          value: searchTerm,
-          placeholder: "Оператор или описание",
-          ariaLabel: "Поиск гигабайтов",
-          testId: "gigabytes-search-input",
-          onChange: onSearchTerm
-        }}
-        filterTestId="gigabytes-filter-button"
-        filterGroups={[
-          {
-            label: "Оператор",
-            options: operatorOptions,
-            value: operator ?? "all",
-            testIdPrefix: "gigabytes-operator-option",
-            onSelect: (value) => onOperator(value === "all" ? null : value)
-          },
-          {
-            label: "Порядок",
-            options: sortOptions,
-            value: sort,
-            testIdPrefix: "gigabytes-sort-option",
-            onSelect: (value) => {
+      <label className="sm-market-search">
+        <SystemSymbol name="magnifyingglass" size={20} />
+        <input
+          type="search"
+          aria-label="Поиск гигабайтов"
+          data-testid="gigabytes-search-input"
+          placeholder="Оператор или описание"
+          value={searchTerm}
+          onChange={(e) => onSearchTerm(e.target.value)}
+        />
+        {searchTerm ? (
+          <button
+            type="button"
+            className="sm-market-search-clear"
+            aria-label="Очистить поиск"
+            onClick={() => onSearchTerm("")}
+          >
+            <SystemSymbol name="xmark" size={18} />
+          </button>
+        ) : null}
+      </label>
+
+      <div className="sm-market-section-heading sm-market-section-heading-catalog">
+        <div className="sm-market-section-heading-copy">
+          <h2>{searchTerm ? "Результаты поиска" : "Доступные"}</h2>
+          {!searchTerm && listings.length > 0 ? (
+            <span className="sm-market-section-count">{listings.length}</span>
+          ) : null}
+        </div>
+        <div className="sm-market-filter-actions">
+          <button
+            type="button"
+            data-testid="gigabytes-operator-filter-button"
+            className={`sm-market-filter-chip${operator !== null ? " is-active" : ""}`}
+            aria-haspopup="menu"
+            aria-expanded={isOperatorMenuOpen}
+            aria-label={`Фильтр операторов: ${activeOperatorOption.label}`}
+            onClick={() => {
+              setIsSortMenuOpen(false);
+              setIsOperatorMenuOpen((prev) => !prev);
+            }}
+          >
+            <SystemSymbol name="sort" size={14} />
+            <span>{operator ? activeOperatorOption.label : "Все"}</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="gigabytes-sort-button"
+            aria-label="Сортировка объявлений"
+            aria-haspopup="menu"
+            aria-expanded={isSortMenuOpen}
+            className={`sm-market-filter-chip${sort !== "all" ? " is-active" : ""}`}
+            onClick={() => {
+              setIsOperatorMenuOpen(false);
+              setIsSortMenuOpen((prev) => !prev);
+            }}
+          >
+            <SystemSymbol name="round-sort-vertical" size={14} className="sm-market-filter-icon-price" />
+            <span>{activeSortOption.label}</span>
+          </button>
+
+          <FilterMenu
+            id="gigabytes-operator-menu"
+            label="Оператор"
+            open={isOperatorMenuOpen}
+            options={operatorOptions}
+            selectedValue={operator ?? "all"}
+            testIdPrefix="gigabytes-operator-option"
+            onSelect={(value) => {
+              onOperator(value === "all" ? null : value);
+              setIsOperatorMenuOpen(false);
+            }}
+            onClose={() => setIsOperatorMenuOpen(false)}
+          />
+
+          <FilterMenu
+            id="gigabytes-sort-menu"
+            label="Сортировка объявлений"
+            open={isSortMenuOpen}
+            options={sortOptions}
+            selectedValue={sort}
+            testIdPrefix="gigabytes-sort-option"
+            onSelect={(value) => {
               onSort(value as MarketplaceSort | "all");
-            }
-          }
-        ]}
-        note={{
-          id: "gigabytes-safety-disclosure",
-          testId: "gigabytes-safety-note",
-          panelTestId: "gigabytes-safety-alert",
-          text: "Передача происходит напрямую между номерами. SubsMarket не принимает оплату, не хранит реквизиты и не несёт ответственности за сделки."
-        }}
-      />
+              setIsSortMenuOpen(false);
+            }}
+            onClose={() => setIsSortMenuOpen(false)}
+          />
+        </div>
+      </div>
 
       <div className="my-feed-wrap">
         <div

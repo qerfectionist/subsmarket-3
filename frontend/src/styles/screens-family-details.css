@@ -130,8 +130,7 @@
   align-items: center;
   justify-content: space-between;
   margin: 0 calc(-16px - var(--app-inset-right)) 0 calc(-16px - var(--app-inset-left));
-  /* The same height as on the other screens, so the title does not jump when the family slides in. */
-  padding: calc(24px + var(--app-inset-top)) calc(16px + var(--app-inset-right)) 12px calc(16px + var(--app-inset-left));
+  padding: calc(16px + var(--app-inset-top)) calc(16px + var(--app-inset-right)) 12px calc(16px + var(--app-inset-left));
   position: sticky;
   top: 0;
   z-index: 20;
@@ -139,6 +138,95 @@
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   border-bottom: none;
+}
+
+.family-topbar-left {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1 1 0;
+  min-width: 88px;
+}
+
+.family-topbar-left .gb-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px !important;
+  flex: 0 0 44px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: var(--app-surface);
+  color: var(--app-text);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.family-topbar-left .gb-back:active {
+  transform: scale(0.92);
+}
+
+.family-topbar-title {
+  flex: 0 1 auto;
+  text-align: center;
+  font-size: var(--app-size-screen);
+  font-weight: var(--app-weight-semibold);
+  line-height: var(--app-leading-screen);
+  letter-spacing: -.018em;
+  color: var(--app-text);
+  margin: 0;
+  padding: 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.family-topbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  flex: 1 1 0;
+  min-width: 88px;
+}
+
+.history-icon-btn,
+.settings-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px !important;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--app-text);
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.history-icon-btn:active,
+.settings-icon-btn:active {
+  transform: scale(0.92);
+  opacity: 0.7;
+}
+
+.history-icon-btn .history-dot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--app-success, #30d158);
+  box-shadow: 0 0 0 1.5px var(--app-bg, #08080a);
+  animation: contextDotPulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 /* --- Canonical Subscription Overview Card --- */

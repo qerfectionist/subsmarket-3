@@ -134,6 +134,92 @@
 .sm-market-heading-copy { min-width: 0; }
 .sm-market-heading-copy > span { display: block; margin-top: 4px; color: var(--app-muted); font-size: var(--app-size-caption); line-height: var(--app-leading-caption); }
 .sm-market-heading-copy h1 { font-size: var(--app-size-screen); line-height: var(--app-leading-screen); font-weight: var(--app-weight-semibold); letter-spacing: -.018em; text-wrap: balance; }
+.sm-market-catalog-header { position: relative; display: flex; align-items: center; justify-content: center; min-height: 48px; width: 100%; padding-inline: 48px; box-sizing: border-box; text-align: center; }
+.sm-market-catalog-header:not(:has(button)) { padding-inline: 4px; }
+.sm-market-catalog-header h1 {
+  font-size: var(--app-size-screen);
+  line-height: var(--app-leading-screen);
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: -.018em;
+  text-wrap: balance;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+  margin: 0;
+}
+.sm-market-catalog-back,
+.app-shell button.gb-back.sm-market-catalog-back,
+.market-shell button.gb-back.sm-market-catalog-back {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: var(--app-touch-min, 44px);
+  height: var(--app-touch-min, 44px);
+  min-height: var(--app-touch-min, 44px) !important;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--app-surface);
+  color: var(--app-text);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform var(--app-duration-press), opacity var(--app-duration-press);
+}
+.sm-market-catalog-back:active,
+.app-shell button.gb-back.sm-market-catalog-back:active,
+.market-shell button.gb-back.sm-market-catalog-back:active,
+.sm-market-screen button.gb-back.sm-market-catalog-back:active {
+  transform: translateY(-50%) scale(0.92);
+  opacity: 0.85;
+}
+.sm-market-catalog-info,
+.app-shell button.sm-market-catalog-info,
+.market-shell button.sm-market-catalog-info {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: var(--app-touch-min, 44px);
+  height: var(--app-touch-min, 44px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--app-radius-pill);
+  background: transparent;
+  color: var(--app-muted);
+  box-shadow: none;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform var(--app-duration-press), opacity var(--app-duration-press), color 160ms ease;
+}
+.sm-market-catalog-info:hover,
+.app-shell button.sm-market-catalog-info:hover,
+.market-shell button.sm-market-catalog-info:hover {
+  color: var(--app-text);
+}
+.sm-market-catalog-info:active,
+.app-shell button.sm-market-catalog-info:active,
+.market-shell button.sm-market-catalog-info:active {
+  transform: translateY(-50%) scale(0.92);
+  opacity: 0.75;
+  color: var(--app-text);
+}
+.sm-market-catalog-info.is-active,
+.app-shell button.sm-market-catalog-info.is-active,
+.market-shell button.sm-market-catalog-info.is-active {
+  background: transparent;
+  color: var(--app-text);
+  border: 0;
+  box-shadow: none;
+}
 
 /* Info disclosure — expands downwards smoothly like the payment calendar */
 .sm-market-info-disclosure {

@@ -55,6 +55,8 @@ export {
 export {
   CalendarFlowChip,
   CalendarNearestChip,
+  FamilyRoleChip,
+  MyFamilyFilterChip,
   MyScreenContextAction,
   calendarFlowFilterOptions,
   myFamilyRoleFilterOptions,

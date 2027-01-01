@@ -25,7 +25,6 @@ test("search works on accounts, gigabytes, and my screens", async ({ page }) => 
   // 1. Check Accounts search
   await page.getByTestId("market-buy-accounts").click({ force: true });
   await expect(page.getByTestId("accounts-screen")).toBeVisible();
-  await page.getByTestId("catalog-search-toggle").click();
   const accountsSearch = page.getByTestId("accounts-search-input");
   await expect(accountsSearch).toBeVisible();
   await accountsSearch.fill("NonExistentQueryXYZ");
@@ -38,7 +37,6 @@ test("search works on accounts, gigabytes, and my screens", async ({ page }) => 
   await page.locator('nav[aria-label="Главная навигация"] button').nth(0).click({ force: true });
   await page.getByTestId("market-buy-gigabytes").click({ force: true });
   await expect(page.getByTestId("gigabytes-screen")).toBeVisible();
-  await page.getByTestId("catalog-search-toggle").click();
   const gbSearch = page.getByTestId("gigabytes-search-input");
   await expect(gbSearch).toBeVisible();
   await gbSearch.fill("NonExistentGbQueryXYZ");

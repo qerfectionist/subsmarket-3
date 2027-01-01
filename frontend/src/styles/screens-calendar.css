@@ -410,6 +410,10 @@
   overflow: hidden;
   gap: 4px;
 }
+.my-accounts-header-scope {
+  display: grid;
+  min-width: 0;
+}
 .my-screen .sm-listing-copy > span,
 .my-screen .sm-listing-price > span,
 .my-screen .sm-listing-detail,

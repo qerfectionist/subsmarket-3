@@ -1,7 +1,6 @@
-import { useState } from "react";
 import { SystemSymbol } from "../SystemSymbol";
 import { useToast } from "../ui";
-import { canUseTelegramBackButton, triggerTelegramImpact } from "../../telegram";
+import { triggerTelegramImpact } from "../../telegram";
 import type { ProfileMeritBadge } from "../../types";
 import { getHeroCoverGradient } from "./profileHelpers";
 import { ProfileMeritPills } from "./ProfileMeritPills";
@@ -40,7 +39,6 @@ export function ProfileHero({
   onSelectMeritBadge?: (key: ProfileMeritBadge["key"]) => void;
 }) {
   const { toast } = useToast();
-  const [nativeBack] = useState(canUseTelegramBackButton);
 
   function handleVerifiedTap() {
     triggerTelegramImpact("light");
@@ -53,19 +51,15 @@ export function ProfileHero({
   return (
     <>
       <div className={`sm-profile-topbar${isCollapsed ? " is-collapsed" : ""}`}>
-        {nativeBack ? (
-          <span className="sm-profile-topbar-spacer" aria-hidden="true" />
-        ) : (
-          <button
-            type="button"
-            className="sm-profile-glass-icon"
-            aria-label={isPreviewPublic ? "Мой профиль" : "Назад"}
-            data-testid="profile-back-btn"
-            onClick={onBack}
-          >
-            <SystemSymbol name="chevron.backward" size={17} />
-          </button>
-        )}
+        <button
+          type="button"
+          className="sm-profile-glass-pill"
+          data-testid="profile-back-btn"
+          onClick={onBack}
+        >
+          <SystemSymbol name="chevron.backward" size={16} />
+          <span>{isPreviewPublic ? "Мой профиль" : "Назад"}</span>
+        </button>
 
         <div
           className={`sm-profile-topbar-identity${isCollapsed ? " is-visible" : ""}`}

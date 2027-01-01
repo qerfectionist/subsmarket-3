@@ -255,11 +255,6 @@ export function isTelegramMiniApp() {
 }
 
 /** The native bottom button exists inside Telegram from Bot API 6.1. */
-/** Telegram draws its own «Назад» above the app, so screens need no arrow of their own. */
-export function canUseTelegramBackButton() {
-  return isTelegramMiniApp() && Boolean(webApp()?.BackButton) && supportsWebAppVersion("6.1");
-}
-
 export function canUseTelegramMainButton() {
   return isTelegramMiniApp() && Boolean(webApp()?.MainButton) && supportsWebAppVersion("6.1");
 }

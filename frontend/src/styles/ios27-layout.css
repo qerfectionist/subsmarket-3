@@ -98,7 +98,7 @@
   isolation: isolate;
 }
 
-:root[data-ios27-layout="on"] .sm-market-screen > :not(.sm-market-screen-event-pulse, .screen-header) {
+:root[data-ios27-layout="on"] .sm-market-screen > :not(.sm-market-screen-event-pulse) {
   position: relative;
   z-index: 1;
 }

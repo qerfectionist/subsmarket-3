@@ -129,10 +129,19 @@ export function useAppNavigation({
   }, [loadState]);
 
   useEffect(() => {
-    // These screens handle «Назад» themselves: they have steps or an exit animation.
-    if (["accounts", "gigabytes", "create", "created", "family", "profile"].includes(tab)) return;
-    return setTelegramBackButton(tab !== "home", () => setTab("home"));
-  }, [tab]);
+    if (tab === "accounts" || tab === "gigabytes" || tab === "create" || tab === "created") return;
+    return setTelegramBackButton(tab !== "home", () => {
+      if (tab === "family") {
+        setTab(familyBackTab);
+        return;
+      }
+      if (tab === "profile") {
+        setTab(profileBackTab);
+        return;
+      }
+      setTab("home");
+    });
+  }, [familyBackTab, profileBackTab, tab]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });

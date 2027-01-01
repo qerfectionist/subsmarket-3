@@ -19,7 +19,7 @@ test("verify gigabytes catalog: pinned header, feed snap & bottom floor", async 
   await page.getByTestId("market-buy-gigabytes").click({ force: true });
   await page.waitForTimeout(400);
 
-  const header = page.locator(".screen-header");
+  const header = page.locator(".sm-market-catalog-header");
   await expect(header).toBeVisible();
   const headerBox = await header.boundingBox();
   console.log("Gigabytes header top:", headerBox?.y);
@@ -59,7 +59,7 @@ test("verify accounts catalog: pinned header, feed snap & bottom floor", async (
   await page.getByTestId("market-buy-accounts").click({ force: true });
   await page.waitForTimeout(400);
 
-  const header = page.locator(".screen-header");
+  const header = page.locator(".sm-market-catalog-header");
   await expect(header).toBeVisible();
   const headerBox = await header.boundingBox();
   console.log("Accounts header top:", headerBox?.y);
@@ -198,19 +198,30 @@ test("verify sort menu: shows По умолчанию, Новое, Дешевл�
   await page.getByTestId("family-type-tariff").click({ force: true });
   await page.waitForTimeout(400);
 
-  const filter = page.getByTestId("market-filter-menu-button");
-  await expect(filter).toHaveAccessibleName("Фильтр");
-  await filter.click();
+  const sortButton = page.getByTestId("market-price-sort-button");
+  await expect(sortButton).toBeVisible();
+  await expect(page.getByTestId("market-price-sort-label")).toHaveText("По умолчанию");
+  await sortButton.click();
+  await page.waitForTimeout(200);
 
-  const order = page.getByRole("menu", { name: "Фильтр" }).getByRole("group", { name: "Порядок" });
-  await expect(order.getByRole("menuitemradio")).toHaveText(["По умолчанию", "Новое", "Дешевле"]);
-  await expect(page.getByTestId("market-price-option-all")).toHaveAttribute("aria-checked", "true");
+  const menu = page.getByRole("menu", { name: "Порядок объявлений" });
+  await expect(menu).toBeVisible();
+
+  await expect(page.getByTestId("market-price-option-all")).toBeVisible();
+  await expect(page.getByTestId("market-price-option-recent")).toBeVisible();
+  await expect(page.getByTestId("market-price-option-asc")).toBeVisible();
+  await expect(page.getByTestId("market-price-option-desc")).toHaveCount(0);
+  await expect(menu).toContainText("По умолчанию");
+  await expect(menu).toContainText("Новое");
+  await expect(menu).toContainText("Дешевле");
+  await expect(menu).not.toContainText("Дороже");
+  await expect(menu).not.toContainText("Быстро");
 
   await page.screenshot({ path: test.info().outputPath("verify_sort_menu_vse.png") });
 
   await page.getByTestId("market-price-option-recent").click();
   await page.waitForTimeout(300);
-  await expect(filter).toHaveAccessibleName("Фильтр: Новое");
+  await expect(page.getByTestId("market-price-sort-label")).toHaveText("Новое");
   await page.screenshot({ path: test.info().outputPath("verify_sort_chip_vse.png") });
 });
 
@@ -289,12 +300,16 @@ test("verify category filter on accounts catalog: shows Все, Видео, AI, 
   await page.getByTestId("market-buy-accounts").click({ force: true });
   await page.waitForTimeout(400);
 
-  const filterBtn = page.getByTestId("account-filter-button");
-  await expect(filterBtn).toHaveAccessibleName("Фильтр");
+  const filterBtn = page.getByTestId("account-category-filter-button");
+  await expect(filterBtn).toBeVisible();
+  await expect(filterBtn).toHaveText(/Все/);
 
   // Click to open filter menu
   await filterBtn.click();
-  await expect(page.getByRole("menu", { name: "Фильтр" })).toBeVisible();
+  await page.waitForTimeout(200);
+
+  const menu = page.locator("#account-category-menu");
+  await expect(menu).toBeVisible();
 
   await expect(page.getByTestId("account-category-option-all")).toBeVisible();
   await expect(page.getByTestId("account-category-option-video")).toBeVisible();
@@ -307,7 +322,7 @@ test("verify category filter on accounts catalog: shows Все, Видео, AI, 
   // Select AI
   await page.getByTestId("account-category-option-ai").click();
   await page.waitForTimeout(300);
-  await expect(filterBtn).toHaveAccessibleName("Фильтр: AI");
+  await expect(filterBtn).toHaveText(/AI/);
   await expect(filterBtn).toHaveClass(/is-active/);
 
   await page.screenshot({ path: test.info().outputPath("verify_accounts_category_ai.png") });
@@ -318,12 +333,18 @@ test("verify accounts sort defaults to 'По умолчанию'", async ({ page
   await page.getByTestId("market-buy-accounts").click({ force: true });
   await page.waitForTimeout(400);
 
-  // Nothing is chosen by default, so the button rests and the menu marks «По умолчанию».
-  const filterBtn = page.getByTestId("account-filter-button");
-  await expect(filterBtn).toHaveAccessibleName("Фильтр");
-  await expect(filterBtn).not.toHaveClass(/is-active/);
-  await filterBtn.click();
-  await expect(page.getByRole("menu", { name: "Фильтр" })).toBeVisible();
+  const sortBtn = page.getByTestId("account-sort-button");
+  await expect(sortBtn).toBeVisible();
+  // By default, sort chip must display "По умолчанию", not "Новое"
+  await expect(sortBtn).toHaveText(/По умолчанию/);
+  await expect(sortBtn).not.toHaveClass(/is-active/);
+
+  // Click to open sort menu
+  await sortBtn.click();
+  await page.waitForTimeout(200);
+
+  const sortMenu = page.locator("#account-sort-menu");
+  await expect(sortMenu).toBeVisible();
 
   // Check that "По умолчанию" is checked by default
   const defaultOption = page.getByTestId("account-sort-option-all");
@@ -342,12 +363,18 @@ test("verify gigabytes sort defaults to 'По умолчанию'", async ({ pag
   await page.getByTestId("market-buy-gigabytes").click({ force: true });
   await page.waitForTimeout(400);
 
-  // Nothing is chosen by default, so the button rests and the menu marks «По умолчанию».
-  const filterBtn = page.getByTestId("gigabytes-filter-button");
-  await expect(filterBtn).toHaveAccessibleName("Фильтр");
-  await expect(filterBtn).not.toHaveClass(/is-active/);
-  await filterBtn.click();
-  await expect(page.getByRole("menu", { name: "Фильтр" })).toBeVisible();
+  const sortBtn = page.getByTestId("gigabytes-sort-button");
+  await expect(sortBtn).toBeVisible();
+  // By default, sort chip must display "По умолчанию", not "Новое"
+  await expect(sortBtn).toHaveText(/По умолчанию/);
+  await expect(sortBtn).not.toHaveClass(/is-active/);
+
+  // Click to open sort menu
+  await sortBtn.click();
+  await page.waitForTimeout(200);
+
+  const sortMenu = page.locator("#gigabytes-sort-menu");
+  await expect(sortMenu).toBeVisible();
 
   // Check that "По умолчанию" is checked by default
   const defaultOption = page.getByTestId("gigabytes-sort-option-all");

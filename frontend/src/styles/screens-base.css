@@ -132,7 +132,7 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   overflow-wrap: break-word;
   hyphens: none;
 }
-:where(.app-shell h1), .app-shell .app-panel-head h1, .app-shell .family-detail-heading h1 {
+:where(.app-shell h1), .app-shell .app-panel-head h1, .app-shell .family-detail-heading h1, .app-shell .gb-header h1, .market-shell .gb-header h1 {
   font-size: var(--app-size-screen); line-height: var(--app-leading-screen);
   font-weight: 600; letter-spacing: -.018em;
 }
@@ -228,38 +228,73 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .section-inline-title > span, .section-inline-title h2, .section-inline-title h3 {
   font-size: var(--app-size-section); line-height: var(--app-leading-section); color: var(--app-text); font-weight: 600;
 }
+:is(.my-screen, .actions-screen, .create-screen) .app-panel-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  text-align: center;
+}
+:is(.my-screen, .actions-screen, .create-screen) .app-panel-head > div:first-child {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 48px;
+  text-align: center;
+}
+.app-shell :is(.my-screen, .actions-screen, .create-screen) .app-panel-head h1 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 5px 16px;
+  border-radius: var(--app-radius-pill, 999px);
+  background: var(--app-surface, #1c1c1e);
+  box-shadow: none;
+  font-size: var(--app-size-screen);
+  line-height: 1.15;
+  font-weight: var(--app-weight-semibold);
+  letter-spacing: -0.018em;
+  text-align: center;
+}
+:root.tma-light .app-shell :is(.my-screen, .actions-screen, .create-screen) .app-panel-head h1,
+[data-theme="light"] .app-shell :is(.my-screen, .actions-screen, .create-screen) .app-panel-head h1 {
+  background: var(--app-surface, #ffffff);
+  box-shadow: none;
+}
+:is(.my-screen, .actions-screen, .create-screen) .app-panel-head p { margin: 6px auto 0; max-width: 28rem; text-align: center; }
+:is(.my-screen, .actions-screen, .create-screen) .app-panel-action {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+}
 .my-screen-context-control {
   position: relative;
   display: inline-flex;
   flex: 0 0 auto;
 }
-/* The round action of every screen header. */
-.app-shell button.my-screen-context-action,
-.market-shell button.my-screen-context-action,
 .my-screen-context-action {
   position: relative;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  min-height: 40px !important;
-  flex: 0 0 40px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--app-surface);
-  color: var(--app-text);
+  background: transparent;
+  color: var(--app-muted);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   cursor: pointer;
-  transition: background-color 200ms ease, color 200ms ease, transform 140ms ease;
-}
-/* The finger gets the full 44px. */
-.my-screen-context-action::after {
-  position: absolute;
-  inset: -2px;
-  content: "";
+  transition: color 240ms cubic-bezier(.22, 1, .36, 1),
+              opacity 200ms cubic-bezier(.22, 1, .36, 1),
+              transform 280ms cubic-bezier(.34, 1.56, 0.64, 1);
 }
 @keyframes contextDotPulse {
   0%, 100% {
@@ -276,8 +311,8 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 .my-screen-context-action .context-action-dot {
   position: absolute;
-  top: 1px;
-  right: 1px;
+  top: 9px;
+  right: 9px;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -291,14 +326,29 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   transition: transform 280ms cubic-bezier(.34, 1.56, 0.64, 1);
   will-change: transform;
 }
-.app-shell button.my-screen-context-action.is-active,
-.market-shell button.my-screen-context-action.is-active,
+@media (hover: hover) and (pointer: fine) {
+  .my-screen-context-action:hover {
+    background: transparent;
+    color: var(--app-text);
+  }
+}
 .my-screen-context-action.is-active {
-  background: var(--app-accent);
-  color: var(--app-accent-text);
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+}
+.my-screen-context-action.is-active .sm-system-symbol {
+  transform: scale(1.12);
+}
+.my-screen-context-action--orders {
+  width: 44px;
+  flex-basis: 44px;
+  padding: 0;
 }
 .my-screen-context-action:active {
-  transform: scale(.92);
+  transform: scale(0.85);
+  opacity: 0.6;
+  transition: transform 70ms ease-out, opacity 70ms ease-out;
 }
 .my-screen-context-menu {
   position: absolute;

@@ -86,19 +86,17 @@ test("Actions switch resets filters when direction changes", async ({ page }) =>
     .click({ force: true });
   await expect(page.getByTestId("actions-screen")).toBeVisible();
 
-  const filter = page.getByTestId("actions-filter-button");
-  await expect(filter).toHaveAccessibleName("Фильтр");
-  await filter.click();
-  await page.getByTestId("actions-category-option-families").click();
-  await filter.click();
-  await page.getByTestId("actions-status-option-all").locator("xpath=following-sibling::button[1]").click();
-  await expect(filter).toHaveAccessibleName(/^Фильтр: .+, .+/);
-  await expect(filter).toHaveClass(/is-active/);
+  const categoryLabel = page.getByTestId("actions-category-filter-label");
+  const statusLabel = page.getByTestId("actions-status-filter-label");
+  await page.getByTestId("actions-category-filter-chip").click();
+  await page.getByTestId("actions-status-filter-chip").click();
+  await expect(categoryLabel).not.toHaveText("Все");
+  await expect(statusLabel).not.toHaveText("Все статусы");
 
   const scopeSwitch = page.locator(".actions-screen .product-scope-switch");
   await scopeSwitch.getByTestId("actions-tab-outbox").click();
-  await expect(filter).toHaveAccessibleName("Фильтр");
-  await expect(filter).not.toHaveClass(/is-active/);
+  await expect(categoryLabel).toHaveText("Все");
+  await expect(statusLabel).toHaveText("Все статусы");
 });
 
 test("Actions scope indicator matches its segment geometry", async ({ page }) => {

@@ -215,10 +215,10 @@ test("Catalog section count matches the listed offers", async ({ page }) => {
   const emptyState = pane.locator(".sm-market-empty");
   await expect(cards.or(emptyState).first()).toBeVisible();
 
-  const count = page.getByTestId("family-type-tariff").locator(".segment-count");
+  const count = page.locator(".sm-market-section-heading-copy .sm-market-section-count");
   const cardCount = await cards.count();
   if (cardCount === 0) {
-    // Пустой каталог: во вкладке цифры нет.
+    // Пустой каталог: рядом с заголовком цифры нет.
     await expect(count).toHaveCount(0);
     return;
   }
@@ -590,22 +590,36 @@ test("My families filter chips work in the families scope", async ({ page }) => 
   const familiesButton = scopeSwitch.getByRole("button", { name: "Семьи", exact: true });
   await expect(familiesButton).toHaveAttribute("aria-pressed", "true");
 
-  // One filter button holds the role and the type, and names what is chosen.
-  const filter = page.getByTestId("my-filter-button");
-  await expect(filter).toHaveAccessibleName("Фильтр");
-  for (const [option, name] of [
-    ["my-family-role-option-member", "Фильтр: Участвую"],
-    ["my-family-role-option-owner", "Фильтр: Организую"],
-    ["my-family-filter-option-tariff", "Фильтр: Тарифы, Организую"],
-    ["my-family-role-option-all", "Фильтр: Тарифы"],
-    ["my-family-filter-option-subscription", "Фильтр: Подписки"],
-    ["my-family-filter-option-all", "Фильтр"]
-  ]) {
-    await filter.click();
-    await page.getByTestId(option).click();
-    await expect(filter).toHaveAccessibleName(name);
-  }
-  await expect(filter).not.toHaveClass(/is-active/);
+  // Role chip cycles through: Участвую -> Организую -> Все роли
+  const roleChip = page.getByTestId("my-family-role-chip");
+  await expect(roleChip).toBeVisible();
+  await expect(page.getByTestId("my-family-role-label")).toHaveText("Все роли");
+
+  await roleChip.click({ force: true });
+  await expect(page.getByTestId("my-family-role-label")).toHaveText("Участвую");
+
+  await roleChip.click({ force: true });
+  await expect(page.getByTestId("my-family-role-label")).toHaveText("Организую");
+
+  await roleChip.click({ force: true });
+  await expect(page.getByTestId("my-family-role-label")).toHaveText("Все роли");
+
+  // Category filter cycles through: Тарифы -> Подписки -> Все
+  const familyTypeFilter = page.getByTestId("my-family-filter-button");
+  await expect(familyTypeFilter).toBeVisible();
+  await familyTypeFilter.click();
+  await expect(page.getByTestId("my-family-filter-label")).toHaveText("Тарифы");
+  await familyTypeFilter.click();
+  await expect(page.getByTestId("my-family-filter-label")).toHaveText("Подписки");
+  await familyTypeFilter.click();
+  await expect(page.getByTestId("my-family-filter-label")).toHaveText("Все");
+
+  // Filter row must not overflow horizontally
+  const filterRowMetrics = await page.locator(".my-product-scope-swipe-pane[data-product-scope=\"families\"][aria-hidden=\"false\"] .my-family-filter-row").evaluate((element) => ({
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth
+  }));
+  expect(filterRowMetrics.scrollWidth).toBeLessThanOrEqual(filterRowMetrics.clientWidth + 1);
 
   await page.getByRole("button", { name: "Календарь", exact: true }).click({ force: true });
   const calendarGridMetrics = await page.locator('.my-payment-calendar-hero .calendar__grid[role="grid"]').evaluate((element) => ({
@@ -642,15 +656,24 @@ test("My accounts opens purchase orders from the header", async ({ page }) => {
     return pagerBox.top - filtersBox.bottom;
   });
   expect(Math.abs(accountsPagerGap - subscriptionsPagerGap)).toBeLessThanOrEqual(1);
-  const statusFilter = page.getByTestId("my-filter-button");
-  await expect(statusFilter).toHaveAccessibleName("Фильтр");
-  await statusFilter.click();
-  await page.getByTestId("my-status-option-active").click();
-  await expect(statusFilter).toHaveAccessibleName("Фильтр: Опубликовано");
-  await expect(statusFilter).toHaveClass(/is-active/);
-  await statusFilter.click();
-  await page.getByTestId("my-status-option-paused").click();
-  await expect(statusFilter).toHaveAccessibleName("Фильтр: Приостановлено");
+  const accountFilterChips = page.locator("[data-testid=\"my-accounts-screen\"] .sm-market-filter-chip");
+  await expect(accountFilterChips).toHaveCount(1);
+  await expect(accountFilterChips).toHaveText("Все");
+  await expect(accountFilterChips).toHaveAttribute("aria-pressed", "false");
+  const accountFilterRowMetrics = await page.locator("[data-testid=\"my-accounts-screen\"] .my-family-filter-row").evaluate((element) => ({
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth
+  }));
+  expect(accountFilterRowMetrics.scrollWidth).toBeLessThanOrEqual(accountFilterRowMetrics.clientWidth + 1);
+  await accountFilterChips.click();
+  await expect(accountFilterChips).toHaveText("Опубликовано");
+  await expect(accountFilterChips).toHaveAttribute("aria-pressed", "true");
+  await accountFilterChips.click();
+  await expect(accountFilterChips).toHaveText("Приостановлено");
+  await expect(accountFilterChips).toHaveAttribute("aria-pressed", "true");
+  await accountFilterChips.click();
+  await expect(accountFilterChips).toHaveText("Все");
+  await expect(accountFilterChips).toHaveAttribute("aria-pressed", "false");
 
   const ordersTrigger = page.getByTestId("my-accounts-orders-trigger");
   await expect(ordersTrigger).toHaveAccessibleName("История");
@@ -698,11 +721,10 @@ test("My accounts opens purchase orders from the header", async ({ page }) => {
   await expect(gbOrdersTrigger).toHaveAttribute("aria-expanded", "false");
   await expect(gbOrdersDisclosure).toHaveAttribute("aria-hidden", "true");
 
-  // Accounts keep their own status; gigabytes start unfiltered.
-  await expect(statusFilter).toHaveAccessibleName("Фильтр");
-  await statusFilter.click();
-  await page.getByTestId("my-status-option-active").click();
-  await expect(statusFilter).toHaveAccessibleName("Фильтр: Опубликовано");
+  const statusChip = page.getByTestId("my-gigabytes-status-chip");
+  await expect(statusChip).toHaveText("Все");
+  await statusChip.click();
+  await expect(statusChip).toHaveText("Опубликовано");
 });
 
 test("My accounts history renders orders list without horizontal overflow", async ({ page }) => {
