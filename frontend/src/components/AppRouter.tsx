@@ -201,6 +201,7 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
   }, [tab]);
 
   const isFamilyOverlay = tab === "family";
+  // The pushed screen is `inert`: that alone hides it from focus and assistive technology.
   const isUnderlayPushed = isFamilyOverlay && !isFamilyClosing;
   const showMarketBase =
     tab === "home" ||
@@ -225,7 +226,6 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
       {showMarketBase && (
         <div
           className={`nav-push-underlay nav-push-underlay--market${isUnderlayPushed ? " is-pushed" : ""}`}
-          aria-hidden={isUnderlayPushed || undefined}
           inert={isUnderlayPushed || undefined}
         >
           <SearchScreen
@@ -452,7 +452,6 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
       {showMineBase && (
         <div
           className={`nav-push-underlay nav-push-underlay--app${isUnderlayPushed ? " is-pushed" : ""}`}
-          aria-hidden={isUnderlayPushed || undefined}
           inert={isUnderlayPushed || undefined}
         >
           <MyFamiliesScreen
@@ -549,7 +548,6 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
       {showRequestsBase && (
         <div
           className={`nav-push-underlay nav-push-underlay--app${isUnderlayPushed ? " is-pushed" : ""}`}
-          aria-hidden={isUnderlayPushed || undefined}
           inert={isUnderlayPushed || undefined}
         >
           <ActionsScreen
@@ -720,7 +718,6 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
       {showProfileBase && profileTarget && (
         <div
           className={`nav-push-underlay nav-push-underlay--profile${isUnderlayPushed ? " is-pushed" : ""}`}
-          aria-hidden={isUnderlayPushed || undefined}
           inert={isUnderlayPushed || undefined}
         >
           <ProfileScreen
