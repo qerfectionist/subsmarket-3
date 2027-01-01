@@ -402,6 +402,13 @@ test("«Повторить» snaps middle cards flush to the left edge without p
   const pills = page.locator(".create-recent-pill");
   await expect(pills).toHaveCount(4);
 
+  // Only the rail moves sideways: the screen around it has nowhere to slide.
+  const shift = await page.locator(".create-recent-dot").nth(1).evaluate((dot) => {
+    dot.scrollIntoView({ inline: "start" });
+    return document.querySelector(".create-home .app-panel-body")!.scrollLeft;
+  });
+  expect(shift).toBe(0);
+
   await page.locator(".create-recent-dot").nth(1).click();
   await expect.poll(async () =>
     Math.round(await pills.nth(1).evaluate((el) => el.getBoundingClientRect().left))

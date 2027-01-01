@@ -12,6 +12,11 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  /* The rail is wider than the screen's scroll area. Cut it at that area's edge (its 4px gutter),
+     otherwise the whole screen can slide sideways. */
+  margin-inline: -4px;
+  padding-inline: 4px;
+  overflow-x: clip;
 }
 
 .create-recent-rail-wrap {
