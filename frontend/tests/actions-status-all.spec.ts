@@ -41,7 +41,7 @@ test("renders all statuses with appropriate color and icon", async ({ page }) =>
 
   // Take screenshot of active cards in Outbox
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/snap-actions-all-statuses-active.png"
+    path: test.info().outputPath("snap-actions-all-statuses-active.png")
   });
 
   // 4. Open Archive via direct button click
@@ -58,6 +58,6 @@ test("renders all statuses with appropriate color and icon", async ({ page }) =>
 
   // Take screenshot of archive cards
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/snap-actions-all-statuses-archive.png"
+    path: test.info().outputPath("snap-actions-all-statuses-archive.png")
   });
 });

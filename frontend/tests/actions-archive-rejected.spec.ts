@@ -28,7 +28,7 @@ test("adds and displays rejected outbox requests in archive and constructor", as
 
   // Capture screenshot of Constructor with rejected buttons
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_constructor_rejected_options.png"
+    path: test.info().outputPath("screen_constructor_rejected_options.png")
   });
 
   // 4. Click "Все 3 в архив"
@@ -64,7 +64,7 @@ test("adds and displays rejected outbox requests in archive and constructor", as
 
   // Visual snapshot 1: Archive with rejected cards
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_archive_rejected_cards.png"
+    path: test.info().outputPath("screen_archive_rejected_cards.png")
   });
 
   // Scroll archive feed down to verify last card scrolls to the top (first position)
@@ -76,7 +76,7 @@ test("adds and displays rejected outbox requests in archive and constructor", as
 
   // Visual snapshot: Last card scrolled to top position
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_archive_scrolled_last_card_first.png"
+    path: test.info().outputPath("screen_archive_scrolled_last_card_first.png")
   });
 
   // Verify that the last card is now near the top of the container
@@ -102,7 +102,7 @@ test("adds and displays rejected outbox requests in archive and constructor", as
 
   // Visual snapshot 2: Empty state under "Успешные" with quick button
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_archive_successful_filter_with_quick_btn.png"
+    path: test.info().outputPath("screen_archive_successful_filter_with_quick_btn.png")
   });
 
   // 8. Clicking "Показать отклонённые" switches filter to cancelled
@@ -113,7 +113,7 @@ test("adds and displays rejected outbox requests in archive and constructor", as
 
   // Visual snapshot 3: Rejected filter active with cards
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_archive_rejected_filter_active.png"
+    path: test.info().outputPath("screen_archive_rejected_filter_active.png")
   });
 });
 
@@ -152,6 +152,6 @@ test("adds and displays rejected inbox requests showing 'Вы отклонили
   await expect(rejectedBadges.first()).toBeVisible();
 
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_archive_inbox_rejected_cards.png"
+    path: test.info().outputPath("screen_archive_inbox_rejected_cards.png")
   });
 });

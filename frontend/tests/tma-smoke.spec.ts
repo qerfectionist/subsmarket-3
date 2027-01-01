@@ -99,6 +99,8 @@ async function waitForScopeSettled(scopeSwitch: Locator, targetIndex: number) {
 test("Mini App renders market, create, my, and family details", async ({ page }) => {
   const messages: string[] = [];
   page.on("console", (message) => {
+    // Full Chrome asks for an icon the dev server does not have; headless shell does not.
+    if (message.location().url.endsWith("/favicon.ico")) return;
     if (["error", "warning", "warn"].includes(message.type())) {
       messages.push(`${message.type()}: ${message.text()}`);
     }
@@ -314,7 +316,7 @@ test("My sections swipe snaps back cleanly on slight gesture without freezing", 
 
   // Take screenshot for visual inspection
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_my_gb_slight_swipe_fixed.png"
+    path: test.info().outputPath("screen_my_gb_slight_swipe_fixed.png")
   });
 
   // Verify track is not stuck / shifted: position is back at gigabytes (2), transform is correct
@@ -383,7 +385,7 @@ test("My sections switch tabs via mobile touch swipe sequence", async ({ page })
   );
   await page.waitForTimeout(400);
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_my_swiped_to_accounts.png"
+    path: test.info().outputPath("screen_my_swiped_to_accounts.png")
   });
 });
 
@@ -669,7 +671,7 @@ test("My accounts opens purchase orders from the header", async ({ page }) => {
   await expect(ordersTrigger).toHaveAccessibleName("История");
   await expect(ordersTrigger.locator(".sm-system-symbol")).toHaveCount(1);
   await expect(ordersTrigger).not.toContainText("История");
-  await page.screenshot({ path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/history_before_open.png" });
+  await page.screenshot({ path: test.info().outputPath("history_before_open.png") });
   await ordersTrigger.click();
   await expect(page.getByTestId("my-screen")).toBeVisible();
   await expect(page.getByTestId("accounts-screen")).toHaveCount(0);
@@ -686,13 +688,13 @@ test("My accounts opens purchase orders from the header", async ({ page }) => {
   await expect(accountOrdersDisclosure.getByText("Покупок пока нет", { exact: true })).toBeVisible();
   await expect(accountOrdersDisclosure.locator(".my-account-orders-empty-state")).toHaveCSS("border-style", "none");
   await page.waitForTimeout(400);
-  await page.screenshot({ path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/history_purchases.png" });
+  await page.screenshot({ path: test.info().outputPath("history_purchases.png") });
 
   await historyChip.click();
   await expect(historyChip).toHaveText("Продажи");
   await expect(accountOrdersDisclosure.getByText("Продаж пока нет", { exact: true })).toBeVisible();
   await page.waitForTimeout(200);
-  await page.screenshot({ path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/history_sales.png" });
+  await page.screenshot({ path: test.info().outputPath("history_sales.png") });
 
   await ordersTrigger.click();
   await expect(ordersTrigger).toHaveAttribute("aria-expanded", "false");
@@ -816,8 +818,9 @@ test("My accounts history renders orders list without horizontal overflow", asyn
   await expect(accountOrdersDisclosure.locator(".my-family-section-count")).toHaveText("3");
   const historyChip = accountOrdersDisclosure.getByTestId("my-history-filter-chip");
   await expect(historyChip).toHaveText("Покупки");
-  await expect(accountOrdersDisclosure.getByText("Canva Pro годовая подписка")).toBeVisible();
-  await expect(accountOrdersDisclosure.getByText("Gemini Advanced на 1 месяц")).toBeVisible();
+  // The list shows short names: the term stays on the order itself.
+  await expect(accountOrdersDisclosure.getByText("Canva Pro", { exact: true })).toBeVisible();
+  await expect(accountOrdersDisclosure.getByText("Gemini Advanced", { exact: true })).toBeVisible();
   await expect(accountOrdersDisclosure.getByText("ChatGPT Plus")).toBeVisible();
 
   const notifyBtn = accountOrdersDisclosure.getByRole("button", { name: "Уведомить", exact: true });
@@ -829,12 +832,12 @@ test("My accounts history renders orders list without horizontal overflow", asyn
   await expect(toast).toContainText("Повторить можно через 1 час");
 
   await page.waitForTimeout(300);
-  await page.screenshot({ path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/toast_at_top.png" });
+  await page.screenshot({ path: test.info().outputPath("toast_at_top.png") });
 
   await expect(toast).toHaveCount(0, { timeout: 8000 });
 
   await page.waitForTimeout(200);
-  await page.screenshot({ path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/history_with_3_orders.png" });
+  await page.screenshot({ path: test.info().outputPath("history_with_3_orders.png") });
 });
 
 test("Mini App keeps readable surfaces with legacy Telegram dark theme params", async ({

@@ -2,7 +2,6 @@ import { test, expect } from "@playwright/test";
 
 const appUrl = process.env.TMA_APP_URL ?? "http://127.0.0.1:5174/";
 const apiUrl = process.env.TMA_API_URL ?? "http://127.0.0.1:8001";
-const outDir = "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212";
 
 test.use({
   deviceScaleFactor: 2,
@@ -40,7 +39,7 @@ test("verify gigabytes catalog: pinned header, feed snap & bottom floor", async 
   });
   console.log("Gigabytes metrics:", metrics);
 
-  await page.screenshot({ path: `${outDir}/verify_gigabytes_catalog.png` });
+  await page.screenshot({ path: test.info().outputPath("verify_gigabytes_catalog.png") });
 
   // Scroll to bottom and check header remains pinned at y = 24
   if (metrics.cardCount > 0) {
@@ -51,7 +50,7 @@ test("verify gigabytes catalog: pinned header, feed snap & bottom floor", async 
     const headerBoxAfter = await header.boundingBox();
     console.log("Gigabytes header top after scroll:", headerBoxAfter?.y);
     expect(headerBoxAfter?.y).toBe(24);
-    await page.screenshot({ path: `${outDir}/verify_gigabytes_scrolled.png` });
+    await page.screenshot({ path: test.info().outputPath("verify_gigabytes_scrolled.png") });
   }
 });
 
@@ -80,7 +79,7 @@ test("verify accounts catalog: pinned header, feed snap & bottom floor", async (
   });
   console.log("Accounts metrics:", metrics);
 
-  await page.screenshot({ path: `${outDir}/verify_accounts_catalog.png` });
+  await page.screenshot({ path: test.info().outputPath("verify_accounts_catalog.png") });
 
   // Scroll to bottom and check header remains pinned at y = 24
   if (metrics.cardCount > 0) {
@@ -91,7 +90,7 @@ test("verify accounts catalog: pinned header, feed snap & bottom floor", async (
     const headerBoxAfter = await header.boundingBox();
     console.log("Accounts header top after scroll:", headerBoxAfter?.y);
     expect(headerBoxAfter?.y).toBe(24);
-    await page.screenshot({ path: `${outDir}/verify_accounts_scrolled.png` });
+    await page.screenshot({ path: test.info().outputPath("verify_accounts_scrolled.png") });
   }
 });
 
@@ -121,7 +120,7 @@ test("verify search results feed: pinned header, feed snap & bottom floor", asyn
   });
   console.log("Search feed metrics:", metrics);
 
-  await page.screenshot({ path: `${outDir}/verify_search_results.png` });
+  await page.screenshot({ path: test.info().outputPath("verify_search_results.png") });
 
   // Scroll down and verify header stays at y = 24
   if (metrics.cardCount > 0) {
@@ -132,11 +131,11 @@ test("verify search results feed: pinned header, feed snap & bottom floor", asyn
     const headerBoxAfter = await header.boundingBox();
     console.log("Search header top after scroll:", headerBoxAfter?.y);
     expect(headerBoxAfter?.y).toBe(24);
-    await page.screenshot({ path: `${outDir}/verify_search_scrolled.png` });
+    await page.screenshot({ path: test.info().outputPath("verify_search_scrolled.png") });
   }
 });
 
-test("verify tariffs with 4 cards: can swipe up and minimum 3 cards remain on screen", async ({ page }) => {
+test("verify tariffs with 4 cards: the square grid fits above the dock", async ({ page }) => {
   await page.request.post(`${apiUrl}/api/catalog/import-family-services`);
   const servicesRes = await page.request.get(`${apiUrl}/api/catalog/family-services`);
   const services = await servicesRes.json();
@@ -161,7 +160,8 @@ test("verify tariffs with 4 cards: can swipe up and minimum 3 cards remain on sc
         payment_day: 15,
         next_payment_date: nextDate,
         payment_bank: "kaspi",
-        payment_phone: "+77001234567",
+        // One payout number may serve two owners at most.
+        payment_phone: `+7700123456${i}`,
         description: `Тариф ${names[i]}`,
         owner_rules: ""
       }
@@ -180,51 +180,17 @@ test("verify tariffs with 4 cards: can swipe up and minimum 3 cards remain on sc
   const cards = tariffPane.locator(".sm-listing");
   await expect(cards).toHaveCount(4);
 
-  const initialMetrics = await tariffPane.evaluate((el: HTMLElement) => ({
-    clientHeight: el.clientHeight,
-    scrollHeight: el.scrollHeight,
-    paddingBottom: el.style.paddingBottom,
-    scrollTop: el.scrollTop
-  }));
-  console.log("Tariff initial metrics (4 cards):", initialMetrics);
+  // Two rows of two: every card is whole on screen, nothing hides under the dock.
+  const dockTop = (await page.locator(".subs-dock").boundingBox())!.y;
+  const boxes = await cards.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
+  expect(new Set(boxes.map((box) => Math.round(box.left))).size).toBe(2);
+  expect(new Set(boxes.map((box) => Math.round(box.top))).size).toBe(2);
+  for (const box of boxes) {
+    expect(box.top).toBeGreaterThan(0);
+    expect(box.bottom).toBeLessThanOrEqual(dockTop);
+  }
 
-  expect(initialMetrics.scrollHeight).toBeGreaterThan(initialMetrics.clientHeight);
-  expect(parseInt(initialMetrics.paddingBottom, 10)).toBeGreaterThan(0);
-
-  await page.screenshot({ path: `${outDir}/verify_tariff_4cards_initial.png` });
-
-  // Scroll / swipe up to the bottom
-  await tariffPane.evaluate((el: HTMLElement) => {
-    el.scrollTop = el.scrollHeight;
-  });
-  await page.waitForTimeout(300);
-
-  const scrolledMetrics = await tariffPane.evaluate((el: HTMLElement) => ({
-    scrollTop: el.scrollTop,
-    maxScroll: el.scrollHeight - el.clientHeight
-  }));
-  console.log("Tariff scrolled metrics (4 cards):", scrolledMetrics);
-  expect(scrolledMetrics.scrollTop).toBeGreaterThan(0);
-
-  // Verify that at least 3 cards remain visible in the viewport above the dock
-  const visibleCardsCount = await tariffPane.evaluate((el: HTMLElement) => {
-    const dock = document.querySelector(".subs-dock");
-    const dockTop = dock ? dock.getBoundingClientRect().top : window.innerHeight;
-    const listingCards = el.querySelectorAll<HTMLElement>(".sm-listing");
-    let count = 0;
-    listingCards.forEach((card) => {
-      const rect = card.getBoundingClientRect();
-      // Card is considered visible if its top is below 0 and bottom is above or mostly above dockTop
-      if (rect.bottom > 0 && rect.top < dockTop) {
-        count++;
-      }
-    });
-    return count;
-  });
-  console.log("Visible cards count after scroll:", visibleCardsCount);
-  expect(visibleCardsCount).toBeGreaterThanOrEqual(3);
-
-  await page.screenshot({ path: `${outDir}/verify_tariff_4cards_scrolled.png` });
+  await page.screenshot({ path: test.info().outputPath("verify_tariff_4cards.png") });
 });
 
 test("verify sort menu: shows По умолчанию, Новое, Дешевле and does not contain Дороже or Быстро", async ({ page }) => {
@@ -251,53 +217,48 @@ test("verify sort menu: shows По умолчанию, Новое, Дешевл�
   await expect(menu).not.toContainText("Дороже");
   await expect(menu).not.toContainText("Быстро");
 
-  await page.screenshot({ path: `${outDir}/verify_sort_menu_vse.png` });
+  await page.screenshot({ path: test.info().outputPath("verify_sort_menu_vse.png") });
 
   await page.getByTestId("market-price-option-recent").click();
   await page.waitForTimeout(300);
   await expect(page.getByTestId("market-price-sort-label")).toHaveText("Новое");
-  await page.screenshot({ path: `${outDir}/verify_sort_chip_vse.png` });
+  await page.screenshot({ path: test.info().outputPath("verify_sort_chip_vse.png") });
 });
 
-test("verify calendar-like expandable info disclosure on Gigabytes and Accounts", async ({ page }) => {
+test("verify deal info tooltip on Gigabytes and Accounts", async ({ page }) => {
   await page.goto(appUrl, { waitUntil: "networkidle" });
   await page.getByTestId("market-buy-gigabytes").click({ force: true });
   await page.waitForTimeout(400);
 
   const gbDisclosure = page.locator("#gigabytes-safety-disclosure");
-  await expect(gbDisclosure).toHaveAttribute("aria-hidden", "true");
-  await expect(gbDisclosure).not.toHaveClass(/is-open/);
+  await expect(gbDisclosure).toHaveCount(0);
 
   // Tap [ ⓘ ] in header to expand
   const gbInfoBtn = page.getByTestId("gigabytes-safety-note");
   await gbInfoBtn.click({ force: true });
   await page.waitForTimeout(350);
 
-  await expect(gbDisclosure).toHaveClass(/is-open/);
-  await expect(gbDisclosure).toHaveAttribute("aria-hidden", "false");
+  await expect(gbInfoBtn).toHaveAttribute("aria-expanded", "true");
   await expect(gbInfoBtn).toHaveClass(/is-active/);
-  await expect(page.getByTestId("gigabytes-safety-alert")).toBeVisible();
+  await expect(page.getByTestId("gigabytes-safety-alert")).toContainText("SubsMarket не принимает оплату");
 
-  await page.screenshot({ path: `${outDir}/verify_gigabytes_disclosure_open.png` });
+  await page.screenshot({ path: test.info().outputPath("verify_gigabytes_disclosure_open.png") });
 
   // Tap [ ⓘ ] again to collapse
   await gbInfoBtn.click({ force: true });
   await page.waitForTimeout(350);
-  await expect(gbDisclosure).not.toHaveClass(/is-open/);
-  await expect(gbDisclosure).toHaveAttribute("aria-hidden", "true");
+  await expect(gbDisclosure).toHaveCount(0);
   await expect(gbInfoBtn).not.toHaveClass(/is-active/);
 
-  await page.screenshot({ path: `${outDir}/verify_gigabytes_disclosure_closed.png` });
+  await page.screenshot({ path: test.info().outputPath("verify_gigabytes_disclosure_closed.png") });
 
-  // Tap [ ⓘ ] to expand, then close with [x] button inside alert
+  // Tap [ ⓘ ] to expand, then close with a tap outside
   await gbInfoBtn.click({ force: true });
   await page.waitForTimeout(350);
-  await expect(gbDisclosure).toHaveClass(/is-open/);
+  await expect(gbDisclosure).toBeVisible();
 
-  const closeBtn = page.locator("#gigabytes-safety-disclosure .sm-market-alert-close");
-  await closeBtn.click({ force: true });
-  await page.waitForTimeout(350);
-  await expect(gbDisclosure).not.toHaveClass(/is-open/);
+  await page.getByRole("heading", { name: "Гигабайты", level: 1 }).click();
+  await expect(gbDisclosure).toHaveCount(0);
 
   // Navigate to Accounts and test disclosure
   await page.getByRole("button", { name: "Маркет", exact: true }).click({ force: true });
@@ -306,17 +267,16 @@ test("verify calendar-like expandable info disclosure on Gigabytes and Accounts"
   await page.waitForTimeout(400);
 
   const accDisclosure = page.locator("#accounts-safety-disclosure");
-  await expect(accDisclosure).toHaveAttribute("aria-hidden", "true");
+  await expect(accDisclosure).toHaveCount(0);
 
   const accInfoBtn = page.getByTestId("accounts-safety-note");
   await accInfoBtn.click({ force: true });
   await page.waitForTimeout(350);
 
-  await expect(accDisclosure).toHaveClass(/is-open/);
   await expect(accInfoBtn).toHaveClass(/is-active/);
-  await expect(page.getByTestId("accounts-safety-alert")).toBeVisible();
+  await expect(page.getByTestId("accounts-safety-alert")).toContainText("SubsMarket не принимает оплату");
 
-  await page.screenshot({ path: `${outDir}/verify_accounts_disclosure_open.png` });
+  await page.screenshot({ path: test.info().outputPath("verify_accounts_disclosure_open.png") });
 });
 
 test("verify category filter on accounts catalog: shows Все, Видео, AI, Музыка, Другое", async ({ page }) => {
@@ -357,7 +317,7 @@ test("verify category filter on accounts catalog: shows Все, Видео, AI, 
   await expect(page.getByTestId("account-category-option-music")).toBeVisible();
   await expect(page.getByTestId("account-category-option-other")).toBeVisible();
 
-  await page.screenshot({ path: `${outDir}/verify_accounts_category_menu.png` });
+  await page.screenshot({ path: test.info().outputPath("verify_accounts_category_menu.png") });
 
   // Select AI
   await page.getByTestId("account-category-option-ai").click();
@@ -365,7 +325,7 @@ test("verify category filter on accounts catalog: shows Все, Видео, AI, 
   await expect(filterBtn).toHaveText(/AI/);
   await expect(filterBtn).toHaveClass(/is-active/);
 
-  await page.screenshot({ path: `${outDir}/verify_accounts_category_ai.png` });
+  await page.screenshot({ path: test.info().outputPath("verify_accounts_category_ai.png") });
 });
 
 test("verify accounts sort defaults to 'По умолчанию'", async ({ page }) => {
@@ -395,7 +355,7 @@ test("verify accounts sort defaults to 'По умолчанию'", async ({ page
   await expect(page.getByTestId("account-sort-option-recent")).toContainText("Новое");
   await expect(page.getByTestId("account-sort-option-price_asc")).toContainText("Дешевле");
 
-  await page.screenshot({ path: `${outDir}/verify_accounts_sort_default_po_umolchaniyu.png` });
+  await page.screenshot({ path: test.info().outputPath("verify_accounts_sort_default_po_umolchaniyu.png") });
 });
 
 test("verify gigabytes sort defaults to 'По умолчанию'", async ({ page }) => {
@@ -425,6 +385,6 @@ test("verify gigabytes sort defaults to 'По умолчанию'", async ({ pag
   await expect(page.getByTestId("gigabytes-sort-option-recent")).toContainText("Новое");
   await expect(page.getByTestId("gigabytes-sort-option-price_asc")).toContainText("Дешевле");
 
-  await page.screenshot({ path: `${outDir}/verify_gigabytes_sort_default_po_umolchaniyu.png` });
+  await page.screenshot({ path: test.info().outputPath("verify_gigabytes_sort_default_po_umolchaniyu.png") });
 });
 

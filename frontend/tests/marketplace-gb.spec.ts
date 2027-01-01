@@ -31,7 +31,7 @@ test("seller publishes GB and accepts a buyer request", async ({ page }) => {
   await expect(page.getByTestId("my-screen")).toBeVisible();
   await expect(page.getByTestId("my-gigabytes-screen")).toBeVisible();
   await expect(page.getByTestId("gigabytes-screen")).toHaveCount(0);
-  await page.getByTestId("my-gigabytes-create-button").click({ force: true });
+  await page.getByTestId("my-gigabytes-create-button").click();
   await expect(page.getByTestId("gigabytes-screen")).toBeVisible();
   await page.getByTestId("gb-operator-tele2").click({ force: true });
   // Tele2 rules come from the operator: 200 ₸ on some tariffs, so 3 GB minimum.
@@ -112,7 +112,7 @@ test("seller publishes GB and accepts a buyer request", async ({ page }) => {
   await expect(page.getByText("@demo_member", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Написать покупателю" })).toBeVisible();
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_actions_gb_stepwise_step1.png"
+    path: test.info().outputPath("screen_actions_gb_stepwise_step1.png")
   });
 
   await page.locator('nav[aria-label="Главная навигация"] button').nth(0).click({ force: true });
@@ -133,7 +133,7 @@ test("seller publishes GB and accepts a buyer request", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Продано", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Не продано", exact: true })).toBeVisible();
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_actions_gb_stepwise_step2.png"
+    path: test.info().outputPath("screen_actions_gb_stepwise_step2.png")
   });
   await page.getByRole("button", { name: "Продано", exact: true }).click({ force: true });
   await waitForNetworkQuiet(page);
@@ -154,7 +154,7 @@ test("owner sees status, view counter and settings without visibility toggle, А
     .getByRole("button", { name: "Мои", exact: true })
     .click({ force: true });
   await page.locator(".product-scope-switch").getByRole("button", { name: "ГБ" }).click({ force: true });
-  await page.getByTestId("my-gigabytes-create-button").click({ force: true });
+  await page.getByTestId("my-gigabytes-create-button").click();
   await page.getByTestId("gb-operator-tele2").click({ force: true });
   await page.getByTestId("gb-max-input").fill("8");
   await page.getByLabel("Цена за 1 ГБ, ₸").fill("100");
@@ -167,7 +167,7 @@ test("owner sees status, view counter and settings without visibility toggle, А
   await page.getByTestId("gigabytes-listing-card").click({ force: true });
   await expect(page.getByText("Доступный объём")).toHaveCount(0);
   await expect(page.getByTestId("gb-detail-max")).toContainText("до 8 ГБ");
-  await expect(page.getByTestId("gigabytes-detail-card").getByText("Продавец")).toBeVisible();
+  await expect(page.getByTestId("listing-author-profile-btn")).toBeVisible();
 
   await page.locator('nav[aria-label="Главная навигация"] button').nth(0).click({ force: true });
   await switchDevUser(page, "200001", "Owner · @demo_owner");
@@ -213,7 +213,7 @@ test("seller publishes a GB bundle (10 GB for 500 KZT) and buyer orders whole bu
     .getByRole("button", { name: "Мои", exact: true })
     .click({ force: true });
   await page.locator(".product-scope-switch").getByRole("button", { name: "ГБ" }).click({ force: true });
-  await page.getByTestId("my-gigabytes-create-button").click({ force: true });
+  await page.getByTestId("my-gigabytes-create-button").click();
   await page.getByTestId("gb-operator-tele2").click({ force: true });
   await page.getByTestId("gb-mode-bundle").click({ force: true });
   await page.getByTestId("gb-max-input").fill("10");

@@ -74,18 +74,18 @@ test("outbox family requests do not duplicate organizer label", async ({ page })
 
   // Take screenshot of outbox matching user's exact screen
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_outbox_fixed_no_organizer.png"
+    path: test.info().outputPath("screen_outbox_fixed_no_organizer.png")
   });
 
   // Verify that "Организатор:" is gone and clean usernames are displayed
-  await expect(page.getByText("@beeline_owner")).toBeVisible();
-  await expect(page.getByText("@youtube_owner")).toBeVisible();
-  await expect(page.getByText("@netflix_owner")).toBeVisible();
+  // Approved requests are also rendered (hidden) in the archive list, so look only at the active section.
+  const activeRequests = page.getByTestId("my-requests-section");
+  await expect(activeRequests.getByText("@beeline_owner")).toBeVisible();
+  await expect(activeRequests.getByText("@youtube_owner")).toBeVisible();
+  await expect(activeRequests.getByText("@netflix_owner")).toBeVisible();
   await expect(page.locator(".trade-counterparty-role:has-text('Организатор')")).toHaveCount(0);
 
-  // Verify that prices are displayed instead of date. Approved requests are also
-  // rendered (hidden) in the archive list, so look only at the active section.
-  const activeRequests = page.getByTestId("my-requests-section");
+  // Verify that prices are displayed instead of date.
   await expect(activeRequests.getByText("1 200 ₸")).toBeVisible();
   await expect(activeRequests.getByText("850 ₸")).toBeVisible();
   await expect(activeRequests.getByText("600 ₸")).toBeVisible();

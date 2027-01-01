@@ -276,7 +276,7 @@ test("Actions empty state copywriting is clean and verified visually", async ({ 
 
   await expect(page.getByTestId("actions-screen")).toBeVisible();
   await expect(page.getByText("Нет входящих заявок")).toBeVisible();
-  await expect(page.getByText("Новые запросы от покупателей")).toBeVisible();
+  await expect(page.getByText("Новые запросы появятся здесь.")).toBeVisible();
 
   await page.screenshot({
     path: testInfo.outputPath("screen_actions_inbox_copy_fixed.png")
@@ -286,7 +286,7 @@ test("Actions empty state copywriting is clean and verified visually", async ({ 
   await page.getByRole("button", { name: "Исходящие", exact: true }).click({ force: true });
   await page.waitForTimeout(400);
   await expect(page.getByText("Нет активных заявок")).toBeVisible();
-  await expect(page.getByText("Ваши заявки на покупку")).toBeVisible();
+  await expect(page.getByText("Твои заявки появятся здесь.")).toBeVisible();
 
   await page.screenshot({
     path: testInfo.outputPath("screen_actions_outbox_copy_fixed.png")

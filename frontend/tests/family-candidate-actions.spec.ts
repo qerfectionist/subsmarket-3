@@ -131,7 +131,7 @@ test("owner sees candidate request card in actions inbox and accepts it", async 
   await expect(candidateCard).toContainText("в месяц");
 
   await page.screenshot({
-    path: "C:/Users/qerfe/.gemini/antigravity/brain/9940f9a5-6e3c-4ff4-bf17-5ddbc333f212/screen_family_candidate_request.png",
+    path: test.info().outputPath("screen_family_candidate_request.png"),
     fullPage: false
   });
 

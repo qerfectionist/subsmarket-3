@@ -6,7 +6,9 @@ const apiUrl = process.env.TMA_API_URL ?? "http://127.0.0.1:8001";
 const ownerHeaders = {
   "X-Dev-Telegram-User-Id": "200001",
   "X-Dev-Telegram-Username": "demo_owner",
-  "X-Dev-Telegram-First-Name": "Demo Owner"
+  "X-Dev-Telegram-First-Name": "Demo Owner",
+  // A free owner may recruit in one family at a time; these tests need two.
+  "X-Dev-Pro-Mode": "1"
 };
 
 test.use({ isMobile: true, viewport: { width: 390, height: 844 } });
@@ -223,8 +225,8 @@ test("Чужая семья в Маркете и Профиле раскрыва
       height: Math.round(el.getBoundingClientRect().height)
     };
   });
-  expect(btnStyle.bg).toBe("rgb(33, 33, 36)");
-  expect(btnStyle.color).toBe("rgb(236, 236, 239)");
+  expect(btnStyle.bg).toBe("rgb(44, 44, 46)");
+  expect(btnStyle.color).toBe("rgb(245, 245, 247)");
   expect(btnStyle.height).toBe(40);
   await sendBtn.click();
   await expect(expandCard.getByTestId("cancel-request-button")).toBeVisible();
