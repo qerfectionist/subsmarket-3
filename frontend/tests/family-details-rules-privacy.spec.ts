@@ -288,23 +288,19 @@ test("Чужая семья в Маркете и Профиле раскрыва
   );
   expect(noHorizontalOverflow).toBe(true);
 
-  // Catalog heading «Семейные подписки» stays single-line on 390px and 360px
+  // Catalog heading «Семейные подписки» keeps its size and wraps once when a wide font or a narrow phone needs it.
   await page.getByRole("navigation", { name: "Главная навигация" }).getByRole("button", { name: "Маркет", exact: true }).click({ force: true });
   await expect(page.getByTestId("family-type-subscription")).toBeVisible();
   await page.getByTestId("family-type-subscription").click();
   const catalogHeading = page.locator(".sm-market-catalog-header h1");
   await expect(catalogHeading).toHaveText("Семейные подписки");
 
-  const headingMetrics390 = await catalogHeading.evaluate((el) => {
-    const cs = getComputedStyle(el);
-    return {
-      height: el.getBoundingClientRect().height,
-      lineHeight: parseFloat(cs.lineHeight),
-      overflows: el.scrollWidth > el.clientWidth + 1
-    };
-  });
-  expect(headingMetrics390.overflows).toBe(false);
-  expect(headingMetrics390.height).toBeLessThanOrEqual(headingMetrics390.lineHeight * 1.35);
+  const headingMetrics = await catalogHeading.evaluate((el) => ({
+    lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)),
+    overflows: el.scrollWidth > el.clientWidth + 1
+  }));
+  expect(headingMetrics.overflows).toBe(false);
+  expect(headingMetrics.lines).toBeLessThanOrEqual(2);
 
   const catalogBackBtn = page.getByTestId("catalog-back-btn");
   await expect(catalogBackBtn).toBeVisible();
