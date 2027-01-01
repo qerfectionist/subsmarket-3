@@ -729,6 +729,11 @@ button.family-card-rules-close:active {
   transition: all 0.15s ease;
 }
 
+.family-fact-btn-tg.is-whatsapp {
+  background: var(--app-success-soft);
+  color: var(--app-success);
+}
+
 .family-fact-btn-tg:active {
   transform: scale(0.96);
 }

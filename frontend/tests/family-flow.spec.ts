@@ -11,6 +11,8 @@ import {
 
 const appUrl = process.env.TMA_APP_URL ?? "http://127.0.0.1:5174/";
 const apiUrl = process.env.TMA_API_URL ?? "http://127.0.0.1:8001";
+/** The group that the create-family helper links. */
+const WHATSAPP_CHAT_URL = "https://chat.whatsapp.com/AbCdEfGhIj12345";
 const ownerHeaders = {
   "X-Dev-Telegram-User-Id": "200001",
   "X-Dev-Telegram-Username": "demo_owner",
@@ -111,6 +113,7 @@ test("owner and member complete the first payment family flow", async ({ page })
   await page.getByTestId("create-form-back").click();
   await expect(page.getByTestId("family-edit-screen")).toHaveCount(0);
 
+  await expect(page.getByTestId("family-chat-button")).toHaveAttribute("data-chat-url", WHATSAPP_CHAT_URL);
   await expect(page.getByTestId("owner-invite-code")).toBeVisible();
   const inviteCode = (await page.getByTestId("owner-invite-code").innerText()).replace(
     /\s/g,
@@ -127,6 +130,7 @@ test("owner and member complete the first payment family flow", async ({ page })
     force: true
   });
   await expect(page.getByTestId("detail-send-request-button")).toBeVisible();
+  await expect(page.getByTestId("family-chat-button")).toHaveCount(0);
   // Non-members do not see the member list, nor any invite contact / checkbox gating; rules live inside (!).
   await expect(page.getByTestId("join-contact-input")).toHaveCount(0);
   await expect(page.getByTestId("join-confirm-checkbox")).toHaveCount(0);
@@ -552,6 +556,8 @@ async function createFamilyWithActiveMember(page: Page) {
   await switchDevUser(page, "200002");
   await openNav(page, 1);
   await openFamilyFromMine(page);
+  // An added member gets the family chat link, even before the payment.
+  await expect(page.getByTestId("family-chat-button")).toHaveAttribute("data-chat-url", WHATSAPP_CHAT_URL);
   await clickAndWait(page, "detail-confirm-access-button");
   await expect(page.getByTestId("leave-family-button")).toBeVisible();
 }

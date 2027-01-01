@@ -18,6 +18,7 @@ import {
 import { FamilyPaymentSection } from "../components/families/FamilyPaymentSection";
 import type {
   FamilyAuditLog,
+  FamilyChat,
   FamilyInvite,
   FamilyMember,
   FamilyMemberRemovalReason,
@@ -39,6 +40,7 @@ import { useEventIndicator } from "../hooks/useEventIndicator";
 
 export function FamilyDetailsScreen({
   view,
+  chat = null,
   requisite,
   busy,
   isLoading,
@@ -79,6 +81,7 @@ export function FamilyDetailsScreen({
   onOpenProfile
 }: {
   view: FamilyView | null;
+  chat?: FamilyChat | null;
   requisite: PaymentRequisite | null;
   auditLogs: FamilyAuditLog[];
   invite: FamilyInvite | null;
@@ -368,6 +371,7 @@ export function FamilyDetailsScreen({
         <FamilySubscriptionCard
         family={family}
         invite={invite}
+        chat={isOwner || isMember ? chat : null}
         isOwner={isOwner}
         showSlotsRow={!isOwner && !isMember}
         ownerUsername={view.owner_username}

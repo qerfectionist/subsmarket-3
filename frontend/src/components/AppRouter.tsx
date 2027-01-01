@@ -585,6 +585,7 @@ export function AppRouter({ nav, createFlow, queries, handlers }: AppRouterProps
           <FamilyDetailsScreen
             loadError={familyViewQuery.isError}
             view={selectedFamilyView}
+            chat={myFamilies.find((item) => item.family.id === selectedFamilyId)?.chat}
             requisite={
               selectedFamilyView?.my_membership
                 ? requisites[selectedFamilyView.my_membership.id] ?? null
