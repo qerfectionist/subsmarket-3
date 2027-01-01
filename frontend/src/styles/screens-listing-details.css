@@ -170,29 +170,7 @@
   word-break: break-word;
 }
 
-/* 2b. Header Operator Conditions Trigger & Disclosure */
-.gb-header .gb-detail-conditions-btn {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  min-height: 44px !important;
-  padding: 0;
-  border-radius: 50%;
-  background: var(--app-surface) !important;
-  color: var(--app-muted);
-  transition: color 0.16s ease, background-color 0.16s ease, transform 0.15s ease;
-}
-
-.gb-header .gb-detail-conditions-btn:active {
-  transform: scale(0.92);
-}
-
-.gb-header .gb-detail-conditions-btn.is-active {
-  background: rgba(255, 255, 255, 0.14) !important;
-  color: var(--app-text);
-}
-
+/* 2b. Operator conditions note */
 .gb-detail-conditions-alert .sm-market-alert-content {
   gap: 6px;
 }
@@ -373,8 +351,4 @@
 .account-buyer-safety p,
 .gigabytes-buyer-safety p {
   margin: 0;
-}
-
-.gb-header .settings-icon-btn {
-  justify-self: end;
 }

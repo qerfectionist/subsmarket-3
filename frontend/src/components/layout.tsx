@@ -5,6 +5,7 @@ import {
   Button as AppButton,
   Typography
 } from "./ui";
+import { ScreenHeader } from "./ScreenHeader";
 import { SystemSymbol } from "./SystemSymbol";
 
 export { BottomNav, setNavStylePreference, type NavStyle } from "./BottomNav";
@@ -24,7 +25,9 @@ export function Panel({
 }) {
   return (
     <section className="app-panel">
-      {title || description || action ? (
+      {title && !description ? (
+        <ScreenHeader title={title}>{action}</ScreenHeader>
+      ) : title || description || action ? (
         <div className="app-panel-head">
           <div>
             {title ? (
@@ -147,11 +150,18 @@ export function Shell({
 
 const myProductScopes = ["families", "accounts", "gigabytes"] as const;
 
+/** The number beside the open segment; the button keeps its plain name for screen readers. */
+export function SegmentCount({ count }: { count?: number }) {
+  return count ? <span className="segment-count" aria-hidden="true">{count}</span> : null;
+}
+
 export const ProductScopeSwitch = forwardRef<HTMLDivElement, {
   value?: "families" | "accounts" | "gigabytes";
   onChange?: (value: "families" | "accounts" | "gigabytes") => void;
   familiesLabel?: string;
   badges?: Partial<Record<"families" | "accounts" | "gigabytes", number>>;
+  /** How many items the open section holds, next to its name. */
+  count?: number;
   dragPosition?: number;
   activateOnPointerDown?: boolean;
   /**
@@ -165,6 +175,7 @@ export const ProductScopeSwitch = forwardRef<HTMLDivElement, {
   onChange,
   familiesLabel = "Семьи",
   badges,
+  count,
   dragPosition,
   activateOnPointerDown = false,
   imperativePosition = false
@@ -216,6 +227,7 @@ export const ProductScopeSwitch = forwardRef<HTMLDivElement, {
         onClick={() => handleClick("families")}
       >
         {familiesLabel}
+        {value === "families" ? <SegmentCount count={count} /> : null}
         {badges?.families ? (
           <span className="actions-tab-badge">{badges.families}</span>
         ) : null}
@@ -230,6 +242,7 @@ export const ProductScopeSwitch = forwardRef<HTMLDivElement, {
         onClick={() => handleClick("accounts")}
       >
         Аккаунты
+        {value === "accounts" ? <SegmentCount count={count} /> : null}
         {badges?.accounts ? (
           <span className="actions-tab-badge">{badges.accounts}</span>
         ) : null}
@@ -244,6 +257,7 @@ export const ProductScopeSwitch = forwardRef<HTMLDivElement, {
         onClick={() => handleClick("gigabytes")}
       >
         ГБ
+        {value === "gigabytes" ? <SegmentCount count={count} /> : null}
         {badges?.gigabytes ? (
           <span className="actions-tab-badge">{badges.gigabytes}</span>
         ) : null}

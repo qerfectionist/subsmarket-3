@@ -10,23 +10,24 @@ import { Button as AppButton } from "../components/ui";
 import {
   CalendarFlowChip,
   CalendarNearestChip,
-  FamilyRoleChip,
   MyAccountListingsSection,
-  MyFamilyFilterChip,
   MyFamilyWorkspaceCard,
   MyGigabytesSection,
   MyProductScopePager,
   MyScreenContextAction,
   PaymentCalendar,
+  myAccountStatusFilterOptions,
   myFamilyFilterOptions,
   myFamilyRoleFilterOptions,
   myProductScopeOrder,
   type CalendarFlowFilter,
+  type MyAccountStatusFilter,
   type MyFamilyFilter,
   type MyFamilyRoleFilter,
   type MyProductScope
 } from "../components/families";
 import { ScrollToTopButton } from "../components/ScrollToTopButton";
+import { HeaderFilterButton, type HeaderFilterGroup } from "../components/ScreenHeader";
 import { SystemSymbol } from "../components/SystemSymbol";
 import { EditorialEmptyState, EmptyState, Panel, ProductScopeSwitch } from "../components/layout";
 import { SquareCardSkeletonGrid } from "../components/skeleton";
@@ -165,6 +166,8 @@ export function MyFamiliesScreen({
 }: MyFamiliesScreenProps) {
   const [familyRoleFilter, setFamilyRoleFilter] = useState<MyFamilyRoleFilter>("all");
   const [familyFilter, setFamilyFilter] = useState<MyFamilyFilter>("all");
+  const [accountStatus, setAccountStatus] = useState<MyAccountStatusFilter>("all");
+  const [gigabytesStatus, setGigabytesStatus] = useState<MyAccountStatusFilter>("all");
   const [calendarFlow, setCalendarFlow] = useState<CalendarFlowFilter>("all");
   const [calendarJumpNonce, setCalendarJumpNonce] = useState(0);
   const [calendarSummary, setCalendarSummary] = useState({ eventCount: 0, isAwayFromNearest: false });
@@ -405,6 +408,49 @@ export function MyFamiliesScreen({
     );
   };
 
+  const listingStatusGroup = (
+    value: MyAccountStatusFilter,
+    setValue: (value: MyAccountStatusFilter) => void
+  ): HeaderFilterGroup => ({
+    label: "Статус",
+    options: myAccountStatusFilterOptions,
+    value,
+    testIdPrefix: "my-status-option",
+    onSelect: (next) => setValue(next as MyAccountStatusFilter)
+  });
+  const headerFilterGroups: HeaderFilterGroup[] =
+    myProductScope === "accounts"
+      ? [listingStatusGroup(accountStatus, setAccountStatus)]
+      : myProductScope === "gigabytes"
+        ? [listingStatusGroup(gigabytesStatus, setGigabytesStatus)]
+        : [
+            {
+              label: "Тип",
+              options: myFamilyFilterOptions,
+              value: familyFilter,
+              testIdPrefix: "my-family-filter-option",
+              onSelect: (next) => setFamilyFilter(next as MyFamilyFilter)
+            },
+            {
+              label: "Роль",
+              options: myFamilyRoleFilterOptions,
+              value: familyRoleFilter,
+              testIdPrefix: "my-family-role-option",
+              onSelect: (next) => setFamilyRoleFilter(next as MyFamilyRoleFilter)
+            }
+          ];
+  // An open calendar, history or archive has its own controls.
+  const showHeaderFilter =
+    myProductScope === "families" ? !isCalendarOpen : !isHistoryOpen && !isArchiveOpen;
+  const isListed = (status: string, filter: MyAccountStatusFilter) =>
+    status !== "archived" && (filter === "all" || status === filter);
+  const scopeCount =
+    myProductScope === "accounts"
+      ? myAccountListings.filter((item) => isListed(item.status, accountStatus)).length
+      : myProductScope === "gigabytes"
+        ? myGigabytesListings.filter((item) => isListed(item.status, gigabytesStatus)).length
+        : filteredFamilies.length;
+
   const hasFocusedEntry = Boolean(focusedAccountListingId || focusedGigabytesListingId);
 
   return (
@@ -425,40 +471,45 @@ export function MyFamiliesScreen({
       <Panel
         title="Мои"
         action={
-          <MyScreenContextAction
-            scope={myProductScope}
-            isCalendarOpen={isCalendarOpen}
-            onToggleCalendar={() => {
-              markCalendarSeen();
-              setIsCalendarOpen((open) => !open);
-            }}
-            isHistoryOpen={isHistoryOpen}
-            onToggleHistory={() => {
-              setIsArchiveOpen(false);
-              if (myProductScope === "accounts") markAccountsSeen();
-              else markGigabytesSeen();
-              setIsHistoryOpen((open) => !open);
-            }}
-            isArchiveOpen={isArchiveOpen}
-            onToggleArchive={() => {
-              setIsHistoryOpen(false);
-              if (myProductScope === "accounts") markAccountArchiveSeen();
-              else markGigabytesArchiveSeen();
-              setIsArchiveOpen((open) => !open);
-            }}
-            hasEvents={
-              myProductScope === "families"
-                ? hasUnreadCalendar
-                : myProductScope === "accounts"
-                  ? hasUnreadAccounts
-                  : hasUnreadGigabytes
-            }
-            hasUnreadArchive={
-              myProductScope === "accounts"
-                ? hasUnreadAccountArchive
-                : hasUnreadGigabytesArchive
-            }
-          />
+          <>
+            {showHeaderFilter ? (
+              <HeaderFilterButton groups={headerFilterGroups} testId="my-filter-button" />
+            ) : null}
+            <MyScreenContextAction
+              scope={myProductScope}
+              isCalendarOpen={isCalendarOpen}
+              onToggleCalendar={() => {
+                markCalendarSeen();
+                setIsCalendarOpen((open) => !open);
+              }}
+              isHistoryOpen={isHistoryOpen}
+              onToggleHistory={() => {
+                setIsArchiveOpen(false);
+                if (myProductScope === "accounts") markAccountsSeen();
+                else markGigabytesSeen();
+                setIsHistoryOpen((open) => !open);
+              }}
+              isArchiveOpen={isArchiveOpen}
+              onToggleArchive={() => {
+                setIsHistoryOpen(false);
+                if (myProductScope === "accounts") markAccountArchiveSeen();
+                else markGigabytesArchiveSeen();
+                setIsArchiveOpen((open) => !open);
+              }}
+              hasEvents={
+                myProductScope === "families"
+                  ? hasUnreadCalendar
+                  : myProductScope === "accounts"
+                    ? hasUnreadAccounts
+                    : hasUnreadGigabytes
+              }
+              hasUnreadArchive={
+                myProductScope === "accounts"
+                  ? hasUnreadAccountArchive
+                  : hasUnreadGigabytesArchive
+              }
+            />
+          </>
         }
       >
         <div className="my-screen-filters">
@@ -466,6 +517,7 @@ export function MyFamiliesScreen({
             ref={scopeSwitchRef}
             value={myProductScope}
             familiesLabel="Семьи"
+            count={scopeCount}
             imperativePosition
             onChange={onChangeProductScope}
           />
@@ -495,6 +547,8 @@ export function MyFamiliesScreen({
                   onCloseArchive={() => setIsArchiveOpen(false)}
                   focusedListingId={focusedAccountListingId}
                   focusedListingNonce={focusedListingNonce}
+                  statusFilter={accountStatus}
+                  setStatusFilter={setAccountStatus}
                 />
               );
             }
@@ -517,40 +571,28 @@ export function MyFamiliesScreen({
                   onCloseArchive={() => setIsArchiveOpen(false)}
                   focusedListingId={focusedGigabytesListingId}
                   focusedListingNonce={focusedListingNonce}
+                  statusFilter={gigabytesStatus}
+                  setStatusFilter={setGigabytesStatus}
                 />
               );
             }
             return (
               <>
-                <div className="my-family-filter-row">
-                  <div className="my-family-section-heading">
-                    <h2 className="my-family-section-title">
-                      {isCalendarOpen ? "Платежи" : "Семьи"}
-                    </h2>
-                    <span className="my-family-section-count">
-                      {isCalendarOpen ? calendarSummary.eventCount : filteredFamilies.length}
-                    </span>
+                {isCalendarOpen ? (
+                  <div className="my-family-filter-row">
+                    <div className="my-family-section-heading">
+                      <h2 className="my-family-section-title">Платежи</h2>
+                      <span className="my-family-section-count">{calendarSummary.eventCount}</span>
+                    </div>
+                    <div className="my-family-filter-chips-swap">
+                      <CalendarFlowChip value={calendarFlow} onChange={setCalendarFlow} />
+                      <CalendarNearestChip
+                        isAwayFromNearest={calendarSummary.isAwayFromNearest}
+                        onJumpNearest={() => setCalendarJumpNonce((n) => n + 1)}
+                      />
+                    </div>
                   </div>
-                  <div
-                    key={isCalendarOpen ? "calendar-chips" : "list-chips"}
-                    className="my-family-filter-chips-swap"
-                  >
-                    {isCalendarOpen ? (
-                      <>
-                        <CalendarFlowChip value={calendarFlow} onChange={setCalendarFlow} />
-                        <CalendarNearestChip
-                          isAwayFromNearest={calendarSummary.isAwayFromNearest}
-                          onJumpNearest={() => setCalendarJumpNonce((n) => n + 1)}
-                        />
-                      </>
-                    ) : (
-                      <>
-                        <MyFamilyFilterChip value={familyFilter} onChange={setFamilyFilter} />
-                        <FamilyRoleChip value={familyRoleFilter} onChange={setFamilyRoleFilter} />
-                      </>
-                    )}
-                  </div>
-                </div>
+                ) : null}
                 <div
                   id="my-family-calendar"
                   className={`my-calendar-disclosure${isCalendarOpen ? " is-open" : ""}`}

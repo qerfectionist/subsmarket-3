@@ -141,7 +141,5 @@ export function formatArchiveCardDate(rawDate?: string, fallback?: string): stri
 }
 
 export {
-  ActionsCategoryChip,
-  ActionsStatusChip,
   ActionsArchiveFilterChip
 } from "./ActionsFilterChips";

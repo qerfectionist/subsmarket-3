@@ -18,8 +18,6 @@ import {
   actionsCategoryFilterOptions,
   actionsStatusFilterOptions,
   actionsArchiveFilterOptions,
-  ActionsCategoryChip,
-  ActionsStatusChip,
   ActionsArchiveFilterChip,
   isTradeRequestStatusMatch,
   isFamilyRequestStatusMatch,
@@ -37,7 +35,8 @@ import { ActionsFeedPane } from "../components/actions/ActionsFeedPanes";
 import { SystemSymbol } from "../components/SystemSymbol";
 import { useEventIndicator } from "../hooks/useEventIndicator";
 import { useMyPendingRatings } from "../hooks/useApi";
-import { Panel } from "../components/layout";
+import { Panel, SegmentCount } from "../components/layout";
+import { HeaderButton, HeaderFilterButton } from "../components/ScreenHeader";
 import { triggerTelegramSelection, triggerTelegramImpact } from "../telegram";
 import { useFeedSnap } from "../hooks/useFeedSnap";
 import type { ActionsScreenProps } from "../components/actions/actionsScreenTypes";
@@ -52,8 +51,6 @@ export {
   actionsCategoryFilterOptions,
   actionsStatusFilterOptions,
   actionsArchiveFilterOptions,
-  ActionsCategoryChip,
-  ActionsStatusChip,
   ActionsArchiveFilterChip,
   isTradeRequestStatusMatch,
   isFamilyRequestStatusMatch,
@@ -222,49 +219,61 @@ export function ActionsScreen({
       <Panel
         title="Заявки"
         action={
-          <div className="actions-header-actions">
-            <button
-              type="button"
-              className={`my-screen-context-action${isRatingsOpen ? " is-active" : ""}`}
+          <>
+            {isArchiveOpen || isRatingsOpen ? null : (
+              <HeaderFilterButton
+                testId="actions-filter-button"
+                groups={[
+                  {
+                    label: "Раздел",
+                    options: actionsCategoryFilterOptions,
+                    value: actionsCategory,
+                    testIdPrefix: "actions-category-option",
+                    onSelect: (next) => setActionsCategory(next as ActionsCategoryFilter)
+                  },
+                  {
+                    label: "Статус",
+                    options: actionsStatusFilterOptions,
+                    value: actionsStatus,
+                    testIdPrefix: "actions-status-option",
+                    onSelect: (next) => setActionsStatus(next as ActionsStatusFilter)
+                  }
+                ]}
+              />
+            )}
+            <HeaderButton
+              icon="star.fill"
+              label="Оценки сделок"
+              isActive={isRatingsOpen}
               aria-expanded={isRatingsOpen}
               aria-controls="actions-ratings-disclosure"
-              aria-label="Оценки сделок"
-              title="Оценки сделок"
               data-testid="actions-ratings-trigger"
               onClick={() => {
-                triggerTelegramImpact("light");
                 setIsArchiveOpen(false);
                 setIsRatingsOpen((prev) => !prev);
               }}
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M11.05 2.93c.39-.79 1.51-.79 1.9 0l2.22 4.5c.15.31.45.53.79.58l4.97.72c.87.13 1.22 1.2.59 1.81l-3.6 3.5c-.25.24-.36.59-.3.93l.85 4.95c.15.87-.76 1.53-1.54 1.12l-4.44-2.34a1.06 1.06 0 0 0-.99 0l-4.44 2.34c-.78.41-1.69-.25-1.54-1.12l.85-4.95a1.06 1.06 0 0 0-.3-.93l-3.6-3.5c-.63-.61-.28-1.68.59-1.81l4.97-.72c.34-.05.64-.27.79-.58l2.23-4.5Z" />
-              </svg>
               {pendingRatings.length > 0 ? (
                 <span className="context-action-dot is-amber" aria-hidden="true" />
               ) : null}
-            </button>
-            <button
-              type="button"
-              className={`my-screen-context-action${isArchiveOpen ? " is-active" : ""}${mutations.isArchivePulsing ? " is-receiving-item" : ""}`}
+            </HeaderButton>
+            <HeaderButton
+              icon="archive"
+              label="Архив заявок"
+              isActive={isArchiveOpen}
+              className={mutations.isArchivePulsing ? "is-receiving-item" : undefined}
               aria-expanded={isArchiveOpen}
               aria-controls="actions-archive-disclosure"
-              aria-label="Архив заявок"
-              title="Архив заявок"
               data-testid="actions-archive-trigger"
               onClick={() => {
-                triggerTelegramImpact("light");
                 markArchiveSeen();
                 setIsRatingsOpen(false);
                 setIsArchiveOpen((prev) => !prev);
               }}
             >
-              <SystemSymbol name="archive" size={24} />
-              {hasUnreadArchive ? (
-                <span className="context-action-dot" aria-hidden="true" />
-              ) : null}
-            </button>
-          </div>
+              {hasUnreadArchive ? <span className="context-action-dot" aria-hidden="true" /> : null}
+            </HeaderButton>
+          </>
         }
       >
         <div className="actions-screen-filters">
@@ -287,6 +296,7 @@ export function ActionsScreen({
               onClick={() => handleScopeTabChange("inbox")}
             >
               Входящие
+              {actionsTab === "inbox" ? <SegmentCount count={visibleInboxCount} /> : null}
             </AppButton>
             <AppButton
               type="button"
@@ -297,6 +307,7 @@ export function ActionsScreen({
               onClick={() => handleScopeTabChange("outbox")}
             >
               Исходящие
+              {actionsTab === "outbox" ? <SegmentCount count={visibleOutboxCount} /> : null}
             </AppButton>
           </div>
         </div>
@@ -328,21 +339,6 @@ export function ActionsScreen({
           aria-hidden={isArchiveOpen || isRatingsOpen}
           inert={isArchiveOpen || isRatingsOpen}
         >
-          <div className="my-family-filter-row">
-            <div className="my-family-section-heading">
-              <h2 className="my-family-section-title">
-                {actionsCategory === "families"
-                  ? (actionsTab === "inbox" ? "Заявки" : "Мои заявки")
-                  : (actionsTab === "inbox" ? "Продажи" : "Покупки")}
-              </h2>
-              <span className="my-family-section-count">
-                {actionsTab === "inbox" ? visibleInboxCount : visibleOutboxCount}
-              </span>
-            </div>
-            <ActionsCategoryChip value={actionsCategory} onChange={setActionsCategory} />
-            <ActionsStatusChip value={actionsStatus} onChange={setActionsStatus} />
-          </div>
-
           <ActionsScopePager
             value={actionsTab}
             onChange={(nextTab) => {

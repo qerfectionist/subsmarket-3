@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AsyncContent } from "../components/AsyncContent";
 import { AnchoredTooltip } from "../components/AnchoredTooltip";
+import { ScreenHeader } from "../components/ScreenHeader";
 import { SystemSymbol } from "../components/SystemSymbol";
 import { CREATE_TITLES, CreateShell } from "../components/CreateCategoryPicker";
 import { useToast } from "../components/ui";
@@ -101,9 +102,6 @@ export function AccountsScreen({
   const [category, setCategory] = useState<AccountCategoryFilter>("all");
   const [sort, setSort] = useState<MarketplaceSort | "all">("all");
   const [searchTerm, setSearchTerm] = useState("");
-  const [infoAnchorRect, setInfoAnchorRect] = useState<DOMRect | null>(null);
-  const infoTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const isInfoOpen = infoAnchorRect !== null;
   const [isScreenClosing, setIsScreenClosing] = useState(false);
   const staggeredEntryRef = useRef<string | null>(null);
   const transitionTimerRef = useRef<number | null>(null);
@@ -413,6 +411,7 @@ export function AccountsScreen({
       >
         {mode === "catalog" ? (
           <AccountsCatalogView
+            onBack={goBack}
             listings={catalogListings}
             searchTerm={searchTerm}
             onSearchTerm={setSearchTerm}
@@ -557,62 +556,13 @@ export function AccountsScreen({
       data-testid="accounts-screen"
     >
       {mode === "catalog" ? (
-        <>
-          <header className="sm-market-catalog-header">
-            <button
-              type="button"
-              className="gb-back sm-market-catalog-back"
-              aria-label="Назад"
-              data-testid="catalog-back-btn"
-              onClick={() => {
-                triggerTelegramImpact("light");
-                goBack();
-              }}
-            >
-              <SystemSymbol name="chevron.backward" size={20} />
-            </button>
-            <h1>Аккаунты</h1>
-            <button
-              ref={infoTriggerRef}
-              type="button"
-              className={`sm-market-catalog-info${isInfoOpen ? " is-active" : ""}`}
-              aria-label="О сделках"
-              aria-expanded={isInfoOpen}
-              aria-controls="accounts-safety-disclosure"
-              data-testid="accounts-safety-note"
-              onClick={(event) => {
-                triggerTelegramImpact("light");
-                const rect = event.currentTarget.getBoundingClientRect();
-                setInfoAnchorRect((prev) => (prev ? null : rect));
-              }}
-            >
-              <SystemSymbol name="info.circle" size={20} />
-            </button>
-          </header>
-          <AnchoredTooltip
-            anchorRect={infoAnchorRect}
-            anchorContainerRef={infoTriggerRef}
-            id="accounts-safety-disclosure"
-            testId="accounts-safety-alert"
-            autoHideMs={0}
-            maxWidth={276}
-            onClose={() => setInfoAnchorRect(null)}
-          >
-            <p className="sm-badge-tooltip-text">
-              Сделка и передача доступа происходят напрямую. SubsMarket не принимает оплату, не хранит пароли и не несёт ответственности за сделки.
-            </p>
-          </AnchoredTooltip>
-        </>
+        // The loaded catalog brings its own header with search and filters.
+        listingsQuery.isLoading || listingsQuery.isError ? (
+          <ScreenHeader title="Аккаунты" onBack={goBack} backTestId="catalog-back-btn" />
+        ) : null
       ) : (
-        <header className="gb-header">
-          <button type="button" className="gb-back" aria-label="Назад" onClick={goBack}>
-            <SystemSymbol name="chevron.backward" size={20} />
-          </button>
-          <div className="gb-header-title-wrap">
-            <h1>{screenTitle(mode, selectedListing?.is_owner)}</h1>
-          </div>
-          <span aria-hidden="true" />
-        </header>
+        <ScreenHeader title={screenTitle(mode, selectedListing?.is_owner)} onBack={goBack}>
+        </ScreenHeader>
       )}
 
       {body}

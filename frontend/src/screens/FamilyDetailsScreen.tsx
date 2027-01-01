@@ -37,6 +37,8 @@ import {
   triggerTelegramImpact
 } from "../telegram";
 import { useEventIndicator } from "../hooks/useEventIndicator";
+import { useTelegramBackButton } from "../hooks/useTelegramAppEffects";
+import { HeaderButton, ScreenHeader } from "../components/ScreenHeader";
 
 export function FamilyDetailsScreen({
   view,
@@ -150,6 +152,9 @@ export function FamilyDetailsScreen({
     }, 175);
   };
 
+  // The same animated way out for Telegram's «Назад» and for the arrow in a browser.
+  useTelegramBackButton(true, editing ? () => setEditing(false) : handleBack);
+
   const initialMembership = view?.my_membership;
   const isOwner = initialMembership?.role === "owner";
   const isMember = Boolean(initialMembership && !isOwner);
@@ -220,22 +225,7 @@ export function FamilyDetailsScreen({
   if (isLoading && !view) {
     return (
       <div className="family-details-page family-details-container">
-        <header className="family-detail-topbar-modern">
-          <div className="family-topbar-left">
-            <button
-              type="button"
-              className="gb-back"
-              aria-label="Назад"
-              onClick={handleBack}
-            >
-              <SystemSymbol name="chevron.backward" size={20} />
-            </button>
-          </div>
-          <Typography as="h1" variant="heading" level={4} className="family-topbar-title">
-            Семья
-          </Typography>
-          <div className="family-topbar-right" />
-        </header>
+        <ScreenHeader title="Семья" className="family-detail-topbar-modern" onBack={handleBack} />
         <FamilyDetailsSkeleton />
       </div>
     );
@@ -297,56 +287,28 @@ export function FamilyDetailsScreen({
   return (
     <div className="family-details-page family-details-container">
       {/* Modern Top Navigation Bar */}
-      <header className="family-detail-topbar-modern">
-        <div className="family-topbar-left">
-          <button
-            type="button"
-            className="gb-back"
-            aria-label="Назад"
-            onClick={handleBack}
+      <ScreenHeader title="Семья" className="family-detail-topbar-modern" onBack={handleBack}>
+        {isOwner || isMember ? (
+          <HeaderButton
+            icon="clock"
+            label="История семьи"
+            onClick={() => {
+              markHistorySeen();
+              setHistoryOpen(true);
+            }}
           >
-            <SystemSymbol name="chevron.backward" size={20} />
-          </button>
-        </div>
-
-        <Typography as="h1" variant="heading" level={4} className="family-topbar-title">
-          Семья
-        </Typography>
-
-        <div className="family-topbar-right">
-          {(isOwner || isMember) && (
-            <button
-              type="button"
-              className="history-icon-btn"
-              onClick={() => {
-                markHistorySeen();
-                setHistoryOpen(true);
-              }}
-              aria-label="История семьи"
-              title="История семьи"
-            >
-              <SystemSymbol name="clock" size={20} />
-              {hasUnreadHistory && <span className="history-dot" />}
-            </button>
-          )}
-
-          {isOwner && !isFamilyLocked && (
-            <button
-              type="button"
-              className="settings-icon-btn"
-              data-testid="owner-settings-toggle"
-              aria-label="Редактировать семью"
-              title="Редактировать семью"
-              onClick={() => {
-                triggerTelegramImpact("light");
-                setEditing(true);
-              }}
-            >
-              <SystemSymbol name="pencil" size={19} />
-            </button>
-          )}
-        </div>
-      </header>
+            {hasUnreadHistory ? <span className="context-action-dot" aria-hidden="true" /> : null}
+          </HeaderButton>
+        ) : null}
+        {isOwner && !isFamilyLocked ? (
+          <HeaderButton
+            icon="pencil"
+            label="Редактировать семью"
+            data-testid="owner-settings-toggle"
+            onClick={() => setEditing(true)}
+          />
+        ) : null}
+      </ScreenHeader>
 
       <div className="family-details-body">
         {isFamilyLocked ? (

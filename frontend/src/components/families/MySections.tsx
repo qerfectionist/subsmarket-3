@@ -457,7 +457,9 @@ export function MyAccountListingsSection({
   isArchiveOpen = false,
   onCloseArchive,
   focusedListingId = null,
-  focusedListingNonce = 0
+  focusedListingNonce = 0,
+  statusFilter,
+  setStatusFilter
 }: {
   listings: AccountListing[];
   rawCount?: number;
@@ -475,8 +477,9 @@ export function MyAccountListingsSection({
   onCloseArchive?: () => void;
   focusedListingId?: string | null;
   focusedListingNonce?: number;
+  statusFilter: MyAccountStatusFilter;
+  setStatusFilter: (value: MyAccountStatusFilter) => void;
 }) {
-  const [statusFilter, setStatusFilter] = useState<MyAccountStatusFilter>("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const { toast } = useToast();
@@ -485,8 +488,6 @@ export function MyAccountListingsSection({
   const activeListings = listings.filter((item) => item.status !== "archived");
   const archivedListings = listings.filter((item) => item.status === "archived");
   const filteredListings = activeListings.filter((item) => statusFilter === "all" || item.status === statusFilter);
-  const activeIndex = myAccountStatusFilterOptions.findIndex((option) => option.value === statusFilter);
-  const activeOption = myAccountStatusFilterOptions[activeIndex >= 0 ? activeIndex : 0];
   const overlayOpen = isHistoryOpen || isArchiveOpen;
   const backdropProps = historyBackdropProps(
     overlayOpen,
@@ -572,35 +573,7 @@ export function MyAccountListingsSection({
             />
           </div>
         </div>
-        <div
-          data-testid="my-accounts-screen"
-          className="my-accounts-header-scope"
-          {...backdropProps}
-        >
-          <div className="my-family-filter-row my-generic-section-heading">
-            <div className="my-family-section-heading">
-              <h2 className="my-family-section-title">Аккаунты</h2>
-              <span className="my-family-section-count">{filteredListings.length}</span>
-            </div>
-            <div className="my-account-filter-chips">
-              <button
-                type="button"
-                className={`sm-market-filter-chip${statusFilter !== "all" ? " is-active" : ""}`}
-                aria-pressed={statusFilter !== "all"}
-                aria-label={`Статус: ${activeOption.label}. Нажмите для переключения`}
-                onClick={() =>
-                  setStatusFilter(
-                    myAccountStatusFilterOptions[(activeIndex + 1) % myAccountStatusFilterOptions.length].value
-                  )
-                }
-              >
-                <SystemSymbol name={activeOption.icon} size={14} />
-                {activeOption.label}
-              </button>
-            </div>
-          </div>
-        </div>
-        <div className="my-feed-wrap" {...backdropProps}>
+        <div className="my-feed-wrap" data-testid="my-accounts-screen" {...backdropProps}>
           <div
             className="my-feed-scroll"
             ref={feedSnap.containerRef}
@@ -636,8 +609,8 @@ export function MyAccountListingsSection({
               />
             )
           ) : filteredListings.length === 0 ? (
-            <EmptyState className="my-family-empty-state" title={`Объявлений со статусом «${activeOption.label.toLowerCase()}» пока нет`}>
-              Попробуйте переключить статус.
+            <EmptyState className="my-family-empty-state" title="Ничего не найдено">
+              Попробуйте другой статус в фильтре.
             </EmptyState>
           ) : (
             <div className="sm-market-family-list sm-catalog-square-grid">
@@ -700,7 +673,9 @@ export function MyGigabytesSection({
   isArchiveOpen = false,
   onCloseArchive,
   focusedListingId = null,
-  focusedListingNonce = 0
+  focusedListingNonce = 0,
+  statusFilter,
+  setStatusFilter
 }: {
   listings: MarketplaceListing[];
   rawCount?: number;
@@ -718,8 +693,9 @@ export function MyGigabytesSection({
   onCloseArchive?: () => void;
   focusedListingId?: string | null;
   focusedListingNonce?: number;
+  statusFilter: MyAccountStatusFilter;
+  setStatusFilter: (value: MyAccountStatusFilter) => void;
 }) {
-  const [statusFilter, setStatusFilter] = useState<MyAccountStatusFilter>("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const { toast } = useToast();
@@ -730,11 +706,6 @@ export function MyGigabytesSection({
   const filteredListings = activeListings.filter(
     (item) => statusFilter === "all" || item.status === statusFilter
   );
-  const activeStatusIndex = myAccountStatusFilterOptions.findIndex(
-    (option) => option.value === statusFilter
-  );
-  const activeStatusOption =
-    myAccountStatusFilterOptions[activeStatusIndex >= 0 ? activeStatusIndex : 0];
   const overlayOpen = isHistoryOpen || isArchiveOpen;
   const backdropProps = historyBackdropProps(
     overlayOpen,
@@ -820,35 +791,6 @@ export function MyGigabytesSection({
             />
           </div>
         </div>
-        <div
-          className="my-family-filter-row my-generic-section-heading"
-          {...backdropProps}
-        >
-          <div className="my-family-section-heading">
-            <h2 className="my-family-section-title">Гигабайты</h2>
-            <span className="my-family-section-count">{filteredListings.length}</span>
-          </div>
-          <div className="my-gigabytes-filter-chips">
-            <button
-              type="button"
-              className={`sm-market-filter-chip${statusFilter !== "all" ? " is-active" : ""}`}
-              aria-pressed={statusFilter !== "all"}
-              aria-label={`Статус: ${activeStatusOption.label}. Нажмите для переключения`}
-              data-testid="my-gigabytes-status-chip"
-              onClick={() =>
-                setStatusFilter(
-                  myAccountStatusFilterOptions[
-                    (activeStatusIndex + 1) % myAccountStatusFilterOptions.length
-                  ].value
-                )
-              }
-            >
-              <SystemSymbol name={activeStatusOption.icon} size={14} />
-              <span>{activeStatusOption.label}</span>
-            </button>
-          </div>
-        </div>
-
         <div className="my-feed-wrap" {...backdropProps}>
           <div
             className="my-feed-scroll"
@@ -885,8 +827,8 @@ export function MyGigabytesSection({
               />
             )
           ) : filteredListings.length === 0 ? (
-            <EmptyState className="my-family-empty-state" title={`Объявлений со статусом «${activeStatusOption.label.toLowerCase()}» пока нет`}>
-              Попробуйте переключить статус.
+            <EmptyState className="my-family-empty-state" title="Ничего не найдено">
+              Попробуйте другой статус в фильтре.
             </EmptyState>
           ) : (
             <div className="sm-market-family-list sm-catalog-square-grid">

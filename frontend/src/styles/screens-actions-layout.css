@@ -12,11 +12,6 @@
   grid-column: 1;
   z-index: 2;
 }
-.actions-header-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
 
 /* Error banner fallback styling to prevent header collision */
 .my-screen .error-panel {

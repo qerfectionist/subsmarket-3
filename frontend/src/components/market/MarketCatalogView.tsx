@@ -2,7 +2,7 @@ import { MarketSearchField } from "./MarketSearchField";
 import {
   type ReactNode
 } from "react";
-import { SystemSymbol } from "../SystemSymbol";
+import { SegmentCount } from "../layout";
 import { UserAvatar } from "../UserAvatar";
 import { ScrollToTopButton } from "../ScrollToTopButton";
 import { triggerTelegramImpact, triggerTelegramSelection } from "../../telegram";
@@ -12,12 +12,14 @@ import {
   type FilterMenuOption,
   type Offer,
   type PriceSort,
-  CatalogResultsPane
+  CatalogResultsPane,
+  priceSortOptions
 } from "./index";
 import { useFeedCardSnap } from "./useFeedCardSnap";
 import { useCatalogSwipePager } from "./useCatalogSwipePager";
 import { useSegmentSwitchSwipe } from "../../hooks/useSegmentSwitchSwipe";
-import { MarketCatalogFilterBar } from "./MarketCatalogFilterBar";
+import { CatalogHeader } from "./CatalogHeader";
+import { MarketSearchResultsBar } from "./MarketSearchResultsBar";
 import { MarketPopularFeed } from "./MarketPopularFeed";
 
 export type MarketCatalogViewProps = {
@@ -190,23 +192,41 @@ export function MarketCatalogView({
       data-testid={isCatalog ? "family-catalog-screen" : "market-screen"}
     >
       {isCatalog ? (
-        <header className="sm-market-catalog-header">
-          {onBack ? (
-            <button
-              type="button"
-              className="gb-back sm-market-catalog-back"
-              aria-label="Назад"
-              data-testid="catalog-back-btn"
-              onClick={() => {
-                triggerTelegramImpact("light");
-                onBack();
-              }}
-            >
-              <SystemSymbol name="chevron.backward" size={20} />
-            </button>
-          ) : null}
-          <h1 data-long={catalogTitle.length > 14 || undefined}>{catalogTitle}</h1>
-        </header>
+        <CatalogHeader
+          title={catalogTitle}
+          onBack={onBack}
+          search={{
+            value: searchTerm,
+            placeholder: catalogSearchPlaceholder,
+            ariaLabel: `Поиск: ${familyType === "tariff" ? "семейные тарифы" : "семейные подписки"}`,
+            testId: "family-catalog-search-input",
+            onChange: onSearchTermChange,
+            onEnter: openInvite
+          }}
+          filterTestId="market-filter-menu-button"
+          filterGroups={[
+            {
+              label: familyType === "tariff" ? "Оператор" : "Категория",
+              options: catalogFilterMenuOptions,
+              value: effectiveCatalogFilter,
+              testIdPrefix: "market-category-option",
+              onSelect: (value) => {
+                onSelectCatalogFilter(value as CatalogFilter);
+                scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+              }
+            },
+            {
+              label: "Порядок",
+              options: priceSortOptions,
+              value: priceSort,
+              testIdPrefix: "market-price-option",
+              onSelect: (value) => {
+                onSelectPriceSort(value as PriceSort);
+                scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+              }
+            }
+          ]}
+        />
       ) : (
         <header className="sm-market-header">
           <div className="sm-market-heading-copy">
@@ -228,15 +248,17 @@ export function MarketCatalogView({
         </header>
       )}
 
-      <MarketSearchField
-        inputRef={searchInputRef}
-        ariaLabel={isCatalog ? `Поиск: ${catalogTitle.toLowerCase()}` : "Поиск сервиса или семьи"}
-        testId={isCatalog ? "family-catalog-search-input" : "market-search-input"}
-        placeholder={isCatalog ? catalogSearchPlaceholder : "Сервис, оператор или аккаунт"}
-        value={searchTerm}
-        onChange={onSearchTermChange}
-        onEnter={() => openInvite()}
-      />
+      {isCatalog ? null : (
+        <MarketSearchField
+          inputRef={searchInputRef}
+          ariaLabel="Поиск сервиса или семьи"
+          testId="market-search-input"
+          placeholder="Сервис, оператор или аккаунт"
+          value={searchTerm}
+          onChange={onSearchTermChange}
+          onEnter={() => openInvite()}
+        />
+      )}
 
       {isCatalog ? (
         <nav
@@ -259,6 +281,7 @@ export function MarketCatalogView({
             }}
           >
             Подписки
+            {familyType === "subscription" ? <SegmentCount count={catalogSectionCount} /> : null}
           </button>
           <button
             type="button"
@@ -271,6 +294,7 @@ export function MarketCatalogView({
             }}
           >
             Тарифы
+            {familyType === "tariff" ? <SegmentCount count={catalogSectionCount} /> : null}
           </button>
         </nav>
       ) : null}
@@ -279,23 +303,16 @@ export function MarketCatalogView({
         className="sm-market-family-section"
         aria-label={isSearching ? "Результаты поиска" : isCatalog ? catalogSectionTitle : "Популярные предложения"}
       >
-        <MarketCatalogFilterBar
-          isCatalog={isCatalog}
-          isSearching={isSearching}
-          catalogSectionTitle={catalogSectionTitle}
-          catalogSectionCount={catalogSectionCount}
-          hasMoreFamilies={hasMoreFamilies}
-          familyType={familyType}
-          catalogFilterMenuOptions={catalogFilterMenuOptions}
-          effectiveCatalogFilter={effectiveCatalogFilter}
-          onSelectCatalogFilter={onSelectCatalogFilter}
-          priceSort={priceSort}
-          onSelectPriceSort={onSelectPriceSort}
-          activeCatalogFilter={activeCatalogFilter}
-          activePriceSort={activePriceSort}
-          showPriceSort={showPriceSort}
-          scrollRef={scrollRef}
-        />
+        {isCatalog ? null : (
+          <MarketSearchResultsBar
+            isSearching={isSearching}
+            priceSort={priceSort}
+            onSelectPriceSort={onSelectPriceSort}
+            activePriceSort={activePriceSort}
+            showPriceSort={showPriceSort}
+            scrollRef={scrollRef}
+          />
+        )}
 
         {isCatalog ? (
           <div

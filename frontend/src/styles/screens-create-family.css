@@ -287,23 +287,16 @@
   background: var(--app-surface);
 }
 
-/* A form opened from the menu: back arrow and its own title. */
-/* The same header as «Создать», «Мои» and «Заявки»: a 48px row with the title
-   centred, and the back button on the left in the room the title leaves. */
-.create-form-header.gb-header {
+/* A form opened from the menu: the shared header with the form's own title. */
+.create-form-header.screen-header {
   min-height: 48px;
   margin-bottom: 16px;
-}
-
-.create-form-header .gb-header-title-wrap {
-  min-width: 0;
 }
 
 :is(.app-shell, .market-shell) .create-form-header h1 {
   font-size: var(--app-size-screen);
   line-height: var(--app-leading-screen);
   font-weight: var(--app-weight-semibold);
-  text-align: center;
 }
 
 /* «Семья создана»: summary card and invite code card. */

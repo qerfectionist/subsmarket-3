@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SystemSymbol } from "./SystemSymbol";
+import { ScreenHeader } from "./ScreenHeader";
 
 export type CreateCategory = "subscription" | "tariff" | "accounts" | "gigabytes";
 
@@ -29,21 +29,7 @@ export function CreateShell({
       className={["create-screen", "create-form-screen", className ?? ""].filter(Boolean).join(" ")}
       data-testid={testId}
     >
-      <header className="gb-header create-form-header">
-        <button
-          type="button"
-          className="gb-back"
-          aria-label="Назад"
-          data-testid="create-form-back"
-          onClick={onBack}
-        >
-          <SystemSymbol name="chevron.backward" size={20} />
-        </button>
-        <div className="gb-header-title-wrap">
-          <h1 data-long={title.length > 14 || undefined}>{title}</h1>
-        </div>
-        <span aria-hidden="true" />
-      </header>
+      <ScreenHeader title={title} className="create-form-header" onBack={onBack} backTestId="create-form-back" />
       {children}
     </div>
   );

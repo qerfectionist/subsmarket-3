@@ -5,42 +5,6 @@
   overflow-x: clip;
 }
 
-.gb-header {
-  align-items: center;
-  display: grid;
-  gap: 8px;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-}
-
-.gb-header > div {
-  min-width: 0;
-}
-
-.gb-header h1 {
-  color: var(--app-text);
-  font-size: var(--app-size-screen);
-  font-weight: var(--app-weight-semibold);
-  letter-spacing: -0.018em;
-  line-height: var(--app-leading-screen, 1.21);
-  margin: 0;
-  text-align: center;
-}
-
-.gb-back {
-  align-items: center;
-  background: var(--app-surface);
-  border: none;
-  border-radius: 50%;
-  color: var(--app-text);
-  display: grid;
-  height: 44px;
-  min-height: 44px !important;
-  min-width: 44px;
-  padding: 0;
-  place-items: center;
-  width: 44px;
-}
-
 .gb-stack {
   display: grid;
   gap: 12px;

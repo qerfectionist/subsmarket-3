@@ -31,13 +31,12 @@ async function openCreate(page: import("@playwright/test").Page) {
   await expect(page.getByTestId("create-home")).toBeVisible();
 }
 
-test("«Создать» asks what to create with centered heading", async ({ page }) => {
+test("«Создать» asks what to create with the heading on the left", async ({ page }) => {
   await openCreate(page);
   const heading = page.getByRole("heading", { name: "Что создаём?" });
   await expect(heading).toBeVisible();
   await expect(page.getByTestId("create-ticker")).toHaveCount(0);
-  const textAlign = await heading.evaluate((el) => getComputedStyle(el).textAlign);
-  expect(textAlign).toBe("center");
+  expect((await heading.boundingBox())!.x).toBe(16);
 });
 
 test("«Создать» finds anything that can be created", async ({ page }) => {

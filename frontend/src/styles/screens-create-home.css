@@ -154,14 +154,6 @@
   min-height: 0;
 }
 
-.create-home .app-panel-head {
-  flex-shrink: 0;
-}
-
-.create-home .app-panel-head h1 {
-  margin: 0;
-}
-
 .create-home .app-panel-body {
   display: flex;
   flex: 1 1 0;

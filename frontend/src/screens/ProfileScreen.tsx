@@ -14,6 +14,7 @@ import {
   ProfileTrustBento
 } from "../components/profile";
 import { useMyProfile, usePublicProfile } from "../hooks/useApi";
+import { useTelegramBackButton } from "../hooks/useTelegramAppEffects";
 import { triggerTelegramImpact } from "../telegram";
 import { readSavedPayout, type SavedPayoutRequisites } from "../utils/savedPayout";
 import type { ProfileMeritBadge, User } from "../types";
@@ -81,6 +82,8 @@ export function ProfileScreen({
     }
     onBack();
   }
+
+  useTelegramBackButton(true, handleBackPress);
 
   function handleTouchStart(event: TouchEvent<HTMLElement>) {
     touchStartYRef.current = event.touches[0].clientY;
