@@ -232,7 +232,7 @@ export function ExpandablePublicGigabytesCard({
             serviceName={listing.operator.name}
             familyType="tariff"
             title={listing.operator.name}
-            subtitle="Передача гигабайтов"
+            subtitle="Гигабайты"
             price={squarePrice}
             unit={squareUnit}
             owner={listing.owner}

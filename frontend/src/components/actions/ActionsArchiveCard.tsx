@@ -47,16 +47,10 @@ export function ActionsArchiveCard({
           {item.amountKzt != null ? (
             <strong
               className={`actions-archive-price${
-                item.status === "successful" && scope === "inbox"
-                  ? " is-positive"
-                  : item.status !== "successful"
-                    ? " is-cancelled"
-                    : ""
+                item.status !== "successful" ? " is-cancelled" : ""
               }`}
             >
-              {item.status === "successful" && scope === "inbox"
-                ? `+${item.amountKzt.toLocaleString("ru-RU")} ₸`
-                : `${item.amountKzt.toLocaleString("ru-RU")} ₸`}
+              {`${item.amountKzt.toLocaleString("ru-RU")} ₸`}
             </strong>
           ) : null}
           {(() => {
@@ -82,24 +76,30 @@ export function ActionsArchiveCard({
       </div>
 
       <div className="sm-listing-footer">
-        <span
-          className="sm-market-family-owner"
-          aria-label={scope === "inbox" ? "Покупатель" : "Продавец"}
-        >
-          <UserAvatar
-            name={
-              item.counterpartyUsername ||
-              item.counterparty ||
-              (scope === "inbox" ? "Покупатель" : "Продавец")
-            }
-            size={24}
-          />
-          <span className="sm-market-family-avatar-name">
-            <span className="trade-counterparty-role">
-              {scope === "inbox" ? "Покупатель" : "Продавец"}
+        {(() => {
+          const fallbackRole =
+            item.category === "families"
+              ? scope === "inbox"
+                ? "Кандидат"
+                : "Организатор"
+              : scope === "inbox"
+                ? "Покупатель"
+                : "Продавец";
+          const counterpartyLabel = item.counterpartyUsername
+            ? `@${item.counterpartyUsername.replace(/^@/, "")}`
+            : fallbackRole;
+          return (
+            <span className="sm-market-family-owner" aria-label={counterpartyLabel}>
+              <UserAvatar
+                name={item.counterpartyUsername || item.counterparty || fallbackRole}
+                size={24}
+              />
+              <span className="sm-market-family-avatar-name">
+                <span className="trade-counterparty-role">{counterpartyLabel}</span>
+              </span>
             </span>
-          </span>
-        </span>
+          );
+        })()}
 
         <span className="actions-archive-date">
           {formatArchiveCardDate(item.rawDate, item.date)}
@@ -111,7 +111,7 @@ export function ActionsArchiveCard({
           <button
             type="button"
             disabled={reapplyingId === item.id}
-            className="actions-archive-reapply-btn"
+            className="my-expandable-pill-btn actions-archive-reapply-btn"
             onClick={() => onReapply?.(item)}
             data-testid="actions-archive-reapply-btn"
           >

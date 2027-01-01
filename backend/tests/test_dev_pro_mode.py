@@ -123,7 +123,7 @@ def test_dev_pro_mode_allows_unlimited_families_and_one_click_delete(
         headers=_owner_headers(pro_mode=False),
     )
     assert blocked.status_code == 409
-    assert blocked.json()["detail"] == "OWNER_ACTIVE_FAMILY_LIMIT_REACHED"
+    assert blocked.json()["detail"] == "OWNER_OPEN_RECRUITMENT_LIMIT_REACHED"
 
     # 1-click delete removes a single family cleanly.
     delete_one = client.delete(

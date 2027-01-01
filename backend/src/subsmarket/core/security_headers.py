@@ -44,7 +44,9 @@ class RequestSizeLimitMiddleware:
 
     MAX_BODY_BYTES = 1_048_576  # 1 MB
     WEBHOOK_MAX_BODY_BYTES = 262_144  # 256 KB
+    PAYMENT_PROOF_MAX_BODY_BYTES = 8_388_608  # 8 MB (base64 of <=5 MB image + JSON)
     WEBHOOK_PATH = "/api/telegram/webhook"
+    PAYMENT_PROOF_PATH = "/api/families/payment-proofs"
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -52,6 +54,8 @@ class RequestSizeLimitMiddleware:
     def _limit_for_path(self, path: str) -> int:
         if path == self.WEBHOOK_PATH:
             return self.WEBHOOK_MAX_BODY_BYTES
+        if path == self.PAYMENT_PROOF_PATH:
+            return self.PAYMENT_PROOF_MAX_BODY_BYTES
         return self.MAX_BODY_BYTES
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:

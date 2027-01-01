@@ -11,7 +11,6 @@ import {
 } from "../market/SquareCatalogCard";
 import {
   ExpandableBadgesBar,
-  FamilyReliableBadge,
   FastReplyBadge,
   RecommendedBadge,
   SquareBadgeStack,
@@ -331,14 +330,7 @@ export function ExpandablePublicFamilyCard({
               isRecommended || showDevBadges ? (
                 <SquareBadgeStack
                   badges={[isRecommended ? <RecommendedBadge key="recommended" /> : null]}
-                  iconBadge={
-                    showDevBadges ? (
-                      <>
-                        <FamilyReliableBadge iconOnly />
-                        <FastReplyBadge iconOnly />
-                      </>
-                    ) : null
-                  }
+                  iconBadge={showDevBadges ? <FastReplyBadge iconOnly /> : null}
                 />
               ) : undefined
             }

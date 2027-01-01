@@ -10,7 +10,7 @@ from subsmarket.identity.telegram import parse_telegram_user
 
 
 def get_current_user(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     auth_db: Session = Depends(get_auth_db),
     telegram_user=Depends(parse_telegram_user),
 ) -> User:

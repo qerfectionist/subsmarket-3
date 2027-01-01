@@ -33,7 +33,7 @@ def get_family_services(
     status: str | None = Query(default="active"),
     category: str | None = Query(default=None),
     family_type: str | None = Query(default=None),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     _telegram_user=Depends(parse_telegram_user),
 ) -> list[FamilyServiceOut]:
     return list_family_services(
@@ -47,7 +47,7 @@ def get_family_services(
 @router.post("/import-family-services", response_model=CatalogImportResult)
 def import_catalog(
     _: None = Depends(require_catalog_import_token),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
 ) -> CatalogImportResult:
     imported = import_family_services(
         db,

@@ -17,6 +17,7 @@ export {
 import {
   DEV_TEST_CARDS_STORAGE_KEY,
   DEV_CARDS_UPDATE_EVENT,
+  createEmptyDevCardsState,
   loadDevCards,
   notifyDevCardsUpdated,
   type DevTestCardsState
@@ -48,9 +49,12 @@ export function useActionsDevCards({
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const [devCards, setDevCardsState] = useState<DevTestCardsState>(() => loadDevCards());
+  const [devCards, setDevCardsState] = useState<DevTestCardsState>(() =>
+    import.meta.env.DEV ? loadDevCards() : createEmptyDevCardsState()
+  );
 
   useEffect(() => {
+    if (!import.meta.env.DEV) return;
     const handleUpdate = () => {
       setDevCardsState(loadDevCards());
     };
@@ -63,6 +67,7 @@ export function useActionsDevCards({
   }, []);
 
   const setDevCards = (action: React.SetStateAction<DevTestCardsState>) => {
+    if (!import.meta.env.DEV) return;
     setDevCardsState((prev) => {
       const next = typeof action === "function" ? action(prev) : action;
       notifyDevCardsUpdated(next);
@@ -141,7 +146,7 @@ export function useActionsDevCards({
     } else {
       setDevCards((prev) => ({ ...prev, buyerGb: [item, ...prev.buyerGb] }));
     }
-    toast.success({ title: `Добавлен трафик: ${item.operator_name}` });
+    toast.success({ title: `Добавлены гигабайты: ${item.operator_name}` });
   }
 
   function handleAddAllDevCategories() {

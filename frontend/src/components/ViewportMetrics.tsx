@@ -6,10 +6,14 @@ import "../styles/dev-pro-mode.css";
 
 export function ViewportMetrics({
   devUser = null,
-  onSwitchDevUser
+  onSwitchDevUser,
+  onOpenProScreen,
+  isProScreenOpen = false
 }: {
   devUser?: DevTelegramUser | null;
   onSwitchDevUser?: (userId: string) => void;
+  onOpenProScreen?: () => void;
+  isProScreenOpen?: boolean;
 }) {
   const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight });
   const [menuOpen, setMenuOpen] = useState(false);
@@ -111,6 +115,21 @@ export function ViewportMetrics({
         </div>
       ) : null}
 
+      {showDevControls && onOpenProScreen ? (
+        <button
+          type="button"
+          className="dev-pro-pill"
+          data-active={isProScreenOpen}
+          data-testid="dev-pro-screen-pill"
+          title="Открыть предпросмотр экрана SubsMarket PRO (только в dev)"
+          onClick={() => {
+            triggerTelegramSelection();
+            onOpenProScreen();
+          }}
+        >
+          <span>PRO UI</span>
+        </button>
+      ) : null}
       {showDevControls ? (
         <button
           type="button"
@@ -131,12 +150,14 @@ export function ViewportMetrics({
           <span>PRO</span>
         </button>
       ) : null}
-      <div
-        className="viewport-metrics"
-        aria-label={`Размер viewport ${size.width} на ${size.height}`}
-      >
-        {size.width} × {size.height}
-      </div>
+      {import.meta.env.DEV ? (
+        <div
+          className="viewport-metrics"
+          aria-label={`Размер viewport ${size.width} на ${size.height}`}
+        >
+          {size.width} × {size.height}
+        </div>
+      ) : null}
     </div>
   );
 }

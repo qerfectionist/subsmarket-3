@@ -155,7 +155,7 @@ def test_set_webhook_payload_uses_secret_token(monkeypatch: pytest.MonkeyPatch) 
 
     assert payload == {
         "url": "https://api.example.com/api/telegram/webhook",
-        "allowed_updates": ["message"],
+        "allowed_updates": ["message", "callback_query"],
         "drop_pending_updates": True,
         "secret_token": "secret",
     }
@@ -288,7 +288,7 @@ def test_ensure_webhook_on_startup_skips_when_already_matching(
                 "ok": True,
                 "result": {
                     "url": "https://api.example.com/api/telegram/webhook",
-                    "allowed_updates": ["message"],
+                    "allowed_updates": ["message", "callback_query"],
                 },
             },
             request=httpx.Request("GET", url),
@@ -301,3 +301,166 @@ def test_ensure_webhook_on_startup_skips_when_already_matching(
     monkeypatch.setattr("subsmarket.bot.set_webhook.httpx.post", fail_post)
 
     assert ensure_webhook_on_startup() is False
+
+
+def test_ensure_webhook_on_startup_reregisters_when_callback_query_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "app_env", "production")
+    monkeypatch.setattr(settings, "telegram_bot_token", "123456:secret")
+    monkeypatch.setattr(
+        settings,
+        "telegram_webhook_url",
+        "https://api.example.com/api/telegram/webhook",
+    )
+    monkeypatch.setattr(settings, "telegram_webhook_secret", "webhook-secret")
+
+    def fake_get(url: str, *, timeout: float) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "ok": True,
+                "result": {
+                    "url": "https://api.example.com/api/telegram/webhook",
+                    "allowed_updates": ["message"],
+                },
+            },
+            request=httpx.Request("GET", url),
+        )
+
+    posted: list[dict[str, object]] = []
+
+    def fake_post(
+        url: str, *, json: dict[str, object], timeout: float
+    ) -> httpx.Response:
+        posted.append(json)
+        return httpx.Response(
+            200,
+            json={"ok": True, "result": True},
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr("subsmarket.bot.set_webhook.httpx.get", fake_get)
+    monkeypatch.setattr("subsmarket.bot.set_webhook.httpx.post", fake_post)
+
+    assert ensure_webhook_on_startup() is True
+    assert len(posted) == 1
+    assert posted[0]["allowed_updates"] == ["message", "callback_query"]
+
+
+def test_webhook_endpoint_processes_moderation_callback_query(
+    db: Session,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import timedelta
+
+    from subsmarket.catalog.models import FamilyService
+    from subsmarket.core.database import get_auth_db, get_db, kz_today
+    from subsmarket.families.moderation import upload_payment_proof
+    from subsmarket.families.schemas import FamilyCreate
+    from subsmarket.families.service import create_family
+    from subsmarket.identity.models import User
+
+    tiny_png_b64 = (
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAA"
+        "fFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    )
+    service = FamilyService(
+        slug="webhook-yearly-svc",
+        name="Webhook Yearly",
+        family_type="subscription",
+        category="video_streaming",
+        max_members=4,
+        supported_periods=["monthly", "yearly"],
+        status="active",
+        service_metadata={},
+    )
+    owner = User(
+        telegram_user_id=710001,
+        username="yearly_owner",
+        first_name="Owner",
+        is_trusted_organizer=True,
+    )
+    db.add_all([service, owner])
+    db.commit()
+
+    proof = upload_payment_proof(
+        db,
+        owner,
+        content_base64=tiny_png_b64,
+        content_type="image/png",
+    )
+    family = create_family(
+        db,
+        owner,
+        FamilyCreate(
+            service_id=service.id,
+            period="yearly",
+            max_members=4,
+            total_price_kzt=12000,
+            payment_day=15,
+            next_payment_date=kz_today() + timedelta(days=365),
+            payment_bank="kaspi",
+            payment_phone="+77015556677",
+            payment_proof_id=proof.id,
+        ),
+        notify_admins=False,
+    )
+    db.commit()
+    assert family.status == "pending_review"
+
+    api_calls: list[tuple[str, dict]] = []
+
+    class DummyTelegramApi:
+        def call(self, method: str, payload: dict) -> dict:
+            api_calls.append((method, payload))
+            return {"ok": True, "result": {}}
+
+    monkeypatch.setattr(settings, "app_env", "production")
+    monkeypatch.setattr(settings, "telegram_webhook_secret", "secret")
+    monkeypatch.setattr(settings, "telegram_admin_ids", "999001")
+    monkeypatch.setattr("subsmarket.bot.service.HttpTelegramApi", DummyTelegramApi)
+
+    def _override_db() -> Iterator[Session]:
+        try:
+            yield db
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+
+    app.dependency_overrides[get_db] = _override_db
+    app.dependency_overrides[get_auth_db] = _override_db
+    try:
+        with TestClient(app) as client:
+            response = client.post(
+                "/api/telegram/webhook",
+                headers={"X-Telegram-Bot-Api-Secret-Token": "secret"},
+                json={
+                    "update_id": 42,
+                    "callback_query": {
+                        "id": "cb-1",
+                        "from": {"id": 999001},
+                        "data": f"mod_approve:{family.id}",
+                        "message": {
+                            "chat": {"id": 999001},
+                            "message_id": 77,
+                            "caption": "Проверка годовой семьи",
+                        },
+                    },
+                },
+            )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["ok"] is True
+    assert body["handled"] is True
+    assert body["action"] == "FAMILY_MODERATION_APPROVED"
+    db.refresh(family)
+    assert family.status == "active"
+    assert [method for method, _ in api_calls] == [
+        "answerCallbackQuery",
+        "editMessageCaption",
+    ]

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -11,6 +13,7 @@ from subsmarket.identity.models import PublicNamePool, User
 from subsmarket.identity.schemas import TelegramUserData
 
 DEVELOPMENT_POOL_BOOTSTRAP_SIZE = 256
+logger = logging.getLogger(__name__)
 
 
 class PublicNamePoolExhausted(RuntimeError):
@@ -33,9 +36,11 @@ def assign_public_name(db: Session, user: User) -> str:
         .limit(1)
     )
     if pool_entry is None:
-        user.public_name = f"Участник #{user.telegram_user_id}"
-        db.flush()
-        return user.public_name
+        logger.error(
+            "Public name pool exhausted while assigning user %s",
+            user.id,
+        )
+        raise PublicNamePoolExhausted("PUBLIC_NAME_POOL_EXHAUSTED")
 
     pool_entry.assigned_user_id = user.id
     pool_entry.assigned_at = utcnow()

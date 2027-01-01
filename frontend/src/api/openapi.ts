@@ -90,6 +90,23 @@ export interface paths {
         patch: operations["patch_my_profile_endpoint_api_me_profile_patch"];
         trace?: never;
     };
+    "/api/me/pending-ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get My Pending Ratings Endpoint */
+        get: operations["get_my_pending_ratings_endpoint_api_me_pending_ratings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/profiles/{public_name}": {
         parameters: {
             query?: never;
@@ -920,40 +937,6 @@ export interface paths {
         get: operations["get_family_member_payments_api_families__family_id__payments_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/families/members/{member_id}/prepayments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Post Member Prepayment */
-        post: operations["post_member_prepayment_api_families_members__member_id__prepayments_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/families/members/{member_id}/prepayments/record-paid": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Post Owner Prepaid Periods */
-        post: operations["post_owner_prepaid_periods_api_families_members__member_id__prepayments_record_paid_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2045,6 +2028,8 @@ export interface components {
             can_remind: boolean;
             /** Reminder Available At */
             reminder_available_at?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -2894,6 +2879,8 @@ export interface components {
             can_remind: boolean;
             /** Reminder Available At */
             reminder_available_at?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -3206,10 +3193,28 @@ export interface components {
             /** My Score */
             my_score?: number | null;
         };
-        /** PrepaymentPeriodsCreate */
-        PrepaymentPeriodsCreate: {
-            /** Periods */
-            periods: number;
+        /** PendingRatingPromptOut */
+        PendingRatingPromptOut: {
+            /**
+             * Deal Kind
+             * @enum {string}
+             */
+            deal_kind: "family_member" | "marketplace_gb" | "marketplace_account";
+            /**
+             * Deal Id
+             * Format: uuid
+             */
+            deal_id: string;
+            /** Family Id */
+            family_id?: string | null;
+            /** Ratee Public Name */
+            ratee_public_name: string;
+            /** Title */
+            title: string;
+            /** Service Slug */
+            service_slug: string;
+            /** Family Type */
+            family_type?: ("subscription" | "tariff") | null;
         };
         /** ProfileAccountOfferOut */
         ProfileAccountOfferOut: {
@@ -3455,6 +3460,8 @@ export interface components {
             first_name: string;
             /** Photo Url */
             photo_url: string | null;
+            /** Public Name */
+            public_name?: string | null;
         };
         /** RunDueJobError */
         RunDueJobError: {
@@ -3491,6 +3498,11 @@ export interface components {
             marketplace_listing_expiry_reminders_sent: number;
             /** Expired Marketplace Listings */
             expired_marketplace_listings: number;
+            /**
+             * Expired Marketplace Requests
+             * @default 0
+             */
+            expired_marketplace_requests: number;
             /** Idempotency Records Deleted */
             idempotency_records_deleted: number;
             /** Notification Jobs Created */
@@ -3722,6 +3734,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_pending_ratings_endpoint_api_me_pending_ratings_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-telegram-init-data"?: string | null;
+                "x-dev-telegram-user-id"?: number | null;
+                "x-dev-telegram-username"?: string | null;
+                "x-dev-telegram-first-name"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingRatingPromptOut"][];
                 };
             };
             /** @description Validation Error */
@@ -5681,82 +5727,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FamilyMemberPaymentsOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    post_member_prepayment_api_families_members__member_id__prepayments_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-telegram-init-data"?: string | null;
-                "x-dev-telegram-user-id"?: number | null;
-                "x-dev-telegram-username"?: string | null;
-                "x-dev-telegram-first-name"?: string | null;
-            };
-            path: {
-                member_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FamilyPaymentOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    post_owner_prepaid_periods_api_families_members__member_id__prepayments_record_paid_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-telegram-init-data"?: string | null;
-                "x-dev-telegram-user-id"?: number | null;
-                "x-dev-telegram-username"?: string | null;
-                "x-dev-telegram-first-name"?: string | null;
-            };
-            path: {
-                member_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PrepaymentPeriodsCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FamilyPaymentOut"][];
                 };
             };
             /** @description Validation Error */

@@ -12,7 +12,11 @@ import type {
 import { formatTradeGb } from "../TradeRequestCard";
 import { formatDate, formatDateTime, familyTitle } from "../../format";
 import { getOrderNumber, formatArchiveAccountTitle } from "./actionsFilterTypes";
-import { isRequestExpired } from "./useRequestTimeRemaining";
+import {
+  ACCOUNT_REQUEST_TTL_MS,
+  GB_REQUEST_TTL_MS,
+  isRequestExpired
+} from "./useRequestTimeRemaining";
 import type { ActionsTab } from "./ActionsScopePager";
 
 export interface UseActionsArchiveItemsOptions {
@@ -43,7 +47,7 @@ export function useActionsArchiveItems({
   const inboxArchiveItems = useMemo<ActionsArchiveItem[]>(() => {
     const items: ActionsArchiveItem[] = [];
     for (const req of sellerGbRequests) {
-      const expired = isRequestExpired(req.status, req.created_at);
+      const expired = isRequestExpired(req.status, req.created_at, req.expires_at, GB_REQUEST_TTL_MS);
       if (["closed", "cancelled", "rejected", "expired"].includes(req.status) || expired) {
         const isSuccess = req.status === "closed";
         const isExpired = !isSuccess && (req.status === "expired" || (req.status !== "rejected" && req.status !== "cancelled" && expired));
@@ -52,7 +56,7 @@ export function useActionsArchiveItems({
           title: `${req.operator_name} ${formatTradeGb(req.amount_gb)} ГБ`,
           orderNumber: getOrderNumber(req.id),
           category: "gigabytes",
-          categoryLabel: "Трафик",
+          categoryLabel: "Гигабайты",
           serviceName: req.operator_name,
           serviceSlug: req.operator_slug ? `${req.operator_slug}-family-tariff` : undefined,
           counterparty: `Покупатель: @${req.counterparty_username ?? "покупатель"}`,
@@ -73,7 +77,7 @@ export function useActionsArchiveItems({
       }
     }
     for (const req of sellerAccountRequests) {
-      const expired = isRequestExpired(req.status, req.created_at);
+      const expired = isRequestExpired(req.status, req.created_at, req.expires_at, ACCOUNT_REQUEST_TTL_MS);
       if (["closed", "cancelled", "rejected", "expired"].includes(req.status) || expired) {
         const isSuccess = req.status === "closed";
         const isExpired = !isSuccess && (req.status === "expired" || (req.status !== "rejected" && req.status !== "cancelled" && expired));
@@ -117,7 +121,7 @@ export function useActionsArchiveItems({
             title: familyTitle(family),
             orderNumber: getOrderNumber(req.id),
             category: "families",
-            categoryLabel: "Семья",
+            categoryLabel: family.family_type === "tariff" ? "Семейный тариф" : "Семейная подписка",
             serviceName: family.service_name,
             serviceSlug: family.service_slug,
             counterparty: `Кандидат: @${req.candidate?.username ?? "пользователь"}`,
@@ -153,7 +157,7 @@ export function useActionsArchiveItems({
                 title: familyTitle(fam.family),
                 orderNumber: getOrderNumber(req.id),
                 category: "families",
-                categoryLabel: "Семья",
+                categoryLabel: fam.family.family_type === "tariff" ? "Семейный тариф" : "Семейная подписка",
                 serviceName: fam.family.service_name,
                 serviceSlug: fam.family.service_slug,
                 counterparty: `Кандидат: @${req.candidate?.username ?? "пользователь"}`,
@@ -182,7 +186,7 @@ export function useActionsArchiveItems({
   const outboxArchiveItems = useMemo<ActionsArchiveItem[]>(() => {
     const items: ActionsArchiveItem[] = [];
     for (const req of buyerGbRequests) {
-      const expired = isRequestExpired(req.status, req.created_at);
+      const expired = isRequestExpired(req.status, req.created_at, req.expires_at, GB_REQUEST_TTL_MS);
       if (["closed", "cancelled", "rejected", "expired"].includes(req.status) || expired) {
         const isSuccess = req.status === "closed";
         const isExpired = !isSuccess && (req.status === "expired" || (req.status !== "rejected" && req.status !== "cancelled" && expired));
@@ -194,7 +198,7 @@ export function useActionsArchiveItems({
           title: `${req.operator_name} ${formatTradeGb(req.amount_gb)} ГБ`,
           orderNumber: getOrderNumber(req.id),
           category: "gigabytes",
-          categoryLabel: "Трафик",
+          categoryLabel: "Гигабайты",
           serviceName: req.operator_name,
           serviceSlug: req.operator_slug ? `${req.operator_slug}-family-tariff` : undefined,
           counterparty: `Продавец: @${req.counterparty_username ?? "продавец"}`,
@@ -215,7 +219,7 @@ export function useActionsArchiveItems({
       }
     }
     for (const req of buyerAccountRequests) {
-      const expired = isRequestExpired(req.status, req.created_at);
+      const expired = isRequestExpired(req.status, req.created_at, req.expires_at, ACCOUNT_REQUEST_TTL_MS);
       if (["closed", "cancelled", "rejected", "expired"].includes(req.status) || expired) {
         const isSuccess = req.status === "closed";
         const isExpired = !isSuccess && (req.status === "expired" || (req.status !== "rejected" && req.status !== "cancelled" && expired));
@@ -259,7 +263,7 @@ export function useActionsArchiveItems({
           title: familyTitle(req),
           orderNumber: getOrderNumber(req.id),
           category: "families",
-          categoryLabel: "Семья",
+          categoryLabel: req.family_type === "tariff" ? "Семейный тариф" : "Семейная подписка",
           serviceName: req.service_name ?? "Заявка в семью",
           counterparty: `Организатор: @${req.owner_username ?? "организатор"}`,
           counterpartyUsername: req.owner_username,

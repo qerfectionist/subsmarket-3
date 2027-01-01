@@ -32,6 +32,7 @@ export function useAppNavigation({
       if (targetParam === "actions" || targetParam === "requests") return "requests";
       if (targetParam === "my" || targetParam === "mine") return "mine";
       if (targetParam === "market" || targetParam === "home") return "home";
+      if (import.meta.env.DEV && targetParam === "pro") return "pro";
       if (targetParam === "create") return "create";
       if (searchParams.has("actions_tab")) return "requests";
     } catch {}
@@ -48,6 +49,7 @@ export function useAppNavigation({
     { mode: "me" } | { mode: "public"; publicName: string } | null
   >(null);
   const [profileBackTab, setProfileBackTab] = useState<Tab>("home");
+  const [proBackTab, setProBackTab] = useState<Tab>("home");
 
   useEffect(() => {
     if (tab !== "accounts" && !(tab === "profile" && profileBackTab === "accounts")) {
@@ -95,6 +97,13 @@ export function useAppNavigation({
     setProfileTarget({ mode: "public", publicName });
     setProfileBackTab(backTab === "profile" ? "home" : backTab);
     setTab("profile");
+  }
+
+  function openProScreen(backTab: Tab = tab) {
+    if (!import.meta.env.DEV) return;
+    triggerTelegramImpact("light");
+    setProBackTab(backTab === "pro" ? "home" : backTab);
+    setTab("pro");
   }
 
   async function openFamilyByInviteCode(code: string) {
@@ -146,6 +155,7 @@ export function useAppNavigation({
   const isMarket = tab === "home" || tab === "search" || tab === "gigabytes" || tab === "accounts";
   const effectiveNavTab = tab === "profile" ? profileBackTab : tab;
   const bottomNavTab: Tab =
+    tab === "profile" && profileTarget?.mode === "me" ? "profile" :
     effectiveNavTab === "mine" || (effectiveNavTab === "family" && familyBackTab === "mine") ? "mine" :
     effectiveNavTab === "requests" || (effectiveNavTab === "family" && familyBackTab === "requests") ? "requests" :
     effectiveNavTab === "create" || effectiveNavTab === "created" ? "create" :
@@ -153,6 +163,7 @@ export function useAppNavigation({
   const shellTitle =
     tab === "cards-showcase" ? "Варианты карточек" :
     tab === "profile" ? "Профиль" :
+    tab === "pro" ? "SubsMarket PRO" :
     tab === "search" ? (familyType === "tariff" ? "Семейные тарифы" : "Семейные подписки") :
     tab === "create" ? "Создать семью" :
     tab === "created" ? "Семья создана" :
@@ -194,11 +205,13 @@ export function useAppNavigation({
     setFamilyBackTab,
     profileTarget,
     profileBackTab,
+    proBackTab,
     myProductScope,
     setMyProductScope,
     openFamily,
     openMyProfile,
     openPublicProfile,
+    openProScreen,
     openFamilyByInviteCode,
     isMarket,
     bottomNavTab,

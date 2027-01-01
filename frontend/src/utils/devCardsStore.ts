@@ -47,7 +47,7 @@ function initialDevCardsState(): DevTestCardsState {
 }
 
 export function loadDevCards(): DevTestCardsState {
-  if (typeof window === "undefined") {
+  if (!import.meta.env.DEV || typeof window === "undefined") {
     return createEmptyDevCardsState();
   }
   try {

@@ -7,6 +7,7 @@ import {
   getOwnerFamilyRequests
 } from "../api";
 import { formatError } from "../format";
+import { queryKeys } from "./api/queryKeys";
 import {
   useAcknowledgeFamilyClosing,
   useApproveFamilyRequest,
@@ -20,13 +21,11 @@ import {
   useCreateFamilyInvite,
   useCreateFamilyRequest,
   useReportAccessIssue,
-  useCreateMemberPrepayment,
   useDisableFamilyInvite,
   useGetPaymentRequisite,
   useLeaveFamily,
   useMarkAccessProvided,
   useMarkPaymentNotReceived,
-  useRecordOwnerPrepaidPeriods,
   useRemindAccessConfirmation,
   useRejectFamilyRequest,
   useReportPaymentPaid,
@@ -78,8 +77,6 @@ export function useFamilyActionHandlers() {
       "report-paid": { title: "Оплата отмечена" },
       "cancel-report": { title: "Отметка отменена" },
       "not-received": { title: "Отмечено: не получено" },
-      "create-prepayment": { title: "Предоплата создана" },
-      "record-prepayment": { title: "Предоплата отмечена" },
       "create-invite": { title: "Приглашение создано" },
       "rotate-invite": { title: "Код обновлён" },
       "disable-invite": { title: "Приглашение отключено" },
@@ -142,24 +139,30 @@ export function useFamilyActionHandlers() {
       try {
         setBusy("owner-details");
         setError(null);
-        const details = await queryClient.fetchQuery({
-          queryKey: ["familyOwnerDetails", familyId],
-          queryFn: async (): Promise<OwnerFamilyDetails> => {
-            const [requests, members, memberPayments] = await Promise.all([
-              getOwnerFamilyRequests(familyId),
-              getFamilyMembers(familyId),
-              getFamilyMemberPayments(familyId)
-            ]);
-            return {
-              requests,
-              members,
-              paymentsByMemberId: Object.fromEntries(
-                memberPayments.map((item) => [item.member_id, item.payments])
-              )
-            };
-          },
-          staleTime: 30_000
-        });
+        const [requests, members, memberPayments] = await Promise.all([
+          queryClient.fetchQuery({
+            queryKey: queryKeys.ownerRequests(familyId),
+            queryFn: () => getOwnerFamilyRequests(familyId),
+            staleTime: 30_000
+          }),
+          queryClient.fetchQuery({
+            queryKey: queryKeys.familyMembers(familyId),
+            queryFn: () => getFamilyMembers(familyId),
+            staleTime: 30_000
+          }),
+          queryClient.fetchQuery({
+            queryKey: queryKeys.familyMemberPayments(familyId),
+            queryFn: () => getFamilyMemberPayments(familyId),
+            staleTime: 30_000
+          })
+        ]);
+        const details: OwnerFamilyDetails = {
+          requests,
+          members,
+          paymentsByMemberId: Object.fromEntries(
+            memberPayments.map((item) => [item.member_id, item.payments])
+          )
+        };
         setOwnerDetails((current) => ({
           ...current,
           [familyId]: details
@@ -193,8 +196,6 @@ export function useFamilyActionHandlers() {
   const confirmAccessMutation = useConfirmAccessReceived();
   const removeMemberMutation = useRemoveMember();
   const ackClosingMutation = useAcknowledgeFamilyClosing();
-  const createPrepaymentMutation = useCreateMemberPrepayment();
-  const recordPrepaymentMutation = useRecordOwnerPrepaidPeriods();
   const reportPaymentMutation = useReportPaymentPaid();
   const cancelReportMutation = useCancelPaymentReport();
   const confirmPaymentMutation = useConfirmPaymentReceived();
@@ -255,10 +256,6 @@ export function useFamilyActionHandlers() {
           showTelegramConfirm(
             "Покинуть семью? Будущие платежи отменятся, место освободится."
           )
-      ),
-    onCreatePrepayment: (memberId: string) =>
-      void runMutation("create-prepayment", () =>
-        createPrepaymentMutation.mutateAsync(memberId)
       ),
     onReportPayment: (payment: FamilyPayment) =>
       runMutation("report-paid", () => reportPaymentMutation.mutateAsync(payment.id)),
@@ -322,12 +319,6 @@ export function useFamilyActionHandlers() {
       ).then((outcome) =>
         outcome === "success" ? loadOwnerDetails(familyId) : undefined
       ),
-    onRecordPrepayment: (familyId: string, member: FamilyMember, periods: number) =>
-      runMutation("record-prepayment", () =>
-        recordPrepaymentMutation.mutateAsync({ familyId, memberId: member.id, periods })
-      ).then((outcome) =>
-        outcome === "success" ? loadOwnerDetails(familyId) : undefined
-      ),
     onCancelRequest: (requestId: string) =>
       void runMutation("cancel-request", () => cancelRequestMutation.mutateAsync(requestId))
   };
@@ -365,8 +356,6 @@ export function useFamilyActionHandlers() {
       confirmAccessMutation,
       removeMemberMutation,
       ackClosingMutation,
-      createPrepaymentMutation,
-      recordPrepaymentMutation,
       reportPaymentMutation,
       cancelReportMutation,
       confirmPaymentMutation,

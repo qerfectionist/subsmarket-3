@@ -156,6 +156,7 @@ class MarketplaceListingRequestOut(BaseModel):
     telegram_draft: str | None = None
     can_remind: bool = False
     reminder_available_at: datetime | None = None
+    expires_at: datetime | None = None
     created_at: datetime
     decided_at: datetime | None = None
     cancelled_at: datetime | None = None

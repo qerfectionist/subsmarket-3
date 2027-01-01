@@ -5,15 +5,21 @@ from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
 from fastapi import HTTPException
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
+from subsmarket.core.config import settings
 from subsmarket.core.database import utcnow
+from subsmarket.families.crypto import (
+    compute_payment_phone_hmac_candidates,
+    payment_phone_advisory_lock_key,
+)
 from subsmarket.families.models import (
     Family,
     FamilyMember,
     FamilyOwnerMetric,
     FamilyPayment,
+    FamilyPaymentRequisite,
     FamilyRequest,
 )
 from subsmarket.families.pagination import (
@@ -25,7 +31,8 @@ from subsmarket.identity.models import User
 from subsmarket.notifications.service import enqueue_notification
 
 ACTIVE_OWNER_FAMILY_STATUSES = {"pending_review", "active", "full", "closing"}
-OWNER_ACTIVE_FAMILY_LIMIT = 2
+OPEN_RECRUITING_FAMILY_STATUSES = {"pending_review", "active"}
+OWNER_ACTIVE_FAMILY_LIMIT = 5
 ALLOWED_PERIODS = {"monthly", "yearly"}
 ACTIVE_REQUEST_STATUS = "pending"
 ACTIVE_MEMBER_STATUSES = {
@@ -144,6 +151,8 @@ def normalize_payment_phone(value: str) -> str:
         )
     if not PHONE_RE.fullmatch(normalized):
         raise HTTPException(status_code=400, detail="INVALID_PAYMENT_PHONE")
+    if not normalized.startswith("+"):
+        normalized = f"+{normalized}"
     return normalized
 
 
@@ -260,15 +269,90 @@ def _get_payment_for_update(db: Session, payment_id: UUID) -> FamilyPayment:
     return payment
 
 
-def _release_family_slot(family: Family) -> None:
+def ensure_payment_phone_not_farmed(
+    db: Session,
+    owner_user_id: UUID,
+    phone_hmac: str,
+    *,
+    payment_phone: str | None = None,
+) -> None:
+    """Block using the same payout phone across too many distinct Telegram accounts."""
+    if payment_phone is not None:
+        canonical_phone = normalize_payment_phone(payment_phone)
+        hmac_candidates = compute_payment_phone_hmac_candidates(canonical_phone)
+        lock_seed = canonical_phone
+    else:
+        hmac_candidates = (phone_hmac,)
+        lock_seed = phone_hmac
+
+    bind = db.get_bind()
+    if bind is not None and bind.dialect.name == "postgresql":
+        db.execute(
+            text("SELECT pg_advisory_xact_lock(:lock_key)"),
+            {"lock_key": payment_phone_advisory_lock_key(lock_seed)},
+        )
+
+    other_owners_count = (
+        db.scalar(
+            select(func.count(func.distinct(Family.owner_user_id)))
+            .join(
+                FamilyPaymentRequisite,
+                FamilyPaymentRequisite.family_id == Family.id,
+            )
+            .where(FamilyPaymentRequisite.phone_hmac.in_(hmac_candidates))
+            .where(Family.owner_user_id != owner_user_id)
+            .where(Family.status.in_(ACTIVE_OWNER_FAMILY_STATUSES))
+        )
+        or 0
+    )
+    if other_owners_count >= settings.max_owners_per_payment_phone:
+        raise HTTPException(
+            status_code=409,
+            detail="PAYMENT_PHONE_MULTIACCOUNT_LIMIT",
+        )
+
+
+def _release_family_slot(family: Family, db: Session | None = None) -> None:
     family.active_members_count = max(1, family.active_members_count - 1)
     # Yearly families stop recruiting once all slots were filled at least once.
-    if (
+    reopened = (
         family.status == "full"
         and family.active_members_count < family.max_members
         and not (family.period == "yearly" and family.has_been_full)
-    ):
+    )
+    if reopened:
         family.status = "active"
+    if not reopened or db is None or not family.is_search_visible:
+        return
+
+    owner = db.get(User, family.owner_user_id)
+    if owner is not None and owner.has_active_pro:
+        return
+
+    total_active = (
+        db.scalar(
+            select(func.count(Family.id))
+            .where(Family.owner_user_id == family.owner_user_id)
+            .where(Family.status.in_(ACTIVE_OWNER_FAMILY_STATUSES))
+        )
+        or 0
+    )
+    if total_active > settings.owner_free_total_family_limit:
+        family.is_search_visible = False
+        return
+
+    other_visible_open = (
+        db.scalar(
+            select(func.count(Family.id))
+            .where(Family.owner_user_id == family.owner_user_id)
+            .where(Family.id != family.id)
+            .where(Family.status.in_(OPEN_RECRUITING_FAMILY_STATUSES))
+            .where(Family.is_search_visible.is_(True))
+        )
+        or 0
+    )
+    if other_visible_open >= settings.owner_free_open_family_limit:
+        family.is_search_visible = False
 
 
 def _restored_member_status(db: Session, member: FamilyMember) -> str:
@@ -351,13 +435,3 @@ def _payment_period_exists(
         .where(FamilyPayment.period_end == period_end)
     )
     return payment_id is not None
-
-
-def _period_count_label(count: int, period: str) -> str:
-    if period == "yearly":
-        return "год" if count == 1 else "года"
-    if count == 1:
-        return "месяц"
-    if 2 <= count <= 4:
-        return "месяца"
-    return "месяцев"

@@ -56,7 +56,7 @@ router = APIRouter(
 
 @router.get("/services", response_model=list[AccountServiceOut])
 def get_account_services(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     _telegram_user=Depends(parse_telegram_user),
 ) -> list[AccountServiceOut]:
     return list_active_account_services(db)
@@ -68,7 +68,7 @@ def get_account_listings(
     sort: Literal["recent", "price_asc", "price_desc"] = Query(default="recent"),
     limit: int = Query(default=20, ge=1, le=50),
     cursor: str | None = Query(default=None, max_length=512),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> AccountListingPageOut:
     items, next_cursor = list_account_listings_page(
@@ -81,7 +81,7 @@ def get_account_listings(
 def get_my_account_listings(
     limit: int = Query(default=20, ge=1, le=50),
     cursor: str | None = Query(default=None, max_length=512),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> AccountListingPageOut:
     items, next_cursor = list_my_account_listings(db, user, limit=limit, cursor=cursor)
@@ -92,7 +92,7 @@ def get_my_account_listings(
 def post_account_listing(
     data: AccountListingCreate,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> AccountListingOut:
     return create_account_listing(db, user, data, idempotency_key=idempotency_key)
@@ -101,7 +101,7 @@ def post_account_listing(
 @router.get("/listings/{listing_id}", response_model=AccountListingOut)
 def get_account_listing(
     listing_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> AccountListingOut:
     return get_account_listing_view(db, user, listing_id)
@@ -112,7 +112,7 @@ def patch_account_listing(
     listing_id: UUID,
     data: AccountListingUpdate,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> AccountListingOut:
     return update_account_listing(
@@ -124,7 +124,7 @@ def _listing_action(operation):
     def endpoint(
         listing_id: UUID,
         idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-        db: Session = Depends(get_db),
+        db: Session = Depends(get_db, scope="function"),
         user=Depends(get_current_user),
     ) -> AccountListingOut:
         return operation(db, user, listing_id, idempotency_key=idempotency_key)
@@ -155,7 +155,7 @@ router.post("/listings/{listing_id}/archive", response_model=AccountListingOut)(
 def post_account_request(
     listing_id: UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> AccountRequestOut:
     return create_account_request(db, user, listing_id, idempotency_key=idempotency_key)
@@ -166,7 +166,7 @@ def get_my_account_requests(
     role: Literal["buyer", "seller"] = Query(default="buyer"),
     limit: int = Query(default=20, ge=1, le=50),
     cursor: str | None = Query(default=None, max_length=512),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> AccountRequestPageOut:
     items, next_cursor = list_my_account_requests_page(
@@ -179,7 +179,7 @@ def get_my_account_requests(
 def post_account_request_accept(
     request_id: UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> AccountRequestOut:
     return accept_account_request(db, user, request_id, idempotency_key=idempotency_key)
@@ -190,7 +190,7 @@ def post_account_request_reject(
     request_id: UUID,
     data: AccountRequestAction,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> AccountRequestOut:
     return reject_account_request(
@@ -203,7 +203,7 @@ def post_account_request_cancel(
     request_id: UUID,
     data: AccountRequestAction,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> AccountRequestOut:
     return cancel_account_request(
@@ -216,7 +216,7 @@ def post_account_request_close(
     request_id: UUID,
     data: AccountRequestClose,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> AccountRequestOut:
     return close_account_request(
@@ -233,7 +233,7 @@ def post_account_request_close(
 def post_account_request_remind(
     request_id: UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> AccountRequestOut:
     return remind_account_request(db, user, request_id, idempotency_key=idempotency_key)

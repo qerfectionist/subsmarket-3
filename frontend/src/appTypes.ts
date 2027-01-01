@@ -11,4 +11,5 @@ export type Tab =
   | "gigabytes"
   | "accounts"
   | "profile"
+  | "pro"
   | "cards-showcase";

@@ -83,6 +83,12 @@ export default defineConfig(({ mode }) => {
           },
           manualChunks(id) {
             if (!id.includes("node_modules")) return;
+            if (id.includes("@iconify-icons/fluent-emoji")) return "avatars-icons";
+            if (id.includes("@iconify-icons/solar") || id.includes("@iconify/react")) {
+              return "ui-icons";
+            }
+            if (id.includes("gsap")) return "motion";
+            if (id.includes("@sentry")) return "sentry";
             if (id.includes("@tanstack/react-query")) return "query";
             if (id.includes("sf-symbols-lib")) return "symbols";
             if (id.includes("react-dom") || id.includes("react/")) return "react";

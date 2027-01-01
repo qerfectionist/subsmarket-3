@@ -10,14 +10,14 @@ Plus `familyView` / `myFamilies` / `families()` / `familyInvite(familyId)` when 
 
 | Mutation | ownerRequests | familyMembers | familyMemberPayments | familyView | myFamilies | other |
 |----------|:---:|:---:|:---:|:---:|:---:|:---:|
-| useApproveFamilyRequest | ✓ | ✓ | — | ✓ | — | — |
-| useRejectFamilyRequest | ✓ | ✓ | — | ✓ | — | — |
-| useMarkAccessProvided | ✓ | ✓ | — | ✓ | — | — |
+| useApproveFamilyRequest | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| useRejectFamilyRequest | ✓ | ✓ | — | ✓ | ✓ | — |
+| useMarkAccessProvided | ✓ | ✓ | — | ✓ | ✓ | — |
 | useRemindAccessConfirmation | — | ✓ | — | — | — | — |
-| useCancelMemberBeforeAccess | ✓ | ✓ | — | — | — | — |
-| useRemoveMember | ✓ | ✓ | — | ✓ | — | — |
-| useConfirmPaymentReceived | ✓ | ✓ | ✓ | ✓ | — | — |
-| useMarkPaymentNotReceived | ✓ | ✓ | ✓ | ✓ | — | — |
+| useCancelMemberBeforeAccess | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| useRemoveMember | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| useConfirmPaymentReceived | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| useMarkPaymentNotReceived | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | useRecordOwnerPrepaidPeriods | ✓ | ✓ | ✓ | — | — | — |
 | useSetFamilyChatKind | — | — | — | — | ✓ | — |
 | useConnectWhatsappChat | — | — | — | — | ✓ | — |
@@ -25,7 +25,7 @@ Plus `familyView` / `myFamilies` / `families()` / `familyInvite(familyId)` when 
 | useUpdateFamilyPrice | — | — | — | — | ✓ | — |
 | useUpdateFamilyPaymentDay | — | — | — | — | ✓ | — |
 | useUpdateFamilyVisibility | — | — | — | ✓ | ✓ | `families()` |
-| useCloseFamily | — | — | — | — | ✓ | — |
+| useCloseFamily | ✓ | ✓ | ✓ | ✓ | ✓ | `families()`, `familyAuditLog(familyId)` |
 | useConfirmFamilyAvailability | — | — | — | ✓ | ✓ | `families()` |
 | useCreate/Rotate/DisableFamilyInvite | — | — | — | — | — | `familyInvite(familyId)` |
 

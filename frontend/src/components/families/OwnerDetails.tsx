@@ -16,7 +16,6 @@ import type {
 } from "../../types";
 import { ownerMemberHint, paymentKindText, statusTone } from "../../labels";
 import { OwnerMemberRemovalControl } from "./OwnerMemberRemovalControl";
-import { OwnerPrepaymentControl } from "./OwnerPrepaymentControl";
 import { PaymentList } from "./PaymentList";
 import { SystemSymbol } from "../SystemSymbol";
 import { UserAvatar } from "../UserAvatar";
@@ -123,8 +122,7 @@ export function OwnerDetails({
   onCancelBeforeAccess,
   onRemove,
   onConfirmPayment,
-  onNotReceived,
-  onRecordPrepayment
+  onNotReceived
 }: {
   family: Family;
   details: OwnerFamilyDetails;
@@ -139,10 +137,6 @@ export function OwnerDetails({
   ) => Promise<unknown>;
   onConfirmPayment: (payment: FamilyPayment) => Promise<unknown>;
   onNotReceived: (payment: FamilyPayment) => Promise<unknown>;
-  onRecordPrepayment: (
-    member: FamilyMember,
-    periods: number
-  ) => Promise<unknown>;
 }) {
   const pendingPayments = details.members.flatMap((member) =>
     (details.paymentsByMemberId[member.id] ?? [])
@@ -348,13 +342,6 @@ export function OwnerDetails({
                 onConfirm={(payment) => onConfirmPayment(payment)}
                 onNotReceived={(payment) => onNotReceived(payment)}
               />
-              {member.status === "active" && (
-                <OwnerPrepaymentControl
-                  family={family}
-                  member={member}
-                  onRecord={onRecordPrepayment}
-                />
-              )}
               {["awaiting_confirmation", "payment_due", "active"].includes(
                 member.status
               ) && <OwnerMemberRemovalControl member={member} onRemove={onRemove} />}

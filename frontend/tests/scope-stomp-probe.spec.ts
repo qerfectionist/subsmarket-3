@@ -16,7 +16,7 @@ test("probe scope stomp", async ({ page }) => {
   const results: unknown[] = [];
 
   for (let i = 0; i < iterations; i += 1) {
-    const target = i % 2 === 0 ? "Аккаунты" : "Подписки";
+    const target = i % 2 === 0 ? "Аккаунты" : "Семьи";
     await page.evaluate(() => {
       const sw = document.querySelector<HTMLElement>(".product-scope-switch");
       const track = document.querySelector<HTMLElement>(".my-product-scope-swipe-track");

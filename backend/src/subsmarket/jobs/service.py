@@ -37,6 +37,7 @@ from subsmarket.jobs.payment_reminders_jobs import (
 from subsmarket.jobs.schemas import RunDueJobError, RunDueJobsResult
 from subsmarket.marketplace.jobs import (
     expire_marketplace_listings,
+    expire_marketplace_requests,
     send_marketplace_listing_expiry_reminders,
 )
 
@@ -66,6 +67,7 @@ def run_due_jobs(db: Session) -> RunDueJobsResult:
         closed_families=0,
         marketplace_listing_expiry_reminders_sent=0,
         expired_marketplace_listings=0,
+        expired_marketplace_requests=0,
         idempotency_records_deleted=0,
         notification_jobs_created=0,
     )
@@ -240,6 +242,16 @@ def _due_job_steps() -> tuple[DueJobStep, ...]:
                 result,
                 step_result,
                 count_field="expired_marketplace_listings",
+            ),
+            drain_batches=True,
+        ),
+        DueJobStep(
+            name="expire_marketplace_requests",
+            run=expire_marketplace_requests,
+            apply=lambda result, step_result: _apply_count_and_notifications(
+                result,
+                step_result,
+                count_field="expired_marketplace_requests",
             ),
             drain_batches=True,
         ),

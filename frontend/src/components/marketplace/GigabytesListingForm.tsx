@@ -8,6 +8,7 @@ import { Segmented } from "../families/createPayoutParts";
 import { SlidingSegment } from "./SlidingSegment";
 import { triggerTelegramSelection } from "../../telegram";
 import { scrollElementAboveDock } from "../../utils/scrollIntoViewAboveDock";
+import { spotlightElement } from "../../utils/spotlightElement";
 import type {
   MarketplaceListing,
   MarketplaceListingCreate,
@@ -248,8 +249,27 @@ export function GigabytesListingForm({
       } as unknown as MarketplaceListing)
     : null;
 
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const submitBlocked = !busy && (maxInvalid || priceInvalid);
+
+  function focusBlockedTarget() {
+    const formEl = formRef.current;
+    if (!formEl) return;
+    if (priceInvalid) {
+      const amount = formEl.querySelector<HTMLElement>(".gb-amount-block .create-amount");
+      const input = amount?.querySelector<HTMLElement>('[data-testid="gb-price-input"]') ?? null;
+      spotlightElement(amount, { tone: "warning", focusTarget: input });
+      return;
+    }
+    if (maxInvalid) {
+      const input = formEl.querySelector<HTMLElement>("#gb-max-input");
+      const row = input?.closest<HTMLElement>(".create-terms-row") ?? input;
+      spotlightElement(row, { tone: "warning", focusTarget: input });
+    }
+  }
+
   return (
-    <form className="gb-form" onSubmit={onSubmit}>
+    <form ref={formRef} className="gb-form" onSubmit={onSubmit}>
       {previewListing ? (
         <section className="create-terms-preview" aria-label="Так увидят в Маркете">
           <span className="create-terms-caption">Так увидят в Маркете</span>
@@ -405,7 +425,10 @@ export function GigabytesListingForm({
         Покупатель платит первым — ГБ после оплаты
       </p>
 
-      <div className="listing-form-footer">
+      <div
+        className={`listing-form-footer${submitBlocked ? " is-blocked-action" : ""}`}
+        onClick={submitBlocked ? focusBlockedTarget : undefined}
+      >
         <AppButton fullWidth type="submit" disabled={busy || maxInvalid || priceInvalid}>
           <SystemSymbol name="checkmark.circle" size={16} />
           <span>{busy ? "Сохраняем..." : editing ? "Сохранить" : "Опубликовать на 7 дней"}</span>

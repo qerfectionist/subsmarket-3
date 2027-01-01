@@ -421,8 +421,14 @@ export function triggerTelegramImpact(
 }
 
 export function openTelegramUser(username: string, text?: string) {
-  // [DEV-TEST] Временно отключен переход в Telegram для тестирования
-  console.info("[Dev Test Mode] openTelegramUser suppressed:", { username, text });
+  const clean = username.replace(/^@/, "").trim();
+  if (!clean) {
+    return;
+  }
+  const url = text
+    ? `https://t.me/${encodeURIComponent(clean)}?text=${encodeURIComponent(text)}`
+    : `https://t.me/${encodeURIComponent(clean)}`;
+  openTelegramLink(url);
 }
 
 /** Opens a t.me link inside Telegram, or a new tab in the browser. */

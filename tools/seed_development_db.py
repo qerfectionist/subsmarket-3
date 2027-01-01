@@ -77,9 +77,12 @@ def ensure_users(db: Session) -> dict[str, User]:
 
 def _safe_create_family(db: Session, owner: User, payload: FamilyCreate) -> Family | None:
     try:
-        return create_family(db, owner, payload)
+        return create_family(db, owner, payload, bypass_owner_limit=True)
     except HTTPException as exc:
-        if exc.detail == "OWNER_ACTIVE_FAMILY_LIMIT_REACHED":
+        if exc.detail in {
+            "OWNER_ACTIVE_FAMILY_LIMIT_REACHED",
+            "OWNER_OPEN_RECRUITMENT_LIMIT_REACHED",
+        }:
             return None
         raise
 

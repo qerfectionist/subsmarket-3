@@ -23,20 +23,26 @@ export function parseTimestamp(val: string) {
 }
 
 export const REQUEST_EXPIRED_EVENT = "sm:request-expired";
+export const GB_REQUEST_TTL_MS = 15 * 60 * 1000;
+export const ACCOUNT_REQUEST_TTL_MS = 60 * 60 * 1000;
 
 export function isRequestExpired(
   status?: string | null,
   createdAt?: string | null,
-  expiresAt?: string | null
+  expiresAt?: string | null,
+  ttlMs?: number
 ): boolean {
   if (status === "expired") return true;
   if (status && status !== "pending") return false;
-  // Requests without an explicit expiresAt (e.g. GB / accounts) do not have a client TTL.
-  // Only requests with expiresAt (e.g. Family requests with 5h deadline) or status === "expired" expire.
-  if (!expiresAt) return false;
   const now = Date.now();
-  const deadline = parseTimestamp(expiresAt);
-  return deadline <= now;
+  if (expiresAt) {
+    return parseTimestamp(expiresAt) <= now;
+  }
+  if (createdAt && ttlMs && ttlMs > 0) {
+    const createdMs = parseTimestamp(createdAt);
+    return createdMs > 0 && createdMs + ttlMs <= now;
+  }
+  return false;
 }
 
 export function formatTimeRemainingHuman(diffMs: number): string {
@@ -60,47 +66,21 @@ export function formatTimeRemainingHuman(diffMs: number): string {
 export function resolveRequestExpiresAt(
   createdAt?: string | null,
   expiresAt?: string | null,
-  requestId?: string | null
+  ttlMs: number = GB_REQUEST_TTL_MS
 ): string | null {
   if (expiresAt) return expiresAt;
-  if (!requestId && !createdAt) return null;
-  if (typeof window === "undefined") return null;
-
-  const storageKey = requestId ? `sm_req_expiry_${requestId}` : null;
-  if (storageKey) {
-    try {
-      const cached = window.sessionStorage.getItem(storageKey);
-      if (cached) return cached;
-    } catch {
-      // ignore
-    }
-  }
-
-  const createdMs = createdAt ? parseTimestamp(createdAt) : Date.now();
-  const elapsedMs = Date.now() - createdMs;
-  // Response window: 15 minutes for pending trade requests
-  const deadlineMs =
-    elapsedMs > 0 && elapsedMs < 15 * 60 * 1000
-      ? createdMs + 15 * 60 * 1000
-      : Date.now() + 15 * 60 * 1000;
-  const iso = new Date(deadlineMs).toISOString();
-
-  if (storageKey) {
-    try {
-      window.sessionStorage.setItem(storageKey, iso);
-    } catch {
-      // ignore
-    }
-  }
-  return iso;
+  if (!createdAt || !ttlMs || ttlMs <= 0) return null;
+  const createdMs = parseTimestamp(createdAt);
+  if (!createdMs) return null;
+  return new Date(createdMs + ttlMs).toISOString();
 }
 
 export function useRequestTimeRemaining(
   createdAt?: string | null,
   expiresAt?: string | null,
-  requestId?: string | null
+  ttlMs: number = GB_REQUEST_TTL_MS
 ) {
-  const effectiveExpiresAt = resolveRequestExpiresAt(createdAt, expiresAt, requestId);
+  const effectiveExpiresAt = resolveRequestExpiresAt(createdAt, expiresAt, ttlMs);
 
   const calculate = () => {
     if (!effectiveExpiresAt) {
@@ -109,7 +89,7 @@ export function useRequestTimeRemaining(
     const now = Date.now();
     const start = createdAt ? parseTimestamp(createdAt) : 0;
     const deadline = parseTimestamp(effectiveExpiresAt);
-    const totalDuration = start && deadline > start ? deadline - start : 15 * 60 * 1000;
+    const totalDuration = start && deadline > start ? deadline - start : ttlMs;
     const diffMs = deadline - now;
 
     if (diffMs <= 0) {

@@ -12,8 +12,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   font-size: var(--app-size-label);
   color: var(--app-muted);
+}
+.actions-archive-card .actions-archive-card-sub > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .actions-archive-card .actions-archive-price {
   font-size: var(--app-size-caption);
@@ -86,52 +92,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 0;
+  padding: 2px 14px 14px;
+  background: var(--app-surface-inset);
 }
 .actions-archive-card .actions-archive-reapply-btn {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 40px;
-  min-height: 40px !important;
-  padding: 0 18px;
-  background-color: var(--app-secondary-bg);
-  background-image: var(--app-btn-sheen);
-  box-shadow: var(--app-btn-depth);
-  border: 0;
-  border-radius: var(--app-radius-pill);
-  color: var(--app-text);
-  font-size: var(--app-size-caption);
-  font-weight: var(--app-weight-semibold);
-  cursor: pointer;
-  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease, opacity 140ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.actions-archive-card .actions-archive-reapply-btn > svg:first-child:not(:last-child) {
-  margin-left: -2px;
-  flex-shrink: 0;
-}
-.actions-archive-card .actions-archive-reapply-btn > span {
-  line-height: 1;
-}
-@supports (text-box-trim: trim-both) {
-  .actions-archive-card .actions-archive-reapply-btn > span {
-    text-box-trim: trim-both;
-    text-box-edge: cap alphabetic;
-  }
-}
-.actions-archive-card .actions-archive-reapply-btn:hover {
-  background: color-mix(in srgb, var(--app-text) 12%, var(--app-surface));
-}
-.actions-archive-card .actions-archive-reapply-btn:active:not(:disabled) {
-  transform: scale(0.975);
-  box-shadow: var(--app-btn-depth-pressed);
-}
-.actions-archive-card .actions-archive-reapply-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  flex: 1 1 auto;
+  width: 100%;
 }
 
 /* LAYER 1: Summary Cards matching SubsMarket metrics */
@@ -342,7 +309,7 @@
 .action-summary { border: 0; border-radius: var(--app-radius-lg); overflow: hidden; background: var(--app-border); gap: 1px; box-shadow: none; }
 .action-summary > div { min-height: 72px; background: var(--app-surface); }
 .action-summary strong, .action-summary span { color: var(--app-text); }
-.owner-work-summary div, .metrics div, .detail-item, .owner-prepayment-control, .audit-event {
+.owner-work-summary div, .metrics div, .detail-item, .audit-event {
   padding: 16px; background: var(--app-surface-inset); border: 0; border-radius: var(--app-radius-md);
 }
 .owner-work-summary strong, .detail-item strong, .family-overview-facts dd { font-size: var(--app-size-card); font-weight: 500; color: var(--app-text); }

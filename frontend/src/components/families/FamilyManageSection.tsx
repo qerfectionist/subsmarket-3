@@ -34,11 +34,9 @@ export interface FamilyManageSectionProps {
   onRemoveMember?: (familyId: string, member: FamilyMember, reason: FamilyMemberRemovalReason) => Promise<unknown>;
   onConfirmPayment?: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
   onNotReceived?: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
-  onRecordPrepayment?: (familyId: string, member: FamilyMember, periods: number) => Promise<unknown>;
   onGetRequisite: (memberId: string) => void;
   onAcknowledgeClosing?: (familyId: string) => void;
   onLeaveFamily?: (memberId: string) => void;
-  onCreatePrepayment?: (memberId: string) => void;
 }
 
 /** Owner and member actions styled identically to listing detail toolbars. */
@@ -56,11 +54,9 @@ export function FamilyManageSection({
   onRemoveMember,
   onConfirmPayment,
   onNotReceived,
-  onRecordPrepayment,
   onGetRequisite,
   onAcknowledgeClosing,
-  onLeaveFamily,
-  onCreatePrepayment
+  onLeaveFamily
 }: FamilyManageSectionProps) {
   if (!membership) return null;
 
@@ -86,8 +82,7 @@ export function FamilyManageSection({
       !onCancelBeforeAccess ||
       !onRemoveMember ||
       !onConfirmPayment ||
-      !onNotReceived ||
-      !onRecordPrepayment
+      !onNotReceived
     ) {
       return null;
     }
@@ -105,7 +100,6 @@ export function FamilyManageSection({
           onRemove={(m, reason) => onRemoveMember(family.id, m, reason)}
           onConfirmPayment={(p) => onConfirmPayment(family.id, p)}
           onNotReceived={(p) => onNotReceived(family.id, p)}
-          onRecordPrepayment={(m, periods) => onRecordPrepayment(family.id, m, periods)}
         />
       </section>
     );
@@ -113,12 +107,8 @@ export function FamilyManageSection({
 
   // Member actions
   const canGetRequisite = Boolean(membership.access_confirmed_at) && !hasRequisite;
-  const canPrepay =
-    membership.status === "active" &&
-    ["active", "full"].includes(family.status) &&
-    Boolean(onCreatePrepayment);
   const canAckClose = family.status === "closing" && Boolean(onAcknowledgeClosing);
-  const hasSecondaryActions = canGetRequisite || canPrepay || canAckClose;
+  const hasSecondaryActions = canGetRequisite || canAckClose;
 
   if (!hasSecondaryActions && !onLeaveFamily) return null;
 
@@ -149,18 +139,6 @@ export function FamilyManageSection({
               >
                 <SystemSymbol name="checkmark" size={16} />
                 <span>Понятно, закрывается</span>
-              </button>
-            )}
-            {canPrepay && onCreatePrepayment && (
-              <button
-                type="button"
-                className="family-owner-btn"
-                data-testid="create-prepayment-button"
-                disabled={busy !== null}
-                onClick={() => onCreatePrepayment(membership.id)}
-              >
-                <SystemSymbol name="calendar" size={16} />
-                <span>Оплатить заранее</span>
               </button>
             )}
           </div>

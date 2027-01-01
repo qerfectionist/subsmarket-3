@@ -34,6 +34,8 @@ export function SlidingSegment<T extends string | number>({
     options.findIndex((option) => option.value === value)
   );
 
+  const labelsKey = options.map((option) => option.label).join("|");
+
   function syncThumb() {
     const track = trackRef.current;
     const btn = btnRefs.current[activeIndex];
@@ -45,14 +47,23 @@ export function SlidingSegment<T extends string | number>({
   useLayoutEffect(() => {
     if (isScrubbing) return;
     syncThumb();
+    const rafId = requestAnimationFrame(syncThumb);
     void document.fonts?.ready.then(syncThumb);
     const track = trackRef.current;
-    if (!track || typeof ResizeObserver === "undefined") return;
+    if (!track || typeof ResizeObserver === "undefined") {
+      return () => cancelAnimationFrame(rafId);
+    }
     const observer = new ResizeObserver(syncThumb);
     observer.observe(track);
-    return () => observer.disconnect();
+    for (const btn of btnRefs.current) {
+      if (btn) observer.observe(btn);
+    }
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeIndex, count, isScrubbing]);
+  }, [activeIndex, count, isScrubbing, labelsKey]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -85,6 +96,10 @@ export function SlidingSegment<T extends string | number>({
       const snapIdx = Math.max(0, Math.min(maxIdx, Math.floor(rel * count)));
       if (snapIdx !== lastIdx) {
         lastIdx = snapIdx;
+        const targetBtn = btnRefs.current[snapIdx];
+        if (targetBtn) {
+          track.style.setProperty("--thumb-width", `${targetBtn.offsetWidth}px`);
+        }
         triggerTelegramSelection();
         onSelect(options[snapIdx].value);
       }

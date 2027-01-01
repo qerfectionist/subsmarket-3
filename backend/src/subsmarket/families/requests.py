@@ -7,10 +7,12 @@ from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from subsmarket.core.config import settings
 from subsmarket.core.database import as_utc, utcnow
 from subsmarket.core.idempotency import claim_idempotency, complete_idempotency
 from subsmarket.families._internal import (
     ACTIVE_MEMBER_STATUSES,
+    ACTIVE_OWNER_FAMILY_STATUSES,
     ACTIVE_REQUEST_STATUS,
     _active_request_count_for_service,
     record_owner_request_cancelled_by_candidate,
@@ -46,6 +48,20 @@ def _get_joinable_family(
         )
     if family.status != "active" or family.active_members_count >= family.max_members:
         raise HTTPException(status_code=409, detail="FAMILY_NOT_JOINABLE")
+    owner = db.get(User, family.owner_user_id)
+    if owner is not None and not owner.has_active_pro:
+        total_active_owned = (
+            db.scalar(
+                select(func.count(Family.id))
+                .where(Family.owner_user_id == family.owner_user_id)
+                .where(Family.status.in_(ACTIVE_OWNER_FAMILY_STATUSES))
+            )
+            or 0
+        )
+        if total_active_owned > settings.owner_free_total_family_limit:
+            raise HTTPException(
+                status_code=409, detail="FAMILY_RECRUITMENT_REQUIRES_PRO"
+            )
     # A hidden family accepts requests only with its current invite code, so
     # rotating or disabling the invite closes the door for old links.
     if not family.is_search_visible and not active_invite_matches(
@@ -342,6 +358,20 @@ def approve_join_request(db: Session, user: User, request_id: UUID) -> FamilyReq
         )
     if family.status != "active" or family.active_members_count >= family.max_members:
         raise HTTPException(status_code=409, detail="FAMILY_NOT_JOINABLE")
+    owner = db.get(User, family.owner_user_id)
+    if owner is not None and not owner.has_active_pro:
+        total_active_owned = (
+            db.scalar(
+                select(func.count(Family.id))
+                .where(Family.owner_user_id == family.owner_user_id)
+                .where(Family.status.in_(ACTIVE_OWNER_FAMILY_STATUSES))
+            )
+            or 0
+        )
+        if total_active_owned > settings.owner_free_total_family_limit:
+            raise HTTPException(
+                status_code=409, detail="FAMILY_RECRUITMENT_REQUIRES_PRO"
+            )
 
     old_request_status = request.status
     old_family_status = family.status

@@ -7,6 +7,7 @@ import httpx
 from subsmarket.core.config import settings
 
 logger = logging.getLogger(__name__)
+REQUIRED_WEBHOOK_UPDATES = ("message", "callback_query")
 
 
 def build_set_webhook_payload() -> dict[str, object]:
@@ -15,7 +16,7 @@ def build_set_webhook_payload() -> dict[str, object]:
 
     payload: dict[str, object] = {
         "url": settings.telegram_webhook_url,
-        "allowed_updates": ["message"],
+        "allowed_updates": list(REQUIRED_WEBHOOK_UPDATES),
         "drop_pending_updates": settings.telegram_webhook_drop_pending_updates,
     }
     if settings.telegram_webhook_secret:
@@ -68,7 +69,7 @@ def ensure_webhook_on_startup() -> bool:
             allowed = result.get("allowed_updates") or []
             if (
                 current_url == expected_url
-                and "message" in allowed
+                and all(update in allowed for update in REQUIRED_WEBHOOK_UPDATES)
                 and not result.get("last_error_message")
             ):
                 return False

@@ -237,3 +237,16 @@
     transition: none;
   }
 }
+
+/* Allow tapping disabled wizard/form CTA to spotlight the missing/invalid control. */
+:is(.wizard-nav, .listing-form-footer).is-blocked-action {
+  cursor: pointer;
+}
+
+:is(.wizard-nav, .listing-form-footer).is-blocked-action > button:disabled {
+  pointer-events: none;
+}
+
+.create-amount.is-banner-focused {
+  border-radius: 16px;
+}

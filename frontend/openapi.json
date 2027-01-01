@@ -451,6 +451,107 @@
         }
       }
     },
+    "/api/me/pending-ratings": {
+      "get": {
+        "tags": [
+          "identity"
+        ],
+        "summary": "Get My Pending Ratings Endpoint",
+        "operationId": "get_my_pending_ratings_endpoint_api_me_pending_ratings_get",
+        "parameters": [
+          {
+            "name": "x-telegram-init-data",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Telegram-Init-Data"
+            }
+          },
+          {
+            "name": "x-dev-telegram-user-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-User-Id"
+            }
+          },
+          {
+            "name": "x-dev-telegram-username",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-Username"
+            }
+          },
+          {
+            "name": "x-dev-telegram-first-name",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Dev-Telegram-First-Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PendingRatingPromptOut"
+                  },
+                  "title": "Response Get My Pending Ratings Endpoint Api Me Pending Ratings Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/profiles/{public_name}": {
       "get": {
         "tags": [
@@ -6633,234 +6734,6 @@
                     "$ref": "#/components/schemas/FamilyMemberPaymentsOut"
                   },
                   "title": "Response Get Family Member Payments Api Families  Family Id  Payments Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/families/members/{member_id}/prepayments": {
-      "post": {
-        "tags": [
-          "families"
-        ],
-        "summary": "Post Member Prepayment",
-        "operationId": "post_member_prepayment_api_families_members__member_id__prepayments_post",
-        "parameters": [
-          {
-            "name": "member_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Member Id"
-            }
-          },
-          {
-            "name": "x-telegram-init-data",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Telegram-Init-Data"
-            }
-          },
-          {
-            "name": "x-dev-telegram-user-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Dev-Telegram-User-Id"
-            }
-          },
-          {
-            "name": "x-dev-telegram-username",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Dev-Telegram-Username"
-            }
-          },
-          {
-            "name": "x-dev-telegram-first-name",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Dev-Telegram-First-Name"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FamilyPaymentOut"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/families/members/{member_id}/prepayments/record-paid": {
-      "post": {
-        "tags": [
-          "families"
-        ],
-        "summary": "Post Owner Prepaid Periods",
-        "operationId": "post_owner_prepaid_periods_api_families_members__member_id__prepayments_record_paid_post",
-        "parameters": [
-          {
-            "name": "member_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Member Id"
-            }
-          },
-          {
-            "name": "x-telegram-init-data",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Telegram-Init-Data"
-            }
-          },
-          {
-            "name": "x-dev-telegram-user-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Dev-Telegram-User-Id"
-            }
-          },
-          {
-            "name": "x-dev-telegram-username",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Dev-Telegram-Username"
-            }
-          },
-          {
-            "name": "x-dev-telegram-first-name",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Dev-Telegram-First-Name"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PrepaymentPeriodsCreate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/FamilyPaymentOut"
-                  },
-                  "title": "Response Post Owner Prepaid Periods Api Families Members  Member Id  Prepayments Record Paid Post"
                 }
               }
             }
@@ -13383,6 +13256,18 @@
             ],
             "title": "Reminder Available At"
           },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -15899,6 +15784,18 @@
             ],
             "title": "Reminder Available At"
           },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -16996,21 +16893,71 @@
         ],
         "title": "PendingRatingDealOut"
       },
-      "PrepaymentPeriodsCreate": {
+      "PendingRatingPromptOut": {
         "properties": {
-          "periods": {
-            "type": "integer",
-            "maximum": 12.0,
-            "minimum": 1.0,
-            "title": "Periods"
+          "deal_kind": {
+            "type": "string",
+            "enum": [
+              "family_member",
+              "marketplace_gb",
+              "marketplace_account"
+            ],
+            "title": "Deal Kind"
+          },
+          "deal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Deal Id"
+          },
+          "family_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Id"
+          },
+          "ratee_public_name": {
+            "type": "string",
+            "title": "Ratee Public Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "service_slug": {
+            "type": "string",
+            "title": "Service Slug"
+          },
+          "family_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "subscription",
+                  "tariff"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Type"
           }
         },
-        "additionalProperties": false,
         "type": "object",
         "required": [
-          "periods"
+          "deal_kind",
+          "deal_id",
+          "ratee_public_name",
+          "title",
+          "service_slug"
         ],
-        "title": "PrepaymentPeriodsCreate"
+        "title": "PendingRatingPromptOut"
       },
       "ProfileAccountOfferOut": {
         "properties": {
@@ -17648,6 +17595,17 @@
               }
             ],
             "title": "Photo Url"
+          },
+          "public_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Name"
           }
         },
         "type": "object",
@@ -17731,6 +17689,11 @@
           "expired_marketplace_listings": {
             "type": "integer",
             "title": "Expired Marketplace Listings"
+          },
+          "expired_marketplace_requests": {
+            "type": "integer",
+            "title": "Expired Marketplace Requests",
+            "default": 0
           },
           "idempotency_records_deleted": {
             "type": "integer",

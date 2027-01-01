@@ -108,6 +108,33 @@ def test_request_size_limit_handles_invalid_and_oversized_content_length() -> No
         assert ok.json() == {"size": 11}
 
 
+def test_request_size_limit_allows_payment_proofs_up_to_8mb() -> None:
+    inner = FastAPI()
+
+    @inner.post("/api/families/payment-proofs")
+    async def upload_proof(request: Request) -> dict[str, int]:
+        body = await request.body()
+        return {"size": len(body)}
+
+    inner.add_middleware(RequestSizeLimitMiddleware)
+    inner.add_middleware(SecurityHeadersMiddleware)
+
+    with TestClient(inner) as client:
+        two_mb = b"x" * (2 * 1024 * 1024)
+        ok = client.post("/api/families/payment-proofs", content=two_mb)
+        assert ok.status_code == 200
+        assert ok.json() == {"size": len(two_mb)}
+
+        proof_limit = RequestSizeLimitMiddleware.PAYMENT_PROOF_MAX_BODY_BYTES
+        too_large = client.post(
+            "/api/families/payment-proofs",
+            headers={"content-length": str(proof_limit + 1)},
+            content=b"{}",
+        )
+        assert too_large.status_code == 413
+        assert too_large.json() == {"detail": "REQUEST_TOO_LARGE"}
+
+
 def test_request_size_limit_blocks_streamed_body_without_content_length() -> None:
     inner = FastAPI()
 
@@ -272,12 +299,25 @@ def test_rate_limit_covers_payment_and_member_actions() -> None:
         assert rule.name == "family_member_action"
         assert rule.key_by_telegram_user is True
 
-    prep_rule = limiter.matching_rule(
-        _dummy_request("POST", f"/api/families/members/{uid}/prepayments")
+    proof_rule = limiter.matching_rule(
+        _dummy_request("POST", "/api/families/payment-proofs")
     )
-    assert prep_rule is not None
-    assert prep_rule.name == "family_member_prepayments"
-    assert prep_rule.key_by_telegram_user is True
+    assert proof_rule is not None
+    assert proof_rule.name == "family_payment_proof_upload"
+    assert proof_rule.key_by_telegram_user is True
+
+    for path in ("/api/me/profile", "/api/profiles/fox_42"):
+        profile_rule = limiter.matching_rule(_dummy_request("GET", path))
+        assert profile_rule is not None, f"No rule for {path}"
+        assert profile_rule.name == "profile_view"
+        assert profile_rule.key_by_telegram_user is True
+
+    rating_rule = limiter.matching_rule(
+        _dummy_request("POST", "/api/profiles/fox_42/ratings")
+    )
+    assert rating_rule is not None
+    assert rating_rule.name == "profile_rating_submit"
+    assert rating_rule.key_by_telegram_user is True
 
 
 def test_account_listings_limit_per_seller() -> None:
@@ -341,7 +381,7 @@ def test_account_listings_limit_per_seller() -> None:
         assert exc.value.detail == "ACCOUNT_LISTINGS_LIMIT_REACHED"
 
 
-def test_name_pool_exhaustion_fallback_generates_unique_name(
+def test_name_pool_exhaustion_raises_instead_of_leaking_telegram_id(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from sqlalchemy import create_engine
@@ -350,7 +390,10 @@ def test_name_pool_exhaustion_fallback_generates_unique_name(
 
     from subsmarket.core.database import Base
     from subsmarket.identity.models import User
-    from subsmarket.identity.service import assign_public_name
+    from subsmarket.identity.service import (
+        PublicNamePoolExhausted,
+        assign_public_name,
+    )
     from subsmarket.models import import_models
 
     monkeypatch.setattr(
@@ -376,9 +419,83 @@ def test_name_pool_exhaustion_fallback_generates_unique_name(
         session.commit()
         session.refresh(user)
 
-        name = assign_public_name(session, user)
-        assert name == "Участник #12345678"
-        assert user.public_name == "Участник #12345678"
+        with pytest.raises(PublicNamePoolExhausted):
+            assign_public_name(session, user)
+        assert user.public_name is None
+
+
+def test_stale_incomplete_idempotency_record_is_reclaimed() -> None:
+    from fastapi import HTTPException
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+
+    from subsmarket.core.database import Base, utcnow
+    from subsmarket.core.idempotency import (
+        STALE_IN_PROGRESS_SECONDS,
+        claim_idempotency,
+    )
+    from subsmarket.core.models import IdempotencyRecord
+    from subsmarket.identity.models import User
+    from subsmarket.models import import_models
+
+    import_models()
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    with factory() as session:
+        user = User(telegram_user_id=555001, username="idem_u", first_name="Idem")
+        session.add(user)
+        session.commit()
+        session.refresh(user)
+
+        key = "idem-00000000"
+        first = claim_idempotency(
+            session,
+            user_id=user.id,
+            operation="family.create",
+            idempotency_key=key,
+            payload={"a": 1},
+            resource_type="family",
+        )
+        assert first.record is not None
+
+        # Fresh in-progress record still returns 409
+        with pytest.raises(HTTPException) as exc:
+            claim_idempotency(
+                session,
+                user_id=user.id,
+                operation="family.create",
+                idempotency_key=key,
+                payload={"a": 1},
+                resource_type="family",
+            )
+        assert exc.value.status_code == 409
+        assert exc.value.detail == "IDEMPOTENCY_REQUEST_IN_PROGRESS"
+
+        # Stale incomplete record (>5 min old) is reclaimed instead of poisoning key
+        stale_rec = session.get(IdempotencyRecord, first.record.id)
+        assert stale_rec is not None
+        stale_rec.created_at = utcnow() - timedelta(
+            seconds=STALE_IN_PROGRESS_SECONDS + 10
+        )
+        session.flush()
+
+        reclaimed = claim_idempotency(
+            session,
+            user_id=user.id,
+            operation="family.create",
+            idempotency_key=key,
+            payload={"a": 1},
+            resource_type="family",
+        )
+        assert reclaimed.is_replay is False
+        assert reclaimed.record is not None
+        assert reclaimed.record.id == first.record.id
 
 
 def test_payment_day_update_blocked_when_members_present() -> None:

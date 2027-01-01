@@ -205,7 +205,11 @@ def test_bot_asks_for_admin_rights_when_it_cannot_invite(
 
 
 def test_one_group_serves_one_family(db: Session, service: FamilyService) -> None:
+    from subsmarket.core.database import utcnow
+
     owner = make_user(db, 7)
+    owner.pro_expires_at = utcnow() + timedelta(days=30)
+    db.flush()
     first = make_family(db, owner, service, "telegram")
     second = make_family(db, owner, service, "telegram")
     api = FakeTelegramApi()

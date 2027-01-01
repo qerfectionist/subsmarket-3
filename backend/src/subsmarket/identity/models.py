@@ -16,7 +16,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from subsmarket.core.database import Base, utcnow
+from subsmarket.core.database import Base, as_utc, utcnow
 
 
 class User(Base):
@@ -43,7 +43,16 @@ class User(Base):
     is_trusted_organizer: Mapped[bool] = mapped_column(
         Boolean, default=False, nullable=False
     )
+    pro_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     status: Mapped[str] = mapped_column(Text, default="active")
+
+    @property
+    def has_active_pro(self) -> bool:
+        if self.pro_expires_at is None:
+            return False
+        return as_utc(self.pro_expires_at) > utcnow()
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow
     )

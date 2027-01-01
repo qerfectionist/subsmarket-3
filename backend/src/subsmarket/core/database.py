@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator
+from contextlib import contextmanager
 from datetime import UTC, date, datetime, timedelta, timezone
 
 from sqlalchemy import create_engine
@@ -42,6 +43,12 @@ def kz_today() -> date:
 
 
 def get_db() -> Generator[Session]:
+    """Commit the request transaction before the response is sent.
+
+    Always inject it as ``Depends(get_db, scope="function")``. With the default
+    request scope FastAPI runs the commit after the response and background
+    tasks, so a failed commit would still be reported to the client as success.
+    """
     db = SessionLocal()
     try:
         yield db
@@ -57,5 +64,19 @@ def get_auth_db() -> Generator[Session]:
     db = SessionLocal()
     try:
         yield db
+    finally:
+        db.close()
+
+
+@contextmanager
+def session_scope() -> Generator[Session]:
+    """Transactional DB session scope for background tasks and ops scripts."""
+    db = SessionLocal()
+    try:
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     finally:
         db.close()

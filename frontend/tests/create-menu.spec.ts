@@ -38,7 +38,7 @@ test("«Создать» finds anything that can be created", async ({ page }) =
   await openCreate(page);
   const home = page.getByTestId("create-home");
   await expect(page.getByTestId("create-kind-subscription")).toContainText("Подписки");
-  await expect(page.getByTestId("create-kind-subscription")).toContainText("Делить сервис");
+  await expect(page.getByTestId("create-kind-subscription")).toContainText("Семейная подписка");
   await expect(page.getByTestId("create-kind-tariff")).toContainText("Тарифы");
 
   // One search across all four kinds; the menu steps aside while it is in use.

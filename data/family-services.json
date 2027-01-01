@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-10-28",
+  "updated_at": "2026-12-08",
   "currency": "KZT",
   "engine": "family",
   "source": "user_market_research",
@@ -11,7 +11,7 @@
       "variant": "Premium",
       "category": "video_streaming",
       "subcategory": "international",
-      "status": "pending_verification",
+      "status": "active",
       "max_members": 5,
       "sharing": "shared_account",
       "join_contact": "none",
@@ -26,7 +26,7 @@
       "variant": null,
       "category": "video_streaming",
       "subcategory": "international",
-      "status": "pending_verification",
+      "status": "active",
       "included_services": [
         "YouTube Music"
       ],
@@ -45,7 +45,7 @@
       "variant": "Премиум",
       "category": "video_streaming",
       "subcategory": "international",
-      "status": "pending_verification",
+      "status": "active",
       "max_members": 4,
       "sharing": "shared_account",
       "join_contact": "none",
@@ -59,7 +59,7 @@
       "variant": null,
       "category": "video_streaming",
       "subcategory": "cis",
-      "status": "pending_verification",
+      "status": "active",
       "included_services": [
         "Кинопоиск",
         "Яндекс Музыка",
@@ -78,7 +78,7 @@
       "variant": null,
       "category": "video_streaming",
       "subcategory": "cis",
-      "status": "pending_verification",
+      "status": "active",
       "aliases": [
         "Ivi"
       ],
@@ -94,7 +94,7 @@
       "variant": null,
       "category": "video_streaming",
       "subcategory": "cis",
-      "status": "pending_verification",
+      "status": "active",
       "max_members": 5,
       "sharing": "shared_account",
       "join_contact": "none"
@@ -105,7 +105,7 @@
       "variant": null,
       "category": "video_streaming",
       "subcategory": "cis",
-      "status": "pending_verification",
+      "status": "active",
       "max_members": 5,
       "sharing": "shared_account",
       "join_contact": "none"
@@ -116,7 +116,13 @@
       "variant": null,
       "category": "video_streaming",
       "subcategory": "cis",
-      "status": "pending_verification"
+      "status": "active",
+      "max_members": 5,
+      "sharing": "shared_account",
+      "join_contact": "none",
+      "rules": [
+        "До 5 устройств и до 5 профилей в одном аккаунте"
+      ]
     },
     {
       "id": "amediateka",
@@ -124,7 +130,7 @@
       "variant": null,
       "category": "video_streaming",
       "subcategory": "cis",
-      "status": "pending_verification",
+      "status": "active",
       "aliases": [
         "Amediateka"
       ],
@@ -141,7 +147,7 @@
       "variant": null,
       "category": "video_streaming",
       "subcategory": "international",
-      "status": "pending_verification",
+      "status": "active",
       "max_members": 3,
       "sharing": "shared_account",
       "join_contact": "none",
@@ -163,10 +169,16 @@
     {
       "id": "crunchyroll",
       "name": "Crunchyroll",
-      "variant": null,
+      "variant": "Mega Fan",
       "category": "video_streaming",
       "subcategory": "anime",
-      "status": "pending_verification"
+      "status": "active",
+      "max_members": 4,
+      "sharing": "shared_account",
+      "join_contact": "none",
+      "rules": [
+        "Одновременно смотрят до 4 человек"
+      ]
     },
     {
       "id": "ilook-tv",
@@ -174,7 +186,7 @@
       "variant": null,
       "category": "video_streaming",
       "subcategory": "iptv",
-      "status": "pending_verification"
+      "status": "disabled"
     },
     {
       "id": "spotify-family",
@@ -182,7 +194,7 @@
       "variant": "Family",
       "category": "music_audio",
       "subcategory": "music",
-      "status": "pending_verification",
+      "status": "active",
       "aliases": [
         "Spotify Premium"
       ],
@@ -201,7 +213,7 @@
       "variant": null,
       "category": "music_audio",
       "subcategory": "music",
-      "status": "pending_verification",
+      "status": "active",
       "max_members": 6,
       "join_contact": "apple_id",
       "rules": [
@@ -215,7 +227,7 @@
       "variant": "Super",
       "category": "education_books",
       "subcategory": "education",
-      "status": "pending_verification",
+      "status": "active",
       "max_members": 6,
       "join_contact": "none",
       "rules": [
@@ -228,7 +240,7 @@
       "variant": "Max",
       "category": "education_books",
       "subcategory": "education",
-      "status": "pending_verification",
+      "status": "active",
       "max_members": 6,
       "join_contact": "none",
       "rules": [
@@ -241,7 +253,13 @@
       "variant": "Премиум",
       "category": "education_books",
       "subcategory": "books",
-      "status": "pending_verification"
+      "status": "active",
+      "max_members": 3,
+      "join_contact": "email",
+      "rules": [
+        "Владелец отправляет приглашение на email",
+        "У каждого участника свой личный аккаунт"
+      ]
     },
     {
       "id": "microsoft-365-family",
@@ -249,7 +267,7 @@
       "variant": "Family",
       "category": "cloud_productivity",
       "subcategory": "productivity",
-      "status": "pending_verification",
+      "status": "active",
       "included_services": [
         "Word",
         "Excel",
@@ -268,7 +286,19 @@
       "variant": null,
       "category": "cloud_productivity",
       "subcategory": "bundle",
-      "status": "disabled"
+      "status": "active",
+      "included_services": [
+        "iCloud+",
+        "Apple Music",
+        "Apple TV+",
+        "Apple Arcade"
+      ],
+      "max_members": 6,
+      "join_contact": "apple_id",
+      "rules": [
+        "Перейти в другую семью Apple можно раз в год"
+      ],
+      "join_confirm": "Я не менял(а) семью Apple за последний год"
     },
     {
       "id": "icloud-plus-2tb",
@@ -276,12 +306,7 @@
       "variant": null,
       "category": "cloud_productivity",
       "subcategory": "cloud_storage",
-      "status": "pending_verification",
-      "included_services": [
-        "iCloud+",
-        "Apple TV",
-        "Apple Arcade"
-      ],
+      "status": "active",
       "max_members": 6,
       "join_contact": "apple_id",
       "rules": [
@@ -295,7 +320,7 @@
       "variant": null,
       "category": "cloud_productivity",
       "subcategory": "cloud_storage",
-      "status": "pending_verification",
+      "status": "active",
       "max_members": 6,
       "join_contact": "gmail",
       "rules": [
@@ -311,7 +336,13 @@
       "variant": "Standard",
       "category": "security_utilities",
       "subcategory": "antivirus",
-      "status": "pending_verification"
+      "status": "active",
+      "max_members": 5,
+      "join_contact": "email",
+      "rules": [
+        "Приглашение отправляется на email через My Kaspersky",
+        "Стандартная семейная лицензия рассчитана на 3 или 5 устройств"
+      ]
     },
     {
       "id": "kaspersky-vpn",
@@ -319,7 +350,13 @@
       "variant": null,
       "category": "security_utilities",
       "subcategory": "vpn",
-      "status": "pending_verification"
+      "status": "active",
+      "max_members": 5,
+      "join_contact": "email",
+      "rules": [
+        "Приглашение отправляется на email через My Kaspersky",
+        "Стандартная подписка рассчитана до 5 устройств"
+      ]
     },
     {
       "id": "adguard-vpn",
@@ -327,7 +364,13 @@
       "variant": null,
       "category": "security_utilities",
       "subcategory": "vpn",
-      "status": "pending_verification"
+      "status": "active",
+      "max_members": 8,
+      "sharing": "shared_account",
+      "join_contact": "none",
+      "rules": [
+        "Подписка поддерживает до 10 устройств одновременно; в SubsMarket — до 8 участников"
+      ]
     },
     {
       "id": "awax",
@@ -335,7 +378,7 @@
       "variant": null,
       "category": "security_utilities",
       "subcategory": "vpn",
-      "status": "pending_verification"
+      "status": "disabled"
     },
     {
       "id": "beeline-family-tariff",
@@ -344,7 +387,7 @@
       "family_type": "tariff",
       "category": "mobile_tariffs",
       "subcategory": "mobile_operator",
-      "status": "pending_verification",
+      "status": "active",
       "max_members": 6,
       "supported_periods": [
         "monthly"
@@ -366,7 +409,7 @@
       "family_type": "tariff",
       "category": "mobile_tariffs",
       "subcategory": "mobile_operator",
-      "status": "pending_verification",
+      "status": "active",
       "max_members": 7,
       "supported_periods": [
         "monthly"
@@ -390,7 +433,7 @@
       "family_type": "tariff",
       "category": "mobile_tariffs",
       "subcategory": "mobile_operator",
-      "status": "pending_verification",
+      "status": "active",
       "max_members": 7,
       "supported_periods": [
         "monthly"
@@ -422,13 +465,14 @@
       "family_type": "tariff",
       "category": "mobile_tariffs",
       "subcategory": "mobile_operator",
-      "status": "pending_verification",
+      "status": "active",
       "max_members": 7,
       "supported_periods": [
         "monthly"
       ],
       "join_contact": "phone",
       "rules": [
+        "Номера Kcell можно добавить в семью activ — после принятия приглашения бренд номера сменится на activ",
         "Номер другого оператора можно перенести в activ, сохранив номер"
       ],
       "tariff_hints": [

@@ -16,17 +16,14 @@ from subsmarket.families.schemas import (
     FamilyPaymentOut,
     FamilyPaymentPageOut,
     PaymentConfirmationResult,
-    PrepaymentPeriodsCreate,
 )
 from subsmarket.families.service import (
     cancel_payment_report,
     confirm_payment_received,
-    create_member_prepayment,
     list_family_member_payments,
     list_member_payments,
     list_member_payments_page,
     mark_payment_not_received,
-    record_owner_prepaid_periods,
     report_payment_paid,
     to_payment_out,
 )
@@ -36,7 +33,7 @@ def get_member_payments(
     member_id: UUID,
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> list[FamilyPaymentOut]:
     return [
@@ -55,7 +52,7 @@ def get_member_payments_page(
         min_length=1,
         max_length=MAX_CURSOR_LENGTH,
     ),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyPaymentPageOut:
     items, next_cursor = list_member_payments_page(
@@ -76,7 +73,7 @@ def get_family_member_payments(
     limit_per_member: int = Query(default=20, ge=1, le=50),
     member_limit: int = Query(default=50, ge=1, le=100),
     member_offset: int = Query(default=0, ge=0, le=MAX_PAGE_OFFSET),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> list[FamilyMemberPaymentsOut]:
     return [
@@ -95,30 +92,10 @@ def get_family_member_payments(
     ]
 
 
-def post_member_prepayment(
-    member_id: UUID,
-    db: Session = Depends(get_db),
-    user=Depends(get_current_user),
-) -> FamilyPaymentOut:
-    return to_payment_out(create_member_prepayment(db, user, member_id))
-
-
-def post_owner_prepaid_periods(
-    member_id: UUID,
-    payload: PrepaymentPeriodsCreate,
-    db: Session = Depends(get_db),
-    user=Depends(get_current_user),
-) -> list[FamilyPaymentOut]:
-    return [
-        to_payment_out(payment)
-        for payment in record_owner_prepaid_periods(db, user, member_id, payload)
-    ]
-
-
 def post_payment_report_paid(
     payment_id: UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyPaymentOut:
     payment = report_payment_paid(
@@ -132,7 +109,7 @@ def post_payment_report_paid(
 
 def post_payment_cancel_report(
     payment_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyPaymentOut:
     payment = cancel_payment_report(db, user, payment_id)
@@ -142,7 +119,7 @@ def post_payment_cancel_report(
 def post_payment_confirm(
     payment_id: UUID,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> PaymentConfirmationResult:
     return confirm_payment_received(
@@ -155,7 +132,7 @@ def post_payment_confirm(
 
 def post_payment_not_received(
     payment_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user=Depends(get_current_user),
 ) -> FamilyPaymentOut:
     payment = mark_payment_not_received(db, user, payment_id)

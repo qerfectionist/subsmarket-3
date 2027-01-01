@@ -59,7 +59,7 @@ jobs:
         run: |
           python -m venv backend/.venv
           backend/.venv/bin/python -m pip install --upgrade pip
-          backend/.venv/bin/python -m pip install -e "backend/[dev]"
+          backend/.venv/bin/python -m pip install -c backend/constraints.txt -e "backend/[dev]"
 
       - name: Install scheduler dependencies
         run: npm ci --prefix ops/cloudflare-jobs-scheduler

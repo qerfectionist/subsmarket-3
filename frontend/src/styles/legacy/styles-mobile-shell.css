@@ -12,27 +12,6 @@
   gap: 8px;
 }
 
-.owner-prepayment-control {
-  align-items: end;
-  background: var(--app-secondary-bg);
-  border: none;
-  border-radius: var(--app-radius-md);
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-}
-
-.owner-prepayment-control label {
-  color: var(--app-muted);
-  display: grid;
-  font-size: var(--app-size-label);
-  gap: 6px;
-}
-
-.owner-prepayment-control small {
-  color: var(--app-muted);
-}
-
 .payment-list {
   margin-top: 8px;
 }

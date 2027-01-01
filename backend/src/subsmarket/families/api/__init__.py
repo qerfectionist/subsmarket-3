@@ -322,20 +322,6 @@ _add(
 )
 _add(
     "post",
-    "/members/{member_id}/prepayments",
-    payments.post_member_prepayment,
-    response_model=FamilyPaymentOut,
-    status_code=201,
-)
-_add(
-    "post",
-    "/members/{member_id}/prepayments/record-paid",
-    payments.post_owner_prepaid_periods,
-    response_model=list[FamilyPaymentOut],
-    status_code=201,
-)
-_add(
-    "post",
     "/payments/{payment_id}/report-paid",
     payments.post_payment_report_paid,
     response_model=FamilyPaymentOut,

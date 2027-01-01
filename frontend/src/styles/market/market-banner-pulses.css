@@ -302,6 +302,8 @@
 .my-expandable-card.is-expanded.is-banner-focused[data-highlight-tone="danger"] { --card-glow-rgb: 255, 107, 94; }
 .is-banner-focused[data-highlight-tone="raspberry"],
 .my-expandable-card.is-expanded.is-banner-focused[data-highlight-tone="raspberry"] { --card-glow-rgb: 255, 92, 138; }
+.is-banner-focused[data-highlight-tone="telegram"],
+.my-expandable-card.is-expanded.is-banner-focused[data-highlight-tone="telegram"] { --card-glow-rgb: 42, 171, 238; }
 
 .is-banner-focused::before,
 .is-banner-focused::after,
@@ -322,18 +324,18 @@
 .is-banner-focused::before,
 .my-expandable-card.is-expanded.is-banner-focused::before {
   box-shadow:
-    inset 16px 12px 28px -9px rgba(var(--card-glow-rgb), 0.24),
-    inset 4px 5px 12px -4px rgba(var(--card-glow-rgb), 0.17),
-    inset 0 -8px 20px -10px rgba(var(--card-glow-rgb), 0.1);
+    inset 18px 12px 30px -8px rgba(var(--card-glow-rgb), 0.34),
+    inset 4px 5px 14px -3px rgba(var(--card-glow-rgb), 0.24),
+    inset 0 -10px 22px -10px rgba(var(--card-glow-rgb), 0.14);
   animation: smBannerTargetPulseA 3s cubic-bezier(0.37, 0, 0.25, 1) forwards;
 }
 
 .is-banner-focused::after,
 .my-expandable-card.is-expanded.is-banner-focused::after {
   box-shadow:
-    inset -16px -12px 28px -9px rgba(var(--card-glow-rgb), 0.24),
-    inset -4px -5px 12px -4px rgba(var(--card-glow-rgb), 0.17),
-    inset 0 8px 20px -10px rgba(var(--card-glow-rgb), 0.1);
+    inset -18px -12px 30px -8px rgba(var(--card-glow-rgb), 0.34),
+    inset -4px -5px 14px -3px rgba(var(--card-glow-rgb), 0.24),
+    inset 0 10px 22px -10px rgba(var(--card-glow-rgb), 0.14);
   animation: smBannerTargetPulseB 3s cubic-bezier(0.37, 0, 0.25, 1) forwards;
 }
 

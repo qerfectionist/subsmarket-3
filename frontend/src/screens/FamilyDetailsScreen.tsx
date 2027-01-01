@@ -73,10 +73,8 @@ export function FamilyDetailsScreen({
   onRemoveMember,
   onConfirmPayment,
   onNotReceived,
-  onRecordPrepayment,
   onAcknowledgeClosing,
   onLeaveFamily,
-  onCreatePrepayment,
   onClosingChange,
   onOpenProfile
 }: {
@@ -115,10 +113,8 @@ export function FamilyDetailsScreen({
   onRemoveMember?: (familyId: string, member: FamilyMember, reason: FamilyMemberRemovalReason) => Promise<unknown>;
   onConfirmPayment?: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
   onNotReceived?: (familyId: string, payment: FamilyPayment) => Promise<unknown>;
-  onRecordPrepayment?: (familyId: string, member: FamilyMember, periods: number) => Promise<unknown>;
   onAcknowledgeClosing?: (familyId: string) => void;
   onLeaveFamily?: (memberId: string) => void;
-  onCreatePrepayment?: (memberId: string) => void;
   onClosingChange?: (closing: boolean) => void;
   onOpenProfile?: (publicName: string) => void;
 }) {
@@ -477,11 +473,6 @@ export function FamilyDetailsScreen({
           onNotReceived={
             isOwner && onNotReceived ? (p) => onNotReceived(family.id, p) : undefined
           }
-          onRecordPrepayment={
-            isOwner && onRecordPrepayment
-              ? (m, periods) => onRecordPrepayment(family.id, m, periods)
-              : undefined
-          }
         />
       )}
 
@@ -531,11 +522,9 @@ export function FamilyDetailsScreen({
           onRemoveMember={onRemoveMember}
           onConfirmPayment={onConfirmPayment}
           onNotReceived={onNotReceived}
-          onRecordPrepayment={onRecordPrepayment}
           onGetRequisite={onGetRequisite}
           onAcknowledgeClosing={onAcknowledgeClosing}
           onLeaveFamily={onLeaveFamily}
-          onCreatePrepayment={onCreatePrepayment}
         />
       )}
       </div>

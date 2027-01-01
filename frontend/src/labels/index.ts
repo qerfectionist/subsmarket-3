@@ -53,7 +53,16 @@ export const errorLabels: Record<string, string> = {
   FULL_SPEED_ONLY_FOR_TARIFF: "Полную скорость указывают только для тарифа оператора.",
   PAYMENT_RECIPIENT_NAME_TOO_SHORT: "Имя получателя слишком короткое.",
   PAYMENT_RECIPIENT_NAME_HAS_DIGITS: "В имени получателя не должно быть цифр.",
-  OWNER_ACTIVE_FAMILY_LIMIT_REACHED: "Бесплатно можно быть владельцем только двух активных семей.",
+  OWNER_ACTIVE_FAMILY_LIMIT_REACHED:
+    "Во время бета-теста можно вести до 5 активных семей. В полном доступе можно будет создавать больше семей.",
+  OWNER_OPEN_RECRUITMENT_LIMIT_REACHED:
+    "Во время бета-теста в Маркете можно вести набор в 1 семье за раз. Заполните текущую — откроется следующая; в полном доступе будет больше.",
+  FAMILY_RECRUITMENT_REQUIRES_PRO:
+    "Во время бета-теста набор открыт до 5 активных семей. В полном доступе можно будет вести больше семей.",
+  DESCRIPTION_CONTACTS_FORBIDDEN:
+    "Не указывайте в описании @username, ссылки или номера телефонов.",
+  PAYMENT_PHONE_MULTIACCOUNT_LIMIT:
+    "Этот номер телефона уже используется в нескольких аккаунтах Telegram.",
   FAMILY_NOT_FOUND: "Семья не найдена.",
   FAMILY_MEMBER_NOT_FOUND: "Участник семьи не найден.",
   FAMILY_PAYMENT_NOT_FOUND: "Платёж не найден.",
@@ -218,7 +227,7 @@ export const errorLabels: Record<string, string> = {
     "Оценить автора можно только после подтверждённого доступа или завершённой сделки.",
   RATING_SELF_FORBIDDEN: "Нельзя оценить собственный профиль.",
   ACCOUNT_LISTINGS_LIMIT_REACHED:
-    "Достигнут лимит активных объявлений аккаунтов. Закройте одно из старых.",
+    "Во время бета-теста можно держать до 20 активных объявлений аккаунтов. В полном доступе будет больше.",
   TOTAL_ACTIVE_REQUESTS_LIMIT_REACHED:
     "Достигнут лимит из 10 активных заявок. Дождитесь ответа или отмените старую заявку.",
   MAX_ACCESS_ISSUES_REACHED:
@@ -236,5 +245,13 @@ export const errorLabels: Record<string, string> = {
   MODERATION_FORBIDDEN: "Модерация доступна только администраторам SubsMarket.",
   YEARLY_FAMILY_RECRUITMENT_CLOSED:
     "Набор в эту годовую семью закрыт — она уже была полностью собрана.",
-  YEARLY_PAYMENT_DAY_LOCKED: "Дату оплаты годовой семьи изменить нельзя."
+  YEARLY_PAYMENT_DAY_LOCKED: "Дату оплаты годовой семьи изменить нельзя.",
+  MARKETPLACE_OPERATOR_PER_GB_EXISTS:
+    "У вас уже есть объявление «по частям» для этого оператора. Отредактируйте его или создайте пакет.",
+  MARKETPLACE_OPERATOR_BUNDLE_EXISTS:
+    "Пакет с таким объёмом ГБ для этого оператора уже есть. Выберите другой объём или отредактируйте объявление.",
+  MARKETPLACE_OPERATOR_LISTINGS_LIMIT_REACHED:
+    "Во время бета-теста доступно до 3 объявлений на одного оператора. В полном доступе можно будет публиковать больше.",
+  ACCOUNT_LISTING_DUPLICATE_EXISTS:
+    "Такое объявление (сервис, тариф, срок и способ выдачи) уже есть среди ваших активных. Отредактируйте его или выберите другие условия."
 };

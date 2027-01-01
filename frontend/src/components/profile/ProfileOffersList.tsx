@@ -136,7 +136,7 @@ function ProfileCategoryFeedPane({
     enabled: isActive && itemCount > 0,
     itemCount,
     tailCardTarget: "second",
-    cardSelector: ".sm-listing"
+    cardSelector: ".sm-listing, .sm-sq-card"
   });
 
   useEffect(() => {
@@ -372,7 +372,7 @@ export function ProfileOffersList({
             <ProductScopeSwitch
               ref={scopeSwitchRef}
               value={activeScope}
-              familiesLabel="Подписки"
+              familiesLabel="Семьи"
               imperativePosition
               badges={{
                 families: profile.family_offers.length,
@@ -406,7 +406,7 @@ export function ProfileOffersList({
                           ? "На действующий аккаунт"
                           : offer.delivery === "ready_account"
                             ? "Готовый аккаунт"
-                            : "Доступ к аккаунту";
+                            : "Аккаунт";
                       const unit =
                         offer.period_months === 12
                           ? "за год"
@@ -417,13 +417,12 @@ export function ProfileOffersList({
                         <ProfileOfferCard
                           key={`acc-${offer.id}`}
                           title={title}
-                          subtitle="Подписка"
+                          subtitle={deliveryLabel}
                           price={offer.price_kzt}
                           unit={unit}
                           serviceSlug={offer.service_slug}
                           serviceName={offer.service_name}
                           footerLeft="Аккаунт"
-                          footerRight={deliveryLabel}
                           onClick={() => onOpenAccount(offer.id)}
                         />
                       );
@@ -459,7 +458,7 @@ export function ProfileOffersList({
                           serviceSlug={`${offer.operator_slug}-family-tariff`}
                           serviceName={offer.operator_name}
                           familyType="tariff"
-                          footerLeft={isBundle ? "Пакет ГБ" : "Передача ГБ"}
+                          footerLeft="Гигабайты"
                           footerRight={
                             offer.validity_days ? formatValidityDays(offer.validity_days) : undefined
                           }
@@ -475,7 +474,7 @@ export function ProfileOffersList({
                   isActive={activeScope === "families"}
                   itemCount={profile.family_offers.length}
                   expandedItemKey={expandedFamilyId}
-                  emptyText="Нет открытых семей и тарифов"
+                  emptyText="Нет открытых семей"
                   isHeaderCollapsed={isHeaderCollapsed}
                   onCollapseHeader={onCollapseHeader}
                   onExpandHeader={onExpandHeader}

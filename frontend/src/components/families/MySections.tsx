@@ -325,7 +325,7 @@ export function MyHistorySection({
     : (activeRequests as MarketplaceListingRequest[]).map((request) => ({
         id: request.id,
         title: `${request.operator_name} ${formatTradeGb(request.amount_gb)} ГБ`,
-        subtitle: "Пакет ГБ",
+        subtitle: "Гигабайты",
         serviceSlug: `${request.operator_slug}-family-tariff`,
         serviceName: request.operator_name,
         price: request.total_price_kzt,
@@ -341,8 +341,8 @@ export function MyHistorySection({
       }));
 
   const emptyMessage = tab === "purchases"
-    ? (isAccounts ? "Здесь появятся купленные вами аккаунты." : "Здесь появятся выбранные вами пакеты.")
-    : (isAccounts ? "Здесь появятся заявки на ваши аккаунты." : "Здесь появятся заявки на ваши пакеты.");
+    ? (isAccounts ? "Здесь появятся купленные вами аккаунты." : "Здесь появятся купленные вами гигабайты.")
+    : (isAccounts ? "Здесь появятся заявки на ваши аккаунты." : "Здесь появятся заявки на ваши гигабайты.");
 
   return (
     <section className="my-history-section" data-testid="my-history-section">

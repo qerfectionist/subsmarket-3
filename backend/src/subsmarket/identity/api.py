@@ -56,7 +56,7 @@ def _me_response(db: Session, auth_db: Session, telegram_user) -> MeResponse:
 
 @router.get("/me", response_model=MeResponse)
 def get_me(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     auth_db: Session = Depends(get_auth_db),
     telegram_user=Depends(parse_telegram_user),
 ) -> MeResponse:
@@ -65,7 +65,7 @@ def get_me(
 
 @router.patch("/me/refresh-telegram-profile", response_model=MeResponse)
 def refresh_telegram_profile(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     auth_db: Session = Depends(get_auth_db),
     telegram_user=Depends(parse_telegram_user),
 ) -> MeResponse:
@@ -74,7 +74,7 @@ def refresh_telegram_profile(
 
 @router.get("/me/profile", response_model=PublicProfileOut)
 def get_my_profile_endpoint(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user: User = Depends(get_current_user),
 ) -> PublicProfileOut:
     return get_my_profile(db, user)
@@ -83,7 +83,7 @@ def get_my_profile_endpoint(
 @router.patch("/me/profile", response_model=UserOut)
 def patch_my_profile_endpoint(
     data: ProfileBioUpdate,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user: User = Depends(get_current_user),
 ) -> User:
     return update_my_profile_bio(db, user, data)
@@ -91,7 +91,7 @@ def patch_my_profile_endpoint(
 
 @router.get("/me/pending-ratings", response_model=list[PendingRatingPromptOut])
 def get_my_pending_ratings_endpoint(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user: User = Depends(get_current_user),
 ) -> list[PendingRatingPromptOut]:
     return list_my_pending_ratings(db, user)
@@ -100,7 +100,7 @@ def get_my_pending_ratings_endpoint(
 @router.get("/profiles/{public_name}", response_model=PublicProfileOut)
 def get_public_profile_endpoint(
     public_name: str,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user: User = Depends(get_current_user),
 ) -> PublicProfileOut:
     return get_public_profile(db, user, public_name)
@@ -110,7 +110,7 @@ def get_public_profile_endpoint(
 def post_profile_rating_endpoint(
     public_name: str,
     data: ProfileRatingCreate,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db, scope="function"),
     user: User = Depends(get_current_user),
 ) -> PublicProfileOut:
     return submit_user_rating(db, user, public_name, data)

@@ -13,6 +13,8 @@ import {
   isFamilyActionStatusMatch
 } from "./actionsFilterTypes";
 import {
+  ACCOUNT_REQUEST_TTL_MS,
+  GB_REQUEST_TTL_MS,
   isRequestExpired,
   REQUEST_EXPIRED_EVENT
 } from "./useRequestTimeRemaining";
@@ -174,21 +176,23 @@ export function useActionsFeedData({
     [actionFamilies]
   );
 
-  const isTradeActive = (r: { status: string; created_at?: string | null }) =>
-    !isRequestExpired(r.status, r.created_at) && ["pending", "accepted"].includes(r.status);
-  const isBuyerTradeActive = (r: { status: string; created_at?: string | null }) =>
-    !isRequestExpired(r.status, r.created_at) && ["pending", "accepted"].includes(r.status);
+  const isGbTradeActive = (r: { status: string; created_at?: string | null; expires_at?: string | null }) =>
+    !isRequestExpired(r.status, r.created_at, r.expires_at, GB_REQUEST_TTL_MS) &&
+    ["pending", "accepted"].includes(r.status);
+  const isAccountTradeActive = (r: { status: string; created_at?: string | null; expires_at?: string | null }) =>
+    !isRequestExpired(r.status, r.created_at, r.expires_at, ACCOUNT_REQUEST_TTL_MS) &&
+    ["pending", "accepted"].includes(r.status);
   const isBuyerFamilyActive = (r: { status: string; created_at?: string | null; expires_at?: string | null }) =>
     !isRequestExpired(r.status, r.created_at, r.expires_at) && ["pending", "approved"].includes(r.status);
 
   const inboxTotalCount =
-    allSellerGbRequests.filter(isTradeActive).length +
-    allSellerAccountRequests.filter(isTradeActive).length +
+    allSellerGbRequests.filter(isGbTradeActive).length +
+    allSellerAccountRequests.filter(isAccountTradeActive).length +
     ownerCandidateTotalCount;
 
   const outboxTotalCount =
-    allBuyerGbRequests.filter(isBuyerTradeActive).length +
-    allBuyerAccountRequests.filter(isBuyerTradeActive).length +
+    allBuyerGbRequests.filter(isGbTradeActive).length +
+    allBuyerAccountRequests.filter(isAccountTradeActive).length +
     allBuyerFamilyRequests.filter(isBuyerFamilyActive).length +
     memberActionFamilies.length;
 
@@ -262,12 +266,14 @@ export function useActionsFeedData({
   const filteredSellerGbRequests = allSellerGbRequests.filter(
     (item) =>
       (actionsCategory === "all" || actionsCategory === "gigabytes") &&
-      (isTradeRequestStatusMatch(item.status, actionsStatus, item.created_at) || mutations.cancellingIds.has(item.id))
+      (isTradeRequestStatusMatch(item.status, actionsStatus, item.created_at, item.expires_at, GB_REQUEST_TTL_MS) ||
+        mutations.cancellingIds.has(item.id))
   );
   const filteredSellerAccountRequests = allSellerAccountRequests.filter(
     (item) =>
       (actionsCategory === "all" || actionsCategory === "accounts") &&
-      (isTradeRequestStatusMatch(item.status, actionsStatus, item.created_at) || mutations.cancellingIds.has(item.id))
+      (isTradeRequestStatusMatch(item.status, actionsStatus, item.created_at, item.expires_at, ACCOUNT_REQUEST_TTL_MS) ||
+        mutations.cancellingIds.has(item.id))
   );
   const filteredOwnerCandidateRequests = useMemo(() => {
     return combinedOwnerCandidateRequests.filter(({ request }) => {
@@ -301,12 +307,14 @@ export function useActionsFeedData({
   const filteredBuyerGbRequests = allBuyerGbRequests.filter(
     (item) =>
       (actionsCategory === "all" || actionsCategory === "gigabytes") &&
-      (isTradeRequestStatusMatch(item.status, actionsStatus, item.created_at) || mutations.cancellingIds.has(item.id))
+      (isTradeRequestStatusMatch(item.status, actionsStatus, item.created_at, item.expires_at, GB_REQUEST_TTL_MS) ||
+        mutations.cancellingIds.has(item.id))
   );
   const filteredBuyerAccountRequests = allBuyerAccountRequests.filter(
     (item) =>
       (actionsCategory === "all" || actionsCategory === "accounts") &&
-      (isTradeRequestStatusMatch(item.status, actionsStatus, item.created_at) || mutations.cancellingIds.has(item.id))
+      (isTradeRequestStatusMatch(item.status, actionsStatus, item.created_at, item.expires_at, ACCOUNT_REQUEST_TTL_MS) ||
+        mutations.cancellingIds.has(item.id))
   );
   const filteredFamilyRequests = allBuyerFamilyRequests.filter(
     (item) =>

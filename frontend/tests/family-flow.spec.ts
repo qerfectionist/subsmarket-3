@@ -66,8 +66,8 @@ test("owner and member complete the first payment family flow", async ({ page })
   await expect(page.getByTestId("family-type-tariff")).toBeVisible();
   await expect(page.getByTestId("market-buy-gigabytes")).toBeVisible();
   await expect(page.getByTestId("market-buy-accounts")).toBeVisible();
-  // The default Spotify-style dock keeps "Создать" inside the nav: 4 buttons.
-  await expect(page.locator('nav[aria-label="Главная навигация"] button')).toHaveCount(4);
+  // The default Spotify-style dock keeps "Создать" inside the nav: 5 buttons with «Профиль».
+  await expect(page.locator('nav[aria-label="Главная навигация"] button')).toHaveCount(5);
 
   await openCreate(page);
   await expect(page.getByTestId("create-family-form")).toBeVisible();
@@ -191,21 +191,10 @@ test("owner and member complete the first payment family flow", async ({ page })
   await switchDevUser(page, "200002");
   await openNav(page, 1);
   await expect(page.locator(".sm-listing-detail").first()).toContainText("Оплачен");
-  await expandFirstFamilyCard(page);
-  await expect(page.getByTestId("create-prepayment-button")).toBeVisible();
-  await clickAndWait(page, "create-prepayment-button");
-  await expect(page.locator(".payment-list")).toContainText("предоплата");
-  await expect(page.getByTestId("report-payment-button")).toBeVisible();
-  await clickAndWait(page, "report-payment-button");
 
   await switchDevUser(page, "200001");
   await openNav(page, 1);
   await openOwnerDetails(page);
-  await expect(page.getByTestId("confirm-payment-button").first()).toBeVisible();
-  await clickAndWait(page, "confirm-payment-button");
-  await expect(page.getByTestId("owner-prepayment-periods")).toBeVisible();
-  await clickAndWait(page, "owner-record-prepayment-button");
-  await expect(page.locator(".payment-list").last()).toContainText("предоплата");
 
   await selectOptionByLabel(page, "remove-member-reason", "Нет связи");
   await clickAndWait(page, "remove-member-button");

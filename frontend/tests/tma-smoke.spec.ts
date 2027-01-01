@@ -114,11 +114,12 @@ test("Mini App renders market, create, my, and family details", async ({ page })
   await expect(page.getByTestId("family-type-tariff")).toBeVisible();
   const bottomNav = page.getByRole("navigation", { name: "Главная навигация" });
   await expect(bottomNav).toBeVisible();
-  // The default Spotify-style dock keeps "Создать" inside the nav: 4 buttons.
-  await expect(bottomNav.locator("button")).toHaveCount(4);
+  // The default Spotify-style dock keeps "Создать" inside the nav: 5 buttons with «Профиль».
+  await expect(bottomNav.locator("button")).toHaveCount(5);
   await expect(bottomNav).toContainText("Маркет");
   await expect(bottomNav).toContainText("Мои");
   await expect(bottomNav).toContainText("Заявки");
+  await expect(bottomNav).toContainText("Профиль");
   await expect(page.locator(".subs-dock-create")).toContainText("Создать");
 
   await page.getByTestId("family-type-tariff").click({ force: true });
@@ -166,7 +167,7 @@ test("Mini App renders market, create, my, and family details", async ({ page })
   await page.getByTestId("create-form-back").click({ force: true });
   await page.getByTestId("create-kind-tariff").click({ force: true });
   await expect(page.getByTestId("create-family-form")).toHaveAttribute("data-step", "service");
-  await expect(page.getByTestId("create-service-search")).toHaveCount(0);
+  await expect(page.getByTestId("create-service-search")).toBeVisible();
   await page.getByTestId("create-form-back").click({ force: true });
   await expect(page.getByTestId("create-home")).toBeVisible();
 
@@ -257,7 +258,7 @@ test("My sections switch with a horizontal swipe", async ({ page }) => {
   await expect(page.getByTestId("my-screen")).toBeVisible();
 
   const scopeSwitch = page.getByRole("group", { name: "Разделы", exact: true });
-  await expect(scopeSwitch.getByRole("button", { name: "Подписки", exact: true })).toHaveAttribute(
+  await expect(scopeSwitch.getByRole("button", { name: "Семьи", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true"
   );
@@ -326,8 +327,8 @@ test("My sections swipe snaps back cleanly on slight gesture without freezing", 
   ).toHaveAttribute("aria-hidden", "false");
 
   // Clicking another tab must work immediately without being locked
-  await scopeSwitch.getByRole("button", { name: "Подписки", exact: true }).click({ force: true });
-  await expect(scopeSwitch.getByRole("button", { name: "Подписки", exact: true })).toHaveAttribute(
+  await scopeSwitch.getByRole("button", { name: "Семьи", exact: true }).click({ force: true });
+  await expect(scopeSwitch.getByRole("button", { name: "Семьи", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true"
   );
@@ -576,7 +577,7 @@ test("My families filter chips work in the families scope", async ({ page }) => 
   await expect(page.getByTestId("my-screen")).toBeVisible();
 
   const scopeSwitch = page.getByRole("group", { name: "Разделы", exact: true });
-  const familiesButton = scopeSwitch.getByRole("button", { name: "Подписки", exact: true });
+  const familiesButton = scopeSwitch.getByRole("button", { name: "Семьи", exact: true });
   await expect(familiesButton).toHaveAttribute("aria-pressed", "true");
 
   // Role chip cycles through: Участвую -> Организую -> Все роли
@@ -593,13 +594,13 @@ test("My families filter chips work in the families scope", async ({ page }) => 
   await roleChip.click({ force: true });
   await expect(page.getByTestId("my-family-role-label")).toHaveText("Все роли");
 
-  // Category filter cycles through: Тарифы -> Сервисы -> Все
+  // Category filter cycles through: Тарифы -> Подписки -> Все
   const familyTypeFilter = page.getByTestId("my-family-filter-button");
   await expect(familyTypeFilter).toBeVisible();
   await familyTypeFilter.click();
   await expect(page.getByTestId("my-family-filter-label")).toHaveText("Тарифы");
   await familyTypeFilter.click();
-  await expect(page.getByTestId("my-family-filter-label")).toHaveText("Сервисы");
+  await expect(page.getByTestId("my-family-filter-label")).toHaveText("Подписки");
   await familyTypeFilter.click();
   await expect(page.getByTestId("my-family-filter-label")).toHaveText("Все");
 

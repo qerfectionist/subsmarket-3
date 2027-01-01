@@ -6,40 +6,17 @@
   gap: 10px;
 }
 
-.create-kind-tariff {
-  --category-accent: #7cb9f8;
-}
-
-.create-kind-subscription {
-  --category-accent: #b6a1f2;
-}
-
-.create-kind-gigabytes {
-  --category-accent: #64cd86;
-}
-
+/* Monochrome Category Accents matching «Маркет» */
+.create-kind-tariff,
+.create-kind-subscription,
+.create-kind-gigabytes,
 .create-kind-accounts {
-  --category-accent: #e4b26f;
+  --category-accent: #ffffff;
 }
 
-:root.tma-light .create-kind-tariff,
-[data-theme="light"] .create-kind-tariff {
-  --category-accent: #1c6fd5;
-}
-
-:root.tma-light .create-kind-subscription,
-[data-theme="light"] .create-kind-subscription {
-  --category-accent: #6f4cc2;
-}
-
-:root.tma-light .create-kind-gigabytes,
-[data-theme="light"] .create-kind-gigabytes {
-  --category-accent: #248a3d;
-}
-
-:root.tma-light .create-kind-accounts,
-[data-theme="light"] .create-kind-accounts {
-  --category-accent: #b86416;
+:root.tma-light :is(.create-kind-tariff, .create-kind-subscription, .create-kind-gigabytes, .create-kind-accounts),
+[data-theme="light"] :is(.create-kind-tariff, .create-kind-subscription, .create-kind-gigabytes, .create-kind-accounts) {
+  --category-accent: var(--app-text);
 }
 
 /* 2×2 Bento Tile: roomy vertical proportions with top-left icon, mini brand stack, and bottom copy */

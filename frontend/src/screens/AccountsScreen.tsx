@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AsyncContent } from "../components/AsyncContent";
+import { AnchoredTooltip } from "../components/AnchoredTooltip";
 import { SystemSymbol } from "../components/SystemSymbol";
 import { CREATE_TITLES, CreateShell } from "../components/CreateCategoryPicker";
 import { useToast } from "../components/ui";
@@ -100,7 +101,9 @@ export function AccountsScreen({
   const [category, setCategory] = useState<AccountCategoryFilter>("all");
   const [sort, setSort] = useState<MarketplaceSort | "all">("all");
   const [searchTerm, setSearchTerm] = useState("");
-  const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const [infoAnchorRect, setInfoAnchorRect] = useState<DOMRect | null>(null);
+  const infoTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const isInfoOpen = infoAnchorRect !== null;
   const [isScreenClosing, setIsScreenClosing] = useState(false);
   const staggeredEntryRef = useRef<string | null>(null);
   const transitionTimerRef = useRef<number | null>(null);
@@ -570,47 +573,35 @@ export function AccountsScreen({
             </button>
             <h1>Аккаунты</h1>
             <button
+              ref={infoTriggerRef}
               type="button"
               className={`sm-market-catalog-info${isInfoOpen ? " is-active" : ""}`}
               aria-label="О сделках"
               aria-expanded={isInfoOpen}
               aria-controls="accounts-safety-disclosure"
               data-testid="accounts-safety-note"
-              onClick={() => {
+              onClick={(event) => {
                 triggerTelegramImpact("light");
-                setIsInfoOpen((prev) => !prev);
+                const rect = event.currentTarget.getBoundingClientRect();
+                setInfoAnchorRect((prev) => (prev ? null : rect));
               }}
             >
               <SystemSymbol name="info.circle" size={20} />
             </button>
           </header>
-          <div
+          <AnchoredTooltip
+            anchorRect={infoAnchorRect}
+            anchorContainerRef={infoTriggerRef}
             id="accounts-safety-disclosure"
-            className={`sm-market-info-disclosure${isInfoOpen ? " is-open" : ""}`}
-            aria-hidden={!isInfoOpen}
-            inert={!isInfoOpen}
+            testId="accounts-safety-alert"
+            autoHideMs={0}
+            maxWidth={276}
+            onClose={() => setInfoAnchorRect(null)}
           >
-            <div className="sm-market-info-disclosure-content">
-              <div className="sm-market-alert-disclosure" data-testid="accounts-safety-alert">
-                <div className="sm-market-alert-content">
-                  <p>
-                    Сделка и передача доступа происходят напрямую. SubsMarket не принимает оплату, не хранит пароли и не несёт ответственности за сделки.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="sm-market-alert-close"
-                  aria-label="Закрыть памятку"
-                  onClick={() => {
-                    triggerTelegramImpact("light");
-                    setIsInfoOpen(false);
-                  }}
-                >
-                  <SystemSymbol name="xmark" size={14} />
-                </button>
-              </div>
-            </div>
-          </div>
+            <p className="sm-badge-tooltip-text">
+              Сделка и передача доступа происходят напрямую. SubsMarket не принимает оплату, не хранит пароли и не несёт ответственности за сделки.
+            </p>
+          </AnchoredTooltip>
         </>
       ) : (
         <header className="gb-header">

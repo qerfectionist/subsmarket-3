@@ -39,6 +39,10 @@ from subsmarket.marketplace.pagination import (
     decode_cursor,
     encode_cursor,
 )
+from subsmarket.marketplace.ranking import (
+    recent_missed_requests_subquery,
+    seller_quality_rank_expr,
+)
 from subsmarket.marketplace.time import as_utc
 from subsmarket.marketplace.views import record_unique_listing_view
 
@@ -117,42 +121,61 @@ def list_account_listings_page(
     limit: int,
     cursor: str | None,
 ) -> tuple[list[AccountListingOut], str | None]:
+    now = utcnow()
     rating_sq = rating_summary_subquery()
+    missed_sq = recent_missed_requests_subquery(
+        MarketplaceAccountRequest,
+        MarketplaceAccountListing,
+        now=now,
+        ttl_minutes=settings.marketplace_account_request_ttl_minutes,
+    )
+    quality_expr = seller_quality_rank_expr(rating_sq, missed_sq)
     stmt = (
         select(
             MarketplaceAccountListing,
             rating_sq.c.rating_avg,
             rating_sq.c.ratings_count,
+            quality_expr.label("quality_rank"),
         )
         .join(MarketplaceAccountService)
         .outerjoin(
             rating_sq,
             rating_sq.c.ratee_user_id == MarketplaceAccountListing.seller_user_id,
         )
+        .outerjoin(
+            missed_sq,
+            missed_sq.c.seller_user_id == MarketplaceAccountListing.seller_user_id,
+        )
         .options(
             joinedload(MarketplaceAccountListing.service),
             joinedload(MarketplaceAccountListing.seller),
         )
         .where(MarketplaceAccountListing.status == "active")
-        .where(MarketplaceAccountListing.expires_at > utcnow())
+        .where(MarketplaceAccountListing.expires_at > now)
         .where(MarketplaceAccountService.is_active.is_(True))
     )
     if service_slug:
         stmt = stmt.where(MarketplaceAccountService.slug == service_slug)
-    stmt = _apply_listing_cursor(stmt, sort, cursor)
+    stmt = _apply_listing_cursor(stmt, sort, cursor, quality_expr)
     rows = list(
-        db.execute(_apply_listing_order(stmt, sort).limit(limit + 1)).unique().all()
+        db.execute(_apply_listing_order(stmt, sort, quality_expr).limit(limit + 1))
+        .unique()
+        .all()
     )
     has_more = len(rows) > limit
     rows = rows[:limit]
-    next_cursor = _listing_cursor(rows[-1][0], sort) if has_more and rows else None
+    next_cursor = (
+        _listing_cursor(rows[-1][0], sort, quality_rank=int(rows[-1][3]))
+        if has_more and rows
+        else None
+    )
     return [
         to_account_listing_out(
             row,
             user.id,
             rating_summary=format_rating_summary(avg_val, count_val),
         )
-        for row, avg_val, count_val in rows
+        for row, avg_val, count_val, _quality_rank in rows
     ], next_cursor
 
 
@@ -325,9 +348,17 @@ def to_account_request_out(
             "Здравствуйте! Вы оставили заявку в SubsMarket: "
             f"«{request.title_snapshot}»."
         )
+    expires_at = as_utc(request.created_at) + timedelta(
+        minutes=settings.marketplace_account_request_ttl_minutes
+    )
+    effective_status = (
+        "expired"
+        if request.status == "pending" and expires_at <= utcnow()
+        else request.status
+    )
     reminder_available_at = None
     can_remind = False
-    if request.status == "pending" and not is_seller:
+    if effective_status == "pending" and not is_seller:
         reminder_available_at = as_utc(request.created_at) + timedelta(
             seconds=settings.marketplace_request_reminder_delay_seconds
         )
@@ -342,7 +373,7 @@ def to_account_request_out(
         id=request.id,
         listing_id=request.listing_id,
         role="seller" if is_seller else "buyer",
-        status=request.status,
+        status=effective_status,
         service_slug=request.service_slug_snapshot,
         service_name=request.service_name_snapshot,
         title=request.title_snapshot,
@@ -354,6 +385,7 @@ def to_account_request_out(
         telegram_draft=telegram_draft,
         can_remind=can_remind,
         reminder_available_at=reminder_available_at,
+        expires_at=expires_at,
         created_at=request.created_at,
         decided_at=request.decided_at,
         cancelled_at=request.cancelled_at,
@@ -361,7 +393,9 @@ def to_account_request_out(
     )
 
 
-def _apply_listing_cursor(stmt, sort: AccountListingSort, cursor: str | None):
+def _apply_listing_cursor(
+    stmt, sort: AccountListingSort, cursor: str | None, quality_expr
+):
     if not cursor:
         return stmt
     payload = decode_cursor(cursor)
@@ -386,24 +420,30 @@ def _apply_listing_cursor(stmt, sort: AccountListingSort, cursor: str | None):
         else MarketplaceAccountListing.price_kzt < value
     )
     published_at = cursor_datetime(payload, "published_at")
+    published_tie = or_(
+        MarketplaceAccountListing.published_at < published_at,
+        and_(
+            MarketplaceAccountListing.published_at == published_at,
+            MarketplaceAccountListing.id < listing_id,
+        ),
+    )
+    if "quality" in payload:
+        quality_val = cursor_int(payload, "quality")
+        equal_price_clause = or_(
+            quality_expr < quality_val,
+            and_(quality_expr == quality_val, published_tie),
+        )
+    else:
+        equal_price_clause = published_tie
     return stmt.where(
         or_(
             comparator,
-            and_(
-                MarketplaceAccountListing.price_kzt == value,
-                or_(
-                    MarketplaceAccountListing.published_at < published_at,
-                    and_(
-                        MarketplaceAccountListing.published_at == published_at,
-                        MarketplaceAccountListing.id < listing_id,
-                    ),
-                ),
-            ),
+            and_(MarketplaceAccountListing.price_kzt == value, equal_price_clause),
         )
     )
 
 
-def _apply_listing_order(stmt, sort: AccountListingSort):
+def _apply_listing_order(stmt, sort: AccountListingSort, quality_expr):
     if sort == "recent":
         return stmt.order_by(
             MarketplaceAccountListing.published_at.desc(),
@@ -416,13 +456,17 @@ def _apply_listing_order(stmt, sort: AccountListingSort):
     )
     return stmt.order_by(
         price_order,
+        quality_expr.desc(),
         MarketplaceAccountListing.published_at.desc(),
         MarketplaceAccountListing.id.desc(),
     )
 
 
 def _listing_cursor(
-    listing: MarketplaceAccountListing, sort: AccountListingSort
+    listing: MarketplaceAccountListing,
+    sort: AccountListingSort,
+    *,
+    quality_rank: int | None = None,
 ) -> str:
     payload: dict[str, object] = {
         "sort": sort,
@@ -433,6 +477,8 @@ def _listing_cursor(
     }
     if sort != "recent":
         payload["published_at"] = listing.published_at.isoformat()
+        if quality_rank is not None:
+            payload["quality"] = quality_rank
     return encode_cursor(payload)
 
 

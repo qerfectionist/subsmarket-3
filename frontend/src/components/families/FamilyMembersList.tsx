@@ -35,7 +35,6 @@ interface FamilyMembersListProps {
   onRemoveMember?: (member: FamilyMember, reason: FamilyMemberRemovalReason) => Promise<unknown>;
   onConfirmPayment?: (payment: FamilyPayment) => Promise<unknown>;
   onNotReceived?: (payment: FamilyPayment) => Promise<unknown>;
-  onRecordPrepayment?: (member: FamilyMember, periods: number) => Promise<unknown>;
 }
 
 type SlotSelection = "owner" | "invite" | string;
@@ -126,8 +125,7 @@ export function FamilyMembersList({
   onCancelBeforeAccess,
   onRemoveMember,
   onConfirmPayment,
-  onNotReceived,
-  onRecordPrepayment
+  onNotReceived
 }: FamilyMembersListProps) {
   const [copied, setCopied] = useState(false);
   const nonOwnerMembers = useMemo(
@@ -421,7 +419,6 @@ export function FamilyMembersList({
                       onRemoveMember={onRemoveMember}
                       onConfirmPayment={onConfirmPayment}
                       onNotReceived={onNotReceived}
-                      onRecordPrepayment={onRecordPrepayment}
                     />
                   ) : null}
                 </div>

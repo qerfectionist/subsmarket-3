@@ -8,16 +8,19 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from subsmarket.catalog.models import FamilyService
+from subsmarket.core.config import settings
+from subsmarket.core.content_guard import validate_no_offplatform_contacts
 from subsmarket.core.database import KAZAKHSTAN_TIMEZONE, kz_today, utcnow
 from subsmarket.core.idempotency import claim_idempotency, complete_idempotency
 from subsmarket.families._internal import (
     ACTIVE_OWNER_FAMILY_STATUSES,
     ALLOWED_PERIODS,
     FAMILY_AVAILABILITY_TTL,
-    OWNER_ACTIVE_FAMILY_LIMIT,
+    OPEN_RECRUITING_FAMILY_STATUSES,
     _enqueue_family_members_notification,
     _get_owned_family_for_update,
     calculate_member_share,
+    ensure_payment_phone_not_farmed,
     normalize_payment_phone,
 )
 from subsmarket.families.audit import record_family_audit_event
@@ -26,7 +29,10 @@ from subsmarket.families.chat import (
     create_family_chat,
     normalize_whatsapp_link,
 )
-from subsmarket.families.crypto import encrypt_payment_requisite
+from subsmarket.families.crypto import (
+    compute_payment_phone_hmac,
+    encrypt_payment_requisite,
+)
 from subsmarket.families.invites import create_initial_family_invite
 from subsmarket.families.models import (
     Family,
@@ -55,6 +61,7 @@ def create_family(
     *,
     idempotency_key: str | None = None,
     bypass_owner_limit: bool = False,
+    notify_admins: bool = True,
 ) -> Family:
     if not user.username:
         raise HTTPException(status_code=409, detail="TELEGRAM_USERNAME_REQUIRED")
@@ -101,7 +108,10 @@ def create_family(
             status_code=400, detail="PAYMENT_PROOF_ONLY_FOR_YEARLY_FAMILY"
         )
 
+    validate_no_offplatform_contacts(data.description)
+    validate_no_offplatform_contacts(data.owner_rules)
     payment_phone = normalize_payment_phone(data.payment_phone)
+    phone_hmac = compute_payment_phone_hmac(payment_phone)
     normalized_whatsapp_url = (
         normalize_whatsapp_link(data.whatsapp_chat_url)
         if data.chat_kind == "whatsapp"
@@ -118,15 +128,46 @@ def create_family(
         raise RuntimeError("Family owner disappeared during creation")
 
     if not bypass_owner_limit:
-        active_owned_count = db.scalar(
-            select(func.count(Family.id))
-            .where(Family.owner_user_id == user_id)
-            .where(Family.status.in_(ACTIVE_OWNER_FAMILY_STATUSES))
+        is_pro = locked_user.has_active_pro
+        max_total = (
+            settings.owner_pro_total_family_limit
+            if is_pro
+            else settings.owner_free_total_family_limit
         )
-        if active_owned_count and active_owned_count >= OWNER_ACTIVE_FAMILY_LIMIT:
+        max_open = (
+            settings.owner_pro_open_family_limit
+            if is_pro
+            else settings.owner_free_open_family_limit
+        )
+        active_owned_count = (
+            db.scalar(
+                select(func.count(Family.id))
+                .where(Family.owner_user_id == user_id)
+                .where(Family.status.in_(ACTIVE_OWNER_FAMILY_STATUSES))
+            )
+            or 0
+        )
+        if active_owned_count >= max_total:
             raise HTTPException(
                 status_code=409, detail="OWNER_ACTIVE_FAMILY_LIMIT_REACHED"
             )
+        if data.is_search_visible:
+            open_recruiting_count = (
+                db.scalar(
+                    select(func.count(Family.id))
+                    .where(Family.owner_user_id == user_id)
+                    .where(Family.status.in_(OPEN_RECRUITING_FAMILY_STATUSES))
+                    .where(Family.is_search_visible.is_(True))
+                )
+                or 0
+            )
+            if open_recruiting_count >= max_open:
+                raise HTTPException(
+                    status_code=409, detail="OWNER_OPEN_RECRUITMENT_LIMIT_REACHED"
+                )
+        ensure_payment_phone_not_farmed(
+            db, user_id, phone_hmac, payment_phone=payment_phone
+        )
 
     now = utcnow()
     payment_day = (
@@ -168,6 +209,7 @@ def create_family(
             family_id=family.id,
             bank=data.payment_bank,
             encrypted_phone=encrypt_payment_requisite(payment_phone),
+            phone_hmac=phone_hmac,
             encrypted_recipient_name=(
                 encrypt_payment_requisite(data.payment_recipient_name)
                 if data.payment_recipient_name
@@ -223,7 +265,7 @@ def create_family(
     loaded = get_family_by_id(db, family.id)
     if loaded is None:
         raise RuntimeError("Created family was not found")
-    if attached_proof is not None:
+    if attached_proof is not None and notify_admins:
         notify_admins_for_yearly_family(db, loaded, attached_proof)
     return loaded
 
@@ -231,6 +273,7 @@ def create_family(
 def update_family_description(
     db: Session, user: User, family_id: UUID, data: FamilyDescriptionUpdate
 ) -> Family:
+    validate_no_offplatform_contacts(data.description)
     family = _get_owned_family_for_update(db, user, family_id)
     if family.status not in {"active", "full", "closing"}:
         raise HTTPException(status_code=409, detail="FAMILY_NOT_EDITABLE")
@@ -353,6 +396,38 @@ def update_family_visibility(
     family = _get_owned_family_for_update(db, user, family_id)
     if family.status not in {"active", "full"}:
         raise HTTPException(status_code=409, detail="FAMILY_VISIBILITY_NOT_EDITABLE")
+    if (
+        data.is_search_visible
+        and not family.is_search_visible
+        and family.status in OPEN_RECRUITING_FAMILY_STATUSES
+        and not user.has_active_pro
+    ):
+        total_active = (
+            db.scalar(
+                select(func.count(Family.id))
+                .where(Family.owner_user_id == user.id)
+                .where(Family.status.in_(ACTIVE_OWNER_FAMILY_STATUSES))
+            )
+            or 0
+        )
+        if total_active > settings.owner_free_total_family_limit:
+            raise HTTPException(
+                status_code=409, detail="FAMILY_RECRUITMENT_REQUIRES_PRO"
+            )
+        other_visible_open = (
+            db.scalar(
+                select(func.count(Family.id))
+                .where(Family.owner_user_id == user.id)
+                .where(Family.id != family.id)
+                .where(Family.status.in_(OPEN_RECRUITING_FAMILY_STATUSES))
+                .where(Family.is_search_visible.is_(True))
+            )
+            or 0
+        )
+        if other_visible_open >= settings.owner_free_open_family_limit:
+            raise HTTPException(
+                status_code=409, detail="OWNER_OPEN_RECRUITMENT_LIMIT_REACHED"
+            )
     old_visibility = family.is_search_visible
     family.is_search_visible = data.is_search_visible
     record_family_audit_event(

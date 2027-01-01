@@ -295,7 +295,7 @@ test("navigation and creation share tokens in both themes", async ({ page }, inf
     expect(fade.content).toBe('""');
     expect(fade.backgroundImage).toContain("linear-gradient");
     expect(fade.height).toBeGreaterThan(100);
-    await expect(page.locator(".subs-dock-surface > .subs-dock-item")).toHaveCount(3);
+    await expect(page.locator(".subs-dock-surface > .subs-dock-item")).toHaveCount(4);
     const createGeometry = await page.locator(".subs-dock-create > .subs-dock-item").evaluate(el => ({
       radius: getComputedStyle(el).borderRadius,
       width: el.getBoundingClientRect().width,

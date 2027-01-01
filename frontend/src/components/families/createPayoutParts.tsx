@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import { AnchoredTooltip } from "../AnchoredTooltip";
 import { SystemSymbol } from "../SystemSymbol";
-import { triggerTelegramSelection } from "../../telegram";
+import { triggerTelegramImpact, triggerTelegramSelection } from "../../telegram";
 import { scrollElementAboveDock } from "../../utils/scrollIntoViewAboveDock";
 import type { FamilyCreate } from "../../types";
 
@@ -242,6 +243,7 @@ export function InfoToggle({
   testId,
   label,
   iconOnly,
+  buttonRef,
   children,
   onToggle
 }: {
@@ -250,11 +252,13 @@ export function InfoToggle({
   testId: string;
   label?: string;
   iconOnly?: boolean;
+  buttonRef?: RefObject<HTMLButtonElement | null>;
   children: ReactNode;
   onToggle: () => void;
 }) {
   return (
     <button
+      ref={buttonRef}
       type="button"
       className="create-info-toggle"
       data-testid={testId}
@@ -337,8 +341,8 @@ export function InfoPanel({
 }
 
 /**
- * A block caption with «(!) Зачем …» right after it; the answer unfolds under
- * the caption, so nothing the person tapped moves away from the finger.
+ * A block caption with «(!) Зачем …» right after it; the answer opens in a
+ * compact anchored tooltip bubble (same pattern as seller/family badges).
  */
 export function CaptionInfo({
   question,
@@ -353,25 +357,44 @@ export function CaptionInfo({
   answer: ReactNode;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
+  const open = anchorRect !== null;
+
   return (
     <div>
       <div className="create-chat-head">
         {children}
         <InfoToggle
+          buttonRef={triggerRef}
           open={open}
           controls={`${testId}-text`}
           testId={testId}
           label={question}
           iconOnly={iconOnly}
-          onToggle={() => setOpen((current) => !current)}
+          onToggle={() => {
+            triggerTelegramImpact("light");
+            setAnchorRect((current) =>
+              current ? null : (triggerRef.current?.getBoundingClientRect() ?? null)
+            );
+          }}
         >
           {question}
         </InfoToggle>
       </div>
-      <InfoPanel open={open} id={`${testId}-text`} testId={testId}>
-        {answer}
-      </InfoPanel>
+      <AnchoredTooltip
+        anchorRect={anchorRect}
+        anchorContainerRef={triggerRef}
+        id={`${testId}-text`}
+        testId={`${testId}-panel`}
+        autoHideMs={0}
+        maxWidth={268}
+        onClose={() => setAnchorRect(null)}
+      >
+        <p className="sm-badge-tooltip-text" data-testid={`${testId}-text`}>
+          {answer}
+        </p>
+      </AnchoredTooltip>
     </div>
   );
 }

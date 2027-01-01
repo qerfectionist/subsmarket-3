@@ -116,12 +116,29 @@ class MarketplaceListing(Base):
             "updated_at",
         ),
         Index(
-            "marketplace_listing_active_seller_operator_uq",
+            "marketplace_listing_active_per_gb_uq",
             "seller_user_id",
             "operator_id",
             unique=True,
-            postgresql_where=text("status in ('active', 'paused', 'expired')"),
-            sqlite_where=text("status in ('active', 'paused', 'expired')"),
+            postgresql_where=text(
+                "status in ('active', 'paused', 'expired') and sale_mode = 'per_gb'"
+            ),
+            sqlite_where=text(
+                "status in ('active', 'paused', 'expired') and sale_mode = 'per_gb'"
+            ),
+        ),
+        Index(
+            "marketplace_listing_active_bundle_uq",
+            "seller_user_id",
+            "operator_id",
+            "max_gb",
+            unique=True,
+            postgresql_where=text(
+                "status in ('active', 'paused', 'expired') and sale_mode = 'bundle'"
+            ),
+            sqlite_where=text(
+                "status in ('active', 'paused', 'expired') and sale_mode = 'bundle'"
+            ),
         ),
         Index("marketplace_listing_expiry_idx", "status", "expires_at"),
         Index(
