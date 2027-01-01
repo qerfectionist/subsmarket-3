@@ -116,13 +116,21 @@ test("Mini App renders market, create, my, and family details", async ({ page })
   await expect(page.getByTestId("family-type-tariff")).toBeVisible();
   const bottomNav = page.getByRole("navigation", { name: "Главная навигация" });
   await expect(bottomNav).toBeVisible();
-  // The default Spotify-style dock keeps "Создать" inside the nav: 5 buttons with «Профиль».
-  await expect(bottomNav.locator("button")).toHaveCount(5);
+  // The default Spotify-style dock keeps "Создать" inside the nav: 4 buttons.
+  await expect(bottomNav.locator("button")).toHaveCount(4);
   await expect(bottomNav).toContainText("Маркет");
   await expect(bottomNav).toContainText("Мои");
   await expect(bottomNav).toContainText("Заявки");
-  await expect(bottomNav).toContainText("Профиль");
   await expect(page.locator(".subs-dock-create")).toContainText("Создать");
+
+  // The profile opens from the avatar in the Market header; the dock keeps «Маркет» active.
+  await page.getByTestId("market-profile-avatar-btn").click();
+  await expect(page.getByTestId("profile-screen")).toBeVisible();
+  const marketTab = bottomNav.getByRole("button", { name: "Маркет", exact: true });
+  await expect(marketTab).toHaveAttribute("aria-current", "page");
+  await marketTab.click();
+  await expect(page.getByTestId("market-screen")).toBeVisible();
+  await expect(page.getByTestId("profile-screen")).toHaveCount(0);
 
   await page.getByTestId("family-type-tariff").click({ force: true });
   await expect(page.getByTestId("family-catalog-screen")).toBeVisible();

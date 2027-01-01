@@ -41,7 +41,7 @@ function MarketNavIcon({
   active,
   size
 }: {
-  icon: "home" | "create" | "mine" | "requests" | "profile";
+  icon: "home" | "create" | "mine" | "requests";
   active: boolean;
   size?: number;
 }) {
@@ -54,7 +54,7 @@ function NavIcon({
   plain = false,
   size = 22
 }: {
-  icon: "home" | "create" | "mine" | "requests" | "profile";
+  icon: "home" | "create" | "mine" | "requests";
   active?: boolean;
   plain?: boolean;
   size?: number;
@@ -75,11 +75,7 @@ function NavIcon({
     return <SystemSymbol name="clipboard.list" {...common} size={size} />;
   }
 
-  if (icon === "mine") {
-    return <SystemSymbol name="checklist" {...common} size={size} />;
-  }
-
-  return <SystemSymbol name={active ? "person.crop.circle.fill" : "person.crop.circle"} {...common} size={size} />;
+  return <SystemSymbol name="checklist" {...common} size={size} />;
 }
 
 function MarketNavItem({
@@ -93,7 +89,7 @@ function MarketNavItem({
   iconSize
 }: {
   value: Tab;
-  icon: "home" | "create" | "mine" | "requests" | "profile";
+  icon: "home" | "create" | "mine" | "requests";
   label: string;
   badge?: number;
   active: boolean;
@@ -211,15 +207,6 @@ export function BottomNav({
             onReselect={onReselect}
             iconSize={26}
           />
-          <MarketNavItem
-            value="profile"
-            icon="profile"
-            label="Профиль"
-            active={active === "profile"}
-            onChange={onChange}
-            onReselect={onReselect}
-            iconSize={26}
-          />
           <div className="subs-dock-create">
             <MarketNavItem
               value="create"
@@ -262,14 +249,6 @@ export function BottomNav({
           label="Заявки"
           badge={badges?.requests}
           active={active === "requests"}
-          onChange={onChange}
-          onReselect={onReselect}
-        />
-        <MarketNavItem
-          value="profile"
-          icon="profile"
-          label="Профиль"
-          active={active === "profile"}
           onChange={onChange}
           onReselect={onReselect}
         />

@@ -155,7 +155,6 @@ export function useAppNavigation({
   const isMarket = tab === "home" || tab === "search" || tab === "gigabytes" || tab === "accounts";
   const effectiveNavTab = tab === "profile" ? profileBackTab : tab;
   const bottomNavTab: Tab =
-    tab === "profile" && profileTarget?.mode === "me" ? "profile" :
     effectiveNavTab === "mine" || (effectiveNavTab === "family" && familyBackTab === "mine") ? "mine" :
     effectiveNavTab === "requests" || (effectiveNavTab === "family" && familyBackTab === "requests") ? "requests" :
     effectiveNavTab === "create" || effectiveNavTab === "created" ? "create" :

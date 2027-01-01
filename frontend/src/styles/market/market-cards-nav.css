@@ -234,7 +234,7 @@
   pointer-events: none;
 }
 .subs-dock-surface {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
   min-height: var(--app-nav-height); padding: 4px 8px;
   border: 0; border-radius: var(--app-radius-pill);
   corner-shape: round; overflow: visible;

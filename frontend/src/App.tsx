@@ -139,10 +139,6 @@ export function App() {
               nav.setCreateBackTab("home");
               createFlow.setCreateScope("home");
             }
-            if (nextTab === "profile") {
-              nav.openMyProfile(nav.tab === "profile" ? nav.profileBackTab : nav.tab);
-              return;
-            }
             nav.setTab(nextTab);
           }}
           onReselect={(selectedTab) => {

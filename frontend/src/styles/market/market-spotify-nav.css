@@ -80,7 +80,7 @@
 
 .subs-dock-surface--spotify {
   display: grid !important;
-  grid-template-columns: repeat(5, 1fr) !important;
+  grid-template-columns: repeat(4, 1fr) !important;
   width: 100% !important;
   min-height: 56px !important;
   background: transparent !important;
